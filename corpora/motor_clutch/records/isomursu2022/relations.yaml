@@ -1,0 +1,687 @@
+# Relations this paper states about its models: Eq. S1 follows the Bell model (SI ref. 35), and
+# "the detailed governing equations and algorithms of the original CMS were described previously7"
+# (bangasser2017). mapping: b's input symbol -> expression in a's input symbols, in each model's
+# port units (1 dyne = 1e7 pN; 1 eV/nm = 160.2176634 pN).
+- id: rel_s1_bell
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "k_minus", kc: "1", x: "1e7*f", Fb: "160.2176634*kT/gamma"}
+  output_map: {koff_i: k_minus_F}
+  regime: {k_minus: [1.0e-4, 10], gamma: [0.1, 1], f: [1.0e-7, 1.0e-5], kT: [0.0257, 0.0267]}
+  provenance: stated
+  citation: {page: 43, quote: "varies with force according to the Bell model35", where: "Eq. S1"}
+  assumptions:
+    - "the characteristic rupture force Fb is Bell's kT/gamma and the clutch force kc xi is Bell's force per closed bond (kc = 1 pN/nm, so xi in nm equals the force in pN)"
+- id: rel_s1_bangasser2017
+  kind: same_as
+  a: bangasser2017/off_rate_eq1
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "Fc", Fb: "Fb"}
+  output_map: {koff_i: koff_i}
+  regime: {koff: [0.01, 10], Fc: [0, 20], Fb: [1, 10]}
+  provenance: stated
+  citation: {page: 43, quote: "The detailed governing equations and algorithms of the original CMS were described previously", where: "Supplementary Note 2"}
+  assumptions:
+    - "kc xi of Eq. S1 is the clutch force Fc,i of bangasser2017's Eq. 1 (kc = 1 pN/nm)"
+- id: rel_s2_bangasser2017
+  kind: same_as
+  a: bangasser2017/motor_velocity_eq2
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vm", Fs: "ks*xs", nm: "nm", Fm: "Fm"}
+  output_map: {v: vm_j}
+  regime: {vm: [50, 200], ks: [0.1, 100], xs: [0, 10], nm: [50, 1000], Fm: [1, 3]}
+  provenance: stated
+  citation: {page: 43, quote: "The detailed governing equations and algorithms of the original CMS were described previously", where: "Supplementary Note 2"}
+  assumptions:
+    - "the traction Fs of Eq. S3 balances the substrate spring force κs xs,j of bangasser2017's Eq. 2"
+- id: rel_s4_bangasser2017
+  kind: same_as
+  a: bangasser2017/polymerization_eq3
+  b: isomursu2022/polymerization_s4
+  mapping: {vp_max: "vp_max", Afree: "AG", Atot: "AT"}
+  output_map: {vp: vp}
+  regime: {vp_max: [50, 300], AG: [0, 100], AT: [100, 200]}
+  provenance: stated
+  citation: {page: 43, quote: "The detailed governing equations and algorithms of the original CMS were described previously", where: "Supplementary Note 2"}
+- id: rel_s5_bangasser2017
+  kind: same_as
+  a: bangasser2017/module_birth_eq7
+  b: isomursu2022/nucleation_s5
+  mapping: {kmod_max: "kmod_max", Afree: "AG", Atot: "AT"}
+  output_map: {kmod: kmod}
+  regime: {kmod_max: [0.1, 10], AG: [0, 100], AT: [100, 200]}
+  provenance: stated
+  citation: {page: 43, quote: "The detailed governing equations and algorithms of the original CMS were described previously", where: "Supplementary Note 2"}
+  assumptions:
+    - "stated only as a whole ('described previously'); Eq. S5 prints the first power of the free actin fraction where bangasser2017's Eq. 7 has the fourth (q_s5_power), so this relation is expected to fail except at AG = AT"
+
+# Relations to Bangasser et al. 2017 (refs 29 and S7, record bangasser2017) at the level of the whole
+# simulator and its stand-ins, reviewed 2026-12-01. The equation-level relations are above. Not entered:
+# - module_pool_optimum against bangasser2017/module_optimum: the same procedure (parabola in log10 ks
+#   through the extreme grid point) on the two stand-in modules related below, but each call is a grid of
+#   SSA runs (8-11 points of 120-1000 s), so 40 test points would take hours; the relation below on the
+#   module itself carries the comparison.
+# - optimum_fold against bangasser2017's stiffness_optimum_fold, modulus_optimum_fold or traction_fold:
+#   ratios of two values, a form too plain to mean anything as a relation, and of different quantities
+#   (a motor-number shift of a module optimum here, a drug-induced shift of a fitted composite optimum there).
+# - gc_model, filopodia and growth cones have no counterpart in bangasser2017.
+- id: rel_cms_hetero_from_bangasser2017_cms
+  kind: derived_from
+  a: bangasser2017/cms
+  b: isomursu2022/cms_hetero
+  mapping: {Nm: "Nm", Nc: "Nc", Atot: "Atot", vp_max: "vp_max", kmod_max: "kmod_max", kcap: "kcap", lin: "lin",
+            lmin: "lmin", kcell: "kcell", nc_cell: "nc_cell", nm_max: "nm_max", Fm: "Fm", vm: "vm",
+            nc_max: "nc_max", kon: "kon", koff: "koff", kc: "kc", Fb: "Fb", ks_soft: "ks", ks_stiff: "ks",
+            dg: "30", dp: "60"}
+  output_map: {rmc: mu}
+  steps:
+    - "modify the base CMS so that the substrate spring constant under the cell body and under each module is set by its y coordinate through Eqs. S6-S9"
+    - "cap the clutch off-rate at 100 1/s (Supplementary Note 2, p. 44)"
+    - "equilibrate each cell 60 min on a uniform substrate, then place it at random in a 180 µm x 180 µm region"
+  provenance: stated
+  citation: {page: 13, quote: "modified to account for spatial variations in substrate stiffness and compiled", where: "Methods, Computational modelling; base CMS 'comprehensively described elsewhere29'"}
+  assumptions:
+    - "with ks_soft = ks_stiff = ks the profile of Eqs. S6-S9 is uniform and the modified simulator is the base CMS of bangasser2017 apart from the off-rate cap (dg and dp then do not matter; the paper's 30 and 60 µm are given)"
+    - "both simulators are unrunnable here, so the steps stand as the paper's words"
+- id: rel_rmc_msd_from_bangasser2017_eq12
+  kind: derived_from
+  a: bangasser2017/rmc_eq12
+  b: isomursu2022/rmc_msd
+  mapping: {msd: "msd"}
+  steps:
+    - "fit a straight line to the first half of <r^2> against Δt (slope = <r^2>/Δt) and divide the slope by 4"
+  provenance: stated
+  citation: {page: 45, quote: "Random motility coefficients (RMC) were calculated as described previously7", where: "Supplementary Note 2"}
+  assumptions:
+    - "rmc_msd is Eq. 12 at one point (<r^2>, Δt) of the fitted line; rmc_eq12 takes the whole MSD curve, so the relation cannot be tested on single values"
+- id: rel_module_ssa_approximated_by_module_pool_ssa
+  kind: approximated_by
+  a: bangasser2017/module_ssa
+  b: isomursu2022/module_pool_ssa
+  mapping: {Nm: "nm", Nc: "nc", n_mod: "1", nm_max: "nm", nc_max: "nc", Fm: "Fm", vm: "vm", kon: "kon",
+            koff: "koff", Fb: "Fb", kc: "kc", ks: "ks"}
+  output_map: {v_flow: v_flow}
+  regime: {nm: [500, 1000], Fm: [1.6, 2.4], vm: [100, 140], nc: [375, 750], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.8, 8], ks: [1, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    Both records stand one module of the CMS in for the whole cell (bangasser2017/module_ssa for its
+    Fig. 1c-d, isomursu2022/module_pool_ssa for Fig. 4a-b), and isomursu2022 says its CMS follows
+    bangasser2017's ("The detailed governing equations and algorithms of the original CMS were described
+    previously", p. 43). With one module holding the whole pool (n_mod = 1, Nm = nm_max = nm, Nc = nc_max
+    = nc) the two follow the same rules (Bell off-rate, linear motor force-velocity, module force
+    balance, direct Gillespie), except that module_pool_ssa caps the off-rate at 100 1/s and averages
+    100 s after a 20 s transient where module_ssa averages the whole 500 s. Their mean flows should then
+    agree within the stochastic scatter of such runs. The regime spans the U-251MG high set of both papers
+    (n*m = 1000, n*c = 750) with bangasser2017's kc = 0.8 and isomursu2022's adjusted kc = 8 pN/nm, and
+    the substrate range of Fig. 4a-b.
+  assumptions:
+    - "the actin flow rate of module_pool_ssa and the retrograde flow rate of module_ssa are the same time-averaged motor retraction velocity of the module"
+    - "the 100 1/s off-rate cap of module_pool_ssa acts once a clutch carries more than about Fb ln(100/koff), about 14 pN at Fb = 2 pN, which stiff clutches (kc up to 8 pN/nm) reach quickly; where it acts, the two differ by design, along with the stochastic scatter of single short runs"
+
+# Relations to the released MATLAB code of the CMS (record cms_code), reviewed 2026-12-01. This paper does
+# not cite or use that code: it modified "A previously described38 C++ version of the stochastic CMS"
+# (Methods p. 13; SI ref. 37) and takes its parameters from bangasser2017 (ref. 7), so no value here is
+# linked to cms_code in cited.yaml and every relation below is proposed. The code's lengths are in nm, this
+# paper's actin lengths in µm (factor 1000); the code's factin (F-actin in the modules) is Atot - Afree.
+- id: rel_s1_cms_code
+  kind: same_as
+  a: cms_code/off_rate_port
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "Fc", Fb: "Fb"}
+  output_map: {koff_i: koff_i}
+  regime: {koff: [0.01, 1], Fc: [0.1, 20], Fb: [1, 5]}
+  provenance: proposed
+  reason: >-
+    Eq. S1 (koff,i = k*off exp(kc xi/Fb), p. 43) and line 181 of the released CMS code (koff exp(|Fc|/Fb),
+    commented 'according to Bell Model') are the same Bell off-rate of the same simulator, which this
+    paper says it took from bangasser2017 ("The detailed governing equations and algorithms of the
+    original CMS were described previously", p. 43).
+  assumptions:
+    - "kc xi of Eq. S1 is the magnitude of the code's 2D clutch force (kc = 1 pN/nm so that xi in nm equals the force in pN)"
+    - "the 100 1/s cap this paper adds to the off-rate (p. 44) belongs to cms_hetero, not to Eq. S1, and is not in the code"
+- id: rel_s2_cms_code
+  kind: same_as
+  a: cms_code/flow_port
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vu", Fs: "Ksub*sdisp", nm: "nm", Fm: "Fm"}
+  output_map: {v: vf}
+  regime: {vu: [50, 200], Ksub: [0.01, 10], sdisp: [0.01, 0.9], nm: [10, 1000], Fm: [1, 3]}
+  provenance: proposed
+  reason: >-
+    Eqs. S2-S3 (vm = v*m (1 - Fs/(nm Fm)), p. 44) and lines 200-201 of the released code give a module's
+    actin flow by the same linear force-velocity law of the motor ensemble, the substrate spring force
+    Ksub sdisp balancing the summed clutch traction Fs.
+  assumptions:
+    - "regime: Ksub sdisp < nm Fm throughout (at most 9 pN against at least 10 pN), where the code's clip at zero (line 202) does not act; beyond stall the code gives 0 and Eq. S2, as printed, a negative flow"
+    - "the code's module flow vf and this paper's actin flow rate vm are the same retrograde flow of the module's F-actin"
+- id: rel_s4_cms_code
+  kind: same_as
+  a: cms_code/polyrate_port
+  b: isomursu2022/polymerization_s4
+  mapping: {vp_max: "maxpoly", Afree: "(totact - factin)/1000", Atot: "totact/1000"}
+  output_map: {vp: vp}
+  regime: {maxpoly: [50, 500], factin: [0, 99000], totact: [100000, 1000000]}
+  provenance: proposed
+  reason: >-
+    Eq. S4 (vp = v*p Afree/Atot, p. 44) and line 371 of the released code (maxpoly (1 - factin/totact))
+    are the same polymerization rate, the free actin being the total less the F-actin held in modules.
+  assumptions: ["the code's factin (sum over modules of sdist - mdist, nm) is this paper's Atot - Afree"]
+- id: rel_s5_cms_code
+  kind: same_as
+  a: cms_code/kmod_port
+  b: isomursu2022/nucleation_s5
+  mapping: {kmod_max: "kmod0", Afree: "(totact - factin)/1000", Atot: "totact/1000"}
+  output_map: {kmod: kmod}
+  regime: {kmod0: [0.1, 10], factin: [1000, 99000], totact: [100000, 1000000]}
+  provenance: proposed
+  reason: >-
+    Eq. S5 (p. 44) is the module nucleation rate of the same simulator as line 171 of the released code,
+    which this paper says follows bangasser2017. The code raises the free-actin fraction to the fourth
+    power, where Eq. S5 prints the first power; this relation tests whether they agree, and is expected
+    to fail except where all actin is free. A refutation is evidence for q_s5_power: the released code,
+    like bangasser2017's Eq. 7, has the fourth power.
+  assumptions: ["the code's factin is this paper's Atot - Afree"]
+- id: rel_cms_hetero_from_cms_code
+  kind: derived_from
+  a: cms_code/cms2d_code
+  b: isomursu2022/cms_hetero
+  mapping: {Nm: "mpool", Nc: "cpool", Atot: "totact/1000", vp_max: "maxpoly", kmod_max: "kmod0", kcap: "kcap",
+            lin: "lcell/1000", lmin: "lmin/1000", kcell: "Kcell", nc_cell: "nc", nm_max: "mpool/10", Fm: "Fm",
+            vm: "vu", nc_max: "cpool/10", kon: "kon", koff: "koff", kc: "Kc", Fb: "Fb", ks_soft: "Ksub",
+            ks_stiff: "Ksub", dg: "30", dp: "60"}
+  output_map: {v_flow: rgflow}
+  steps:
+    - "take the CMS algorithm of the released code (two-dimensional modules on a cell body, direct Gillespie SSA, force balance at the centre)"
+    - "set the substrate spring constant under the cell body and under each module by its y coordinate through Eqs. S6-S9"
+    - "cap the clutch off-rate at 100 1/s (Supplementary Note 2, p. 44)"
+    - "equilibrate each cell 60 min on a uniform substrate, then place it at random in a 180 µm x 180 µm region; record every second"
+  provenance: proposed
+  reason: >-
+    Both are the cell migration simulator of bangasser2017: cms2d_code its released MATLAB version, and
+    cms_hetero this paper's modification of "A previously described38 C++ version of the stochastic CMS"
+    (Methods p. 13), whose base algorithm "have been comprehensively described elsewhere29"
+    (bangasser2017). The code's module maxima are one tenth of the pools (lines 39-40), which this
+    paper's Supplementary Table 2 high set also satisfies (n*m 1,000 of Nm 10,000; n*c 750 of Nc 7,500).
+  assumptions:
+    - "the C++ version this paper modified (SI ref. 37) runs the same algorithm as the released MATLAB code; the C++ code is not on this machine to confirm it"
+    - "with ks_soft = ks_stiff = Ksub the profile of Eqs. S6-S9 is uniform, so the modified simulator differs from the code only by the off-rate cap (dg and dp then do not matter; the paper's 30 and 60 µm are given)"
+    - "the code's cell spring constant is 1000 pN/nm where this paper's Table 2 prints 10,000 (cms_code q_kcell); the mapping passes the code's own value through"
+    - "both simulators are unrunnable here, so the steps stand as words"
+
+# Relations to Elosegui-Artola et al. 2016 (ref. 19 = SI ref. S3, record elosegui2016), reviewed 2026-12-01.
+# This paper cites ref. 19 for the motor-clutch model and its biphasic traction without talin-mediated
+# reinforcement (pp. 1, 2, 7) and for its traction-force method (SI); it states no relation between its own
+# models and elosegui2016's, and takes no value from it (no datum names ref-19 or si-ref-3, so cited.yaml
+# gains nothing). Not entered:
+# - cms_hetero against clutch_no_talin_sim or clutch_talin_sim: cms_hetero is unrunnable, a whole-cell
+#   migration simulator (modules, polymerization, cell body), and elosegui2016's models have one adhesion and
+#   no migration, so no mapping of inputs exists; the relation below is made on the single-module stand-in.
+# - clutch_talin_sim: its talin unfolding and vinculin reinforcement have no counterpart in this paper's models.
+# - modulus_from_ksub, talin_unfolding_time, unfold_refold_crossing, threshold_sensitivity: no counterpart here
+#   (this paper sets the substrate spring constant directly in pN/nm and prints no E-to-ks conversion).
+- id: rel_no_talin_approximated_by_module_pool_ssa
+  kind: approximated_by
+  a: isomursu2022/module_pool_ssa
+  b: elosegui2016/clutch_no_talin_sim
+  mapping:
+    nm: "Min(nm_max, Nm/n_mod)"
+    nf: "Min(nc_max, Nc/n_mod)"
+    Fm: "Fm"
+    vu: "vm"
+    kont: "kon"
+    dint: "1"
+    kc: "kc/1000"
+    E: "ks"
+    ra: "1000"
+    ksub_factor: "1"
+    koff_scale: "1"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+  output_map: {actin_flow: v_flow}
+  regime: {Nm: [40, 60], Nc: [40, 60], n_mod: [1, 1], nm_max: [1000, 1000], nc_max: [750, 750], Fm: [1.6, 2.4],
+           vm: [100, 140], kon: [0.2, 1.2], koff: [0.08, 0.12], Fb: [1.6, 2.4], kc: [0.6, 1.0], ks: [0.01, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    This paper says that "Without talin unfolding and vinculin-mediated 'clutch reinforcement' and FA growth, the
+    motor-clutch model naturally predicts a biphasic dependence of traction forces on substrate stiffness19"
+    (p. 2), citing elosegui2016, whose model without talin unfolding (clutch_no_talin_sim) is that prediction;
+    and its own module of the CMS (module_pool_ssa, Eqs. S1-S3) has no reinforcement. Both are one motor-clutch
+    module: motors with a linear force-velocity law (stall nm Fm), clutch springs kc binding at a constant rate
+    and dragged by the F-actin, a substrate spring, force balance for the substrate position. They differ in the
+    off-rate (this paper's Bell slip bond Eq. S1, capped at 100 1/s; elosegui2016's catch bond), in how kon and
+    ksub are parametrised there (kon = kont dint, ksub = c E ra) and in the scheme (direct Gillespie SSA for
+    120 s with 20 s skipped, against fixed 5 ms steps for 100 s). With the catch bond reduced to its first
+    exponential (koff_c = koff_g = 0, koff_b = 1/Fb), dint = 1, c = 1 and ra = 1000 nm (so that ksub in pN/nm
+    equals E in kPa), and kc converted from pN/nm to nN/nm, the two compute the same module by different
+    stochastic schemes, so their mean flows should agree only approximately. elosegui2016's own relations to
+    bangasser2013/motor_clutch_ssa and chan2008/motor_clutch use the same reduction.
+  assumptions:
+    - "the catch bond is restricted to a single Bell exponential; with elosegui2016's printed catch-bond parameters the two models differ by design"
+    - "one module holds the whole pool (n_mod = 1) and the module maxima (Supplementary Table 2 high set, n*m = 1,000, n*c = 750) do not bind, so nm = Nm and nc = Nc"
+    - "regime around Bangasser et al. 2013's Table 1 (nm = nc = 50, kc = 0.8 pN/nm) with this paper's kon = 1 1/s, koff = 0.1 1/s, Fb = 2 pN, Fm = 2 pN and vm = 120 nm/s inside it; this paper's whole-cell nm = 1,000, nc = 750 and adjusted kc = 8 pN/nm are left out, because at kc = 8 pN/nm a 5 ms step loads a clutch by about kc vm dt = 5 pN, more than Fb, so elosegui2016's fixed-step scheme no longer stands for the continuous-time model, and the clutch forces reach the 100 1/s cap"
+    - "tolerance 0.15 (added, as for elosegui2016's relation to bangasser2013's SSA; neither paper states one): the scatter of single 100-120 s runs of the mean flow"
+    - "only the flow output is compared; elosegui2016's traction is a stress (Pa) over an adhesion of radius ra, this paper's F_trac a force (pN)"
+    - >-
+      the test finds the relation not verified (max relative error 0.48). A scratch check (nm = nc = 50, Fm = Fb = 2 pN,
+      vm = 120 nm/s, koff = 0.1 1/s, kc = 0.8 pN/nm, seeds 1-3) found elosegui2016's flow converged in its time step
+      (5 ms and 0.625 ms within a few %, 100 s and 1000 s runs alike), while module_pool_ssa ran faster at kon = 0.3 1/s
+      (102 against 73-75 nm/s at ks = 0.1 pN/nm, 102 against 81-83 at 0.3; within ~5% at ks >= 1) and, at kon = 1.2 1/s,
+      differed both ways by up to ~25%. elosegui2016's model agrees with bangasser2013's SSA within ~3% at the same values
+      (elosegui2016/rel_bangasser_ssa_approximated_by_no_talin), and module_pool_ssa is also not verified against
+      bangasser2017/module_ssa, so the gap lies in this record's single-module stand-in (its flow is held constant
+      between events while the clutches load the substrate), not in the mapping; it is left as found
+
+# Relations to Klank et al. 2017 (ref. 21, record klank2017), reviewed 2026-12-01. This paper cites ref. 21
+# once, on p. 1 ("to generate traction and bias cell movement towards more adhesive environments20,21"), for
+# adhesion-biased migration; it states no relation between its models and klank2017's, and takes no value from
+# it (no datum names ref-21, so cited.yaml gains nothing). klank2017's whole-cell simulator is the earlier
+# printing of the CMS this paper modifies (klank2017/rel_whole_cell_same_as_bangasser2017_cms), so its
+# equations are proposed below one by one against this paper's Eqs. S1-S5. Not entered:
+# - rmc_msd against klank2017/rmc_s13_cohorts: the same <r^2>/(4t), but klank2017's model takes four MSD
+#   curves of its cohorts, so no mapping of single values exists; and a ratio is too plain to relate.
+# - module_pool_ssa, module_pool_optimum, optimum_fold, gc_model and the gel models: no counterpart in klank2017
+#   (whose module rules S9-S10 and cohort processing have none here).
+- id: rel_s1_klank2017
+  kind: same_as
+  a: klank2017/off_rate_s1
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "Fc", Fb: "Fb"}
+  output_map: {koff_i: koff_ij}
+  regime: {koff: [0.01, 10], Fc: [0, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Eq. S1 here (koff,i = k*off exp(kc xi/Fb), p. 43) and klank2017's Eq. S1 (koff(i,j) = k*off
+    exp(Fclutch/Fbond)) are the same Bell off-rate of the same simulator: both papers attribute it to Bell,
+    and both simulators are the CMS of bangasser2017 (isomursu2022/rel_s1_bangasser2017,
+    klank2017/rel_s1_same_as_bangasser2017_eq1).
+  assumptions:
+    - "kc xi of Eq. S1 is klank2017's clutch force Fclutch (kc = 1 pN/nm, so xi in nm equals the force in pN)"
+    - "the 100 1/s cap this paper adds (p. 44) belongs to cms_hetero, not to Eq. S1"
+- id: rel_s2_klank2017
+  kind: same_as
+  a: klank2017/motor_velocity_s3
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vm", Fs: "Fj", nm: "nm", Fm: "Fm"}
+  output_map: {v: vm_j}
+  regime: {vm: [10, 1000], Fj: [0, 100], nm: [1, 1000], Fm: [0.5, 10]}
+  provenance: proposed
+  reason: >-
+    Eqs. S2-S3 here (vm = v*m (1 - Fs/(nm Fm)), p. 44) and klank2017's Eq. S3 (vm,j = v*m (1 - Fj/(nm,j Fm)))
+    are the same linear force-velocity law of a module's motor ensemble in the same simulator.
+  assumptions:
+    - "this paper's Fs, the summed clutch traction of the module, equals klank2017's Fj, the force on the module's substrate spring, by the module force balance (klank2017 Eq. S4)"
+    - "the actin flow rate of this paper and the motor retraction velocity of klank2017 are the same retrograde flow of the module's F-actin"
+- id: rel_s4_klank2017
+  kind: same_as
+  a: klank2017/polymerization_s7
+  b: isomursu2022/polymerization_s4
+  mapping: {vp_max: "vp_max", Afree: "AG", Atot: "Atot"}
+  output_map: {vp: vp}
+  regime: {vp_max: [50, 500], AG: [0, 100], Atot: [100, 200]}
+  provenance: proposed
+  reason: >-
+    Eq. S4 here (vp = v*p Afree/Atot, p. 44) and klank2017's Eq. S7 (vp = v*p AG/Atot) are the same
+    polymerization rule of the same simulator, the free actin Afree being klank2017's G-actin AG.
+  assumptions: ["this paper's free actin Afree is klank2017's available G-actin AG, both in µm of actin length"]
+- id: rel_s5_klank2017
+  kind: same_as
+  a: klank2017/module_birth_s8
+  b: isomursu2022/nucleation_s5
+  mapping: {kmod_max: "kmod_max", Afree: "AG", Atot: "Atot"}
+  output_map: {kmod: kmod}
+  regime: {kmod_max: [0.1, 10], AG: [0, 100], Atot: [100, 200]}
+  provenance: proposed
+  reason: >-
+    Eq. S5 here (kmod = k*mod Afree/Atot, p. 44) is the module nucleation rate of the same simulator as
+    klank2017's Eq. S8 (kmod = k*mod (AG/Atot)^4, "raised to the fourth power"). Eq. S5 prints the first
+    power; this relation tests whether they agree, and is expected to fail except where all actin is free.
+    A refutation is further evidence for q_s5_power: klank2017, like bangasser2017's Eq. 7 and the released
+    code, has the fourth power.
+  assumptions: ["this paper's free actin Afree is klank2017's available G-actin AG"]
+- id: rel_cms_hetero_from_klank2017_whole_cell
+  kind: derived_from
+  a: klank2017/whole_cell_sim
+  b: isomursu2022/cms_hetero
+  mapping: {Nm: "Nm", Nc: "Nc", Atot: "Atot", vp_max: "vp_max", kmod_max: "kmod_max", kcap: "kcap", lin: "linit",
+            lmin: "lmin", kcell: "kcell", nc_cell: "nc_cell", nm_max: "nm_max", Fm: "Fm", vm: "vm",
+            nc_max: "nc_frac*Nc", kon: "kon", koff: "koff", kc: "kc", Fb: "Fb", ks_soft: "ksub",
+            ks_stiff: "ksub", dg: "30", dp: "60"}
+  output_map: {rmc: mu}
+  steps:
+    - "take klank2017's whole-cell simulator (modules on a cell body, Gillespie SSA, Eqs. S1-S13), the CMS later published by bangasser2017"
+    - "set the substrate spring constant under the cell body and under each module by its y coordinate through Eqs. S6-S9"
+    - "cap the clutch off-rate at 100 1/s (Supplementary Note 2, p. 44)"
+    - "equilibrate each cell 60 min on a uniform substrate, then place it at random in a 180 µm x 180 µm region; record every second"
+  provenance: proposed
+  reason: >-
+    klank2017's 'two-dimensional whole-cell model' is the cell migration simulator that bangasser2017
+    publish (klank2017/rel_whole_cell_same_as_bangasser2017_cms), and cms_hetero is this paper's modification
+    of that simulator (rel_cms_hetero_from_bangasser2017_cms; Methods p. 13). The two papers share the
+    last author's laboratory and the module rules; this paper does not cite klank2017 for the simulator.
+  assumptions:
+    - "klank2017's simulator runs the same algorithm as the C++ CMS this paper modified (SI ref. 37); neither code is on this machine"
+    - "with ks_soft = ks_stiff = ksub the profile of Eqs. S6-S9 is uniform (dg and dp then do not matter; the paper's 30 and 60 µm are given)"
+    - "klank2017's module clutch maximum is a fraction of the pool (n*c = 0.1 Nc, Table S1), passed as nc_frac*Nc"
+    - "Eq. S5 here prints the first power of the free actin fraction where klank2017's Eq. S8 has the fourth (q_s5_power)"
+    - "rmc is in µm^2/min here and μ in µm^2/hr in klank2017 (factor 60); both simulators are unrunnable, so the steps stand as words"
+
+# Relations to Ghibaudo et al. 2008 (ref. 41, record ghibaudo2008), reviewed 2026-12-01. None entered.
+# This paper cites ref. 41 once, on p. 7 ("many adherent cell types do not11,19,41,42. Rather, their traction
+# increases as a function of substrate stiffness"), as evidence that traction rises monotonically with stiffness
+# in many cell types. It states no relation between its models and ghibaudo2008's, and takes no value from it
+# (no datum names ref-41, so cited.yaml gains nothing). Considered and not proposed:
+# - cms_hetero against force_from_deflection: both contain a Hookean spring (F = k x), but cms_hetero is an
+#   unrunnable whole-cell migration simulator with 22 inputs, and ghibaudo2008's Eq. 1 is the force on one
+#   micropillar from its deflection. No mapping of inputs exists, and a shared F = k x is too plain to mean anything.
+# - fe_step_keff against eq5_center_displacement / eq6_equivalent_modulus: both tie an effective spring constant
+#   to a Young's modulus over a circular contact, but fe_step_keff is an unrunnable COMSOL model of a finite
+#   20 µm slab with a modulus step that averages the displacement under the contact (Eq. 5 is the centre
+#   displacement on an incompressible half-space), so any relation would be unverifiable and its factor unknown.
+# - hertz_modulus_eq2 (normal indentation by a bead) against Eqs. 1-3 (pillar bending): different mechanics.
+
+# Relations to Sunyer et al. 2016 (ref. 7, record sunyer2016), reviewed 2026-12-01. This paper cites ref. 7 once,
+# in the list "known as durotaxis3–8" (p. 1), as an example of durotaxis; it states no relation between its models
+# and sunyer2016's and takes no value from it (no datum names ref-7, so cited.yaml gains nothing; sunyer2016 is the
+# earlier paper and cannot cite this one). Two relations are proposed between the laws both simulators build on.
+# Considered and not proposed:
+# - cms_hetero against contraction_eq7_8: the port shapes match (a velocity from forces, lengths and velocities),
+#   but cms_hetero is an unrunnable whole-cell migration simulator with 22 inputs; its flow law is flow_rate_s2,
+#   which is related to contraction_eq7_8 below.
+# - cms_hetero against generalized_clutch_sim: neither runs, and they differ in kind (a 2-D cell of motor-clutch
+#   modules on a cell body vs a 1-D FEM monolayer of trusses with diffusing adhesion complexes); no mapping exists.
+- id: rel_s2_same_as_sunyer2016_eq7_8
+  kind: same_as
+  a: sunyer2016/contraction_eq7_8
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vmax", Fs: "F_AC", nm: "1", Fm: "Fm"}
+  output_map: {v: v}
+  regime: {Fm: [100, 2000], F_AC: [0, 2000], vmax: [10, 200], L: [100000, 1000000], A: [100000, 1000000], dt: [0.01, 3]}
+  provenance: proposed
+  reason: >-
+    With E_contractile set by Eq. 7 at the same time step, sunyer2016's Eq. 8 reduces to v = v_contraction,max
+    (1 - F_AC/Fm): length, section and time step cancel. Eqs. S2-S3 here are vm = v*m (1 - Fs/(nm Fm)), so the two
+    are one linear force-velocity law with the load Fs = F_AC, the stall force nm Fm = Fm (nm = 1) and v*m =
+    v_contraction,max. Both papers use it for the speed of contractile actin against the adhesion force; neither
+    says so of the other.
+  assumptions:
+    - "sunyer2016's Eq. 8 evaluated with the Eq. 7 modulus of the same step"
+    - "the relation joins the laws, not the quantities: Sunyer's Fm is the total myosin force of a contractile rod in a monolayer, here nm Fm is the stall force of a module's motor ensemble"
+    - "a load above the stall force gives a negative speed in both as printed; the regime includes it"
+- id: rel_s1_approximates_sunyer2016_eq12
+  kind: approximated_by
+  a: sunyer2016/catch_slip_eq12
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "exp(-phi_s)", kc: "1", x: "F", Fb: "Fstar"}
+  output_map: {koff_i: k_ub}
+  regime: {F: [30, 60], Fstar: [1, 3], phi_c: [0, 1], phi_s: [5, 12]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    sunyer2016's Eq. 12, exp(phi_c - F/F*) + exp(F/F* - phi_s), is the Bell off-rate of Eq. S1 here, k*off
+    exp(Fi/Fb), plus a catch term. The catch term's relative size is exp(phi_c + phi_s - 2F/F*), below 1e-3 across
+    this regime (F/F* >= 10, phi_c + phi_s <= 13), so at high force the slip law approximates Eq. 12 with
+    k*off = e^{-phi_s}, Fb = F* and the clutch force Fi = kc xi = F (kc = 1 pN/nm, xi = F nm). Neither paper
+    says so: this paper takes Eq. S1 from Bell (SI ref. 35), sunyer2016 takes Eq. 12 from its refs. 36-37.
+  assumptions:
+    - "sunyer2016's Eq. 12 read as a rate in 1/s (its q_eq12_rate_unit), so k*off = e^{-phi_s} is in 1/s"
+    - "the relation joins the forms, not the parameter values: k*off = 0.1 /s and Fb = 2 pN here differ from e^{-10.2112} /s and F* = 3 pN in sunyer2016"
+    - "at low force (F/F* below about (phi_c + phi_s)/2) the catch term dominates and the slip law does not approximate Eq. 12; the regime excludes it"
+
+# Relations to Bangasser, Rosenfeld and Odde 2013 (ref. 27 = SI ref. S5, record bangasser2013), reviewed 2026-12-01.
+# This paper cites ref. 27 once in the text (p. 7: "partial inhibition of intracellular contractility would be
+# expected to shift the cell's stiffness optimum up slightly27. We confirmed this using our cell migration simulator"),
+# and SI ref. S5 for eight parameters of its growth-cone model (Supplementary Table 3, linked in cited.yaml). It
+# states no relation between its models and bangasser2013's: Eq. S1 is attributed to Bell (SI ref. 35) and the CMS to
+# bangasser2017. The three relations below are proposed. Not entered:
+# - module_pool_optimum against bangasser2013/optimal_stiffness: the p. 7 sentence says both predict a higher optimum
+#   with fewer motors (bangasser2013's sensitivity S_nm = -0.3), a statement about predictions, not a model identity;
+#   and each call is a grid of SSA runs (8-21 points), so a 40-sample relation test exceeds the run limit (as
+#   bangasser2013's own note on optimal_stiffness against odde_code says). The comparable single-module flows are
+#   related instead (rel_module_pool_ssa_approximates_bangasser2013_ssa).
+# - optimum_fold against bangasser2013's sensitivity or scale models: a ratio of two optima against a log-log slope
+#   (sensitivity_eq3) or a parameter multiplier (scale_*_eq5); different quantities, and too plain a form to relate.
+# - gc_model (unrunnable; each filopodium is one motor-clutch module with bangasser2013's Table 1 values, Supplementary
+#   Table 3) against motor_clutch_ssa: its graded substrate, filopodium width and orientation have no counterpart, and
+#   no mapping can be tested; the stand-in module relation below carries the single-module comparison.
+# - cms_hetero against motor_clutch_ssa: whole-cell simulator, unrunnable; related through bangasser2017/cms above.
+- id: rel_s1_from_bangasser2013_eq9
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "F", Fb: "Fb"}
+  output_map: {koff_i: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), bangasser2013's Eq. 9 is koff exp(Fi/Fb), whose first term it calls
+    "identical to the Bell model" (p. 3); Eq. S1 here is k*off exp(kc xi/Fb), which this paper takes from Bell
+    (SI ref. 35). This paper takes its growth-cone model's k*off = 0.1 1/s and Fb = 2 pN from bangasser2013
+    (Supplementary Table 3, ref. S5), whose Table 1 gives them for that slip term.
+  assumptions:
+    - "bangasser2013's force Fi on one clutch is kc xi here (kc = 1 pN/nm, so xi in nm equals the force in pN)"
+    - "the 100 1/s cap this paper adds (p. 44) belongs to cms_hetero and module_pool_ssa, not to Eq. S1"
+- id: rel_s2_same_as_bangasser2013_step5
+  kind: same_as
+  a: bangasser2013/force_velocity_step5
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vu", Fs: "ksub*xsub", nm: "nm", Fm: "Fm"}
+  output_map: {v: v_f}
+  regime: {vu: [50, 200], ksub: [0.01, 100], xsub: [0, 10], nm: [10, 1000], Fm: [1, 3]}
+  provenance: proposed
+  reason: >-
+    Eqs. S2-S3 here (vm = v*m (1 - Fs/(nm Fm)), p. 44) and step 5 of bangasser2013's algorithm (v_f = vu (1 -
+    κsub x_sub/(nm Fm))) are one linear force-velocity law of a module's motor ensemble, the load being the
+    substrate spring force, which balances the summed clutch traction Fs.
+  assumptions:
+    - "this paper's Fs (sum of the clutch forces) equals bangasser2013's substrate force κsub x_sub by the module force balance"
+    - "a load above the stall force gives a negative flow in both as written; the regime (up to 1000 pN against stall forces from 10 pN) includes it"
+- id: rel_module_pool_ssa_approximates_bangasser2013_ssa
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: isomursu2022/module_pool_ssa
+  mapping: {Nm: "nm", Nc: "nc", n_mod: "1", nm_max: "nm", nc_max: "nc", Fm: "Fm", vm: "vu", kon: "kon",
+            koff: "koff", Fb: "Fb", kc: "kc", ks: "ksub"}
+  output_map: {v_flow: v_retro}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vu: [100, 140], nc: [40, 60], kon: [0.24, 0.36], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.64, 0.96], ksub: [0.01, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    Each filopodium of this paper's growth-cone model is "a single molecular clutch module" (p. 47) with
+    bangasser2013's Table 1 values (Supplementary Table 3, ref. S5), and module_pool_ssa is that module of the CMS
+    (Eqs. S1-S3). With one module holding the whole pool (n_mod = 1, Nm = nm_max = nm, Nc = nc_max = nc) the two
+    follow the same rules: Bell slip off-rate, linear motor force-velocity, substrate force balance, direct
+    Gillespie stepping. They differ in the 100 1/s off-rate cap of module_pool_ssa and in the averaging (100 s after
+    a 20 s transient against 1000 s), so their mean flows should agree within the scatter of single runs.
+  assumptions:
+    - "the actin flow rate of module_pool_ssa and the retrograde flow of motor_clutch_ssa are the same time-averaged F-actin flow of the module"
+    - "regime: +-20% around bangasser2013's Table 1 base set over the stiffness range of its Fig. 2 (0.01-100 pN/nm); there clutch forces rarely reach Fb ln(100/koff) (about 14 pN), so the cap seldom acts"
+    - "tolerance 0.15 (added, as for this record's relations of module_pool_ssa to bangasser2017/module_ssa and elosegui2016): the scatter of single 100-1000 s runs of the mean flow"
+    - >-
+      the test finds the relation not verified (max relative error 0.40), as module_pool_ssa is also not verified against
+      bangasser2017/module_ssa and elosegui2016/clutch_no_talin_sim, while bangasser2013's SSA agrees with odde_code's
+      event-stepping code within ~1% in flow (bangasser2013/rel_ssa_approx_code_flow) and with elosegui2016 within ~3%;
+      the gap therefore lies in this record's stand-in module at the low on-rate kon = 0.3 1/s (noted under
+      rel_no_talin_approximated_by_module_pool_ssa), not in the mapping, and is left as found
+
+# Relations to Bangasser and Odde 2013 (ref. 26 = SI ref. S4, record bangasser2013b), reviewed 2026-12-01.
+# This paper cites ref. 26 once, among refs. 18, 19, 26-30 for traction being "maximal on substrates of an 'optimal
+# stiffness' that can be predicted by the motor-clutch model" (p. 1); SI ref. S4 is listed but no citation of it was
+# found in the Supplementary text or tables (Supplementary Table 3 cites S5, bangasser2013). It states no relation
+# between its models and bangasser2013b's, and takes no value from it (no datum has from_source ref-26 or si-ref-4,
+# so cited.yaml has no link to bangasser2013b). The two relations below are proposed. Not entered:
+# - cms_hetero against clutch_ensemble_cycle (same port shape): the whole-cell simulator is unrunnable, and a 2-D
+#   cell of many modules with polymerization and module turnover is not one module loaded through one substrate
+#   spring; the single-module comparison is carried by module_pool_ssa below.
+# - module_pool_optimum against clutch_ensemble_optimum: each call is a grid of SSA runs, too slow for a relation
+#   test (as for bangasser2013/optimal_stiffness above); the flows they are minima of are related instead.
+- id: rel_s1_same_as_bangasser2013b_eq5
+  kind: same_as
+  a: bangasser2013b/clutch_offrate_eq5
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "Fc", Fb: "Fb"}
+  output_map: {koff_i: koff_i}
+  regime: {koff: [0.01, 10], Fc: [0, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Both are the Bell slip off-rate of one engaged clutch: bangasser2013b's Eq. 5, k*off,i = koff exp(Fc,i/Fb),
+    "calculated through the Bell model" (its p. 2), and Eq. S1 here, koff,i = k*off exp(kc xi/Fb), which "varies
+    with force according to the Bell model" (p. 43). Each paper attributes it to Bell, neither to the other.
+  assumptions:
+    - "the clutch force kc xi of Eq. S1 is bangasser2013b's Fc,i (kc = 1 pN/nm, so xi in nm equals the force in pN)"
+    - "the 100 1/s cap this paper adds (p. 44) belongs to cms_hetero and module_pool_ssa, not to Eq. S1"
+- id: rel_module_pool_ssa_approximated_by_bangasser2013b_ode
+  kind: approximated_by
+  a: isomursu2022/module_pool_ssa
+  b: bangasser2013b/clutch_ensemble_cycle
+  mapping: {nm: "Min(nm_max, Nm/n_mod)", Fm: "Fm", vu: "vm", nc: "Min(nc_max, Nc/n_mod)", kon: "kon", koff: "koff",
+            Fb: "Fb", kc: "kc", ks: "ks", r: "2"}
+  output_map: {v_mean: v_flow}
+  regime: {Nm: [75, 75], Nc: [75, 75], n_mod: [1, 1], nm_max: [75, 75], nc_max: [75, 75], Fm: [2, 2], vm: [120, 120],
+           kon: [1, 1], koff: [0.1, 0.1], Fb: [2, 2], kc: [5, 5], ks: [0.1, 0.1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    bangasser2013b's clutch-ensemble ODEs (Eqs. 8-12 with the gamma closure Eq. 19) are a mean-field description of
+    the stochastic motor-clutch module, which it says shows "good agreement" with Gillespie Monte Carlo runs for many
+    clutches (its p. 5, Fig. 2). module_pool_ssa is that module as this paper's CMS steps it (Eqs. S1-S3: Bell
+    off-rate, linear motor force-velocity, substrate force balance, direct Gillespie), so the ODE's cycle-mean flow
+    is proposed to approximate its time-averaged flow, as it approximates bangasser2013's SSA.
+  assumptions:
+    - "pinned at bangasser2013b's Fig. 2 conditions, where it states the ODE-MC agreement: Table S1 base set (nm = nc = 75, Fm = Fb = 2 pN, vu = 120 nm/s, kon = 1 1/s, koff = 0.1 1/s, kc = 5 pN/nm), κsub = 0.1 pN/nm, r = 2; one module holds the whole pool (n_mod = 1)"
+    - "the SSA's flow averaged over 100 s after a 20 s transient and the ODE's flow averaged over one load-and-fail cycle both stand for the mean F-actin flow of the module (a correspondence of quantities: actin_flow_rate and cycle_mean_flow_rate)"
+    - "module_pool_ssa caps the off-rate at 100 1/s and clips negative flow at 0; the ODE has neither"
+    - "tolerance 0.25 is the relator's choice, as in bangasser2013b's own relations of this ODE to the SSA"
+    - >-
+      the test finds the relation not verified (max relative error 0.46: module_pool_ssa gives about 94 nm/s, the ODE
+      about 51 nm/s). The same ODE agrees at these conditions with bangasser2013's SSA within 8% and with odde_code's
+      event-stepping code within 7% (bangasser2013b/rel_ssa_flow_approximated_by_ode, rel_code_flow_approximated_by_ode),
+      so the gap lies in this record's stand-in module, as in its other not-verified relations above, not in the
+      mapping, and is left as found
+
+# Relations to Chan & Odde 2008 (ref. 18 = SI ref. S2, record chan2008), reviewed 2026-12-01. This paper cites
+# Chan and Odde only as one source of "the motor–clutch model": "A long-standing mathematical model for cell
+# migration is based on the motor–clutch mechanism16–19" and traction maximal at an optimal stiffness
+# "predicted by the motor–clutch model18,19,26–30" (p. 1), and "the motor-clutch model predicts a biphasic
+# relationship between traction force and substrate stiffness (A‒C)2–8" (SI p. 38). It states no relation
+# between one of its models and one of Chan's (its equations are "described previously7", i.e. bangasser2017),
+# so every relation below is proposed. It takes no value from chan2008 (no datum names ref-18 or si-ref-2;
+# Supplementary Table 3 cites refs 5 and 7), so cited.yaml gains nothing.
+# Signs: Chan prints vu, Fm and Fb negative (retrograde is -x) and chan2008/motor_clutch runs in that
+# convention, returning v_retro and F_mean as positive magnitudes; this paper takes all of them positive.
+# Not entered:
+# - cms_hetero against force_velocity_eq3: cms_hetero is the whole unrunnable simulator; the force-velocity law
+#   it contains is flow_rate_s2, related to force_velocity_eq3 below.
+# - stiffness_profile_s6_s9, hertz_depth_eq1, hertz_modulus_eq2 against ksub_eq13 or cerruti_force_eq11:
+#   different formulas (an erf stiffness pattern in y; Hertz indentation of the gels; Chan's Cerruti spring
+#   constant from E), so nothing to compare.
+# - module_pool_ssa against chan2008/motor_clutch_E: the same module as motor_clutch with ksub from E by Eq. 13;
+#   the relation to motor_clutch below carries the comparison.
+- id: rel_s1_same_as_chan2008_eq1
+  kind: same_as
+  a: chan2008/off_rate_eq1
+  b: isomursu2022/off_rate_s1
+  mapping: {koff: "koff", kc: "1", x: "Fclutch", Fb: "Fb"}
+  output_map: {koff_i: koff_star}
+  regime: {koff: [0.01, 10], Fclutch: [0, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Chan's Eq. 1 koff* = koff exp(Fclutch/Fb) and this paper's Eq. S1 koff,i = k*off exp(kc xi/Fb) are the same
+    Bell slip bond of one clutch under its own tension; both are already related to bell1978 as stated. This paper
+    takes Eq. S1 from SI ref. 35 (Bell), not from Chan and Odde, so no sentence states this link.
+  assumptions:
+    - "kc xi of Eq. S1 is Chan's clutch tension Fclutch (kc = 1 pN/nm, so xi in nm equals the tension in pN)"
+    - "Chan prints Fb and the clutch tension both negative; the ratio Fclutch/Fb, and so the law, is the same when both are taken positive, as here"
+- id: rel_s2_same_as_chan2008_eq3
+  kind: same_as
+  a: chan2008/force_velocity_eq3
+  b: isomursu2022/flow_rate_s2
+  mapping: {vm: "vu", Fs: "ksub*xsub", nm: "nm", Fm: "Fm"}
+  output_map: {v: vfilament}
+  regime: {vu: [50, 200], ksub: [0.1, 100], xsub: [0, 10], nm: [50, 1000], Fm: [1, 3]}
+  provenance: proposed
+  reason: >-
+    Chan's Eqs. 3-4 vfilament = vu (1 - κsub xsub/(nm Fm)) and this paper's Eqs. S2-S3 vm = v*m (1 - Fs/(nm Fm))
+    are the same linear force-velocity law of the motor ensemble, once the traction Fs transmitted by the engaged
+    clutches is the substrate spring force κsub xsub that balances it. This paper takes the law from bangasser2017
+    ("described previously7", p. 43), which takes it from Chan and Odde; it does not cite Chan for it.
+  assumptions:
+    - "the traction Fs of Eq. S3 (the sum of the clutch forces) equals the substrate spring force κsub xsub, by Chan's force balance (Eq. 5)"
+    - "Chan prints vu, Fm and xsub negative; flipping all three flips vfilament with them and leaves the law unchanged, so the regime takes them positive, in this paper's convention"
+- id: rel_chan2008_motor_clutch_approximated_by_module_pool_ssa
+  kind: approximated_by
+  a: chan2008/motor_clutch
+  b: isomursu2022/module_pool_ssa
+  mapping: {Nm: "nm", Nc: "nc", n_mod: "1", nm_max: "nm", nc_max: "nc", Fm: "-Fm", vm: "-vu", kon: "kon",
+            koff: "koff", Fb: "-Fb", kc: "kc", ks: "ksub"}
+  output_map: {v_flow: v_retro}
+  regime: {nm: [60, 90], Fm: [-2.4, -1.6], vu: [-144, -96], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [-2.4, -1.6], kc: [4, 6], ksub: [0.1, 10]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    This paper calls the module of its CMS "the motor–clutch model" and cites Chan and Odde among its sources
+    (p. 1, refs 16-19 and 18,19,26-30; SI p. 38, refs 2-8). Chan's stochastic filopodium model (Eqs. 1-5: Bell
+    slip bonds, linear motor force-velocity, clutch and substrate springs in series, force balance for the
+    substrate position) and this record's single-module stand-in for the CMS (module_pool_ssa, Eqs. S1-S3) follow
+    the same rules with the same parameters, but by different stochastic schemes: Chan's fixed 5 ms steps for
+    300 s against a direct Gillespie SSA for 120 s with 20 s skipped and the off-rate capped at 100 1/s. With one
+    module holding the whole pool (n_mod = 1, Nm = nm_max = nm, Nc = nc_max = nc) their mean retrograde flows
+    should agree approximately.
+  assumptions:
+    - "Chan's time-averaged retrograde flow -vfilament (v_retro) and module_pool_ssa's time-averaged actin flow are the same mean F-actin flow of the module"
+    - "Chan's signs of vu, Fm and Fb are flipped to this paper's positive convention"
+    - "regime: +-20% around Chan's Table S1 base set (nm = nc = 75, Fm = Fb = -2 pN, vu = -120 nm/s, kon = 1 1/s, koff = 0.1 1/s, kc = 5 pN/nm) on 0.1-10 pN/nm substrates; softer substrates are left out because there one loading cycle is not short against the runs; each model runs at its own settings and seed"
+    - "only the flow is compared: Chan's 5 ms step loads a clutch by up to about kc vu dt = 3 pN per step, more than Fb, which lowers his mean traction (alonsomatilla2023/rel_chan_ssa_approx_mean_field found 47-49 pN against about 90 pN at dt/8); the flow is less affected"
+    - "tolerance 0.15 (added, as for this record's relations to bangasser2017 and elosegui2016; neither paper states one): the scatter of single runs of a few minutes"
+    - >-
+      the test finds the relation not verified (max relative error 0.96). A scratch check at Chan's base set (nm = nc = 75,
+      seed 1 each) found the flows within ~5% at ksub = 3-10 pN/nm (95-109 against 95-103 nm/s) but module_pool_ssa
+      faster by 10-30% at ksub = 0.1-1 pN/nm and kc = 4 pN/nm (79-87 against 58-69 nm/s), so the mapping holds where
+      loading is fast and the gap is on soft substrates, as in module_pool_ssa's other not-verified relations above
+      (to bangasser2013's SSA, bangasser2017's module_ssa, elosegui2016's model); it is left as found
+- id: rel_gc_model_from_chan2008_motor_clutch
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: isomursu2022/gc_model
+  steps:
+    - "model each filopodium as one motor-clutch module, as Chan and Odde's filopodium (Eqs. 1-5)"
+    - "make the substrate spring constant under each clutch vary linearly with position along a gradient between ks,1 and ks,2"
+    - "add filopodia at 21 growth sites between -π/2 and π/2 at a rate kmod, let each grow at vp - vf, and remove it below lmin"
+  provenance: proposed
+  reason: >-
+    Chan and Odde's model is a motor-clutch model of one filopodium on a compliant substrate, and this paper's
+    growth-cone model makes "each [filopodium] modeled as a single molecular clutch module" (SI p. 47), on a
+    stiffness gradient and with filopodial turnover. Supplementary Note 3 cites the CMS (ref. 7) and the base
+    parameters of ref. 5 (bangasser2013), not Chan and Odde, so the link is proposed; gc_model is not runnable, so
+    the steps stand in words.
+  assumptions:
+    - "Chan's signs of vu, Fm and Fb are negative; gc_model takes them positive"
+
+# Relations to DuChez et al. 2019 (ref. 8, record duchez2019), reviewed 2026-12-01. None entered.
+# - Stated: this paper cites ref. 8 three times, each for an observation, never for a model: durotaxis in general
+#   ("known as durotaxis3–8", "cancer cell invasion8,11,12", p. 1), MDA-MB-231 cells "which reportedly undergo
+#   positive durotaxis8" (p. 2), and "positive durotaxis in the 2–18 kPa range8" (p. 9). duchez2019 is the earlier
+#   paper and cites nothing of this one.
+# - Proposed: none. duchez2019's models are track processing (fmi_eq1, angular_eq2, speed_eq3, persistence_eq4,
+#   ensemble_displacement) and its gel's linear stiffness profile (gradient_slope_fit, region_upper_bound). This paper
+#   defines its FMI the same way ("Δy/total accumulated distance", Methods p. 11; "∆ divided by the total track
+#   length", SI p. 46) and plots angular displacements, but it has no FMI or angle model of its own (its FMIs and
+#   angles are figure data), and it does not cite ref. 8 for the definition ("defined here as"), so no relation can
+#   be entered and no helper model is warranted. Its stiffness models (stiffness_profile_s6_s9, an erf pattern of a
+#   spring constant in pN/nm; hertz_*; fe_step_keff) are not the linear modulus profile of region_upper_bound, and its
+#   motor-clutch models take inputs no duchez2019 model has.
+# - cited.yaml: no datum here names ref-8 as from_source, so nothing is linked. The "2–18 kPa range" (p. 9) is the union
+#   of duchez2019's soft (2–7), medium (7–13) and stiff (13–18 kPa) regions (its soft_lo, stiff_hi), but this record
+#   holds it as no datum.

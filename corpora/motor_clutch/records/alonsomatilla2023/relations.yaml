@@ -517,3 +517,92 @@
     traction peaks at a higher stiffness, at 1 kPa.
   assumptions:
     - "as rel_mekhdjian_ssa_approx_mean_field_ctrl, pinned at nm = nc = 500, E = 1 kPa (κs = 768 pN/um), kadd = 0"
+
+# Relations to Ghibaudo et al. 2008 (SI ref. S10, record ghibaudo2008), reviewed 2026-11-28. The paper
+# cites S10 once, in SI legend E (p. 20), with S11, for κs = 2π ds Es / 9. Ghibaudo's Eq. 6 (p. 4) is
+# Eeff = 9 k / (4 π a), the equivalent Young's modulus of a pillar of spring constant k loaded over a disc
+# of radius a: the same law when ds = 2a. Stated same_as with modulus_from_stiffness (the law solved for Es).
+# Not entered: mean_field_dimensional against Ghibaudo's two_regime_force. They share a shape (force from
+# stiffness), but the paper never compares them, and the mean field without reinforcement predicts a
+# biphasic traction (a maximum at kopt, then a fall into frictional slippage), while Ghibaudo's law rises
+# linearly and saturates on a plateau; no mapping makes one approximate the other over a regime both cover.
+# Values: no datum here carries from_source si-ref-10, so cited.yaml gets no link.
+# Units: nN/um = 1000 pN/um; um = 1000 nm.
+- id: rel_ghibaudo_eq6_same_modulus
+  kind: same_as
+  a: ghibaudo2008/eq6_equivalent_modulus
+  b: alonsomatilla2023/modulus_from_stiffness
+  mapping: {d: "2000*a", ks: "1000*k"}
+  output_map: {E: Eeff}
+  regime: {k: [0.1, 200], a: [0.3, 3]}
+  provenance: stated
+  citation: {page: 20, quote: "the equivalent substrate Young’s modulus E6 as", where: "SI legend E, kappa_s = 2 pi d_s E_s / 9 (10,11)"}
+  assumptions:
+    - "this paper's focal adhesion diameter ds is twice Ghibaudo's radius a of the disc over which the shear stress is applied"
+    - "this paper's κs is Ghibaudo's pillar spring constant k, both the stiffness of one substrate spring"
+
+# Relations to Sabass and Schwarz 2010 (ref. 34 = SI ref. S13, record sabass2010), reviewed 2026-11-29.
+# The SI says twice that its rigid-substrate mean field is Sabass's: the clutch-extension density Eq. S5
+# is "an equivalent governing equation ... obtained in previous studies (13,14) by using standard
+# mean-field approximations ... on noncompliant substrates" (p. 22), and the high-motor solution S55/S57
+# "has also been derived in prior publications (13,19)" (p. 38). In the high-motor limit the clutch
+# extension rate is the unloaded motor velocity, so S57 is Sabass's friction law (Eqs. 11-13) at a given
+# speed: with z = 1/omega, G^{30}_{23}(z|1,1;0,0,0) = e^{-z} int_0^oo s exp(-(e^s-1) z) ds and
+# n_b* = 1 - p(q=0), T* = p(q=0) eps+ int_0^oo y exp[eps-(1-e^y)] dy = Sabass's f*, under
+# tau = k+/k- and omega = vu kc/(Fb koff) = <v> r/k- (r = kc/Fb, the Bell exponent per extension).
+# Entered as a stated same_as between rigid_high_motor (dimensionless) and mf_friction (dimensionless):
+# T* is traction per clutch in units of Fb, and Sabass's f* is force per linker in kappa/r = Fb.
+# Only the traction pair is tested (one output pair per relation): n_b* = 1 - p(q=0) is not a port of
+# mf_friction. The Eq. S5 statement is the same equivalence at the level of the density; neither record
+# has a model at that level other than these two, so it is not entered separately.
+# Not entered: mean_field_dimensional against eq14_weak or mf_friction_dim. They share a shape (force
+# from rate, stiffness, velocity), but mean_field_dimensional reaches Sabass's law only in two limits at
+# once (nm -> oo, ks -> oo), and on stiff substrates one of its runs takes about a minute, so a numeric
+# limit test over a regime is unaffordable; the same content is tested through rigid_high_motor above.
+# eq14_weak is Sabass's own low-speed expansion of mf_friction_dim (sabass2010/rel_eq14_weak).
+# Values: no datum here carries from_source ref-34 or si-ref-13, so cited.yaml gets no link.
+- id: rel_sabass_friction_same_high_motor
+  kind: same_as
+  a: sabass2010/mf_friction
+  b: alonsomatilla2023/rigid_high_motor
+  mapping: {tau: "kp", omega: "v"}
+  output_map: {T: f_bond}
+  regime: {v: [0.05, 20], kp: [0.1, 10], N: [1, 100]}
+  provenance: stated
+  citation: {page: 38, quote: "This solution has also been derived in prior publications", where: "text below Eq. S57 (refs. 13 = Sabass and Schwarz 2010, 19)"}
+  assumptions:
+    - "this paper's kon and koff are Sabass's binding and unbinding rates k+ and k-, so tau = k+/k- = k+*"
+    - "the clutch extension rate in the high-motor limit, vu, is Sabass's actin speed <v>, and kc/Fb is Sabass's r, so omega = vu kc/(Fb koff) = <v>*"
+    - "T* (traction per clutch in units of Fb, averaged over bound and unbound clutches) is Sabass's f* (force per linker in units of kappa/r)"
+
+# Relations to Sens 2013 (ref. 36 = SI ref. S19, record sens2013), reviewed 2026-11-29. The main text cites
+# ref. 36 only for results: traction on infinitely rigid substrates "(33-36)" (p. 2) and stick-slip dynamics
+# "(34,36,53,54)" (p. 6). The SI says the high-motor rigid-substrate solution S55/S57 "has also been derived
+# in prior publications (13,19)" (p. 38); S19 is Sens 2013 (p. 50). Sens's Eq. 6 is that solution: with
+# z = 1/omega, e^z Gamma(0, z) = int_0^oo exp(-(e^s - 1) z) ds and G^{30}_{23}(z|1,1;0,0,0) =
+# e^{-z} int_0^oo s exp(-(e^s - 1) z) ds, so S57 is T* = tau int s e^{-(e^s-1)/omega} ds /
+# (omega + tau e^{1/omega} Gamma(0, 1/omega)), Sens's <F>/(N f*) with r_on = tau and v~ = omega.
+# Under Sens's v_beta = k_off^0 f*/k_b (Eq. 3) and Bell rate k_off^0 e^{f/f*}, omega = vu kc/(Fb koff) is
+# v/v_beta with kc = k_b, Fb = f*, and the actin sliding speed v the high-motor clutch extension rate vu.
+# Entered as a stated same_as (traction pair only; Sens has no standalone model of the bound fraction).
+# Not entered: mean_field_dimensional against eq2_numeric_max. They share a shape (a force from forces and
+# a velocity), but mean_field_dimensional gives a time-averaged traction at one substrate stiffness with
+# load-and-fail cycles, while eq2_numeric_max is the maximum over sliding speed of Sens's one-variable
+# mean-field friction law (Eq. 2) at fixed speed; the paper relates neither to the other, and Sens's Eq. 2
+# closure (mean force per linker v/(r v_beta)) is not this paper's density closure. Not entered either:
+# Sens's soft-puller and elastic-substrate models (Eqs. 7-8, substrate_friction): the paper does not cite
+# them, and its substrate spring with motors on a linear force-velocity law is not Sens's spring pulled at a
+# fixed v0. Values: no datum here carries from_source ref-36 or si-ref-19, so cited.yaml gets no link.
+- id: rel_sens_eq6_same_high_motor
+  kind: same_as
+  a: sens2013/friction_eq6
+  b: alonsomatilla2023/rigid_high_motor
+  mapping: {tau: "ron", omega: "vt"}
+  output_map: {T: F}
+  regime: {vt: [0.1, 50], ron: [0.1, 10]}
+  provenance: stated
+  citation: {page: 38, quote: "This solution has also been derived in prior publications", where: "text below Eq. S57 (refs. 13 = Sabass and Schwarz 2010, 19 = Sens 2013)"}
+  assumptions:
+    - "this paper's kon/koff is Sens's r_on = k_on/k_off^0, so tau = r_on"
+    - "this paper's clutch stiffness kc and Bell force Fb are Sens's k_b and f*, and its high-motor clutch extension rate vu is Sens's sliding speed v, so omega = vu kc/(Fb koff) = v/v_beta = v~"
+    - "T* (traction per clutch in units of Fb) is Sens's <F>/(N f*) (friction force per linker in units of f*)"

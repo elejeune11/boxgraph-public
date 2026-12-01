@@ -1,0 +1,106 @@
+# ---- heterogeneous substrate (Eqs. S6-S9) -----------------------------------------------------
+- id: run_profile_midpoint
+  model: stiffness_profile_s6_s9
+  inputs: {y: y_center_added, dg: dy_gradient, dp: dy_plateau, ks_soft: ks_soft_fig3, ks_stiff: ks_stiff_fig3}
+  outputs: {ks: ks_midpoint_fig3}
+- id: run_pattern_period
+  model: pattern_period
+  inputs: {dg: dy_gradient, dp: dy_plateau}
+  outputs: {L: L_pattern_si}
+- id: run_pattern_period_main
+  model: pattern_period
+  inputs: {dg: dy_gradient_main, dp: dy_plateau_main}
+  outputs: {L: L_pattern_main}
+# ---- Supplementary Table 1 --------------------------------------------------------------------
+- {id: run_dilution_1, model: dilution_table1, inputs: {c_AA: c_AA_stock, c_bis: c_bis_stock, V_AA: V_AA_1, V_bis: V_bis_1, V_PBS: V_PBS_1}, outputs: {AA: AA_1_pred, bis: bis_1_pred}}
+- {id: run_dilution_2, model: dilution_table1, inputs: {c_AA: c_AA_stock, c_bis: c_bis_stock, V_AA: V_AA_2, V_bis: V_bis_2, V_PBS: V_PBS_2}, outputs: {AA: AA_2_pred, bis: bis_2_pred}}
+- {id: run_dilution_3, model: dilution_table1, inputs: {c_AA: c_AA_stock, c_bis: c_bis_stock, V_AA: V_AA_3, V_bis: V_bis_3, V_PBS: V_PBS_3}, outputs: {AA: AA_3_pred, bis: bis_3_pred}}
+- {id: run_dilution_4, model: dilution_table1, inputs: {c_AA: c_AA_stock, c_bis: c_bis_stock, V_AA: V_AA_4, V_bis: V_bis_4, V_PBS: V_PBS_4}, outputs: {AA: AA_4_pred, bis: bis_4_pred}}
+- {id: run_dilution_5, model: dilution_table1, inputs: {c_AA: c_AA_stock, c_bis: c_bis_stock, V_AA: V_AA_5, V_bis: V_bis_5, V_PBS: V_PBS_5}, outputs: {AA: AA_5_pred, bis: bis_5_pred}}
+# ---- motor-number sweep (Fig. 4a-b), single-module stand-in ------------------------------------
+- id: run_opt_Nm10000
+  model: module_pool_optimum
+  inputs: {Nm: Nm_high, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {ks_min: 1.0, ks_max: 31.6227766, per_decade: 4, t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  replicates: 3
+  outputs: {ks_trac_max: ks_opt_Nm10000, ks_flow_min: ks_flowmin_Nm10000}
+  note: "t_total 120 s per stiffness (the first 20 s discarded) is an added choice; the paper's whole-cell runs are hours long"
+- id: run_opt_Nm6500
+  model: module_pool_optimum
+  inputs: {Nm: Nm_6500, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {ks_min: 1.0, ks_max: 31.6227766, per_decade: 4, t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  replicates: 3
+  outputs: {ks_trac_max: ks_opt_Nm6500, ks_flow_min: ks_flowmin_Nm6500}
+  note: "as run_opt_Nm10000"
+- id: run_fold_6500
+  model: optimum_fold
+  inputs: {ks_low: ks_opt_Nm6500, ks_base: ks_opt_Nm10000}
+  outputs: {fold: fold_opt_6500}
+# ---- figure pass: the stand-in module swept over the read stiffnesses of Figs. 3c and 4a-b ----
+- id: run_fig4a_Nm10000
+  model: module_pool_ssa
+  inputs: {Nm: Nm_high, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4a_Nm10000_d}
+  outputs: {F_trac: fig4a_Nm10000_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4b_Nm10000
+  model: module_pool_ssa
+  inputs: {Nm: Nm_high, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4b_Nm10000_d}
+  outputs: {v_flow: fig4b_Nm10000_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4a_Nm7500
+  model: module_pool_ssa
+  inputs: {Nm: Nm_7500, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4a_Nm7500_d}
+  outputs: {F_trac: fig4a_Nm7500_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4b_Nm7500
+  model: module_pool_ssa
+  inputs: {Nm: Nm_7500, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4b_Nm7500_d}
+  outputs: {v_flow: fig4b_Nm7500_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4a_Nm6500
+  model: module_pool_ssa
+  inputs: {Nm: Nm_6500, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4a_Nm6500_d}
+  outputs: {F_trac: fig4a_Nm6500_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4b_Nm6500
+  model: module_pool_ssa
+  inputs: {Nm: Nm_6500, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4b_Nm6500_d}
+  outputs: {v_flow: fig4b_Nm6500_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4a_Nm4000
+  model: module_pool_ssa
+  inputs: {Nm: Nm_low, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4a_Nm4000_d}
+  outputs: {F_trac: fig4a_Nm4000_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig4b_Nm4000
+  model: module_pool_ssa
+  inputs: {Nm: Nm_low, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig4b_Nm4000_d}
+  outputs: {v_flow: fig4b_Nm4000_ssa}
+  note: "t_total 120 s per stiffness (20 s discarded) and one module standing in for the whole cell are added choices, as in run_opt_Nm10000"
+- id: run_fig3c_traction
+  model: module_pool_ssa
+  inputs: {Nm: Nm_high, Nc: Nc, n_mod: n_mod_added, nm_max: nm_star, nc_max: nc_star, Fm: Fm, vm: vm_star, kon: kon, koff: koff_star, Fb: Fb, kc: kc}
+  settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+  sweep: {ks: fig3c_traction_d}
+  outputs: {F_trac: fig3c_traction_ssa}
+  note: "Nm of Fig. 3 is not stated (q_fig3_nm); the high set's 10,000 is used"
+- {id: run_fig3f_soft_complement, model: region_complement, inputs: {f: fig3f_stiff_d}, outputs: {g: fig3f_soft_from_stiff}}
+- {id: run_s9c_soft_complement, model: region_complement, inputs: {f: s9c_stiff_d}, outputs: {g: s9c_soft_from_stiff}}
+- {id: run_s9d_soft_complement, model: region_complement, inputs: {f: s9d_stiff_d}, outputs: {g: s9d_soft_from_stiff}}
+- {id: run_s9a_from_fig3c, model: resample_logx, inputs: {curve: fig3c_traction_d, at: s9a_traction_d}, outputs: {y: s9a_from_fig3c}}

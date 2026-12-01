@@ -1,0 +1,250 @@
+# Relations this paper states about its models. mapping: b's input symbol -> expression in a's input
+# symbols, in each model's port units (Table 2 lengths are in nm here, um in bangasser2017/cms).
+# Relations to bangasser2017 (checked 2026-12-01): rel_cms_bangasser2017 is the only stated one. None
+# is proposed between mc_kelvin_voigt / mc_kv_spring_load and bangasser2017/module_ssa: they share the
+# motor-clutch inputs but no output (substrate position and loading speed against module flow and
+# traction), and this paper credits its single-module model to ref. 11 (bangasser2013), not ref. 13.
+# Table 2 values are linked to bangasser2017 in cited.yaml.
+- id: rel_cms_bangasser2017
+  kind: same_as
+  a: anderson2024/cms
+  b: bangasser2017/cms
+  mapping: {Nm: "nm", Nc: "nc", Atot: "Atot/1000", vp_max: "vpoly", kmod_max: "kmod", kcap: "kcap", lin: "lin/1000",
+            lmin: "lmin/1000", kcell: "kcell", nc_cell: "nc_cell", Fm: "Fm", vm: "vu", kon: "kon", koff: "koff",
+            kc: "kc", Fb: "Fb", ks: "ks"}
+  output_map: {mu: mu}
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "The cell migration simulator as described by Bangasser et al.", where: "Methods; Table 2 'All references values from Bangasser et al. [13]'"}
+  assumptions:
+    - "the module limits n*m and n*c of bangasser2017/cms are not given in Table 2; the paper says all values are Bangasser's"
+    - "neither model is run (both runnable: false), so the relation is not tested numerically"
+# Relations to Prahl et al. 2018 (record prahl2018), checked 2026-12-01: none entered.
+# - Stated: none. This paper does not cite Prahl et al. 2018 (no reference, and no passage of the text names it
+#   or its microtubule model), and Prahl et al. 2018 predates it. So neither paper states a relation.
+# - Proposed anderson2024/cms same_as prahl2018/cms: not entered. Both are the CMS of Bangasser et al. 2017
+#   and Klank et al. 2017, and both are already related to it by stated relations (rel_cms_bangasser2017 and
+#   rel_cms_same_as_klank2017_whole_cell here; rel_cms_same_as_bangasser2017_cms and
+#   rel_cms_same_as_klank2017_whole_cell in prahl2018). A direct edge would only repeat that, and both models
+#   are runnable: false, so it could not be tested. Their shared shape adds nothing beyond those citations.
+# - mc_kelvin_voigt / mc_kv_spring_load against prahl2018's single-ensemble SSAs (mc_ssa, mc_ssa_scaled,
+#   mt_mc_ssa): no shared output (substrate position at t and loading speed here; time-averaged flow and
+#   traction there). Both records already relate these models to bangasser2013 and chan2008.
+# - The arithmetic helpers (percent_decrease, fold_ratio, group_median, ...) against prahl2018's (group_ratio,
+#   rate_fold, ...): generic forms, too plain for a relation to mean anything.
+# - cited.yaml: no datum of either record names the other as its source, so no value is linked.
+- id: rel_kv_special_case_of_sls_adebowale2021
+  kind: reduces_to
+  a: adebowale2021/sls_creep
+  b: anderson2024/kv_creep
+  mapping: {F: "F", ks: "kl", cs: "eta", t: "t"}
+  limit: {ka: "oo"}
+  regime: {F: [1, 1000], ka: [0.1, 10], kl: [0.1, 10], eta: [0.1, 100], t: [0.1, 100]}
+  provenance: stated
+  citation: {page: 5, printed_page: "125", quote: "cial case of the SLS model where one spring is considered", where: "Results p. 5, citing ref. 54 (Adebowale et al.)"}
+  assumptions:
+    - "the infinitely stiff spring is the SLS's Maxwell-arm spring ka (Eq. 8 of adebowale2021), so the long-term spring kl becomes the KV spring ks and the dashpot eta the KV dashpot cs"
+    - "tested on the substrate elements alone under a constant load (helper models sls_creep and kv_creep); the motor-clutch models of the two papers differ otherwise (two coupled ends with filopodia outputs in adebowale2021/mc1d_migration, one module with the substrate position as output in anderson2024/mc_kelvin_voigt), so they share no output to compare"
+# Bangasser, Rosenfeld and Odde 2013 (record bangasser2013, ref. 11). The Methods say the motor-clutch model of
+# Chan and Odde [10] and Bangasser et al. [11] was used, with the substrate spring replaced by a Kelvin-Voigt
+# element (Results p. 5, Fig. 2A). Entered as derived_from, with the steps in the paper's words, once for each of
+# this record's two readings of those words. Neither model has a symbolic form, so the steps cannot be applied and
+# the relations are unverifiable; the paper's words stand as the evidence. Not entered:
+# - a numeric reduces_to (cs -> 0) of mc_kelvin_voigt to motor_clutch_ssa: the two share no output. The SSA gives
+#   time averages over a run (flow, traction, engaged number, cycle time); mc_kelvin_voigt gives the substrate
+#   position at time t and the slope of the loading. Comparing them would need a helper model no paper states.
+# - mc_kelvin_voigt against force_velocity_step5: they share only a signature. Step 5 is one ingredient (the motors'
+#   linear force-velocity law) inside the simulation, not a model of its whole output; mc_kelvin_voigt's v_load is the
+#   substrate's loading speed, a different quantity from the F-actin flow speed.
+# - cited.yaml: no datum of this record names ref-11 as its source (Table 2 values are from ref. 13, bangasser2017;
+#   Table 1 gives no source), so no value is linked.
+- id: rel_kv_from_bangasser2013_ssa
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: anderson2024/mc_kelvin_voigt
+  steps:
+    - "the motor-clutch model of Chan and Odde and Bangasser et al. is used to simulate substrate load-and-fail dynamics"
+    - "the substrate spring ksub is replaced by a Kelvin-Voigt element, a spring ks in parallel with a dashpot cs (Fig. 2A)"
+    - "the substrate displacement is recorded against time and a line is fitted to its loading phases"
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "and Bangasser et al. [11] was used to simulate", where: "Methods 'Motor Clutch Modeling'; Results p. 5; Fig. 2A"}
+  assumptions:
+    - "ref. 11 is bangasser2013; its model is the Gillespie SSA with Bell slip-bond clutches (motor_clutch_ssa)"
+    - "mc_kelvin_voigt is this record's first reading: the motors are loaded by the total clutch tension, which the Kelvin-Voigt element balances"
+    - "mc_kelvin_voigt advances in fixed steps (dt = 0.1 s) rather than by Bangasser's variable-step SSA; the paper does not say which algorithm it used"
+- id: rel_kv_spring_load_from_bangasser2013_ssa
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: anderson2024/mc_kv_spring_load
+  steps:
+    - "the motor-clutch model of Chan and Odde and Bangasser et al. is used to simulate substrate load-and-fail dynamics"
+    - "the substrate spring ksub is replaced by a Kelvin-Voigt element, a spring ks in parallel with a dashpot cs (Fig. 2A)"
+    - "the substrate displacement is recorded against time and a line is fitted to its loading phases"
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "and Bangasser et al. [11] was used to simulate", where: "Methods 'Motor Clutch Modeling'; Results p. 5; Fig. 2A"}
+  assumptions:
+    - "as rel_kv_from_bangasser2013_ssa, for this record's second reading: the force-velocity law keeps Bangasser's step 5 form vu (1 - ks xs/(nm Fm)), so the motors feel only the spring part of the Kelvin-Voigt substrate"
+
+# Gong et al. 2018 (record gong2018, ref. 53), checked 2026-12-01. The paper cites ref. 53 once: "The motor clutch
+# model with the substrate modeled as a Kelvin-Voigt (KV) material [53]" (p. 5). Gong's substrate is a standard
+# linear solid (Eq. 2 / S4: a spring kl beside a Maxwell arm ka, eta), not a Kelvin-Voigt element; the KV element is
+# its limit ka -> oo, which is the argument the next sentences of p. 5 make for the SLS of ref. 54. Entered:
+# - the substrate law itself, numerically: gong2018/sls_creep (a helper model of Gong's Eq. 2 under a step load,
+#   added for this relation) reduces to kv_creep as ka -> oo;
+# - the motor-clutch model, in words: mc_kelvin_voigt derived_from gong2018/mean_field_sls (unverifiable: the steps
+#   are words and neither model has a symbolic form; nor do they share an output, see below).
+# Not entered:
+# - mc_kelvin_voigt / mc_kv_spring_load against gong2018/mean_field_sls numerically: no shared output (substrate
+#   position at t and loading speed here; spreading speed, cycle lifetime and mean clutch force there), and one is a
+#   stochastic fixed-step simulation, the other a mean-field ODE with reinforcement.
+# - mc_kelvin_voigt against gong2018/hill_flow_eq4: the same input-output shape only. Eq. 4 is the motors' linear
+#   force-velocity law, one ingredient of both models; v_load is the substrate's loading speed, a line fitted to a
+#   simulated displacement, not the F-actin flow speed.
+# - cited.yaml: no datum of this record names ref-53 as its source (Table 1 gives no source), and none of gong2018's
+#   names this later paper, so no value is linked.
+- id: rel_kv_creep_from_gong2018_sls
+  kind: reduces_to
+  a: gong2018/sls_creep
+  b: anderson2024/kv_creep
+  mapping: {F: "F", ks: "kl", cs: "eta", t: "t"}
+  limit: {ka: "oo"}
+  regime: {F: [1, 1000], ka: [0.1, 10], kl: [0.1, 10], eta: [0.1, 100], t: [0.1, 100]}
+  provenance: stated
+  citation: {page: 5, printed_page: "125", quote: "a Kelvin-Voigt (KV) material [53] (Fig 2A) was used to", where: "Results p. 5 (ref. 53 = Gong et al. 2018); the special-case argument follows on the same page"}
+  assumptions:
+    - "the paper cites ref. 53 for the Kelvin-Voigt substrate, but Gong's substrate is a standard linear solid (Eq. 2); the KV element is its limit with the Maxwell-arm spring ka infinitely stiff, as the paper says on the same page ('a special case of the SLS model where one spring is considered infinitely stiff', there citing ref. 54)"
+    - "Gong's long-term spring kl stands for the KV spring ks and its dashpot eta for the KV dashpot cs (correspondences of quantities, not merged)"
+    - "tested on the substrate elements alone under a constant load (helper models gong2018/sls_creep and kv_creep), as rel_kv_special_case_of_sls_adebowale2021 does for ref. 54"
+- id: rel_kv_from_gong2018_mean_field
+  kind: derived_from
+  a: gong2018/mean_field_sls
+  b: anderson2024/mc_kelvin_voigt
+  steps:
+    - "take the motor-clutch model on a viscoelastic substrate of ref. 53"
+    - "model the substrate as a Kelvin-Voigt material, a spring ks in parallel with a dashpot cs (Fig. 2A): Gong's standard linear solid with its Maxwell-arm spring ka infinitely stiff"
+    - "simulate the clutches stochastically, as the motor-clutch model of Chan and Odde and Bangasser et al., record the substrate displacement against time and fit a line to its loading phases"
+  provenance: stated
+  citation: {page: 5, printed_page: "125", quote: "a Kelvin-Voigt (KV) material [53] (Fig 2A) was used to", where: "Results p. 5 (ref. 53 = Gong et al. 2018); Methods 'Motor Clutch Modeling' p. 4"}
+  assumptions:
+    - "the paper cites ref. 53 for modelling the substrate as a viscoelastic material in a motor-clutch model; the rest of the model it credits to refs. 10 and 11 (rel_kv_from_chan2008, rel_kv_from_bangasser2013_ssa)"
+    - "mc_kelvin_voigt has no reinforcement (Gong's alpha = 0) and no polymerization speed (Gong's Vp), and it simulates individual clutches rather than Gong's mean-field ensemble clutch"
+    - "unverifiable: the steps are in words, and both models are numerical (a stochastic simulation and an ODE integration) with no symbolic form and no shared output"
+
+# Relations to Bangasser and Odde 2013, Cell. Mol. Bioeng. 6:449 (record bangasser2013b): none entered
+# (checked 2026-12-01). This paper does not cite it: its ref. 11 is Bangasser, Rosenfeld and Odde 2013,
+# Biophys. J. (record bangasser2013), and no other reference or passage names the master-equation paper.
+# So no relation is stated, and no datum has a from_source that points to bangasser2013b, so cited.yaml
+# has no link to it.
+# None is proposed either. mc_kelvin_voigt and bangasser2013b/clutch_ensemble_cycle have the same input
+# signature, but they share no output. v_load is the substrate's loading speed, a line fitted to one
+# trajectory's displacement over [0, t]. v_mean is the F-actin flow averaged over one ODE cycle, and
+# t_cycle is the ODE failure time. The only shared quantity is the substrate position at time t:
+# mc_kelvin_voigt or mc_kv_spring_load at cs = 0 (Chan's model) against
+# bangasser2013b/clutch_ensemble_timecourse. That output has opposite signs in the two models: here
+# toward the cell is negative, as in Fig. 2, and bangasser2013b counts retrograde as positive. A relation
+# cannot negate an output, and the input mapping cannot flip the sign either, because the ODE's
+# gamma closure needs Fb > 0. A test would therefore refute the relation on convention alone. A helper
+# model to fix this is allowed only when a paper states the relation, and neither paper does.
+
+# Chan and Odde 2008 (record chan2008, ref. 10), checked 2026-12-01. The Methods say "The motor clutch model as
+# described by Chan and Odde [10] and Bangasser et al. [11] was used" (p. 4), with the substrate modelled as a
+# Kelvin-Voigt element (p. 5, Fig. 2A). Entered as derived_from chan2008/motor_clutch (SOM Eqs. 1-5), once for each
+# of this record's two readings, with the steps in the paper's words. Neither model has a symbolic form, so the
+# relations are unverifiable; the paper's words stand as the evidence. Not entered:
+# - a numeric reduces_to (cs -> 0) of mc_kv_spring_load or mc_kelvin_voigt to chan2008/motor_clutch: they share no
+#   output. Chan's model gives run averages (retrograde flow, mean traction) and the peak traction; these give the
+#   substrate position at time t and the slope of its loading. Chan's model also counts retrograde motion negative
+#   (vu, Fm, Fb < 0), this record positive. A comparison would need a helper model no paper states.
+# - mc_kelvin_voigt against chan2008/force_velocity_eq3: the same input signature only. Eq. 3 is one ingredient of
+#   the simulation (the motors' linear force-velocity law); v_load is the substrate's loading speed, a line fitted to
+#   a simulated trajectory, not the filament velocity.
+# - cited.yaml: no datum of this record names ref-10 as its source (Table 1 gives no source; Table 2 cites ref. 13),
+#   so no value is linked.
+- id: rel_kv_from_chan2008
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: anderson2024/mc_kelvin_voigt
+  steps:
+    - "the motor-clutch model of Chan and Odde and Bangasser et al. is used to simulate substrate load-and-fail dynamics"
+    - "the substrate spring ksub is replaced by a Kelvin-Voigt element, a spring ks in parallel with a dashpot cs (Fig. 2A)"
+    - "the substrate displacement is recorded against time and a line is fitted to its loading phases"
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "The motor clutch model as described by Chan and Odde", where: "Methods 'Motor Clutch Modeling'; Results p. 5; Fig. 2A"}
+  assumptions:
+    - "ref. 10 is chan2008; its model is the fixed-step Monte Carlo of SOM Eqs. 1-5 (motor_clutch)"
+    - "mc_kelvin_voigt is this record's first reading: the motors are loaded by the total clutch tension, which the Kelvin-Voigt element balances, in place of Chan's Eq. 3 load ksub xsub"
+    - "signs: Chan counts retrograde motion negative (vu, Fm, Fb < 0 in Table S1); this record counts it positive inside the code"
+- id: rel_kv_spring_load_from_chan2008
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: anderson2024/mc_kv_spring_load
+  steps:
+    - "the motor-clutch model of Chan and Odde and Bangasser et al. is used to simulate substrate load-and-fail dynamics"
+    - "the substrate spring ksub is replaced by a Kelvin-Voigt element, a spring ks in parallel with a dashpot cs (Fig. 2A)"
+    - "the substrate displacement is recorded against time and a line is fitted to its loading phases"
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "The motor clutch model as described by Chan and Odde", where: "Methods 'Motor Clutch Modeling'; Results p. 5; Fig. 2A"}
+  assumptions:
+    - "mc_kv_spring_load is this record's second reading: Chan's Eq. 3 is kept as printed, vfilament = vu (1 - ks xs/(nm Fm)), so the motors feel only the spring part of the Kelvin-Voigt substrate; Chan's Eq. 5 force balance gains the dashpot term cs dxs/dt"
+    - "at cs = 0 this reading is Chan's Eqs. 1-5 with ksub = ks; not tested, because the two models share no output"
+
+# Relations to the released CMS v1.0 MATLAB code (record cms_code), checked 2026-12-01: none entered.
+# - Stated: none. The Methods (p. 4) use "The cell migration simulator as described by Bangasser et al. [13]
+#   and Klank et al. [37]" and never name the released code; the "custom Matlab code" of p. 4 is the line
+#   fitting of the Kelvin-Voigt model's loading phases, not the CMS.
+# - Proposed anderson2024/cms same_as cms_code/cms2d_code: not entered. The two are already joined through
+#   bangasser2017/cms (rel_cms_bangasser2017 here, stated; bangasser2017's rel_cms_implemented_as_cms2d_code,
+#   stated). A direct relation could not name a shared output either: this record's cms gives the random
+#   motility coefficient mu, the code's model record declares only the mean module flow rgflow (its analysis
+#   computes the motility coefficient, but not as a port). Both are unrunnable, so it could not be tested.
+# - mc_kelvin_voigt / mc_kv_spring_load against cms2d_code: the same input shape only. These are one module
+#   with a Kelvin-Voigt substrate, reporting the substrate position and its loading speed; the code is the
+#   whole-cell simulator with an elastic substrate, reporting module flow. No output in common, and no paper
+#   says one is a limit of the other. Nor against the code's rule ports (flow_port, off_rate_port): this
+#   record has no model whose output is a single rule's (flow speed or off-rate).
+# - cited.yaml: no datum names cms_code as its source. Table 2 credits ref. 13 (bangasser2017) and is linked
+#   there; a datum may not be linked twice or to another source than its data.yaml says. Of note, Table 2's
+#   kcell 1000 pN/nm equals the code's shells (cms_code Kcell_code, line 13), not Supplementary Table 2's
+#   10,000 (q_kcell_vs_bangasser2017 here, q_kcell there): a hint that the values came from the code.
+
+# Relations to Klank et al. 2017 (record klank2017, ref-37), checked 2026-12-01. The paper cites it on p. 2
+# (the biphasic CD44 result "as predicted by the CMS [37]") and on p. 4, where the CMS used is "as described
+# by Bangasser et al. [13] and Klank et al. [37]": entered below as same_as with klank2017/whole_cell_sim.
+# Not entered: mc_kelvin_voigt / mc_kv_spring_load against Klank's rule models (off_rate_s1,
+# motor_velocity_s3, ...): this paper credits its single-module model to Chan and Odde and Bangasser et al.,
+# not to Klank, and its models output the substrate position and loading speed, not a single rule's off-rate
+# or flow speed; those rules are already related to chan2008 and bangasser2013 in both records. Klank's
+# clutch_optimum, cohort and estimate models have no counterpart here.
+# cited.yaml: no datum names ref-37 as its source; Table 2 credits ref. 13 only ("All references values from
+# Bangasser et al. [13]"), so nothing is linked to klank2017. Of note, Table 2 and Klank's Table S1 differ in
+# kon (1 vs 0.3 /s), and Table 2 does not list Klank's module limits (nm_max, clutch fraction).
+- id: rel_cms_same_as_klank2017_whole_cell
+  kind: same_as
+  a: anderson2024/cms
+  b: klank2017/whole_cell_sim
+  mapping: {Nm: "nm", Nc: "nc", Atot: "Atot/1000", vp_max: "vpoly", kmod_max: "kmod", kcap: "kcap",
+            linit: "lin/1000", lmin: "lmin/1000", kcell: "kcell", nc_cell: "nc_cell", nm_max: "100",
+            nc_frac: "0.1", Fm: "Fm", vm: "vu", kon: "kon", koff: "koff", kc: "kc", Fb: "Fb", ksub: "ks"}
+  output_map: {mu: mu}
+  regime: {nm: [100, 3000], nc: [100, 2000], Atot: [10000, 1000000], vpoly: [50, 500], kmod: [0.1, 10],
+           kcap: [0.0001, 0.01], lin: [1000, 10000], lmin: [10, 1000], kcell: [100, 10000], nc_cell: [1, 100],
+           ks: [0.01, 1000], Fm: [1, 5], vu: [50, 500], kon: [0.1, 10], koff: [0.01, 1], kc: [0.1, 10], Fb: [1, 5]}
+  provenance: stated
+  citation: {page: 4, printed_page: "124", quote: "[13] and Klank et al. [37] was used to simulate 10 migrating", where: "Methods 'Stochastic Cell Migration Simulator'"}
+  assumptions:
+    - "the module limits of Klank's Table S1 (nm_max 100 motors, clutch fraction 0.1) are not in Table 2; the mapping fixes them at Klank's values"
+    - "lengths: Table 2 prints nm, Klank's Table S1 um; mu is um^2/min here and um^2/hr in Klank, converted by the ports"
+    - "neither model is run (both runnable: false), so the relation is recorded, not tested numerically"
+
+# Relations to Prahl et al. 2020 (record prahl2020), checked 2026-12-01: none entered.
+# - Stated: none. This paper does not cite Prahl et al. 2020 (no reference, and no passage names it or its 1D CMS),
+#   and prahl2020 predates it. The CMS used here is credited to Bangasser et al. [13] and Klank et al. [37] only.
+# - Proposed anderson2024/cms against prahl2020/cms_1d: not entered. They share a shape (motor-clutch and cell-level
+#   inputs to a motility coefficient) because both descend from bangasser2017/cms, and each is already related to it
+#   (rel_cms_bangasser2017 here; rel_cms1d_from_bangasser2017_cms in prahl2020) and to klank2017. cms_1d is a 1D
+#   modification (cell position along x, polarity factor psi_pol, a drift velocity output), not the 2D simulator used
+#   here, so same_as would be wrong, and a derived_from edge would only repeat those citations. Both models are
+#   runnable: false, so no edge between them could be tested.
+# - mc_kelvin_voigt / mc_kv_spring_load against prahl2020's rule models (slip_bond_s1, force_velocity_s2, ...): no
+#   shared output (substrate position and loading speed here); both records already relate these to chan2008 and
+#   bangasser2013/2017. The arithmetic helpers have no counterpart that either paper ties together.
+# - cited.yaml: no datum in either record names the other paper as its source, so nothing is linked.

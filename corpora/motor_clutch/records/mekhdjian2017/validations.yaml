@@ -82,3 +82,56 @@
     As val_relspeed_owen2017_range_ctrl, with the TGFβ-treated cell of Fig. 5c-d (nm = nc = 500).
   basis: >-
     As val_relspeed_owen2017_range_ctrl.
+
+# ==== against ghibaudo2008's mean force per pillar of fibroblasts against Eeff (Fig. 3), 2026-11-28 ===
+# The paper introduces its reinforced clutch model by contrast with cells that "remain well spread and
+# generate large traction forces even on stiff substrates (Ghibaudo et al., 2008 ...)" (p. 6). The
+# model's F_sub is the time-averaged force on the substrate spring; ghibaudo2008 measures the mean force
+# per micropillar of 3T3 fibroblasts against the pillars' equivalent modulus (its Eq. 6, the same law as
+# Eq. 5 here). With radhesion set to the pillar radius (r_adh_ghibaudo_added) the simulated substrate
+# spring is the measured pillar's spring constant. Nothing of ghibaudo2008 entered this paper's
+# parameters (no from_source, no fit), so these are tests, of a model calibrated for MCF10A cells, on
+# fibroblasts. Two of the paper's parameter sets: the strongest reinforcement of Fig. S4 (kadd = 1 /s,
+# the model the p. 6 sentence motivates) and the TGFβ-treated cell of Fig. 5 (nm = nc = 500, the paper's
+# largest motor number). Same run settings as run_s4_k1 and run_5c_high.
+- id: val_force_ghibaudo2008_fig3_reinforced
+  model: motor_clutch_reinforced
+  inputs: {nm: nm_s4, nc: nc_s4, Fm: Fm_s4, vu: vu_s4, kon: kon_s4, koff: koff_s4, Fb: Fb_s4, kc: kc_s4, kadd: kadd_1, Fthresh: Fthresh_s4, ncmax: ncmax_s4, r_adh: r_adh_ghibaudo_added}
+  sweep: {E: 'ghibaudo2008/fig3_F_pillars'}
+  settings: {n_events: 1000000, seed: 1}
+  replicates: 2
+  output: F_sub
+  against: 'ghibaudo2008/fig3_F_pillars'
+  purpose: validation
+  quantities: {'ghibaudo2008/equivalent_youngs_modulus': substrate_modulus, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    ghibaudo2008's Eeff is the effective Young's modulus of its pillar array by the same law as Eq. 5 here
+    (Eeff = 9k/(4πa) with a the pillar radius), so with radhesion = a the model's κsubstrate is the pillar's
+    spring constant and its F_sub the force on that one spring, the same thing as ghibaudo2008's force on
+    one pillar. The measured force is the mean over all pillars under a fibroblast and over time; the
+    model's is the time average of its single adhesion. The cells differ (3T3 fibroblasts on PDMS pillars
+    coated with fibronectin vs. the MCF10A parameters of Fig. S4b); the entry asks whether the paper's
+    reinforced model, as calibrated, gives the force fibroblasts exert on stiff pillars.
+  basis: >-
+    p. 6: "many cell types remain well spread and generate large traction forces even on stiff substrates
+    (Ghibaudo et al., 2008; Elosegui-Artola et al., 2014, 2016). We developed a modified motor-clutch model
+    that includes force-dependent recruitment of adhesion components in response to substrate stiffness".
+    This is that model, with the strongest reinforcement the paper simulates (Fig. S4c-d, kadd = 1.0 /s),
+    and F_sub is the force on the substrate spring the measurement's pillar is.
+- id: val_force_ghibaudo2008_fig3_tgf
+  model: motor_clutch_reinforced
+  inputs: {nm: nm_high_5c, nc: nc_high_5c, Fm: Fm_5b, vu: vu_5b, kon: kon_5b, koff: koff_5b, Fb: Fb_5b, kc: kc_5b, kadd: kadd_0, Fthresh: Fthresh_s4, ncmax: ncmax_s4, r_adh: r_adh_ghibaudo_added}
+  sweep: {E: 'ghibaudo2008/fig3_F_pillars'}
+  settings: {n_events: 200000, seed: 1}
+  replicates: 2
+  output: F_sub
+  against: 'ghibaudo2008/fig3_F_pillars'
+  purpose: validation
+  quantities: {'ghibaudo2008/equivalent_youngs_modulus': substrate_modulus, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    As val_force_ghibaudo2008_fig3_reinforced, with the TGFβ-treated cell of Fig. 5c-d (nm = nc = 500, no
+    reinforcement), the paper's set with the most motors and so the largest attainable force.
+  basis: >-
+    As val_force_ghibaudo2008_fig3_reinforced: the paper's clutch model, set against cells that "generate
+    large traction forces even on stiff substrates (Ghibaudo et al., 2008" (p. 6), run without
+    reinforcement for its highest-force cell.

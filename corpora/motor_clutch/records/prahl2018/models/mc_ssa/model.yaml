@@ -1,0 +1,28 @@
+id: mc_ssa
+name: motor-clutch model simulated by the direct SSA, event selection by Eq. 7 as printed (STAR Methods, Eqs. 6-7)
+role: model
+stated: {page: 19, printed_page: "e4", quote: "In a motor-clutch model for cell traction", where: "STAR Methods, Motor-Clutch Model Simulations (pp. e4-e5), Eqs. 6-7"}
+equation: >-
+  dt = -ln(URN1) / sum_{i=1}^{nclutch} k_i (Eq. 6); event j chosen by sum_{i=1}^{j-1} k_i < URN2 <
+  sum_{i=1}^{j} k_i < sum_{i=1}^{j+1} k_i (Eq. 7), URN2 a uniform random number; free clutches bind at kon, engaged clutches
+  unbind at koff exp(F/Fbond) (slip bond) with F = kclutch (x_clutch - x_sub); F-actin flows at
+  vflow = vmotor (1 - ksub x_sub/(Fmotor nmotor)) (Chan-Odde force-velocity; Eq. 8 without the
+  microtubule term); x_sub = kclutch sum x_clutch / (ksub + n_engaged kclutch) (Eq. 9); 10^6 events.
+  Outputs: time averages of the traction ksub x_sub and of vflow over the run.
+inputs:
+  nm:   {quantity: n_motors, unit: dimensionless}
+  Fm:   {quantity: motor_stall_force, unit: pN}
+  vm:   {quantity: unloaded_motor_velocity, unit: nm/s}
+  nc:   {quantity: n_clutches, unit: dimensionless}
+  kon:  {quantity: clutch_on_rate, unit: 1/s}
+  koff: {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  Fb:   {quantity: bond_rupture_force, unit: pN}
+  kc:   {quantity: clutch_stiffness, unit: pN/nm}
+  ksub: {quantity: substrate_stiffness, unit: pN/nm}
+outputs:
+  F_trac: {quantity: traction_force_magnitude, unit: pN, description: "time average of ksub x_sub over the run"}
+  v_flow: {quantity: retrograde_flow_rate, unit: nm/s, description: "time average of vflow over the run"}
+settings: {n_events: 1000000, seed: 1}
+stochastic: true
+from_words: true
+described_from: bangasser2013

@@ -1,0 +1,106 @@
+# The clutch competition model (Supplementary Note 1) on Supplementary Table 1's parameters, with the ref. S3
+# catch-bond curve added (added.yaml). Each run sweeps the viscosity mu over the positions of a plotted model
+# prediction and is repeated over 5 seeds (the default). The paper's own settings (5 ms, 10000 s) are used.
+# The bar-chart runs sweep the three viscosities of Fig. 3f; Fig. 4d has the same three, so one run feeds both.
+
+# ---------------- printed model (cadherin off-rate = 188 x ref. S3 curve, as the table row reads) ----------
+- id: run_s15a_rgd
+  model: clutch_competition_viscous
+  inputs: &base {nm: nm, nRGD: nRGD, nHAVDI: nHAVDI_0, Fm: Fm, vu: vu, dint: dint, dintmax: dintmax, kontRGD: kontRGD,
+                 koffRGD: koffRGD, Fthreshold: Fthreshold, dadd: dadd, dcad: dcad, kontHAVDI: kontHAVDI,
+                 koffHAVDI: koffHAVDI, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+                 koff_d: koff_d_added}
+  sweep: {mu: s15a_rgd}
+  outputs: {adhesion_size: s15a_rgd_pred}
+- id: run_s15a_low
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: s15a_low}
+  outputs: {adhesion_size: s15a_low_pred}
+- id: run_s15a_high
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: s15a_high}
+  outputs: {adhesion_size: s15a_high_pred}
+- id: run_s15b_rgd
+  model: clutch_competition_viscous
+  inputs: *base
+  sweep: {mu: s15b_rgd}
+  outputs: {actin_flow: s15b_rgd_pred}
+- id: run_s15b_low
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: s15b_low}
+  outputs: {actin_flow: s15b_low_pred}
+- id: run_s15b_high
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: s15b_high}
+  outputs: {actin_flow: s15b_high_pred}
+- id: run_bars_rgd
+  model: clutch_competition_viscous
+  inputs: *base
+  sweep: {mu: fig3f_rgd}
+  outputs: {adhesion_size: fig3f_rgd_pred, actin_flow: fig4d_rgd_pred}
+- id: run_bars_low
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: fig3f_low}
+  outputs: {adhesion_size: fig3f_low_pred, actin_flow: fig4d_low_pred}
+- id: run_bars_high
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: fig3f_high}
+  outputs: {adhesion_size: fig3f_high_pred, actin_flow: fig4d_high_pred}
+
+# ---------------- variant: cadherin off-rate = 188 x 0.5 x ref. S3 curve (HAVDI runs only; RGD-only is unchanged)
+- id: run_v_s15a_low
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: s15a_low}
+  outputs: {adhesion_size: v_s15a_low_pred}
+- id: run_v_s15a_high
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: s15a_high}
+  outputs: {adhesion_size: v_s15a_high_pred}
+- id: run_v_s15b_low
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: s15b_low}
+  outputs: {actin_flow: v_s15b_low_pred}
+- id: run_v_s15b_high
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: s15b_high}
+  outputs: {actin_flow: v_s15b_high_pred}
+- id: run_v_bars_low
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_75}
+  sweep: {mu: fig3f_low}
+  outputs: {adhesion_size: v_fig3f_low_pred, actin_flow: v_fig4d_low_pred}
+- id: run_v_bars_high
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_750}
+  sweep: {mu: fig3f_high}
+  outputs: {adhesion_size: v_fig3f_high_pred, actin_flow: v_fig4d_high_pred}
+
+# ---------------- numerics: one point, high HAVDI at the highest modelled viscosity, refined in dt and t_total
+- id: run_ref_high_1e3
+  model: clutch_competition_viscous
+  inputs: {<<: *base, nHAVDI: nHAVDI_750, mu: mu_high_model}
+  outputs: {actin_flow: ref_high_1e3_flow, adhesion_size: ref_high_1e3_adhesion}
+  note: "the point most sensitive to the run: few clutches, slow fluctuations of the bound integrin fraction"
+
+- id: run_v_ref_high_1e3
+  model: clutch_competition_cumulative_koff
+  inputs: {<<: *base, nHAVDI: nHAVDI_750, mu: mu_high_model}
+  outputs: {actin_flow: v_ref_high_1e3_flow, adhesion_size: v_ref_high_1e3_adhesion}
+  note: "the same point with the variant, which is the reading that matches the plotted high-HAVDI flows"
+
+# ---------------- force balance alone: the largest force one clutch can carry at the highest modelled viscosity
+- id: run_force_single_1e3
+  model: clutch_force_balance
+  inputs: {vu: vu, mu: mu_high_model, nm: nm, Fm: Fm, neng: n_engaged_one}
+  outputs: {f_clutch: f_single_clutch_1e3, v: v_single_clutch_1e3}
+  note: "with one engaged clutch the force per clutch is largest; compare by eye with Fthreshold (90 pN): see q_no_reinforcement"

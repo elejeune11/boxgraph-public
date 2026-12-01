@@ -1,0 +1,127 @@
+- id: run_peak_II
+  model: bell_force_peak
+  inputs: {ku0: ku0_II, dxu: dxu_II, r: r_fast, kT: kT_added}
+  outputs: {F_peak: F_peak_II_pred}
+- id: run_peak_III
+  model: bell_force_peak
+  inputs: {ku0: ku0_III, dxu: dxu_III, r: r_fast, kT: kT_added}
+  outputs: {F_peak: F_peak_III_pred}
+- id: run_r3_eq
+  model: r3_equilibrium_force
+  inputs: {ku0: ku0_I, dxu: dxu_I, kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added}
+  outputs: {F_eq: F_eq_R3_pred}
+- id: run_r3_eq_kT
+  model: r3_equilibrium_force_kT
+  inputs: {ku0: ku0_I, dxu: dxu_I, kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added}
+  outputs: {F_eq: F_eq_R3_kT_pred}
+- id: run_r3_ku_48
+  model: bell_unfolding_rate
+  inputs: {ku0: ku0_I, dxu: dxu_I, F: F_fig5b_48, kT: kT_added}
+  outputs: {ku: ku_R3_48_pred}
+  note: "R3 unfolding rate at a force of Fig. 5b; the rates themselves are only plotted (Fig. 5c)"
+- id: run_r3_kf_48
+  model: arrhenius_refolding
+  inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added, F: F_fig5b_48}
+  outputs: {kf: kf_R3_48_pred}
+- id: run_r3_kf_48_kT
+  model: arrhenius_refolding_kT
+  inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added, F: F_fig5b_48}
+  outputs: {kf: kf_R3_48_kT_pred}
+- id: run_sim_fig6b
+  model: talin_rod_sim
+  inputs: {ku0: si_ku0, dxu: si_dxu, kf0: si_kf0, L0: si_dxf, Lc: si_Lc, A: persistence_printed, kT: kT_added,
+           d_rigid: d_rigid_added, linker: linker_added, offset: offset_added,
+           X0: fig6b_X0, X1: fig6b_X1, t_ramp: fig6b_t_ramp, t_hold: fig6b_t_hold}
+  settings: {seed: 1, dt_max: 0.1, dx_update: 0.1, k_revert: 5000.0, t_start: 0.5}
+  outputs: {F_mean: fig6b_F_mean_pred, F_mean_hold: fig6b_F_hold_pred, N_unfolded_hold: fig6b_N_hold_pred}
+  replicates: 5
+  note: >-
+    The step rules (largest step 0.1 s, force update every 0.1 nm of extension, a transition whose reverse rate
+    exceeds 5000 /s is undone, start at 0.5 s, and a transition that would over-stretch the chain is undone) are
+    not in the paper; they are taken from the released code (Supplementary Data 1) as added choices. The mean
+    force is the mean over recorded steps, as the code's figure title computes it.
+
+# ---- Figure readings (second pass)
+- {id: run_ku_R3_line_fig5c, model: bell_unfolding_rate, inputs: {ku0: ku0_I, dxu: dxu_I, kT: kT_added},
+   sweep: {F: ku_R3_line_fig5c}, outputs: {ku: ku_R3_line_fig5c_pred}}
+- {id: run_ku_R3_pts_fig5c, model: bell_unfolding_rate, inputs: {ku0: ku0_I, dxu: dxu_I, kT: kT_added},
+   sweep: {F: ku_R3_pts_fig5c}, outputs: {ku: ku_R3_pts_fig5c_pred}}
+- {id: run_kf_R3_line_fig5c, model: arrhenius_refolding, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_R3_line_fig5c}, outputs: {kf: kf_R3_line_fig5c_pred}}
+- {id: run_kf_R3_pts_fig5c, model: arrhenius_refolding, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_R3_pts_fig5c}, outputs: {kf: kf_R3_pts_fig5c_pred}}
+- {id: run_kf_R3_line_fig5c_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_R3_line_fig5c}, outputs: {kf: kf_R3_line_fig5c_pred_kT}}
+- {id: run_kf_R3_pts_fig5c_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_R3_pts_fig5c}, outputs: {kf: kf_R3_pts_fig5c_pred_kT}}
+- {id: run_kf_fig5e_R1R2_fast, model: arrhenius_refolding, inputs: {kf0: kf0_R1R2_a, L0: L0_R1R2_a, Lc: si_Lc_domain1, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R1R2_fast}, outputs: {kf: kf_line_fig5e_R1R2_fast_pred}}
+- {id: run_kf_fig5e_R1R2_fast_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R1R2_a, L0: L0_R1R2_a, Lc: si_Lc_domain1, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R1R2_fast}, outputs: {kf: kf_line_fig5e_R1R2_fast_pred_kT}}
+- {id: run_kf_fig5e_R1R2_slow, model: arrhenius_refolding, inputs: {kf0: kf0_R1R2_b, L0: L0_R1R2_b, Lc: si_Lc_domain2, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R1R2_slow}, outputs: {kf: kf_line_fig5e_R1R2_slow_pred}}
+- {id: run_kf_fig5e_R1R2_slow_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R1R2_b, L0: L0_R1R2_b, Lc: si_Lc_domain2, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R1R2_slow}, outputs: {kf: kf_line_fig5e_R1R2_slow_pred_kT}}
+- {id: run_kf_fig5e_R3, model: arrhenius_refolding, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R3}, outputs: {kf: kf_line_fig5e_R3_pred}}
+- {id: run_kf_fig5e_R3_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R3, L0: L0_R3, Lc: si_Lc_domain3, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R3}, outputs: {kf: kf_line_fig5e_R3_pred_kT}}
+- {id: run_kf_fig5e_R4R6_fast, model: arrhenius_refolding, inputs: {kf0: kf0_R4R6_a, L0: L0_R4R6_a, Lc: Lc_R4R6_fast_added, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R4R6_fast}, outputs: {kf: kf_line_fig5e_R4R6_fast_pred}}
+- {id: run_kf_fig5e_R4R6_fast_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R4R6_a, L0: L0_R4R6_a, Lc: Lc_R4R6_fast_added, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R4R6_fast}, outputs: {kf: kf_line_fig5e_R4R6_fast_pred_kT}}
+- {id: run_kf_fig5e_R4R6_slow, model: arrhenius_refolding, inputs: {kf0: kf0_R4R6_b, L0: L0_R4R6_b, Lc: si_Lc_domain4, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R4R6_slow}, outputs: {kf: kf_line_fig5e_R4R6_slow_pred}}
+- {id: run_kf_fig5e_R4R6_slow_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R4R6_b, L0: L0_R4R6_b, Lc: si_Lc_domain4, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R4R6_slow}, outputs: {kf: kf_line_fig5e_R4R6_slow_pred_kT}}
+- {id: run_kf_fig5e_R7R8, model: arrhenius_refolding, inputs: {kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R7R8}, outputs: {kf: kf_line_fig5e_R7R8_pred}}
+- {id: run_kf_fig5e_R7R8_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R7R8}, outputs: {kf: kf_line_fig5e_R7R8_pred_kT}}
+- {id: run_kf_fig5e_R9R12, model: arrhenius_refolding, inputs: {kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R9R12}, outputs: {kf: kf_line_fig5e_R9R12_pred}}
+- {id: run_kf_fig5e_R9R12_kT, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R9R12}, outputs: {kf: kf_line_fig5e_R9R12_pred_kT}}
+- {id: run_Nfold_fig5d_1pN, model: refolded_count, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_1},
+   sweep: {t: Nfold_fig5d_1pN}, outputs: {N: Nfold_fig5d_1pN_pred}}
+- {id: run_Nfold_fig5d_1pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_1},
+   sweep: {t: Nfold_fig5d_1pN}, outputs: {N: Nfold_fig5d_1pN_pred_kT}}
+- {id: run_Nfold_fig5d_2pN, model: refolded_count, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_2},
+   sweep: {t: Nfold_fig5d_2pN}, outputs: {N: Nfold_fig5d_2pN_pred}}
+- {id: run_Nfold_fig5d_2pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_2},
+   sweep: {t: Nfold_fig5d_2pN}, outputs: {N: Nfold_fig5d_2pN_pred_kT}}
+- {id: run_Nfold_fig5d_3pN, model: refolded_count, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_3},
+   sweep: {t: Nfold_fig5d_3pN}, outputs: {N: Nfold_fig5d_3pN_pred}}
+- {id: run_Nfold_fig5d_3pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_3},
+   sweep: {t: Nfold_fig5d_3pN}, outputs: {N: Nfold_fig5d_3pN_pred_kT}}
+- {id: run_Nfold_fig5d_4pN, model: refolded_count, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_4},
+   sweep: {t: Nfold_fig5d_4pN}, outputs: {N: Nfold_fig5d_4pN_pred}}
+- {id: run_Nfold_fig5d_4pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_4},
+   sweep: {t: Nfold_fig5d_4pN}, outputs: {N: Nfold_fig5d_4pN_pred_kT}}
+- {id: run_Nfold_fig5d_5pN, model: refolded_count, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_5},
+   sweep: {t: Nfold_fig5d_5pN}, outputs: {N: Nfold_fig5d_5pN_pred}}
+- {id: run_Nfold_fig5d_5pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R9R12, kf0: kf0_R9R12, L0: L0_R9R12, Lc: Lc_R9R12_added, A: persistence_printed, kT: kT_added, F: F_hold_5},
+   sweep: {t: Nfold_fig5d_5pN}, outputs: {N: Nfold_fig5d_5pN_pred_kT}}
+- {id: run_Nfold_si3c_1pN, model: refolded_count, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_1},
+   sweep: {t: Nfold_si3c_1pN}, outputs: {N: Nfold_si3c_1pN_pred}}
+- {id: run_Nfold_si3c_1pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_1},
+   sweep: {t: Nfold_si3c_1pN}, outputs: {N: Nfold_si3c_1pN_pred_kT}}
+- {id: run_Nfold_si3c_2pN, model: refolded_count, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_2},
+   sweep: {t: Nfold_si3c_2pN}, outputs: {N: Nfold_si3c_2pN_pred}}
+- {id: run_Nfold_si3c_2pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_2},
+   sweep: {t: Nfold_si3c_2pN}, outputs: {N: Nfold_si3c_2pN_pred_kT}}
+- {id: run_Nfold_si3c_3pN, model: refolded_count, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_3},
+   sweep: {t: Nfold_si3c_3pN}, outputs: {N: Nfold_si3c_3pN_pred}}
+- {id: run_Nfold_si3c_3pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_3},
+   sweep: {t: Nfold_si3c_3pN}, outputs: {N: Nfold_si3c_3pN_pred_kT}}
+- {id: run_Nfold_si3c_4pN, model: refolded_count, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_4},
+   sweep: {t: Nfold_si3c_4pN}, outputs: {N: Nfold_si3c_4pN_pred}}
+- {id: run_Nfold_si3c_4pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_4},
+   sweep: {t: Nfold_si3c_4pN}, outputs: {N: Nfold_si3c_4pN_pred_kT}}
+- {id: run_Nfold_si3c_5pN, model: refolded_count, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_5},
+   sweep: {t: Nfold_si3c_5pN}, outputs: {N: Nfold_si3c_5pN_pred}}
+- {id: run_Nfold_si3c_5pN_kT, model: refolded_count_kT, inputs: {N_tot: count_R7R8, kf0: kf0_R7R8, L0: L0_R7R8, Lc: si_Lc_domain7, A: persistence_printed, kT: kT_added, F: F_hold_5},
+   sweep: {t: Nfold_si3c_5pN}, outputs: {N: Nfold_si3c_5pN_pred_kT}}
+- {id: run_kf_fig5e_R7R8_kT_code_Lc, model: arrhenius_refolding_kT, inputs: {kf0: kf0_R7R8, L0: L0_R7R8, Lc: Lc_R7R8_code_added, A: persistence_printed, kT: kT_added},
+   sweep: {F: kf_line_fig5e_R7R8}, outputs: {kf: kf_line_fig5e_R7R8_pred_kT_code_Lc},
+   note: "as run_kf_fig5e_R7R8_kT, with the released code's R7-R8 contour length (91.6 nm) instead of Supplementary Table 1's 118.4 nm"}

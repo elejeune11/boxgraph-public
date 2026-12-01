@@ -267,3 +267,25 @@
   purpose: fit_quality
   quantities: {'elosegui2016/substrate_rigidity': youngs_modulus, 'elosegui2016/actin_retrograde_flow': actin_flow_speed}
   basis: "The talin WT values were fitted to the control-cell actin flows of ref. 13: liu2025 p. 6 and Fig. 2d (p. 5). A fit."
+
+# ==== Cross-validation against yao2016's measurements, 2026-11-28 =======================================
+# The talin WT program takes its R3 unfolding law from the "[Yao Mingxi article]" (talin_WT_model.m lines
+# 77-79): k_0_unfold = 0.018 /s and unfolding_force = kT / 5.7, Yao's Table 1 group I (R3). Yao fitted those
+# values to the R3 unfolding rates measured at constant force (yao2016 p. 10, 'unfolding rates were fitted
+# directly to the Bell's model'; Fig. 5c), so the program's law against those points is fit_quality, not a
+# test. What was not used, and why: q_xval_yao2016_scope.
+- id: val_fit_r3_unfold_yao2016_fig5c
+  model: r3_unfolding_rate
+  inputs: {ku0: ku0_tw, Fu: Fu_tw_code}
+  sweep: {F: 'yao2016/ku_R3_pts_fig5c'}
+  output: ku
+  against: 'yao2016/ku_R3_pts_fig5c'
+  purpose: fit_quality
+  quantities: {'yao2016/force': folded_clutch_force, 'yao2016/unfolding_rate': unfolding_rate}
+  basis: >
+    talin_WT_model.m line 79 'unfolding_force = kT / 5.7; % characteristic unfolding force of talin [Yao Mingxi
+    article]' and line 77 k_0_unfold = 0.018: Yao 2016 Table 1 group I (R3), whose Bell parameters were fitted to
+    these constant-force R3 unfolding rates (yao2016 p. 10, 'unfolding rates were fitted directly to the Bell's
+    model'). Fu is the program's own kT/5.7 with its kT at 310 K (run_Fu_tw). The program's F, the load on a
+    folded talin clutch, is the force on R3, since the clutch carries its load through talin in series
+    (rel_bell_unfolding_same_as_r3_unfolding_rate); the 100 /s cap is far above the measured rates. A fit.

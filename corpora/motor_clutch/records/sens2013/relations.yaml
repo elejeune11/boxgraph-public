@@ -1,0 +1,198 @@
+- id: rel_eq8_from_eq7
+  kind: same_as
+  a: sens2013/stability_eq7_hopf
+  b: sens2013/stability_eq8
+  mapping: {v0t: v0t, ron: ron}
+  output_map: {kc: kc}
+  regime: {v0t: [20, 120], ron: [0.1, 5]}
+  tolerance: 1.0e-5
+  provenance: stated
+  citation: {page: 3, quote: "Linear stability analysis shows that the stationary solution", where: "Eqs. 7-8"}
+- id: rel_eq4_max_of_eq2_force
+  kind: same_as
+  a: sens2013/eq2_numeric_max
+  b: sens2013/fmax_vstar_eq4
+  mapping: {N: N, fstar: fstar, ron: ron, vbeta: vbeta}
+  output_map: {Fmax: Fmax}
+  regime: {N: [10, 100], fstar: [1, 10], ron: [0.1, 100], vbeta: [1, 10]}
+  provenance: stated
+  citation: {page: 2, quote: "It displays a maximum force Fmax for", where: "Eqs. 2 and 4"}
+- id: rel_eq4_max_of_eq2_velocity
+  kind: same_as
+  a: sens2013/eq2_numeric_max
+  b: sens2013/fmax_vstar_eq4
+  mapping: {N: N, fstar: fstar, ron: ron, vbeta: vbeta}
+  output_map: {vstar: vstar}
+  regime: {N: [10, 100], fstar: [1, 10], ron: [0.1, 100], vbeta: [1, 10]}
+  provenance: stated
+  citation: {page: 2, quote: "It displays a maximum force Fmax for", where: "Eqs. 2 and 4"}
+- id: rel_eq6_approx_eq2
+  kind: approximated_by
+  a: sens2013/friction_eq6
+  b: sens2013/friction_eq2
+  mapping: {vt: vt, ron: ron}
+  output_map: {F: F}
+  regime: {vt: [0.1, 50], ron: [0.1, 5]}
+  tolerance: 0.3
+  provenance: stated
+  citation: {page: 3, quote: "It overestimates the maximum force by a factor", where: text}
+# Relations to sabass2010 (ref-18). Sens's f* (k_off = k_off^0 e^{f/f*}, f = k_b x) is Sabass's
+# force unit kappa/r (k_rupt = k- e^{r x}); v~ = v/v_beta is Sabass's <v>* = <v> r/k-; r_on = k_on/k_off^0
+# is k+* = k+/k-. Both normalized forces are per linker in that force unit.
+- id: rel_eq6_is_sabass_mf
+  kind: same_as
+  a: sabass2010/mf_friction
+  b: sens2013/friction_eq6
+  mapping: {vt: v, ron: kp}
+  output_map: {F: f_bond}
+  regime: {v: [0.1, 50], kp: [0.1, 5], N: [1, 100]}
+  provenance: stated
+  citation: {page: 2, quote: "be found in earlier publications", where: "text after Eq. 6, citing [16-18]"}
+- id: rel_eq2_approx_sabass_mf
+  kind: approximated_by
+  a: sabass2010/mf_friction
+  b: sens2013/friction_eq2
+  mapping: {vt: v, ron: kp}
+  output_map: {F: f_bond}
+  regime: {v: [0.1, 50], kp: [0.1, 5], N: [1, 100]}
+  tolerance: 0.3
+  provenance: stated
+  citation: {page: 1, quote: "relationship that qualitatively reproduces the relevant", where: "introduction, citing [16-18]"}
+- id: rel_vbeta_is_sabass_speed_unit
+  kind: same_as
+  a: sabass2010/rescaling
+  b: sens2013/vbeta_eq3
+  mapping: {koff0: kminus, fstar: "kappa/r", kb: kappa}
+  output_map: {vbeta: v_ref}
+  regime: {kappa: [0.1, 10], r: [0.1, 5], kminus: [0.1, 10]}
+  provenance: proposed
+  reason: >
+    Sens's velocity scale v_beta = k_off^0 f*/k_b is Sabass's speed unit k-/r once f* is read as
+    kappa/r, which both papers' exponential off-rates imply (k_off^0 e^{k_b x/f*} against k- e^{r x});
+    this is what makes Sens's v~ and Sabass's <v>* the same variable in rel_eq6_is_sabass_mf.
+# Not entered: relations to bangasser2013 (ref. 15). The paper cites [14, 15] only as the Chan-Odde
+# simulations it contrasts with: their substrate treatment "(one large spring connecting all the
+# adhesion molecules together) is insufficient" (p. 1), and they "only discuss the latter effect" (p. 4).
+# It states no model of theirs as its own in a limit, and takes no value from them. The nearest physical
+# correspondence (Eq. 2 against motor_clutch_ssa's mean traction with velocity-clamped motors,
+# nm Fm >> load, on a stiff substrate, with f* = Fb, k_b = kc, r_on = kon/koff) cannot be tested as the
+# records stand: every sens2013 model gives F/(N f*), dimensionless, against a force in pN, and a
+# dimensional helper is not called for by either paper's text. bangasser2013/force_velocity_step5
+# (the motors' linear v(F)) and eq2_numeric_max (the friction maximum Fmax, v*) share a port shape
+# only: one is a motor law, the other the maximum of the linkers' friction law.
+# Not entered: relations to chan2008 (ref. 14), for the same reasons. The paper cites it with [15] for the
+# Chan-Odde argument that traction is optimal at intermediate stiffness when the motors impose a
+# force-dependent velocity (pp. 1, 5), and for its "one large spring" substrate, which it calls
+# insufficient (p. 1); its off-rate k_off^0 e^{f/f*} is cited to [21], not to Chan, and it takes no value
+# from chan2008 (no datum cites ref-14), so there is nothing for cited.yaml. chan2008/force_velocity_eq3
+# (the motors' linear v(F), Eqs. 3-4) and eq2_numeric_max (Fmax, v* of the linkers' friction law) share a
+# port shape only. chan2008/off_rate_eq1 has no counterpart model here, and chan2008/ksub_eq13
+# (ksub = pi E delta/(1+nu)) against Sens's local substrate spring Ea (Eq. 11) is a correspondence of
+# form that no sens2013 model exposes as an output. Chan's mean traction is not Sens's stationary force
+# either: Chan's regime is the load-and-fail cycle, where Sens's stationary solution is unstable.
+# Relation to gardel2008 (ref-26). Sens reads Gardel's threshold F-actin speed at peak traction, which
+# "did not depend on drug treatments affecting actin dynamics or myosin activity", as his v* of Eq. 4,
+# which depends only on the linkers' parameters (r_on, v_beta) and not on the adhesion size N. The
+# mapping identifies Gardel's Vc with v* (the test is then that v* is independent of N across the
+# regime); it is a correspondence of quantities, not a derivation, and fixes no value of Vc. The
+# relations check evaluates a mapping with the math module, which has no Lambert W, so this relation
+# reports unverifiable; v* has no elementary closed form to write in its place.
+# Not entered: Sens's substrate-rigidity maximum (Eq. 13) "could explain the biphasic behaviour observed
+# in [26, 27]" (p. 5); gardel2008's biphasic traction is against actin speed, not substrate rigidity, and
+# has no model in that record. No sens2013 datum takes a value from gardel2008, so no cited.yaml.
+- id: rel_vstar_is_gardel_switch_speed
+  kind: same_as
+  a: sens2013/fmax_vstar_eq4
+  b: gardel2008/switch_speed_claim
+  mapping: {v_c: "vbeta*ron*(1 + 1/LambertW(ron/E))"}
+  output_map: {v_peak: vstar}
+  regime: {N: [10, 1000], fstar: [1, 10], ron: [0.1, 100], vbeta: [1, 100]}
+  provenance: stated
+  citation: {page: 5, quote: "it was observed in [26] that the typical speed of", where: text}
+# Relations to erdmann2004. Sens does not cite Erdmann & Schwarz 2004 (refs. 5 and 19 are other works
+# of Schwarz), and takes no value from it, so the relation is proposed and there is no cited.yaml.
+# Both papers use the same exponential off-rate (Erdmann k0 e^{F/(i Fb)}, Sens k_off^0 e^{f/f*}) and the
+# same rebinding ratio (Erdmann gamma = kon/k0, Sens r_on = kon/k_off^0); Erdmann loads the cluster with
+# a constant shared force, Sens with an imposed sliding velocity. In the mean field the two stationary
+# states coincide: Erdmann's Eq. 4 at steady state, N e^{f/N} = gamma (N0 - N), gives with r = e^{f/N}
+# the bound fraction N/N0 = gamma/(gamma + r) and f/N0 = gamma log r/(gamma + r), which is Sens's Eq. 2,
+# F/(N f*) = r_on log r/(r_on + r). The maximum over r is then the same: Erdmann's critical force
+# fc/N0 = plog(gamma/e), beyond which no stationary state exists, is Sens's Fmax/(N f*) = W(r_on/e).
+# Not entered: Sens's v* has no counterpart in Erdmann (no velocity enters a force-clamped cluster), and
+# Erdmann's stochastic lifetimes have no counterpart in Sens (his stationary sliding force has none).
+- id: rel_fmax_is_erdmann_critical_force
+  kind: same_as
+  a: erdmann2004/critical_force
+  b: sens2013/fmax_normalized_eq4
+  mapping: {ron: gamma, x: "1"}
+  output_map: {Fmax: fc_over_N0}
+  regime: {gamma: [0.1, 100]}
+  provenance: proposed
+  reason: >-
+    The mean-field stationary force of N linkers with off-rate k_off^0 e^{f/f*} and rebinding ratio
+    r_on is Sens's Eq. 2 in r = k_off/k_off^0, and Erdmann's deterministic Eq. 4 at steady state gives the
+    same law in r = e^{f/N} with gamma for r_on, N0 for N and Fb for f*. Its maximum over r is Sens's
+    Fmax/(N f*) = W(r_on/e) (Eq. 4) and Erdmann's critical force fc/N0 = plog(gamma/e), plog being the
+    Lambert W function. Sens's maximum friction force is thus Bell's and Erdmann's critical force per bond:
+    the largest load the linkers carry in a stationary state.
+  assumptions:
+    - "Sens's r_on = kon/k_off^0 corresponds to Erdmann's gamma = kon/k0, and f* to Erdmann's Fb = kBT/xb"
+    - "x (Ea/k_b) does not enter Sens's level; it is set to 1"
+    - "the correspondence is of the mean-field stationary states only: Erdmann imposes a force, Sens a sliding velocity"
+# Relations to li2010 (ref-17). Sens says Eq. 6 "can be found in earlier publications [16-18]" (p. 2) and
+# that Eq. 2 "qualitatively reproduces the relevant features of the complete solution presented in [16-18]"
+# (p. 1). Li's complete solution is the steady state of its master equations (Eqs. 5-9) with Bell's slip
+# bond (Eq. 3): li2010/traction_slip. It is more general than Eq. 6: the bond force is the tilted-integrin
+# geometry kr(sqrt(x^2+d0^2)-d0) of a receptor of length d0, unbound receptors relax back with a friction
+# lambda and rebind in a Gaussian window x0. As d0 -> 0 the force is Hookean, kr|x|; as lambda -> 0 unbound
+# receptors return at once to x = 0 and rebind there at kb0, which is Sens's Eq. 5 with
+# pb(0) = pu kon/(df/dt). Li's Eq. 9 then becomes Sens's pb(f): the near-zero mass of Pu tends to C v1/kb0,
+# Sens's pu = pb(0) kb v/kon. The bound end moves at v1 = v0 kl/(kr+kl) against the receptor spring kr, so
+# Sens's kb v is kr kl v0/(kr+kl): the series stiffness at the actin speed. The exact limit cannot be taken
+# numerically: Li's solver grid starts at x = 1e-4 nm and the rebinding layer near x = 0 has a width of
+# about d0 sqrt(lambda kb0/kr), so the relation is entered as approximated_by over a regime of short
+# integrins and fast relaxation where that layer is resolved, rather than as reduces_to.
+# Sens's output is F/(N f*), dimensionless, against Li's traction stress in pN/um^2; the helper
+# sens2013/friction_eq6_stress writes Eq. 6 per unit area so the two can be compared.
+# Not entered: li2010/multilayer_meanfield and sens2013/sensing_modulus share an output dimension
+# (pressure) only: one is an N-layer traction stress built from the two-layer curve, the other the scale
+# k_b/a of a Young's modulus; no mapping makes one the other. The mean-field Eq. 2 against Li's solution is
+# the same comparison as rel_eq6_approx_eq2 once rel_li_slip_approx_eq6 holds, and is not entered again.
+# No sens2013 datum takes a value from li2010 (no datum cites ref-17), and li2010 does not cite Sens (2013
+# is the later paper), so there is nothing for cited.yaml.
+- id: rel_li_slip_approx_eq6
+  kind: approximated_by
+  a: li2010/traction_slip
+  b: sens2013/friction_eq6_stress
+  # Units: Li v0 nm/s, ku0 kb0 1/s, gamma 1/pN, kl kr pN/nm, rho_r 1/um^2; the helper the same.
+  mapping:
+    v: "v0"
+    kb: "kr*kl/(kr + kl)"
+    koff0: "ku0"
+    kon: "kb0"
+    fstar: "1/gamma"
+    n_area: "rho_r"
+  output_map: {sigma: F}
+  regime:
+    v0: [10, 100]
+    ku0: [0.05, 0.2]
+    gamma: [0.02, 0.08]
+    kl: [0.5, 2]
+    kr: [2, 5]
+    d0: [0.02, 0.04]
+    lam: [3.0e-5, 1.0e-4]
+    x0: [0.5, 2]
+    kb0: [0.05, 0.5]
+    rho_r: [2, 20]
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 2, quote: "be found in earlier publications", where: "text after Eq. 6, citing [16-18]"}
+  assumptions:
+    - "Sens's complete solution in [16-18] read, for ref-17, as li2010's steady state with the slip bond of Eq. 3"
+    - "Sens's linker stiffness k_b is the series stiffness kr kl/(kr+kl) of Li's receptor and ligand, at the actin speed v0"
+    - "Sens's f* is 1/gamma, k_off^0 is ku0 and k_on is Li's rebinding rate kb0 at x = 0"
+    - "regime and tolerance added: d0 well below the bond extension (kr kl v0/((kr+kl) ku0 kr) is over 300 d0) and lambda kb0/kr below about 0.02, as the reduction needs; the residual tracks about 2 lambda kb0/kr (a scan gave at most 2.3%), and 5% allows for it and for Li's solver resolution"
+# At Li's own parameters (d0 = 15 nm, lambda = 10 N s/m, kb0 = 0.1/s, kr = 5 pN/nm) the two are far apart: at
+# v0 = 1-100 nm/s Li's slip-bond traction is about 1e-4 of Eq. 6 per unit area, because rebinding happens only
+# within x0 of x = 0 while unbound receptors relax slowly. Eq. 6 is the short-integrin, fast-relaxation limit
+# of Li's solution, not Li's solution at Li's values.

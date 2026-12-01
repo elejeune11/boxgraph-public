@@ -1,0 +1,48 @@
+# pillar radii from the printed diameters
+- {id: run_r_small, model: radius_from_diameter, inputs: {d: d_small}, outputs: {r: r_small}}
+- {id: run_r_large, model: radius_from_diameter, inputs: {d: d_large}, outputs: {r: r_large}}
+# Eq. 1 at the ends of the two length ranges (p. 3)
+- {id: run_k_small_soft, model: pillar_spring_eq1, inputs: {E: E_pdms, r: r_small, L: L_small_longest}, outputs: {k: k_small_soft_eq1}}
+- {id: run_k_small_stiff, model: pillar_spring_eq1, inputs: {E: E_pdms, r: r_small, L: L_small_shortest}, outputs: {k: k_small_stiff_eq1}}
+- {id: run_k_large_soft, model: pillar_spring_eq1, inputs: {E: E_pdms, r: r_large, L: L_large_longest}, outputs: {k: k_large_soft_eq1}}
+- {id: run_k_large_stiff, model: pillar_spring_eq1, inputs: {E: E_pdms, r: r_large, L: L_large_shortest}, outputs: {k: k_large_stiff_eq1}}
+# force resolution F = k dx at the softest and stiffest printed spring constants
+- {id: run_Fres_low, model: force_from_deflection, inputs: {k: k_small_soft, dx: dx_resolution}, outputs: {F: F_resolution_low_pred}}
+- {id: run_Fres_high, model: force_from_deflection, inputs: {k: k_large_stiff, dx: dx_resolution}, outputs: {F: F_resolution_high_pred}}
+# deflections implied by the printed ends of the fibroblast linear regime (p. 4)
+- {id: run_dx_fib_soft, model: deflection_from_force, inputs: {F: F_fib_softest, k: k_small_soft}, outputs: {dx: dx_fib_soft_pred}}
+- {id: run_dx_fib_130, model: deflection_from_force, inputs: {F: F_fib_130, k: k_saturation_onset}, outputs: {dx: dx_fib_130_pred}}
+# two regimes, with the printed deflections and plateaus, at the plotted spring constants
+- id: run_two_regime_fib
+  model: two_regime_force
+  inputs: {dx: dx_fib, Fsat: Fsat_fib}
+  sweep: {k: fig2c_F_fib}
+  outputs: {F: F_fib_two_regime}
+- id: run_two_regime_mdck
+  model: two_regime_force
+  inputs: {dx: dx_mdck, Fsat: Fsat_mdck}
+  sweep: {k: fig2a_F_mdck}
+  outputs: {F: F_mdck_two_regime}
+# Eq. 6 with a = pillar radius
+- {id: run_a_small, model: focal_radius_from_pillar, inputs: {r: r_small}, outputs: {a: a_small}}
+- {id: run_a_large, model: focal_radius_from_pillar, inputs: {r: r_large}, outputs: {a: a_large}}
+- {id: run_Eeff_softest, model: eq6_equivalent_modulus, inputs: {k: k_small_soft, a: a_small}, outputs: {Eeff: Eeff_softest_pred}}
+- {id: run_Eeff_stiffest, model: eq6_equivalent_modulus, inputs: {k: k_large_stiff, a: a_large}, outputs: {Eeff: Eeff_stiffest_pred}}
+- id: run_Eeff_130
+  model: eq6_equivalent_modulus
+  inputs: {k: k_saturation_onset, a: a_large}
+  outputs: {Eeff: Eeff_130_pred}
+  note: "130 nN/um is above the stiffest 1 um pillar (118 nN/um), so it must be a 2 um pillar: a = 1 um (a choice; see question q_k130_radius)"
+# anisotropic pillars: Eq. 2 along both axes, their ratio, and Eq. 3
+- {id: run_kx_aniso, model: pillar_spring_eq2, inputs: {E: E_pdms, a: a_ellipse, b: b_ellipse, L: L_aniso, theta: theta_x}, outputs: {k: kx_aniso}}
+- {id: run_ky_aniso, model: pillar_spring_eq2, inputs: {E: E_pdms, a: a_ellipse, b: b_ellipse, L: L_aniso, theta: theta_y_added}, outputs: {k: ky_aniso}}
+- {id: run_ratio_eq2, model: ratio_kx_ky, inputs: {kx: kx_aniso, ky: ky_aniso}, outputs: {ratio: ratio_eq2_pred}}
+- {id: run_ratio_eq3, model: stiffness_ratio_eq3, inputs: {a: a_ellipse, b: b_ellipse}, outputs: {ratio: ratio_eq3_pred}}
+# sector fractions from the plotted histograms, and for an isotropic distribution
+- {id: run_frac_cells, model: sector_fraction, inputs: {n: fig6b_orientations, w: sector_width_30}, outputs: {f: frac_cells_pred}}
+- {id: run_frac_steps, model: sector_fraction, inputs: {n: fig8a_steps, w: sector_width_30}, outputs: {f: frac_steps_pred}}
+- {id: run_frac_steps_cyl, model: sector_fraction, inputs: {n: fig8b_steps, w: sector_width_30}, outputs: {f: frac_steps_cyl_pred}}
+- {id: run_frac_isotropic, model: isotropic_sector_fraction, inputs: {w: sector_width_30, range: orientation_range_added}, outputs: {f: frac_isotropic_pred}}
+# added by the audit: deflections implied by the discussion's end of the linear regime (p. 7)
+- {id: run_dx_disc_fib, model: deflection_from_force, inputs: {F: F_disc_fib, k: k_linear_range_discussion_high}, outputs: {dx: dx_disc_fib_pred}}
+- {id: run_dx_disc_mdck, model: deflection_from_force, inputs: {F: F_disc_mdck, k: k_linear_range_discussion_high}, outputs: {dx: dx_disc_mdck_pred}}

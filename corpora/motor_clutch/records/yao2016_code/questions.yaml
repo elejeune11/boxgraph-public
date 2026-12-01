@@ -1,0 +1,218 @@
+- id: q_r7r8_contour
+  kind: unexplained_difference
+  about: [Lc_code, Lc_force_code]
+  text: >-
+    The code gives the unfolded R7-R8 unit a contour length of 91.6 nm (both copies of Rod_contour_length);
+    the paper's Supplementary Table 1 gives 118.4 nm. At 0.4 nm per residue (the code's comment) 91.6 nm is
+    229 residues and 118.4 nm is 296. The build's cited-value check shows the one differing cell. In trial
+    runs of the Fig. 6b protocol R7-R8 (k_u,0 = 4.2e-6 /s) did not unfold, so the value did not change the result
+    there.
+  citation: {file: kinetic_simulation_si.m, lines: "8", quote: "Rod_contour_length=[69.2 52.4 49.6 52.4 64 60.4 91.6"}
+- id: q_dxf_R2
+  kind: unexplained_difference
+  about: [dxf_code_R2, dxf_code]
+  text: >-
+    The code uses 12.5 nm for R2's refolding transition-state size, as Supplementary Table 1 does; Table 2 of
+    the paper prints 12.6 ± 0.9 nm. The difference is within the printed s.d. (paper record: q_si_dxf_domain2).
+  citation: {file: kinetic_simulation_si.m, lines: "12", quote: "Rod_D_refold=[18.2 12.5"}
+- id: q_f0
+  kind: unstated_model
+  about: [f0_ts_code, kf_port]
+  text: >-
+    The refolding rate makes the transition state extensible: its extension L0 coth(f L0/kT) - kT/f is multiplied
+    by (1 + f/f_0) with f_0 = 1000 pN (talin_domain_kf_f1.m lines 4, 10). The paper describes the transition state
+    as a rigid body and prints no such factor. At the forces of the simulation (< 20 pN) it changes the extension
+    by under 2%.
+  citation: {file: talin_domain_kf_f1.m, lines: "10", quote: "xf0=@(f) (L0.*coth(f.*L0./Kt)-Kt./f).*(1+f./f_0);"}
+- id: q_kT
+  kind: unstated_input
+  about: [kT_bell_code, kT_kf_code, kT_force_code]
+  text: >-
+    kBT = 4.1 pN nm is written three times in the code (force/4.1 in Bell's law, Kt = 4.1 in the refolding rate,
+    the force from F/kT times 4.1); the paper never states kBT or the temperature. The paper record takes the
+    code's value as an added input (kT_added).
+  citation: {file: kinetic_simulation_si.m, lines: "66", quote: "k_f_bells(current_force./4.1"}
+- id: q_hidden_force_model
+  kind: unstated_input
+  about: [d_rigid_code, linker_code, offset_code]
+  text: >-
+    The force-extension model of the construct is in the code only: folded units are 5 nm rigid bodies, a 40 nm
+    worm-like neck linker is in series, and 10 nm of stiff parts are subtracted (force_vs_contour_states.m
+    lines 3-6; two of them commented 'not important'). The paper says only that the force follows from the
+    "force-extension curves of the domains in the corresponding states". The paper describes the neck as an
+    80-residue linker (p. 2), 32 nm at 0.4 nm per residue, not 40. The paper record carries these as added inputs.
+  citation: {file: force_vs_contour_states.m, lines: "4", quote: "linker_size=40;"}
+- id: q_step_rules
+  kind: choice
+  about: [rod_sim_port]
+  text: >-
+    Hidden choices of the code, not in the paper: the clock moves by at most 0.1 s and by at most the time to
+    stretch 0.1 nm (lines 48, 58-72); a transition whose reverse rate at the new force exceeds 5000 /s is undone
+    ("Ignore really transient transitions for the sake of simulaiton speed", lines 93-99); a transition that would
+    take the force to the 100 pN cap is undone; the simulation starts at 0.5 s "to avoid boundary effects of
+    splined extension traces"; the extension is a cubic spline through the measured points (so it overshoots
+    between them); refolding rates are splined in force on a grid of 0.1 pN below 10 pN and 1 pN above, in the
+    rate itself (with abs()). The mean force printed in the figure title is a mean over loop steps, not a time
+    average, and steps are shorter where the extension changes fast.
+  citation: {file: kinetic_simulation_si.m, lines: "93", quote: "% Ignore really transient transitions for the sake of simulaiton speed"}
+- id: q_testdata_is_fig6d
+  kind: reading
+  about: [testdata_extension, cmp_fig6d_F_mean]
+  text: >-
+    Neither the code nor the paper says which trajectory testdata.txt is. It is 120 s at 1 s steps around 100 nm
+    (39-146 nm), and the 'Ext (nm)' panel of Fig. 6d (p. 7) is a ~100 nm trajectory over 120 s with the same
+    features where they could be seen on the page image (a deep dip near 36 s, a peak near 77 s, a rise to about
+    130 nm at the end). The identification is by eye: the panel was not digitized, as figure rendering was
+    not available to this reading.
+- id: q_fig6d_sd
+  kind: unexplained_difference
+  about: [cmp_fig6d_F_mean, testdata_F_sd_port]
+  text: >-
+    Fig. 6d prints the mean ± s.d. of the force along one simulated trajectory, 4.73 ± 1.69 pN. Single seeds of the
+    port give 5.0-5.2 ± 1.4-1.5 pN: the mean about 0.3-0.5 pN higher than printed, within the printed s.d. The
+    record compares the mean over 5 seeds with the printed mean ± s.d.; the s.d. is an output (testdata_F_sd_port)
+    but the paper record holds no separate datum for it.
+- id: q_fig6b_hold
+  kind: unexplained_difference
+  about: [cmp_fig6b_F_hold, cmp_fig6b_N_hold, cmp_fig6b_F_mean]
+  text: >-
+    Run on the Fig. 6b protocol, the code gives a hold force of about 6.3-6.4 pN (s.d. 0.6-0.7 pN) and about 6.6-6.7
+    unfolded units, against the paper's 5.6 ± 0.6 pN and "around five" units; the whole-trajectory mean is 6.2-6.3
+    ± 0.9-1.0 pN against 5.99 ± 1.13 pN. The paper record's own simulation from the Methods (yao2016/talin_rod_sim)
+    found about 6.0-6.2 pN and six units. Possible causes: the paper's Fig. 6b was run with other parameters or
+    another version of the code, or the ramp was made differently (the code ships no ramp trajectory; the record
+    samples one every second).
+- id: q_port_numerics
+  kind: numerics
+  about: [rod_sim_port, kf_port]
+  text: >-
+    The port cannot reproduce MATLAB's random stream (numpy is used, seeded), replaces vpasolve by bisection on the
+    physical branch of the force equation (x < L, where the root is unique; vpasolve could in principle return a
+    root on the other branch), integrates the refolding exponent exactly on the spline and by QUADPACK instead of
+    MATLAB's integral, and caps Bell's exponent at 690 so that rates stay finite when the force diverges near full
+    extension (MATLAB would give Inf, and gendist would then fail). The record averages 5 seeds where the paper shows
+    one trajectory per panel.
+- id: q_fig6e_fig6c_not_shipped
+  kind: unstated_input
+  about: [rod_sim_port, rod_sim_port_ramp]
+  text: >-
+    The code ships one extension trajectory (testdata.txt, ~100 nm). Fig. 6e (6.49 ± 2.70 pN, ~200 nm in vivo
+    trajectory) cannot be rerun because its trajectory is not released, and the protocol behind Fig. 6c (mean force
+    and unfolded number against a held extension) is not in the code; the Fig. 6c curve is also not read in the
+    paper record. Neither result is compared here.
+- id: q_persistence_nm
+  kind: reading
+  about: [A_kf_code, A_force_code]
+  text: >-
+    The code settles the unit the paper misprints ("persistence of 0.8 pN", paper record q_persistence_unit): A = 0.8
+    enters as Kt/A with Kt in pN nm and returns a force in pN (talin_domain_kf_f1.m line 9) and as F_kT*0.8 with F_kT
+    in 1/nm (force_vs_contour_states.m line 13), so A is 0.8 nm.
+  citation: {file: talin_domain_kf_f1.m, lines: "9", quote: "fx2=@(x) (Kt./A).*(x./L2+1./(4.*(1-x./L2).^2)-1/4);"}
+- id: q_table_labels
+  kind: reading
+  about: [kf0_code, dxf_code]
+  text: >-
+    The comments of kinetic_simulation_si.m lines 10 and 12 say the refolding parameters are "from Table 1"; in the
+    paper they are in Table 2 (Arrhenius refolding) and Supplementary Table 1, and Table 1 holds only the unfolding
+    parameters. Every refolding value matches Supplementary Table 1 cell by cell. Unused values: domain_size = 5
+    (kinetic_simulation_si.m line 7; the force uses its own copy) and force = 500 (talin_domain_kf_f1.m line 8, the
+    grid of an unused spline).
+  citation: {file: kinetic_simulation_si.m, lines: "10", quote: "zero force refolding rates from Table 1"}
+# ==== cross-record validation with andreu2021 (2026-11-28): none added ===========================
+- id: q_xval_andreu2021_none
+  kind: choice
+  about: [rod_sim_port, rod_sim_port_ramp, kf_port, testdata_extension]
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of andreu2021,
+    and no andreu2021 model predicts this record's measurement. rod_sim_port and rod_sim_port_ramp give
+    the force on a single talin rod, and the number of unfolded units and exposed VBS, under an imposed
+    extension trajectory. kf_port gives a single domain's refolding rate against force. andreu2021
+    measures adhesion lengths, YAP ratios, actin flow and anisotropy, the speed, force amplitude, loading
+    rate and stiffness of optical-tweezer beads (pN), and AFM peak forces on whole cells (nN). Bead and
+    cell forces are carried by many adhesion molecules, not by one talin. andreu2021 also prints no talin
+    extension trajectory or held extension that the port could be run on, so nothing there is the
+    quantity these models give. rod_sim_port and andreu2021/supp_table1_edge share only a shape (a force
+    from a length and a rate). The cell load there is a cell stiffness times an edge deformation, not a
+    talin WLC force. This record's only measurement, testdata_extension (an in vivo talin extension), is
+    an input that no andreu2021 model outputs.
+  citation: {file: kinetic_simulation_si.m, lines: "1-2", quote: "%Kinetic simulation of the talin rod"}
+# ==== cross-record validation with yao2016 (2026-11-28) ==========================================
+- id: q_xval_yao2016_kf_R3
+  kind: unexplained_difference
+  about: [kf_port, kf0_code_R3, dxf_code_R3]
+  text: >-
+    (Cross-record validation.) kf_port with the code's R3 parameters (22.2 /s, 15.5 nm, 49.6 nm, kBT 4.1, f_0
+    1000 pN), run at the forces of the paper's measured R3 refolding rates (yao2016/kf_R3_pts_fig5c), does not
+    reproduce them. It is a fit check, not a test: the parameters are Table 2's fit to these points. The paper
+    record finds the same with its own Arrhenius law (exponent over kBT) and the same parameters: 1.7 to 3 times
+    above the plotted red fit line of Fig. 5c at 4-6.2 pN, but within 1.1-1.4 of the R3 line of Fig. 5e
+    (yao2016/q_fig5c_lines). The code's f_0 changes the transition-state extension by under 2% at these forces
+    (q_f0), so it does not account for the miss. Either Fig. 5c's points and line come from another fit than
+    Table 2, or the Fig. 5c reading is off; the record cannot tell which.
+- id: q_xval_yao2016_scope
+  kind: choice
+  about: [kf_port, rod_sim_port, rod_sim_port_ramp]
+  text: >-
+    (Cross-record validation.) Measurements of yao2016 considered and not used for this record's models. The R3
+    unfolding rates (ku_R3_pts_fig5c): the code's Bell law exists only inside rod_sim_port, with no port that
+    outputs a rate. The refolded counts of Fig. 5d and Supplementary Fig. 3 (Nfold_*): kf_port gives a rate, not
+    a count over holding time, and no model here turns it into one. The unfolding-force and contour-length
+    histograms (Fig. 2b, 3c, Supplementary Fig. 2) and the group force ranges: they come from force ramps at
+    3.4-3.8 pN/s, while rod_sim_port and rod_sim_port_ramp impose an extension trajectory. The in vivo extension
+    distribution of Fig. 6a (from ref. 15): an input of the simulation, not an output. The Fig. 5e measured
+    refolding rates of the other constructs are not read in the paper record (yao2016 figures.md), so kf_port
+    with their parameters has nothing measured to meet. The paper's Fig. 6 results are predictions, compared as
+    reproductions in comparisons.yaml.
+# ==== cross-record validation with liu_code (2026-11-28): none added ===============================
+- id: q_xval_liu_code_none
+  kind: choice
+  about: [rod_sim_port, rod_sim_port_ramp, kf_port, testdata_extension]
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a liu_code measurement, because
+    liu_code (Liu et al.'s MATLAB clutch programs) holds no measured datum. It types in elosegui2016's points
+    only to plot them, and those are validated in elosegui2016's own record. In the other direction, this
+    record's only measurement, testdata_extension (an in vivo talin extension against time), is an input of
+    rod_sim_port. No liu_code program outputs a talin extension or anything against time: they give
+    steady-state traction, actin flow, clutch tension, engaged-clutch densities and the unfolded share of an
+    adhesion against substrate rigidity. rod_sim_port and liu_code/linear_port share only a port shape (a force
+    from a force, a length and a rate). The quantities differ: the force on one talin rod under an imposed
+    extension against the traction of a clutch ensemble. Neither can be run on the other's conditions to give
+    the other's measured quantity. The records share Yao 2016's R3 rate parameters (liu_code's talin_WT_model.m
+    takes k_0_refold = 22.2 /s and the 5.7 nm unfolding distance from it), which are parameters, not
+    measurements (liu_code/q_xval_yao2016_code_none).
+  citation: {file: kinetic_simulation_si.m, lines: "1-2", quote: "%Kinetic simulation of the talin rod"}
+# ==== cross-record validation with mekhdjian2017 (2026-11-28): none added ==========================
+- id: q_xval_mekhdjian2017_none
+  kind: choice
+  about: [rod_sim_port, rod_sim_port_ramp, kf_port, testdata_extension, 'mekhdjian2017/mts_sensor_6d', 'mekhdjian2017/mts_sensor_6f']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a mekhdjian2017 measurement.
+    mekhdjian2017 measures cell-scale quantities: spread area, traction stress and total force on PA gels,
+    invasion, constriction transit, cell stiffness, adhesion lifetimes and lengths, protein axial positions and
+    levels, survival curves, and the force per integrin molecular tension sensor and per cell. The only one in
+    the units of a model here is the force per sensor (pN, Fig. 6d, 6f), but it is the tension across one
+    integrin-RGD sensor on a glass coverslip, not the force on a talin rod under an imposed extension that
+    rod_sim_port and rod_sim_port_ramp give, and mekhdjian2017 prints no talin extension to run them on. kf_port
+    gives a talin domain's refolding rate; mekhdjian2017 measures no rate. kf_port and
+    mekhdjian2017/bell_off_rate share only a port shape (a rate from a force and a rate): the latter is a
+    generic clutch's unbinding rate. In the other direction, this record's only measurement, testdata_extension,
+    is a talin extension against time, which no mekhdjian2017 model outputs. See
+    mekhdjian2017/q_xval_yao2016_code_none.
+  citation: {file: kinetic_simulation_si.m, lines: "1-2", quote: "%Kinetic simulation of the talin rod"}
+- id: q_xval_liu2025_none
+  kind: choice
+  about: [rod_sim_port, rod_sim_port_ramp, kf_port, testdata_extension, 'liu2025/ext_novd1_fig4g', 'liu2025/ext_vd1_fig4g', 'liu2025/dx_folded', 'liu2025/dx_vinculin', 'liu2025/k_talin_rod', 'liu2025/fc_v_C10']
+  text: >-
+    (Cross-record validation against liu2025, both directions.) No validation is added. The only talin
+    measurements in liu2025 are Yao 2016's own magnetic-tweezers data re-plotted (Fig. 4g markers at 5 and
+    10 pN, with and without VD1; the extension differences "~40" and "~110 nm"; the rod stiffness 0.12 pN/nm
+    from SI ref. [18]). rod_sim_port and rod_sim_port_ramp take an extension against time and give a mean force
+    and counts of unfolded units and exposed VBS. They give no extension at a force, and they have no vinculin
+    binding. The Fig. 4g scans are force ramps of unstated rate with an arbitrary extension zero, so the ports
+    cannot be run on the measurement's conditions. kf_port gives a refolding rate, which liu2025 does not
+    measure. The extension differences are approximate and would get no verdict. No port gives an average
+    stiffness. liu2025's other measurements (cell traction, actin flow, myosin stacks, loading rates, integrin
+    koff) are not talin-rod quantities. liu2025/fc_v_C10 shares only its input shape with rod_sim_port (an
+    energy, a length, a rate). In the other direction, this record's only measurement, testdata_extension (an
+    in vivo talin extension against time), is output by no liu2025 model. See liu2025/q_xval_yao2016_code_none.
+  citation: {file: kinetic_simulation_si.m, lines: "1-2", quote: "%Kinetic simulation of the talin rod"}

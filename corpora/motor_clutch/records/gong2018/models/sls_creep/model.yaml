@@ -1,0 +1,20 @@
+id: sls_creep
+name: creep of the standard linear solid substrate under a constant load (Eq. 2 / S4, step force)
+role: model
+stated: {page: 11, quote: "then the governing equations of the system (Eqs. 1–5)", where: "Eq. 2 (main text p. 2) = Eq. S4 (SI p. 11)"}
+equation: >-
+  (ka + kl) eta dxs/dt + ka kl xs = ka Fs + eta dFs/dt (Eq. 2), with Fs = F for t > 0 and xs = 0 before:
+  xs(t) = F/kl - F (1/kl - 1/(ka + kl)) exp(-ka kl t / ((ka + kl) eta))
+inputs:
+  F:   {quantity: substrate_force, unit: pN}
+  ka:  {quantity: additional_stiffness, unit: pN/nm}
+  kl:  {quantity: long_term_stiffness, unit: pN/nm}
+  eta: {quantity: substrate_viscosity, unit: pN*s/nm}
+  t:   {quantity: creep_time, unit: s}
+outputs:
+  xs: {quantity: substrate_creep_displacement, unit: nm}
+settings: {}
+stochastic: false
+# A helper model for the relator: Eq. 2 is a step inside mean_field_sls, which has no substrate output of
+# its own. anderson2024 models its substrate as "a Kelvin-Voigt (KV) material [53]" (ref. 53 = this paper),
+# and this model lets that statement be tested against anderson2024/kv_creep (the limit ka -> oo).

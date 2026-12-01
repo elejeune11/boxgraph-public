@@ -124,3 +124,53 @@
     Extended Data Fig. 5a (p. 70): talin-depleted tractions under 50 uM blebbistatin (elosegui2016 Fig. 6i),
     fitted by varying only sigma_m. At sigma_m = 26 the model is bistable over part of the E range; the
     strong branch is taken, as in this record's run_KD_data_50uM_ed5a (q_xval_elosegui2016_branch). A fit.
+# ==== Cross-validation against thievessen2013 (ref. 21 = SI ref. [9]), 2026-11-28 ========================
+# Liu cites ref. 21 for measured traction and retrograde flow of MEF WT and vinculin-KO cells (Fig. 2d, Fig. 4c,d,
+# 'refs. 13,21'). The one Thievessen measurement a runnable model here outputs is the control-MEF flow on glass.
+# Liu fitted its linear WT parameters to that flow (its Fig. 2d glass point), so it is fit_quality. What was not
+# used, and why: q_xval_thievessen2013_scope.
+- id: val_fit_WT_flow_glass_thievessen2013_fig1c
+  model: steady_linear
+  inputs: {kon: kon_WT, k0off: k0off, k0offp: k0offp, xt: xt, xtp: xtp, kT: kT_310K, v0: v0, Fst: Fst, sm: sm_WT, sc: sc, kc: kc_WT, r: r_WT, ly: ly_WT, R: R_FA, S: S_FA, E: E_glass_added}
+  output: v
+  against: 'thievessen2013/lp_flow_ctrl_fig1c'
+  purpose: fit_quality
+  quantities: {'thievessen2013/lp_actin_flow_velocity': actin_flow_speed}
+  conditions_ok: >
+    Thievessen's control MEF (the vinculin-expressing MEF that Liu calls 'MEF WT ... refs. 13,21') were imaged
+    by qFSM on FN-coated coverslips (p. 12), i.e. on glass. Liu places glass at the 10^11 Pa tick of Fig. 2d.
+    E is added (E_glass_added), and the model is on its flat plateau there. The model's v is the retrograde
+    flow of the clutch-coupled actin. Thievessen resolves flow by region (lamellipodium 0.46, lamellum 0.17,
+    within mature FA 0.34 um/min). The lamellipodial mean is used because Liu's own glass point (7.8 nm/s,
+    about 0.47 um/min) matches it and no other region does (q_xval_thievessen2013_flow_region).
+  basis: >
+    The linear WT parameters (Table T1) were fitted to the MEF WT flow of Fig. 2d (p. 5): 'Fitting of
+    experimental data for cell traction (c) and retrograde actin flow (d) from refs. 13,21 collected for MEF WT
+    cells (red circles) ... to the linear clutch model'. The glass point is not in elosegui2016 (ref. 13), so it
+    comes from ref. 21 (cited.yaml). A fit, not a test.
+# ==== Cross-validation against yao2016 (ref. 22 = SI ref. [18]), 2026-11-28 =============================
+# Liu's Eq. F3 (Bell's formula for R3 unfolding) takes ku0 = 0.018 s-1 and Fu = 0.7 pN from SI ref. [18] =
+# yao2016 (Table T1, p. 55). Yao got those parameters (k0u = 0.018 s-1, dxu = 5.7 nm, Table 1 group I = R3)
+# by fitting Bell's model to the R3 unfolding rates it measured at constant force (Fig. 5c; Methods p. 10).
+# Eq. F3 run against those same rates is therefore a fit, not a test. What was not used, and why: q_xval_yao2016_scope.
+- id: val_fit_ku_r3_yao2016_fig5c
+  model: ku_r3_eq_F3
+  inputs: {ku0: ku0_R3, Fu: Fu_R3}
+  sweep: {F: 'yao2016/ku_R3_pts_fig5c'}
+  output: ku
+  against: 'yao2016/ku_R3_pts_fig5c'
+  purpose: fit_quality
+  quantities: {'yao2016/force': talin_tension, 'yao2016/unfolding_rate': r3_unfolding_rate_under_force}
+  conditions_ok: >
+    Yao's points are unfolding rates of the R3 domain of a talin R1-R3 construct. They were measured in magnetic
+    tweezers, with the construct held at constant forces around 5 pN (Methods p. 10). Liu's Eq. F3 is the
+    unfolding rate of the same R3 domain at the tension on a talin clutch. The force on the tethered construct is
+    the tension on R3, so Yao's force is taken as Liu's talin tension at each measured point.
+  basis: >
+    Liu p. 44: 'In the model, ku rate was approximated by the Bell's formula' (Eq. F3). Its ku0 = 0.018 s-1 and
+    Fu = 0.7 pN are both cited to SI ref. [18] = yao2016 (Table T1, p. 55). Yao fitted those parameters to these
+    points. Methods p. 10: 'The force-dependent unfolding/folding rates of R3 domain were determined from
+    constant force measurements', and the unfolding rates were fitted to Bell's model. yao2016's
+    cmp_ku_R3_pts_fig5c is the same fit in Yao's own variables. Liu's Fu = 0.7 pN is a rounded kBT/dxu
+    (4.1/5.7 = 0.72 pN, relation rel_yao_bell_same_as_ku_r3_F3), so this also shows what the rounding does to
+    the fit. A fit, not a test.

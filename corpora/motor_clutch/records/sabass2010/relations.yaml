@@ -1,0 +1,118 @@
+- id: rel_eq14_weak
+  kind: approximated_by
+  a: sabass2010/mf_friction_dim
+  b: sabass2010/eq14_weak
+  mapping: {v: "v", kplus: "kplus", kminus: "kminus", kappa: "kappa", N: "N"}
+  output_map: {f: f, F: F, p0: p0}
+  regime: {v: [0.0005, 0.005], r: [0.2, 1.0], kminus: [1.0, 2.0], kplus: [0.1, 10.0], kappa: [1.0, 10.0], N: [1, 25]}
+  tolerance: 0.02
+  provenance: stated
+  citation: {page: 6, printed_page: "5", quote: "one can perform asymptotic expansions", where: "Eq. 14"}
+  assumptions:
+    - "Eq. 14 is stated for large eps- = k-/(r<v>) (fast unbinding); the regime keeps eps- above 200"
+    - "tolerance 0.02 added: the paper states no accuracy for the expansion"
+- id: rel_eq15_high_binding
+  kind: approximated_by
+  a: sabass2010/mf_vmax
+  b: sabass2010/eq15_vmax
+  mapping: {kp: "kp"}
+  output_map: {vmax: vmax}
+  regime: {kp: [100, 10000]}
+  tolerance: 0.01
+  provenance: stated
+  citation: {page: 8, printed_page: "7", quote: "maximum friction obeys the following asymptotic relation for", where: "Eq. 15"}
+  assumptions:
+    - "Eq. 15 is stated for high binding rates; the regime starts at k+* = 100"
+    - "tolerance 0.01 added"
+- id: rel_bell_evans_rupture_evans1997
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: sabass2010/bell_evans_rupture
+  # Sabass's k- lumps omega0 exp(-Eb/kT); r x = (kappa x_b/kT)(f/kappa) = f x_b/kT. kappa = 1 pN/nm is a
+  # chosen value (only the product r x enters), so x = f/kappa and r = kappa xb/kT; units pN, nm, pN*nm on both sides.
+  mapping: {kminus: "omega0*exp(-Eb/kT)", r: "1.0*xb/kT", x: "f/1.0"}
+  output_map: {krupt: nu}
+  regime: {omega0: [1.0e3, 1.0e13], Eb: [0, 100], f: [0, 50], xb: [0.1, 1], kT: [4.0, 4.3]}
+  provenance: stated
+  citation: {page: 4, printed_page: "3", quote: "well-known Bell–Evans formula, krupt (x) = k− er xi [21–23]", where: text}
+  assumptions:
+    - "the paper cites refs. 21-23 together (Bell 1978; Evans and Ritchie 1997; Shillcock and Seifert 1998); ref. 22 is evans1997"
+    - "Sabass's force-free rate k- stands for Evans's omega0 exp(-Eb/kBT); the bond force on a Hookean bond is f = kappa x, and r = kappa x_b/kB T (p. 3) with x_b, 'the distance between the bound and transition states', as Evans's x_beta"
+    - "kappa = 1 pN/nm chosen: the law depends on kappa only through r x = f x_b/kB T"
+    - "regime added: physical ranges for a single noncovalent bond near room temperature"
+- id: rel_bell_evans_rupture_bell1978
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: sabass2010/bell_evans_rupture
+  # Bell: k_ exp(gamma f / kT), f (= F/Nb) in dyne, gamma in nm, kT in eV. Sabass: k- exp(r x), r in 1/nm, x in nm.
+  # With a chosen bond stiffness kappa = 1 pN/nm: x = f/kappa = f[dyne] * 1e7 nm (1 dyne = 1e7 pN), and
+  # r = kappa x_b/kT = gamma/(kT * 160.2176634) 1/nm (1 eV = 160.2176634 pN nm); then r x = gamma f/kT as in Bell.
+  mapping: {kminus: "k_minus", r: "1.0*gamma/(kT*160.2176634)", x: "f*1.0e7/1.0"}
+  output_map: {krupt: k_minus_F}
+  regime: {k_minus: [1.0e-3, 1.0e3], gamma: [0.1, 1], f: [0, 5.0e-6], kT: [0.025, 0.027]}
+  provenance: stated
+  citation: {page: 4, printed_page: "3", quote: "well-known Bell–Evans formula, krupt (x) = k− er xi [21–23]", where: text}
+  assumptions:
+    - "the paper cites refs. 21-23 together; ref. 21 is bell1978, whose rate law under load is the replacement of k- in Eq. 12 by k- exp(gamma F/kT Nb) (p. 623)"
+    - "Bell's force-free reverse rate k- is Sabass's k-; Bell's gamma (the range of the bond, about r0) is Sabass's reaction length x_b; Bell's force per bond F/Nb is Sabass's kappa x_i on a Hookean bond"
+    - "kappa = 1 pN/nm chosen: the law depends on kappa only through r x = f x_b/kB T"
+    - "regime added: forces per bond 0-50 pN (0-5e-6 dyne), bond ranges 0.1-1 nm, kT near 25-37 degC; the paper states no range"
+- id: rel_xi_as_linear_motor_fv_chan2008
+  kind: same_as
+  a: chan2008/force_velocity_eq3
+  b: sabass2010/force_balance_eq1
+  # Chan: vfilament = vu (1 - ksub xsub/(nm Fm)). Sabass Eq. 1: v = (FD - kappa sum q_i x_i)/xi.
+  # The same law with FD = Fstall = nm Fm, xi = Fstall/vu and the elastic load ksub xsub; pN, nm, s on both sides.
+  mapping: {FD: "nm*Fm", xi: "nm*Fm/vu", Fel: "ksub*xsub"}
+  output_map: {v: vfilament}
+  regime: {vu: [10, 200], ksub: [0.01, 100], xsub: [0.1, 50], nm: [10, 100], Fm: [1, 3]}
+  provenance: stated
+  citation: {page: 10, printed_page: "9", quote: "arising from a linear force–velocity relation for the molecular", where: text}
+  assumptions:
+    - "the paper says xi 'can also be interpreted as arising from a linear force-velocity relation for the molecular motors driving the flow', right after naming the motor model of ref. 19 (chan2008) as a more detailed alternative to the constant FD; it does not write the mapping"
+    - "Sabass's constant driving force FD corresponds to Chan's total stall force Fstall = nm Fm and xi to Fstall/vu; Chan's motor load ksub xsub (equal by Eq. 5 to the total clutch tension) to Sabass's elastic bond force kappa sum q_i x_i: a correspondence of form, not a claim that the parameters are the same quantities"
+    - "regime in positive values; Chan prints vu, Fm and xsub negative, which leaves the law unchanged"
+- id: rel_bell_rupture_chan2008
+  kind: same_as
+  a: chan2008/off_rate_eq1
+  b: sabass2010/bell_evans_rupture
+  # Chan: koff exp(Fclutch/Fb). Sabass: k- exp(r x) with r = kappa x_b/kT; on a Hookean bond Fclutch = kappa x,
+  # so r x = Fclutch/Fb when Fb = kT/x_b. kappa = 1 pN/nm chosen: x = Fclutch/kappa, r = kappa/Fb.
+  mapping: {kminus: "koff", r: "1.0/Fb", x: "Fclutch/1.0"}
+  output_map: {krupt: koff_star}
+  regime: {koff: [0.01, 10], Fclutch: [0.1, 50], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Sabass cites Chan (ref. 19) but does not compare rupture laws. Both take the loaded off-rate of one
+    linkage from Bell (Sabass refs. 21-23, Chan ref. S5): Chan's clutch off-rate under its tension and
+    Sabass's Bell-Evans rupture rate of a stretched Hookean bond are the same exponential law when
+    Chan's characteristic force Fb is Sabass's kappa/r = kB T/x_b.
+  assumptions:
+    - "kappa = 1 pN/nm chosen: the law depends on kappa only through r x = Fclutch/Fb"
+    - "regime in positive forces; Chan's Table S1 prints Fclutch and Fb both negative, which leaves their ratio unchanged"
+# erdmann2004 (ref-24). Sabass cites it twice (pp. 3 and 9) for rupture cascades and a stability threshold of
+# a cluster under a constant, equally shared force, and says its own slider differs: "force is not shared
+# equally, but distributed heterogeneously" (p. 3). That is a contrast, not a relation between models: no limit
+# of the slider's inputs (FD*, k+*, N, xi*) gives equal force sharing at constant total load, since each bond's
+# extension depends on when it formed. Not entered. The single-bond rupture laws are the same; proposed below.
+- id: rel_bell_rupture_erdmann2004
+  kind: same_as
+  a: erdmann2004/single_bond_rate
+  b: sabass2010/bell_evans_rupture
+  # Erdmann: k0 exp(F/(i Fb)), F the cluster force shared by i closed bonds, Fb = kB T/xb (pN).
+  # Sabass: k- exp(r x), r = kappa xb/kB T (1/nm), x (nm). On a Hookean bond the force per bond F/i = kappa x,
+  # so r x = F/(i Fb). kappa = 1 pN/nm chosen: x = (F/i)/kappa, r = kappa/Fb.
+  mapping: {kminus: "k0", r: "1.0/Fb", x: "F/(i*1.0)"}
+  output_map: {krupt: k}
+  regime: {k0: [0.01, 10], F: [0, 200], i: [1, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Sabass cites Erdmann and Schwarz (ref. 24) for cluster cooperativity, not for the rupture law, so the
+    paper does not state this relation. Both take the loaded off-rate of one bond from Bell's sharp-barrier
+    form (Sabass refs. 21-23; Erdmann's "introduced by Bell"): Erdmann's rate of one of i closed bonds sharing
+    F and Sabass's rupture rate of a bond stretched by x are the same exponential law when the force per bond
+    F/i is kappa x and Erdmann's force scale Fb = kB T/xb is Sabass's kappa/r.
+  assumptions:
+    - "kappa = 1 pN/nm chosen: the law depends on kappa only through r x = F/(i Fb)"
+    - "Erdmann's xb (p. 1) and Sabass's reaction length x_b (p. 3) are the same distance to the transition state"
+    - "regime added: i sampled as a real number from 1 to 20; the law is the same for any positive i"

@@ -98,3 +98,190 @@
     owen2017 judges its own clutch model against this range ("in good agreement with the observed rate of
     stress fiber elongation (0-3 nm s-1) in our study", Supp. p. 6); this model gives the same velocity of
     actin relative to the adhesion.
+# ==== against thievessen2013's measured actin flow in control and Vcl-KO MEF on FN-coated glass (2026-11-28) ====
+# This paper cites thievessen2013 (ref. 38) only as evidence that vinculin-actin binding may reinforce the
+# clutch (p. 8); neither paper says this record's models predict thievessen2013's flows. Both are mouse
+# embryonic fibroblasts and both measure actin flow at the cell edge; nothing of thievessen2013 entered the MEF
+# set of Supplementary Table 1 (fitted to this paper's talin 1-/- MEF on polyacrylamide), so these are tests,
+# not fits. The substrate is FN-coated glass, whose modulus neither paper prints (E_glass_added). Vcl-KO is
+# run with clutch_no_talin_sim, the model with no vinculin-driven reinforcement (q_xval_thievessen2013_vclko).
+# Which of thievessen2013's flow regions the model's flow is: q_xval_thievessen2013_region.
+- id: val_lpflow_ctrl_thievessen2013
+  model: clutch_talin_sim
+  inputs: {E: E_glass_added, nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table, dadd: dadd_table, FR: FR_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added,
+           ln_kunf0: ln_kunf0_added, kunf_b: kunf_b_added, ln_kfold0: ln_kfold0_added, kfold_b: kfold_b_added,
+           kvin: kvin_added}
+  output: actin_flow
+  against: thievessen2013/lp_flow_ctrl_fig1c
+  purpose: validation
+  quantities: {thievessen2013/lp_actin_flow_velocity: actin_retrograde_flow}
+  conditions_ok: >-
+    Both are MEF with vinculin and talin present, and both flows are measured at the cell edge: here from
+    Lifeact-GFP kymographs 'obtained at the cell periphery' (p. 10), there from qFSM speed maps of the
+    lamellipodium, the band of fast flow along the edge (thievessen2013 Fig. 1 C, p. 3). The MEF differ
+    (talin 1-/- MEF expressing talin 2 here; floxed-vinculin MEF infected with GFP there), and thievessen2013's
+    cells sit on FN-coated coverslips ('mApple-actin in control and Vcl-KO MEF on FN-coated coverslips',
+    thievessen2013 p. 12), a substrate far stiffer than the gels (up to 40 kPa in Fig. 3e) the MEF set was
+    fitted on: the model is run at an added glass modulus (E_glass_added), outside its calibrated range.
+  basis: >-
+    clutch_talin_sim gives the time-averaged actin rearward speed of a MEF clutch with talin unfolding and
+    vinculin reinforcement, the quantity this paper measures and draws the model through (Fig. 3e, 'actin flow
+    speeds and model predictions', p. 4). thievessen2013's control lamellipodial flow is that speed for MEF on
+    a rigid FN substrate.
+- id: val_faflow_ctrl_thievessen2013
+  model: clutch_talin_sim
+  inputs: {E: E_glass_added, nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table, dadd: dadd_table, FR: FR_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added,
+           ln_kunf0: ln_kunf0_added, kunf_b: kunf_b_added, ln_kfold0: ln_kfold0_added, kfold_b: kfold_b_added,
+           kvin: kvin_added}
+  output: actin_flow
+  against: thievessen2013/mature_fa_flow_ctrl_fig1e
+  purpose: validation
+  quantities: {thievessen2013/mature_fa_actin_flow_velocity: actin_retrograde_flow}
+  conditions_ok: >-
+    As val_lpflow_ctrl_thievessen2013. Here the measurement is the F-actin flow within automatically
+    segmented mature FA (thievessen2013 Fig. 1 E), the speed of actin over the adhesion the clutch model
+    represents; this paper measures at the cell periphery without segmenting adhesions, so either region may
+    be the model's (q_xval_thievessen2013_region).
+  basis: >-
+    The model's actin_flow is the speed at which actin moves over the bound clutches of one adhesion;
+    thievessen2013 measures that speed inside mature FA of control MEF.
+- id: val_lpflow_vclko_thievessen2013
+  model: clutch_no_talin_sim
+  inputs: {E: E_glass_added, nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added}
+  output: actin_flow
+  against: thievessen2013/lp_flow_ko_fig1c
+  purpose: validation
+  quantities: {thievessen2013/lp_actin_flow_velocity: actin_retrograde_flow}
+  conditions_ok: >-
+    As val_lpflow_ctrl_thievessen2013, for vinculin-knockout MEF. The model was drawn for talin-depleted
+    cells; it is applied to vinculin-null cells on this paper's statement that blocking vinculin 'had the
+    same effect as talin depletion' (p. 6) and because in it integrins are not recruited while force is still
+    transmitted, the clutch of a cell with talin but no vinculin to bind it (q_xval_thievessen2013_vclko).
+  basis: >-
+    'Blocking vinculin function through VD1 transfection had the same effect as talin depletion' (p. 6,
+    printed p. 545): the reinforcement this paper's model adds is vinculin binding to unfolded talin, so a cell
+    without vinculin keeps the basal clutch of clutch_no_talin_sim. thievessen2013 measures the lamellipodial
+    flow of Vcl-KO MEF in the same experiment as the control (Fig. 1 C).
+- id: val_faflow_vclko_thievessen2013
+  model: clutch_no_talin_sim
+  inputs: {E: E_glass_added, nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added}
+  output: actin_flow
+  against: thievessen2013/mature_fa_flow_ko_fig1e
+  purpose: validation
+  quantities: {thievessen2013/mature_fa_actin_flow_velocity: actin_retrograde_flow}
+  conditions_ok: >-
+    As val_lpflow_vclko_thievessen2013 and val_faflow_ctrl_thievessen2013: Vcl-KO MEF, flow within mature FA
+    (thievessen2013 Fig. 1 E).
+  basis: >-
+    As val_lpflow_vclko_thievessen2013, for the actin flow inside mature FA of Vcl-KO MEF.
+# ==== against yao2014's measured R3 unfolding force (2026-11-28) ====
+# The talin unfolding/refolding crossing of the clutch model's slip laws (constants added from the
+# andreu2021 code, fitted to Yao et al. 2014's Fig. S2b constant-force rates, SN p. 24) against the force
+# at which wild-type R1-R3 begins to unfold in yao2014's 5 pN/s force ramps (its R3, p. 2). The laws were
+# fitted to the constant-force dwell times, not to the ramp histogram, so this is entered as a validation;
+# that the ramp force is the crossing force is this paper's own identification (p. 5, ref. 25). See
+# q_xval_yao2014_crossing; the measurements not used are in q_xval_yao2014_unused.
+- id: val_unfold_crossing_yao2014_r3
+  model: unfold_refold_crossing
+  inputs: {ln_kunf0: ln_kunf0_added, kunf_b: kunf_b_added, ln_kfold0: ln_kfold0_added, kfold_b: kfold_b_added}
+  output: f_cross
+  against: 'yao2014/f_unfold_r3_wt'
+  purpose: validation
+  quantities: {'yao2014/talin_unfolding_force': talin_unfolding_force}
+  conditions_ok: >-
+    yao2014's value is the force at which R3, the first domain of wild-type R1-R3, unfolds in a 5 pN/s
+    force ramp (p. 2, Fig. 2b); the model's f_cross is the constant-force force at which the unfolding rate
+    overtakes refolding. This paper equates the two: it cites ref. 25 (yao2014) for 'the force where
+    unfolding rates become faster than refolding rates' of 5 pN for wild type and 8 pN for IVVI (p. 5), and
+    yao2014 prints those forces only from its ramps. yao2014 also sees R3 fluctuating in equilibrium 'near
+    5 pN' (p. 2, Fig. S2), where the two rates cross, so the ramp and equilibrium forces agree there; at
+    5 pN/s the ramp spends about 1 s per pN, against unfolding rates of order 1/s near 5 pN, so the onset
+    lies close to the crossing (q_xval_yao2014_crossing).
+  basis: >-
+    'the force where unfolding rates become faster than refolding rates) from 5 to 8 pN (ref. 25)' (p. 5,
+    printed p. 544): this paper's talin laws are to give yao2014's wild-type unfolding force. Run with the
+    slip-law constants the clutch model uses (added from the same laboratory's code, which fitted them to
+    yao2014's Fig. S2b rates), the crossing should give yao2014's ~5 pN.
+# ==== against yao2016's measured R3 equilibrium unfolding force (2026-11-28) ====
+# The unfolding/refolding crossing of the clutch model's talin laws (constants added from the andreu2021 code,
+# fitted to yao2014's Fig. S2b constant-force R3 rates, SN p. 24) against the force at which R3 fluctuates in
+# near-equilibrium in yao2016's own experiments. yao2016's data did not enter those constants (this paper
+# does not cite yao2016), so this is a validation. Measurements not used: q_xval_yao2016_unused.
+- id: val_unfold_crossing_yao2016_r3_eq
+  model: unfold_refold_crossing
+  inputs: {ln_kunf0: ln_kunf0_added, kunf_b: kunf_b_added, ln_kfold0: ln_kfold0_added, kfold_b: kfold_b_added}
+  output: f_cross
+  against: 'yao2016/r3_equilibrium_printed'
+  purpose: validation
+  quantities: {'yao2016/equilibrium_unfolding_force': talin_unfolding_force}
+  conditions_ok: >-
+    yao2016 measures R3 of talin in magnetic tweezers (FL-talin rod and R1-R3 constructs, Methods p. 10);
+    the clutch model's talin laws were fitted to the same domain measured by the same laboratory (yao2014,
+    the ref. 25 this paper cites for its 5 pN, p. 5). yao2016's value is the force of R3's near-equilibrium
+    unfolding/refolding transition 'at ~5 pN in our experimental loading rates' (p. 10), where its unfolding
+    and refolding rates are equal (Fig. 5c), the definition of f_cross. Both are single-molecule conditions,
+    not the force on talin in a cell.
+  basis: >-
+    'the force where unfolding rates become faster than refolding rates) from 5 to 8 pN (ref. 25)' (p. 5,
+    printed p. 544): f_cross is that force for this paper's wild-type talin laws. yao2016 places R3's
+    near-equilibrium transition at ~5 pN ('refolding transition at B 5 pN', p. 10), the force where its own R3
+    unfolding and refolding rates cross, so the crossing of this paper's laws should give it.
+# ==== against prahl2018's measured F-actin flow of U251 glioma cells against gel modulus (2026-12-01) ====
+# prahl2018 cites this paper once, for force-feedback adhesion reinforcement (prahl2018 p. 7), and states no
+# relation between the models; neither paper says these models predict prahl2018's flows. Nothing of
+# prahl2018 entered the MEF set of Supplementary Table 1, so these are tests (not fits), and transfers across
+# cell type (U251 vs MEF) and coating (collagen I vs fibronectin): q_xval_prahl2018_transfer. Only the vehicle
+# (DMSO) curve is used; drug-treated curves and the other measurements: q_xval_prahl2018_unused.
+- id: val_flow_dmso_prahl2018
+  model: clutch_talin_sim
+  inputs: {nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table, dadd: dadd_table, FR: FR_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added,
+           ln_kunf0: ln_kunf0_added, kunf_b: kunf_b_added, ln_kfold0: ln_kfold0_added, kfold_b: kfold_b_added,
+           kvin: kvin_added}
+  sweep: {E: 'prahl2018/fig3f_dmso_d'}
+  output: actin_flow
+  against: 'prahl2018/fig3f_dmso_d'
+  purpose: validation
+  quantities: {'prahl2018/substrate_modulus': substrate_rigidity, 'prahl2018/retrograde_flow_rate': actin_retrograde_flow}
+  conditions_ok: >-
+    Both measure the rearward speed of F-actin at the cell edge from kymographs of fluorescent actin
+    (Lifeact-GFP here, eGFP-b-actin in prahl2018 Fig. 3E-F) on polyacrylamide gels of stated Young's modulus
+    (0.74-98.5 kPa in prahl2018). The cells differ (U251 glioma vs talin 1-/- MEF) and so does the coating
+    (rat-tail collagen I in prahl2018, so collagen-binding integrins, vs fibronectin and its integrin catch
+    bonds here): the cell- and ligand-specific inputs (nf, nm, kont, dint, ra, the catch-bond constants) are
+    the MEF/fibronectin values, which neither paper states for U251 cells on collagen
+    (q_xval_prahl2018_transfer). The 98.5 kPa point lies beyond the stiffest gel the model was drawn to here
+    (Fig. 3e). The vehicle cells keep their talin, hence the model with talin unfolding.
+  basis: >-
+    clutch_talin_sim gives the time-averaged actin rearward speed of a clutch on a gel of modulus E, the
+    quantity this paper measures and draws the model through (Fig. 3e). prahl2018 explains the same kind of
+    measurement with a motor-clutch model and names this paper's mechanism as a way to raise traction:
+    "by activating force-feedback adhesion reinforcement (Elosegui-Artola et al., 2016)" (prahl2018 p. 7).
+- id: val_flow_dmso_prahl2018_notalin
+  model: clutch_no_talin_sim
+  inputs: {nf: nf_table, kont: kont_table, dint: dint_table, nm: nm_table, Fm: Fm_table, vu: vu_table, kc: kc_table, ra: ra_table,
+           koff_scale: koff_scale_note, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added,
+           koff_d: koff_d_added, koff_g: koff_g_added, koff_fend: koff_fend_added, ksub_factor: ksub_factor_added}
+  sweep: {E: 'prahl2018/fig3f_dmso_d'}
+  output: actin_flow
+  against: 'prahl2018/fig3f_dmso_d'
+  purpose: validation
+  quantities: {'prahl2018/substrate_modulus': substrate_rigidity, 'prahl2018/retrograde_flow_rate': actin_retrograde_flow}
+  conditions_ok: >-
+    As val_flow_dmso_prahl2018. U251 cells are not talin-depleted, so by this paper's reading this is not the
+    model for their cells; it is entered because it is the counterpart of the model prahl2018 itself uses for
+    these flows, a plain motor-clutch ensemble without reinforcement (prahl2018/mc_ssa; prahl2018 relation
+    rel_mc_ssa_scaled_approx_elosegui_no_talin). Which of the two applies: q_xval_prahl2018_transfer.
+  basis: >-
+    clutch_no_talin_sim gives the actin rearward speed of a clutch without talin unfolding (Fig. 3e blue
+    line; 'If talin unfolding is not considered', p. 4), the unreinforced motor-clutch picture prahl2018
+    applies to U251 flows on gels of 0.7-195 kPa.

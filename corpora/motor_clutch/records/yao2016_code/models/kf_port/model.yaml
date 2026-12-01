@@ -1,0 +1,23 @@
+# Notes (the schema has no notes field for a model):
+#   Ports talin_domain_kf_f1.m lines 1-32 (all of it). The unused spline of lines 11-26 (xfm0,
+#   fx0_spline) is left out. The code's own constants are inputs (Kt, A, f_0) or settings (n_tmp).
+#   The code's 'force=500' (line 8) sets only the grid of the unused spline.
+id: kf_port
+name: force-dependent refolding rate of a talin rod unit, as talin_domain_kf_f1.m computes it (Python port)
+role: model
+stated: {file: talin_domain_kf_f1.m, lines: "31", quote: "kf_f=@(k0,f) k0.*exp(-(integral(xf2,0,f,'ArrayValued',true)-integral(xf0,0,f,'ArrayValued',true))./Kt);"}
+equation: >-
+  kf(f) = k0 exp(-(int_0^f x_WLC(f'; L2, A) df' - int_0^f [L0 coth(f' L0/Kt) - Kt/f'] (1 + f'/f_0) df') / Kt),
+  x_WLC the inverse of f = (Kt/A)(x/L2 + 1/(4(1 - x/L2)^2) - 1/4)
+inputs:
+  f:   {quantity: force, unit: pN}
+  k0:  {quantity: refolding_rate_zero_force, unit: 1/s}
+  L0:  {quantity: transition_state_size, unit: nm}
+  L2:  {quantity: domain_contour_length, unit: nm}
+  Kt:  {quantity: thermal_energy, unit: pN*nm}
+  A:   {quantity: persistence_length, unit: nm}
+  f_0: {quantity: transition_state_stretch_force, unit: pN}
+outputs:
+  kf:  {quantity: refolding_rate, unit: 1/s}
+settings: {n_tmp: 10000}   # line 3
+stochastic: false

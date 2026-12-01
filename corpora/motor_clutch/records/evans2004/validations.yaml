@@ -1,0 +1,80 @@
+# ==== against pereverzev2005's replot of Marshall et al. 2003 AFM lifetimes (Fig. 4), 2026-11-26 ====
+# The two-pathway rate of this paper gives the mean lifetime of one P-selectin/PSGL-1 bond at a constant
+# force (tau = 1/k, Fig. 5A), and two_bond_lifetime gives that of an attachment held by two bonds sharing
+# the force (Fig. 5B). pereverzev2005 Fig. 4 (left) replots the force-clamp AFM lifetimes of Marshall et
+# al. 2003 (its ref. 6, this paper's ref. 8): monomeric sPSGL-1 (one bond) and dimeric PSGL-1 (two bonds).
+# Neither parameter set here was fitted to those AFM points: the p. 3-4 set to this paper's own BFP
+# rupture-force histograms, the Fig. 5B set to the flow-chamber tether lifetimes of ref. 8. So these are
+# tests. See q_xval_pereverzev2005_fig5b_source and q_xval_pereverzev2005_not_used.
+- id: val_sPSGL1_lifetime_marshall
+  model: two_pathway_rate
+  inputs: {k1: k1_psgl1, inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f12: f12_psgl1, fcross: fcross_psgl1}
+  sweep: {f: 'pereverzev2005/fig4l_sPSGL1'}
+  output: tau
+  against: 'pereverzev2005/fig4l_sPSGL1'
+  purpose: validation
+  quantities: {'pereverzev2005/applied_force': bond_force, 'pereverzev2005/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    The parameters come from steady and jump/ramp BFP tests of PSGL-1 on P-selectin at room temperature
+    (pp. 3-4; pereverzev2005 calls the same tests monomeric sPSGL-1, p. 6); the lifetimes are AFM
+    force-clamp measurements of monomeric sPSGL-1 on dimeric P-selectin, one bond held at each force. Both
+    are the mean lifetime of one P-selectin/PSGL-1 bond at a constant force. The ranges k1 8-12/sec,
+    f12 4-6 pN and crossover 20-24 pN enter at their midpoints, as in this record's own runs
+    (q_range_inputs_midpoint). The three lifetime estimates of the replot (mean, inverse slope, SD) are
+    pooled, as pereverzev2005 reads them.
+  basis: >-
+    The paper presents its two-pathway rates as the mean lifetime at constant force ("the reciprocals
+    being equivalent" to mean lifetimes, Fig. 5A legend, p. 5) and says the switch explains bonds that
+    "exhibited an unexpected rise and fall of lifetime when tested under constant force-clamp conditions
+    (cf. Fig. 5B; refs. 8 and 20)" (p. 5): ref. 8 is Marshall et al. 2003, the source of these points.
+- id: val_sPSGL1_lifetime_marshall_fig5b_set
+  model: two_pathway_rate
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b}
+  sweep: {f: 'pereverzev2005/fig4l_sPSGL1'}
+  output: tau
+  against: 'pereverzev2005/fig4l_sPSGL1'
+  purpose: validation
+  quantities: {'pereverzev2005/applied_force': bond_force, 'pereverzev2005/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    The Fig. 5B one-bond parameters were fitted to flow-chamber tether lifetimes of neutrophils and PSGL-1
+    beads (data from ref. 8, Fig. 5B legend), assuming two bonds per attachment; here they are run for
+    one bond against ref. 8's AFM force-clamp lifetimes of single sPSGL-1 bonds. f12 is this record's
+    added 5 pN (f12_fig5b_added, alternatives 4 and 6); the crossover 15-20 pN enters at its midpoint.
+  basis: >-
+    The solid curve of Fig. 5B "shows the lifetime for one bond predicted by the two-pathway parameters"
+    (Fig. 5B legend, p. 5): the paper's own one-bond prediction from its fit to ref. 8's flow-chamber
+    data, here judged on ref. 8's force-clamp single-bond lifetimes, which it cites for the rise and fall
+    of lifetime (p. 5).
+- id: val_PSGL1_dimer_lifetime_marshall
+  model: two_bond_lifetime
+  inputs: {k1: k1_psgl1, inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f12: f12_psgl1, fcross: fcross_psgl1}
+  sweep: {f: 'pereverzev2005/fig4l_PSGL1'}
+  output: t2
+  against: 'pereverzev2005/fig4l_PSGL1'
+  purpose: validation
+  quantities: {'pereverzev2005/applied_force': bond_force, 'pereverzev2005/dimer_lifetime': bond_lifetime}
+  conditions_ok: >-
+    The measured attachments are dimeric PSGL-1 on dimeric P-selectin, two bonds in parallel, with the
+    force on the whole dimer on the x axis (pereverzev2005 fig4l_PSGL1); two_bond_lifetime takes the total
+    force on an attachment of two bonds that share it equally and fail randomly, the remaining bond then
+    carrying all of it. This is the same arrangement, though pereverzev2005 argues the force is not fully
+    transferred (its Eq. 18 against Eq. A6). Parameters as in val_sPSGL1_lifetime_marshall (midpoints).
+  basis: >-
+    The paper models an attachment of two bonds "that equally share the force f and fail randomly"
+    (Fig. 5B legend, p. 5) with this one-bond rate, to explain ref. 8's lifetimes; the dimeric PSGL-1
+    lifetimes of ref. 8 are attachments of exactly two such bonds.
+- id: val_PSGL1_dimer_lifetime_marshall_fig5b_set
+  model: two_bond_lifetime
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b}
+  sweep: {f: 'pereverzev2005/fig4l_PSGL1'}
+  output: t2
+  against: 'pereverzev2005/fig4l_PSGL1'
+  purpose: validation
+  quantities: {'pereverzev2005/applied_force': bond_force, 'pereverzev2005/dimer_lifetime': bond_lifetime}
+  conditions_ok: >-
+    As val_PSGL1_dimer_lifetime_marshall, with the Fig. 5B set: fitted with this same two-bond rule to
+    ref. 8's flow-chamber tethers, here run on ref. 8's AFM lifetimes of dimeric PSGL-1. f12 added (5 pN).
+  basis: >-
+    The dashed Fig. 5B curve is the paper's two-bond lifetime from these parameters ("assuming that the
+    cell and bead attachments in the flow chamber experiments were held by an average of two bonds",
+    Fig. 5B legend, p. 5); dimeric PSGL-1 in the AFM forms two bonds.

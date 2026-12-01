@@ -1,0 +1,185 @@
+# The paper states that its model is Bennett et al. 2018's clutch model with RGD/HAVDI competition added
+# ("we modified the computational clutch model described previously12", p. 5). The bennett2018 record has no
+# model yet, so the relation is left to the cross-paper job (clutch_competition_viscous with nHAVDI = 0 is
+# that model as this paper describes it).
+#
+# Bangasser et al. 2013 (record bangasser2013): not cited by this paper, so proposed only. Relations entered:
+# the motors' linear force-velocity law, which both papers use (Bangasser's step 5, this paper's
+# v = vu (1 - Fsub/(nm Fm))). Not entered: clutch_competition_viscous (or its cumulative-koff variant) against
+# bangasser2013/motor_clutch_ssa. The two differ in the substrate (a viscous dashpot Fsub = neng v mu against
+# an elastic spring ksub x_sub), in the off-rate (Kong's catch-bond curve with reinforcement against Bell's slip
+# bond) and in the clutch spring (none here, kc there); no limit or substitution of one parameter set makes one
+# the other, and the two time-stepping schemes (fixed 5 ms against Gillespie) are not the difference that
+# matters. Neither record takes a value from the other, so cited.yaml gets no link.
+- id: rel_force_balance_velocity_same_as_bangasser_step5
+  kind: same_as
+  a: barcelona2024/clutch_force_balance
+  b: bangasser2013/force_velocity_step5
+  mapping: {vu: "vu", nm: "nm", Fm: "Fm", ksub: "1", xsub: "1e3*vu/(1/(neng*mu) + 1e3*vu/(nm*Fm))"}
+  output_map: {v_f: v}
+  regime: {vu: [50, 200], mu: [1.0e-7, 1.0e-2], nm: [50, 150], Fm: [1, 3], neng: [1, 100]}
+  provenance: proposed
+  reason: >-
+    Both papers drive the actin with the same linear force-velocity law of the motors, v = vu (1 - F/(nm Fm)),
+    F being the load the clutches pass to the substrate. In Bangasser's step 5 that load is the elastic force
+    ksub x_sub; in this paper it is the viscous load Fsub that the force balance Fsub = neng v mu gives,
+    Fsub = vu / (1/(neng mu) + vu/(nm Fm)). With Bangasser's load ksub x_sub set to Fsub (ksub = 1 pN/nm and
+    x_sub = Fsub in nm), step 5 gives this paper's v. Units: Fsub in pN is 1e3 vu/(1/(neng mu) + 1e3 vu/(nm Fm))
+    with vu in nm/s, mu in N s/m and Fm in pN.
+  assumptions:
+    - "the relation joins the force-velocity law at a given load, not the substrates: the elastic load ksub x_sub stands in for the viscous load Fsub, so ksub = 1 pN/nm and x_sub carry Fsub only as a product"
+    - "Bangasser's motor number, stall force and unloaded speed are this paper's myosin number, stall force and unloaded speed (both positive, retrograde flow positive)"
+    - "regime: around this paper's values (nm = 100, Fm = 2 pN, vu = 110 nm/s), viscosities from 1e-7 to 1e-2 N s/m and 1 to 100 engaged clutches"
+#
+# Elosegui-Artola et al. 2016 (ref-54, record elosegui2016): cited once (p. 7, "higher adhesion stabilization and
+# increased clustering of integrins54") for the experimental finding that talin recruits vinculin and clusters
+# integrins, not for its model; this paper states no relation to Elosegui's clutch simulations and takes no value
+# from that paper (no datum names ref-54, so cited.yaml gets no link). Nothing is proposed either:
+# clutch_competition_viscous and clutch_competition_cumulative_koff share only their outputs' shape (a flow speed)
+# with elosegui2016/clutch_no_talin_sim. The substrate is a viscous dashpot here (Fsub = neng v mu) and a linear
+# spring ksub = c E ra there; the clutches here have no spring and share Fsub evenly, there each is a spring kc;
+# reinforcement here is Bennett's force-threshold rule, there absent (no_talin) or by talin unfolding and vinculin
+# binding (clutch_talin_sim); and there is no competing cadherin clutch in Elosegui's model. No limit or
+# substitution of parameters turns a dashpot into a spring, so neither reduces to the other. The two records use
+# the same four catch-bond coefficients (andreu2021_code koffcb.m, case 'mn'), but the off-rate is a step inside
+# each simulation, not a model of its own, so that shared form has nothing to join. clutch_force_balance has no
+# counterpart: Elosegui's force-velocity law is likewise a step inside its simulations.
+#
+# Relations to Bennett et al. 2018 (ref-12, ref-S1, record bennett2018). Supplementary Note 1 says the model is
+# Bennett's clutch model "with the same parameters", modified only by adding HAVDI ligands and their competition
+# with RGD for actin binding (p. 27); the main text says the same (p. 5, "we modified the computational clutch
+# model described previously12"). Entered as derived_from, once for the model as the table reads and once for
+# this record's cumulative-koff reading of it. The steps are in words and bennett2018/viscous_clutch_sim has no
+# symbolic form, so both are unverifiable and the paper's words stand as the evidence.
+# Not entered:
+# (1) a numeric reduces_to (nHAVDI -> 0) or approximated_by between the two simulations. With nHAVDI = 0 the
+#     competition correction is 1 and both of this record's readings are one simulation, the model Bennett
+#     describes; but the two records reconstruct the unstated parts differently (here 5 ms steps over 10000 s,
+#     reinforcement decided when an integrin bond unbinds by whether it exceeded Fthreshold; in bennett2018 an
+#     exact Gillespie process over 2000 s that reinforces every engaged clutch the moment the force per clutch
+#     reaches Fthr). A numeric test would measure the two readers' reconstructions, not a relation a paper
+#     states, and at 2 x 10^6 steps per run the 40 to 80 sampled runs it needs are too long to run.
+# (2) clutch_force_balance against Bennett: Bennett's Fsub = vu / (1/(neng mu) + vu/(nm Fm)) (SI p. 2) is the
+#     same equation, but in the bennett2018 record it is a step inside viscous_clutch_sim, not a model of its own,
+#     and the simulation has no neng port, so no mapping onto it exists.
+# Values: Supplementary Table 1 takes nm, nRGD, Fm, vu, dint, dintmax, kontRGD, koffRGD, Fthreshold and dadd from
+# ref. S1, and the text takes the DOPC and DPPC viscosities from ref. 12; Bennett prints all of them, and they
+# are linked in cited.yaml.
+- id: rel_competition_from_bennett_viscous_clutch
+  kind: derived_from
+  a: bennett2018/viscous_clutch_sim
+  b: barcelona2024/clutch_competition_viscous
+  mapping: {nm: "nm", nRGD: "nl", nHAVDI: "0", Fm: "Fm", vu: "vu", dint: "dint", dintmax: "dintmax",
+            kontRGD: "kont", koffRGD: "koff_scale", Fthreshold: "Fthr", dadd: "dadd", mu: "mu",
+            koff_a: "koff_a", koff_b: "koff_b", koff_c: "koff_c", koff_d: "koff_d"}
+  output_map: {actin_flow: actin_flow}
+  steps:
+    - "take the computational clutch model of ref. S1 (Bennett et al. 2018) with the same parameters: each ligand on a viscous dashpot, Fsub = vu / (1/(neng mu) + vu/(nm Fm)) shared evenly among the engaged clutches"
+    - "add nHAVDI HAVDI ligands, bound by cadherins at kontHAVDI dcad and unbinding at koffHAVDI times the catch-bond curve of ref. S3"
+    - "make RGD and HAVDI clutches compete for actin: kont(corrected) = kont n_own / (nRGD + nHAVDI)"
+    - "reinforce integrin clutches only; Monte Carlo steps of 5 ms over 10000 s"
+  provenance: stated
+  citation: {page: 27, printed_page: "SI 15", quote: "employed the same computational clutch model described previously1, with the same parameters", where: "Supplementary Note 1, Computational model implementation"}
+  assumptions:
+    - "ref. 1 of the Supplementary Information (ref-S1) is Bennett et al. 2018; the main text (p. 5) says 'we modified the computational clutch model described previously12', ref. 12 being the same paper"
+    - "partial mapping: with no HAVDI ligands (nHAVDI = 0) the model is Bennett's; dcad, kontHAVDI and koffHAVDI have no counterpart in Bennett's model"
+    - "Bennett's nl (ligands, RGD) is this paper's nRGD; Bennett's koff scaling factor is this paper's koffRGD, applied to the same Kong et al. alpha5beta1 curve"
+    - "unverifiable: the steps are in words and bennett2018/viscous_clutch_sim is a simulation with no symbolic form; the unstated parts of both models (time stepping, reinforcement rule) are each record's reconstruction"
+- id: rel_competition_cumulative_koff_from_bennett_viscous_clutch
+  kind: derived_from
+  a: bennett2018/viscous_clutch_sim
+  b: barcelona2024/clutch_competition_cumulative_koff
+  mapping: {nm: "nm", nRGD: "nl", nHAVDI: "0", Fm: "Fm", vu: "vu", dint: "dint", dintmax: "dintmax",
+            kontRGD: "kont", koffRGD: "koff_scale", Fthreshold: "Fthr", dadd: "dadd", mu: "mu",
+            koff_a: "koff_a", koff_b: "koff_b", koff_c: "koff_c", koff_d: "koff_d"}
+  output_map: {actin_flow: actin_flow}
+  steps:
+    - "take the computational clutch model of ref. S1 (Bennett et al. 2018) with the same parameters: each ligand on a viscous dashpot, Fsub = vu / (1/(neng mu) + vu/(nm Fm)) shared evenly among the engaged clutches"
+    - "add nHAVDI HAVDI ligands, bound by cadherins at kontHAVDI dcad, with the integrin catch-bond dependency scaled by koffHAVDI (k_off,HAVDI = koffHAVDI koffRGD times the ref. S3 curve)"
+    - "make RGD and HAVDI clutches compete for actin: kont(corrected) = kont n_own / (nRGD + nHAVDI)"
+    - "reinforce integrin clutches only; Monte Carlo steps of 5 ms over 10000 s"
+  provenance: stated
+  citation: {page: 27, printed_page: "SI 15", quote: "employed the same computational clutch model described previously1, with the same parameters", where: "Supplementary Note 1, Computational model implementation"}
+  assumptions:
+    - "the same statement as rel_competition_from_bennett_viscous_clutch; this model is this record's second reading of the koffHAVDI row (Supplementary Table 1 legend), not a second model the paper states"
+    - "partial mapping: with nHAVDI = 0 the HAVDI off-rate plays no part, and the two readings coincide with each other and, as the paper describes it, with Bennett's model; dcad, kontHAVDI and koffHAVDI have no counterpart in Bennett's model"
+    - "unverifiable: the steps are in words and bennett2018/viscous_clutch_sim is a simulation with no symbolic form"
+#
+# Kong et al. 2009 (ref-S3, record kong2009): no relation entered, and no value linked. The paper cites Kong only
+# in Supplementary Table 1 (p. 30): both off-rates are a "scaling factor applied to force curve reported in3", the
+# alpha5beta1-fibronectin catch-bond lifetime-versus-force curve. That curve is a step inside the two competition
+# simulations (koff(f) = scale x (a exp(bf) + c exp(df))), not a model of its own here, and its coefficients are
+# added inputs (koff_a..d_added, from andreu2021_code koffcb.m case 'mn', a fit to Kong's Mn2+ data) that neither
+# paper prints. kong2009's two models are not force laws: series_bonds (k = k1 + k2 for two bonds in series) and
+# survival_first_order (ln N = ln N0 - k t, the off rate k given). Neither is used by this paper's models, and
+# neither has inputs that map onto a simulation's (force, ligand numbers, viscosity) or the reverse, so no
+# same_as, reduces_to, derived_from or approximated_by can be written. Kong prints mean lifetimes by force (its
+# data.yaml), not the a, b, c, d coefficients, so the added coefficients have no datum to link to. The only data
+# taken "from ref. S3" are the scaling factors koffRGD (0.5, origin ref. S1, linked to bennett2018) and koffHAVDI
+# (188, origin ref. S2). Both are this paper's (or Bennett's) factors, not values Kong prints, so cited.yaml gets
+# no link to kong2009.
+#
+# Chan & Odde 2008 (record chan2008): not cited by this paper (neither its reference list nor the Supplementary
+# references name it), so proposed only, and no value is taken from it (cited.yaml gets no link). Entered: the
+# motors' linear force-velocity law, which both papers use (Chan's Eqs. 3-4, this paper's v = vu (1 - Fsub/(nm Fm))).
+# Not entered: clutch_competition_viscous or clutch_competition_cumulative_koff against chan2008/motor_clutch (or
+# motor_clutch_E). They share only the output's shape (a flow speed): the substrate is a viscous dashpot here and a
+# linear spring ksub there, the off-rate is Kong's catch-bond curve with reinforcement here and Bell's slip bond
+# there, the clutches have a spring kc there and none here, and there is no competing second clutch type in Chan's
+# model; no limit or substitution of parameters makes one the other. Nor against chan2008/off_rate_eq1 (Bell's
+# law), which this paper does not use.
+- id: rel_force_balance_velocity_same_as_chan_eq3
+  kind: same_as
+  a: barcelona2024/clutch_force_balance
+  b: chan2008/force_velocity_eq3
+  mapping: {vu: "vu", nm: "nm", Fm: "Fm", ksub: "1", xsub: "1e3*vu/(1/(neng*mu) + 1e3*vu/(nm*Fm))"}
+  output_map: {vfilament: v}
+  regime: {vu: [50, 200], mu: [1.0e-7, 1.0e-2], nm: [50, 150], Fm: [1, 3], neng: [1, 100]}
+  provenance: proposed
+  reason: >-
+    Both papers drive the actin with the same linear force-velocity law of the motors, v = vu (1 - F/(nm Fm)),
+    F being the load the clutches pass to the substrate. In Chan's Eqs. 3-4 that load is the elastic force
+    ksub xsub and the stall force is Fstall = nm Fm; in this paper it is the viscous load that the force balance
+    Fsub = neng v mu gives, Fsub = vu / (1/(neng mu) + vu/(nm Fm)). With Chan's load ksub xsub set to Fsub
+    (ksub = 1 pN/nm and xsub = Fsub in nm), Eq. 3 gives this paper's v. Units: Fsub in pN is
+    1e3 vu/(1/(neng mu) + 1e3 vu/(nm Fm)) with vu in nm/s, mu in N s/m and Fm in pN.
+  assumptions:
+    - "the relation joins the force-velocity law at a given load, not the substrates: Chan's elastic load ksub xsub stands in for the viscous load Fsub, so ksub = 1 pN/nm and xsub carry Fsub only as a product"
+    - "Chan prints vu, Fm and xsub negative (filament motion counted negative); the law is unchanged when all three change sign, so the mapping uses this paper's positive values"
+    - "Chan's motor number, motor stall force and unloaded motor velocity are taken as this paper's myosin number, stall force and unloaded speed; a correspondence of form, not a claim that the values are the same"
+    - "regime: around this paper's values (nm = 100, Fm = 2 pN, vu = 110 nm/s), viscosities from 1e-7 to 1e-2 N s/m and 1 to 100 engaged clutches"
+#
+# Gong et al. 2018 (record gong2018): not cited by this paper (no Gong et al. in the reference list or the
+# Supplementary references), and Gong (earlier) cites no work on lipid bilayers or cadherins, so nothing is stated
+# and no value is taken from it (no datum names it; cited.yaml gets no link). Proposed: the motors' linear
+# force-velocity law, Gong's Eq. 4 (hill_flow_eq4) against this paper's force balance.
+# Not entered: clutch_competition_viscous or clutch_competition_cumulative_koff against gong2018/hill_flow_eq4 or
+# its mean-field models (mean_field_sls, mean_field_elastic, mean_field_maxwell2). The competition models share
+# with hill_flow_eq4 only the shape of their output (a flow speed): hill_flow_eq4 takes the load Fs as an input,
+# while the simulations produce the flow from ligand numbers, rates and a viscosity, so no mapping of
+# hill_flow_eq4's inputs onto theirs exists; the law itself is joined through clutch_force_balance below. Against
+# Gong's mean-field models: the substrate here is a viscous dashpot carrying the engaged clutches' load
+# (Fsub = neng v mu), there a standard linear solid spring under one ensemble clutch; no setting of Gong's ka, kl,
+# eta gives a pure dashpot loaded this way (kl -> 0 leaves a Maxwell arm, with a spring in series). The off-rates
+# differ (Kong's catch bond against Bell's slip bond), so do the reinforcement rules (a density step above 90 pN
+# here, an on-rate rising linearly with force above Fcr there); Gong has no competing cadherin clutch; and one is
+# a stochastic simulation, the other a mean-field ODE. No paper states how close they should be, so an
+# approximated_by would need an unfounded tolerance.
+- id: rel_force_balance_velocity_same_as_gong_hill_eq4
+  kind: same_as
+  a: barcelona2024/clutch_force_balance
+  b: gong2018/hill_flow_eq4
+  mapping: {vu: "vu", Nm: "nm", Fm: "Fm", Fs: "1e3*vu/(1/(neng*mu) + 1e3*vu/(nm*Fm))"}
+  output_map: {Vf: v}
+  regime: {vu: [50, 200], mu: [1.0e-7, 1.0e-2], nm: [50, 150], Fm: [1, 3], neng: [1, 100]}
+  provenance: proposed
+  reason: >-
+    Both papers slow the actin with the same linear force-velocity law of the motors (the Hill relation),
+    v = vu (1 - F/(nm Fm)), F being the load the clutches pass to the substrate. Gong's Eq. 4 takes that load,
+    the substrate force Fs, as given; in this paper it is the viscous load that the force balance Fsub = neng v mu
+    gives, Fsub = vu / (1/(neng mu) + vu/(nm Fm)). With Gong's Fs set to that Fsub, Eq. 4 gives this paper's v.
+    Units: Fsub in pN is 1e3 vu/(1/(neng mu) + 1e3 vu/(nm Fm)) with vu in nm/s, mu in N s/m and Fm in pN.
+  assumptions:
+    - "the relation joins the force-velocity law at a given load, not the substrates: Gong's Fs comes from a standard linear solid, this paper's Fsub from a viscous dashpot"
+    - "Gong's unloaded flow velocity vu, motor number Nm and motor stall force Fm are taken as this paper's unloaded myosin speed, myosin number and stall force, all positive with retrograde flow positive; a correspondence of form, not a claim that the values are the same (Gong uses 75 motors and 120 nm/s, this paper 100 and 110 nm/s)"
+    - "regime: around this paper's values (nm = 100, Fm = 2 pN, vu = 110 nm/s), viscosities from 1e-7 to 1e-2 N s/m and 1 to 100 engaged clutches"

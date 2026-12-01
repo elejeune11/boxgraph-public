@@ -1,0 +1,33 @@
+# ---- kinetic_simulation_si.m as released: the simulation driven by testdata.txt (the paper's Fig. 6d)
+- id: run_testdata
+  model: rod_sim_port
+  inputs: &code_params {ku0: ku0_code, dxu: dxu_code, kf0: kf0_code, dxf: dxf_code, Lc: Lc_code, Lc_force: Lc_force_code,
+           vbs: vbs_code, kT_bell: kT_bell_code, kT_kf: kT_kf_code, A_kf: A_kf_code, f0: f0_ts_code,
+           linker: linker_code, d_rigid: d_rigid_code, offset: offset_code, A_force: A_force_code, kT_force: kT_force_code,
+           X: testdata_extension}
+  settings: {seed: 1}
+  replicates: 5
+  outputs: {F_mean: testdata_F_mean_port, F_sd: testdata_F_sd_port, N_unfolded_mean: testdata_N_port, N_vbs_mean: testdata_Nvbs_port}
+  note: "the code runs n_run = 2 trajectories (line 14) and titles each figure with its own mean ± s.d.; the record averages 5 seeds"
+
+# ---- the same code on the ramp-and-hold protocol of the paper's Fig. 6b
+- id: run_fig6b
+  model: rod_sim_port_ramp
+  inputs: {ku0: ku0_code, dxu: dxu_code, kf0: kf0_code, dxf: dxf_code, Lc: Lc_code, Lc_force: Lc_force_code,
+           vbs: vbs_code, kT_bell: kT_bell_code, kT_kf: kT_kf_code, A_kf: A_kf_code, f0: f0_ts_code,
+           linker: linker_code, d_rigid: d_rigid_code, offset: offset_code, A_force: A_force_code, kT_force: kT_force_code,
+           X0: fig6b_X0, X1: fig6b_X1, t_ramp: fig6b_t_ramp, t_hold: fig6b_t_hold}
+  settings: {seed: 1, sample_dt: 1.0}
+  replicates: 5
+  outputs: {F_mean: fig6b_F_mean_port, F_sd: fig6b_F_sd_port, F_mean_hold: fig6b_F_hold_port, F_sd_hold: fig6b_F_sd_hold_port,
+            N_unfolded_hold: fig6b_N_hold_port, N_unfolded_mean: fig6b_N_mean_port, N_vbs_mean: fig6b_Nvbs_port}
+  note: >-
+    The code ships no ramp trajectory; the protocol of the paper's text (70 -> 250 nm over 200 s, held 1,800 s) is
+    sampled every second (added choice, sample_dt) and splined as the code splines testdata.txt.
+
+# ---- talin_domain_kf_f1.m: R3's refolding rate at a force where the paper held R3
+- id: run_kf_R3_48
+  model: kf_port
+  inputs: {f: F_R3_48, k0: kf0_code_R3, L0: dxf_code_R3, L2: Lc_code_R3, Kt: kT_kf_code, A: A_kf_code, f_0: f0_ts_code}
+  outputs: {kf: kf_R3_48_port}
+  note: "the paper plots R3's refolding rates (Fig. 5c) but prints none; kept for comparison with the paper record's Arrhenius law (yao2016/arrhenius_refolding_kT)"

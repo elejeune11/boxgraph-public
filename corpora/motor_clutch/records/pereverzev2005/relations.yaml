@@ -1,0 +1,204 @@
+# Relations of this paper's models. Numbers in each model's port units:
+# x in angstrom = x/10 nm; kT = 1.380649e-2 T pN nm = 1.380649e-23 T / 1.602176634e-19 eV; 1 pN = 1e-7 dyne.
+- id: rel_A5_to_eq18
+  kind: reduces_to
+  a: pereverzev2005/dimer_lifetime_A5
+  b: pereverzev2005/dimer_lifetime_eq18
+  mapping: {f: "f", k1c: "k1c", x1c: "x1c", k1s: "k1s", x1s: "x1s", T: "T"}
+  output_map: {tau2: tau2}
+  limit: {phi: "0.5"}
+  regime: {f: [0, 80], k1c: [10, 150], x1c: [-25, -2], k1s: [0.2, 10], x1s: [0.3, 6], T: [290, 315], phi: [0.5, 1]}
+  provenance: stated
+  citation: {page: 9, printed_page: "1454", quote: "In this limit Eq. A5 reduces to Eq. 18 of the main text", where: Appendix}
+  assumptions:
+    - "the limit is the cantilever much stiffer than the monomer bond (ksm/ksc -> 0 in Eq. A8), where the remaining bond keeps f/2 (Eq. A7)"
+- id: rel_ramp_peak_approx_eq19
+  kind: approximated_by
+  a: pereverzev2005/ramp_peak_two_pathway
+  b: pereverzev2005/fmax_eq19
+  mapping: {r: "r", k1s: "k1s", x1s: "x1s", T: "T"}
+  output_map: {fmax: fpeak}
+  regime: {r: [1000, 5000], f0: [0, 35], k1c: [10, 30], x1c: [-4.9, -2.7], k1s: [0.25, 0.43], x1s: [2.0, 2.2], T: [295, 305]}
+  tolerance: 0.02
+  provenance: stated
+  citation: {page: 6, printed_page: "1451", quote: "In this case, the peak force value", where: "Eq. 19"}
+  assumptions:
+    - "the slip regime, where the catch pathway is negligible at the peak; Table 1 line 3 within its printed standard errors"
+    - "ramp rates from 1000 pN/s (the paper says above 200 pN/s): the reader's check found Eq. 19 within 0.4% of the peak at 210 pN/s with Table 1 line 3 itself, but at 200 pN/s parts of the line-3 error range (k0_1c near 30 /s, x_1c near -2.7 A) put a catch peak beside the slip peak or merge them, so the paper's 200 pN/s holds for its fitted values, not over their errors"
+    - "tolerance 0.02 (added): Eq. 19 drops the catch pathway; the jump force drops out of the peak condition for the slip pathway"
+- id: rel_eq6_to_bell_slip
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: bell1978/loaded_reverse_rate
+  mapping: {k_minus: "k1s", gamma: "x1s/10", f: "1e-7*f", kT: "1.380649e-23*T/1.602176634e-19"}
+  output_map: {k_minus_F: inv_tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 100], k1s: [0.1, 10], x1s: [0.3, 6], x1c: [-25, -2], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    Each pathway's rate is Eq. 3, k = k0 exp(x f/kT), which the paper takes from Bell (ref. 2) and Evans et
+    al. (ref. 9): "The effect of the external force ... can be included by changing the height of the
+    energy barrier (2,9)" (p. 2). Without the catch pathway (k0_1c -> 0) the inverse lifetime of Eq. 6 is
+    the slip rate alone, Bell's loaded reverse rate k_ exp(gamma F/kT Nb) with the slip distance x_1s as
+    Bell's gamma and the force on one bond as Bell's force per bond.
+  assumptions:
+    - "Bell's force per bond F/Nb is the force f on the single bond"
+    - "Bell's gamma is the projected transition-state distance x_1s"
+- id: rel_eq6_same_as_bangasser_catch_slip
+  kind: same_as
+  a: pereverzev2005/lifetime_eq6
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "f", koff: "k1s", Fb: "0.1380649*T/x1s", koffc: "k1c", Fc: "-0.1380649*T/x1c"}
+  output_map: {koff_star: inv_tau, tau: tau}
+  regime: {f: [0, 100], k1c: [1, 150], x1c: [-25, -1], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >-
+    Bangasser's Eq. 9 catch-slip off-rate, koff exp(F/Fb) + koff,c exp(-F/Fc), is the sum of two
+    exponentials in force, as Eq. 6 is. With Fb = kT/x_1s and Fc = -kT/x_1c (x_1c < 0) the two are the same
+    function: Bangasser's slip term is this paper's slip pathway, and its catch term (rate falling with
+    force) is this paper's catch pathway. Neither paper cites the other.
+  assumptions:
+    - "Bangasser's characteristic forces are thermal energy over a transition-state distance; the relation joins the rate laws, not the parameter values (Bangasser's are fitted to integrin data of kong2009, these to selectin data)"
+# ---------------------------------------------------------------- with evans2004 (ref. 9)
+- id: rel_evans_two_well_offrate_printed
+  kind: same_as
+  a: evans2004/two_pathway_rate
+  b: pereverzev2005/offrate_two_well
+  mapping: {f: "f", k1rup: "k1", k2rup: "inv_toff", f12: "f12", fbeta: "fcross"}
+  output_map: {k: k}
+  regime: {k1: [5, 15], inv_toff: [0.1, 1], fbeta: [10, 30], f12: [3, 10], fcross: [10, 30], f: [0, 150]}
+  provenance: stated
+  citation: {page: 7, printed_page: "1452", quote: "model used to describe the data by Evans et al", where: "Fig. 5 caption"}
+  assumptions:
+    - "the caption's k1rup and k2rup are Evans's k1rup and k2rup at zero force (1/toff); its f(beta) in exp(f(beta)/f12) is Evans's crossover force, Phi_o = exp(f_cross/f12)"
+    - "as printed the caption's off-rate has no exp(f/f_beta) on the slow pathway, so it cannot equal Evans's rate at f > 0; the stated identity is tested as printed (see rel_evans_two_well_offrate_fb for the corrected variant)"
+- id: rel_evans_two_well_offrate_fb
+  kind: same_as
+  a: evans2004/two_pathway_rate
+  b: pereverzev2005/offrate_two_well_fb
+  mapping: {f: "f", k1rup: "k1", k2rup: "inv_toff", fb: "fbeta", f12: "f12", fbeta: "fcross"}
+  output_map: {k: k}
+  regime: {k1: [5, 15], inv_toff: [0.1, 1], fbeta: [10, 30], f12: [3, 10], fcross: [10, 30], f: [0, 150]}
+  provenance: stated
+  citation: {page: 7, printed_page: "1452", quote: "model used to describe the data by Evans et al", where: "Fig. 5 caption"}
+  assumptions:
+    - "the variant puts the caption's listed fb into the slow rate as k2rup exp(f/fb), Evans's k2rup = (1/toff) exp(f/f_beta)"
+    - "the caption's f(beta) is Evans's crossover force f_cross (Phi_o = exp(f_cross/f12)), not Evans's f_beta, which is the caption's fb"
+- id: rel_eq19_same_as_evans_bell_peak
+  kind: same_as
+  a: pereverzev2005/fmax_eq19
+  b: evans2004/bell_peak_force
+  mapping: {inv_toff: "k1s", fbeta: "0.1380649*T/x1s", rf: "r"}
+  output_map: {fstar: fmax}
+  regime: {r: [200, 100000], k1s: [0.1, 10], x1s: [0.5, 6], T: [290, 315]}
+  provenance: proposed
+  reason: >-
+    Eq. 19, f_max = (kT/x_1s) ln[x_1s r/(k0_1s kT)], is Evans's single-pathway peak force f* = f_beta
+    ln[rf/(f_beta/toff)] with f_beta = kT/x_1s and 1/toff = k0_1s: both are the peak of the rupture-force
+    density for a rate k0 exp(f/f_beta) under a steady ramp. This paper does not say where Eq. 19 comes
+    from; it cites Evans et al. (ref. 9) for the ramp experiments and the barrier-lowering rate (p. 2, 6).
+  assumptions:
+    - "f_beta [pN] = kT/x_1s = 0.01380649 T [pN nm/K] / (x_1s/10 [nm])"
+# ---------------------------------------------------------------- with evans1997 (not cited by this paper)
+- id: rel_eq6_to_evans1997_bell
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: evans1997/bell_offrate
+  mapping: {omega0: "k1s", Eb: "0", f: "f", xb: "x1s/10", kT: "0.01380649*T"}
+  output_map: {nu: inv_tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 100], k1c: [0, 150], x1c: [-25, -2], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    Each pathway of Eq. 6 is a rate k0 exp(x f/kT), the barrier-lowering form of Bell's law. Without the
+    catch pathway (k0_1c -> 0) the inverse lifetime is k0_1s exp(x_1s f/kT), which is the Bell off rate
+    nu = omega0 exp[-(Eb - f x_beta)/kBT] of Evans & Ritchie (1997) with the zero-force rate
+    omega0 exp(-Eb/kBT) = k0_1s and x_beta = x_1s. This paper does not cite Evans & Ritchie 1997; it takes
+    the force dependence from Bell (ref. 2) and Evans et al. 2004 (ref. 9) (p. 2).
+  assumptions:
+    - "Bell's zero-force rate omega0 exp(-Eb/kBT) is the unstressed slip rate k0_1s; the split between omega0 and Eb is not identifiable from Eq. 6, so Eb is mapped to 0 and omega0 to k0_1s"
+    - "x_beta [nm] = x_1s [angstrom]/10; kBT [pN nm] = 0.01380649 T [K]"
+- id: rel_eq6_to_evans_krup
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: evans2004/krup_exponential
+  mapping: {inv_toff: "k1s", fbeta: "0.1380649*T/x1s", f: "f"}
+  output_map: {k: inv_tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 100], k1c: [0, 150], k1s: [0.1, 10], x1s: [0.3, 6], x1c: [-25, -2], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    Each pathway's rate is Eq. 3, k0 exp(x f/kT), which the paper takes from Bell and Evans et al.: "The
+    effect of the external force ... can be included by changing the height of the energy barrier (2,9)"
+    (p. 2). Without the catch pathway (k0_1c -> 0) Eq. 6 is the slip rate alone, which is Evans's
+    single-pathway krup = (1/toff) exp(f/f_beta) with 1/toff = k0_1s and f_beta = kT/x_1s.
+  assumptions:
+    - "f_beta [pN] = kT/x_1s = 0.01380649 T [pN nm/K] / (x_1s/10 [nm])"
+# ---------------------------------------------------------------- with bell1978 (ref. 2), lifetime form
+- id: rel_eq6_to_bell_lifetime_eq16
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: bell1978/lifetime_eq16
+  mapping: {tau0: "1/k1s", E0: "0", gamma: "x1s/10", f: "1e-7*f", kT: "1.380649e-23*T/1.602176634e-19"}
+  output_map: {tau: tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 100], k1c: [0, 150], x1c: [-25, -2], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    The paper builds each pathway's rate from a barrier lowered by the force, "The effect of the external
+    force applied to the bond on the rate constant of Eq. 1 can be included by changing the height of the
+    energy barrier (2,9)" (p. 2), citing Bell (ref. 2), and says the single-exponential survival it gets is
+    shared with "the slip-bonds described by Evans and Bell" (p. 3). Without the catch pathway (k0_1c -> 0)
+    the mean lifetime of Eq. 6 is tau = (1/k0_1s) exp(-x_1s f/kT), which is Bell's single-bond lifetime
+    Eq. 16, tau = tau0 exp[(E0 - gamma f)/kT], with tau0 exp(E0/kT) = 1/k0_1s and gamma = x_1s. The paper
+    states the barrier-lowering form, not this reduction of Eq. 6, so the relation is proposed.
+  assumptions:
+    - "Bell's tau0 exp(E0/kT) is the unstressed slip lifetime 1/k0_1s; the split between tau0 and E0 is not identifiable from Eq. 6, so E0 is mapped to 0 and tau0 to 1/k0_1s"
+    - "Bell's gamma [nm] = x_1s [angstrom]/10; f [dyne] = 1e-7 f [pN]; kT [eV] = kB T"
+    - "Bell's f is the force on one bond, as is Eq. 6's f; the relation joins the rate laws, not the parameter values (Bell's are for antibody bonds, these are fitted to selectin data)"
+# ---------------------------------------------------------------- with dembo1988 (ref. 1)
+# Dembo's Appendix 1 reverse rate (Eq. A2) is Kr(lambda) exp{kappa (lambda_ts - lambda)(Y - lambda)/B_z}: with the
+# bond force kappa (Y - lambda) it is k0 exp(x f/kT) with x = lambda_ts - lambda, catch for lambda_ts < lambda.
+# The mappings fix kappa = 1 dyn/cm and lambda = 1e-6 cm (chosen; only lambda_ts - lambda and the force matter):
+# f [pN] -> 1e-7 f dyn, so Y - lambda = 1e-7 f cm; x [angstrom] -> 1e-8 x cm; kT -> B_z = 1.380649e-16 T erg.
+# Not entered: Dembo's main law (Eq. 19, rates_eq18_19), Gaussian in force, which this paper does not mention.
+- id: rel_eq6_catch_to_dembo_A2
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: dembo1988/rates_A1_A2
+  mapping: {Kf0: "1", Kr0: "k1c", kappa: "1", lam: "1e-6", Y: "1e-6 + 1e-7*f", lam_ts: "1e-6 + 1e-8*x1c", Bz: "1.380649e-16*T"}
+  output_map: {Kr: inv_tau}
+  limit: {k1s: "0"}
+  regime: {f: [0, 20], k1c: [1, 150], x1c: [-10, -2], k1s: [0.1, 1], x1s: [0.3, 3], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: stated
+  citation: {page: 2, printed_page: "1447", quote: "analogous to the assumption Dembo et al. (1) make in the Appendix", where: text}
+  assumptions:
+    - "the paper states the analogy for the catch pathway alone (a negative projected transition-state distance, Eq. 3 with x12 < 0); with the slip pathway removed (k0_1s -> 0) Eq. 6 is that pathway's rate"
+    - "Dembo's lambda_ts - lambda is the projected distance x_1c (negative: the transition state's rest length is shorter, Dembo's catch-bond)"
+    - "Dembo's bond force kappa (Y - lambda) is the force f on the single bond; kappa and lambda are chosen values, and the relation joins the rate laws, not the parameter values (Dembo's are illustrative, these are fitted to selectin data)"
+    - "the regime keeps the catch term well above the slip term left at the numeric limit (k0_1s ~ 1e-8 /s): forces to 20 pN, |x_1c| to 10 angstrom"
+- id: rel_eq6_slip_to_dembo_A2
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: dembo1988/rates_A1_A2
+  mapping: {Kf0: "1", Kr0: "k1s", kappa: "1", lam: "1e-6", Y: "1e-6 + 1e-7*f", lam_ts: "1e-6 + 1e-8*x1s", Bz: "1.380649e-16*T"}
+  output_map: {Kr: inv_tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 100], k1c: [1, 30], x1c: [-25, -2], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    The paper states the analogy with Dembo's Appendix for the catch pathway only (p. 2); Dembo's Eq. A2 with
+    lambda_ts > lambda is his slip-bond in the same form. Without the catch pathway (k0_1c -> 0), Eq. 6 is
+    k0_1s exp(x_1s f/kT), Dembo's A2 reverse rate with Kr(lambda) = k0_1s, lambda_ts - lambda = x_1s and bond
+    force kappa (Y - lambda) = f. Eq. 6 is thus a sum of Dembo's catch and slip forms of A2, two escape
+    routes where Dembo's bond has one.
+  assumptions:
+    - "Dembo's lambda_ts - lambda is the projected slip distance x_1s (positive: Dembo's slip-bond)"
+    - "kappa = 1 dyn/cm and lambda = 1e-6 cm are chosen values; the relation joins the rate laws, not the parameter values"

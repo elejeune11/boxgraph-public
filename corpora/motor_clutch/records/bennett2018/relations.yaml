@@ -1,0 +1,160 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units.
+- id: rel_viscous_clutch_from_chan
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: bennett2018/viscous_clutch_sim
+  mapping: {nm: "nm", Fm: "Fm", vu: "vu", nl: "nc"}
+  steps:
+    - "replace each ligand's elastic spring (ksub) by a viscous dashpot of viscosity mu: Fsub = neng v mu"
+    - "neglect clutch elasticity (kc -> oo); share Fsub evenly among engaged clutches"
+    - "combine with the linear force-velocity relation v = vu (1 - Fsub/(nm Fm)) to give Fsub = vu / (1/(neng mu) + vu/(nm Fm))"
+    - "take binding, catch-bond unbinding and integrin reinforcement from ref. 16 instead of Chan's constant kon and Bell off-rate"
+  provenance: stated
+  citation: {page: 3, printed_page: "1194", quote: "by Chan and Odde (45), this model links the ECM to the", where: "text, The Molecular Clutch Explains Actin Flow"}
+  assumptions:
+    - "Bennett names Chan and Odde as framing the molecular clutch model computationally, and modifies 'the previously described clutch model (16, 17)' (Elosegui-Artola et al.), which descends from it; the derivation passes through ref. 16 and is not printed step by step"
+    - "steps are in words; mu, dint, dintmax, kont, the catch-bond coefficients, Fthr and dadd have no counterpart among Chan's inputs, and Chan's kon, koff, Fb, kc and ksub none among Bennett's"
+    - "Bennett's v = vu (1 - Fsub/(nm Fm)) (SI p. 2) is Chan's Eq. 3 with the substrate force ksub xsub written Fsub; Chan prints vu, Fm and xsub negative, which leaves the law unchanged"
+#
+# Relations to chaudhuri2015 (ref-13): none entered. This paper cites Chaudhuri et al. only in its
+# introduction (p. 1: "increased stress-relaxation compensates for lower elastic moduli (13)"), about
+# viscoelastic substrates, not about its model, and takes no value from it. No relation is proposed between
+# bennett2018/viscous_clutch_sim and chaudhuri2015/clutch_springs_nolattice, although both take motor and
+# clutch parameters to a velocity: (1) the outputs are different quantities, the time-averaged actin
+# (retrograde) flow v against the spreading speed vu - v_retrograde; (2) the substrates are of different
+# kinds, a viscous dashpot per ligand (Fsub = neng v mu) with clutch elasticity neglected against an
+# elastic spring per clutch in series with a clutch spring, and no limit of mu or ksub turns one into the
+# other; (3) the off-rates differ, a catch bond with integrin reinforcement against Chaudhuri's Bell slip
+# bond with constant kon. Bennett's v = vu (1 - Fsub/(nm Fm)) is the same law as
+# chaudhuri2015/retrograde_flow_eq1, but it is a step inside viscous_clutch_sim, not a model of its own.
+#
+# Relation to elosegui2014 (ref-16). Bennett says its computational model takes "our previously described
+# model as a reference (16)" and modifies it for a viscous substrate (SI p. 2), and calls it "a modified
+# version of the previously described clutch model (16, 17)" (p. 3). elosegui2014/integrin_clutch_sim is not
+# runnable (its equations are in an unreadable SI), so the relation stands on Bennett's words. No mapping is
+# given: Elosegui's model's ports are the substrate Young's modulus E and the avb6/a5b1 fold changes of kon
+# and koff; Bennett's model has no elastic substrate and one integrin type, and its mu, nm, nl, Fm, vu, dint,
+# dintmax, kont, catch-bond coefficients, Fthr and dadd are parameters Elosegui's record holds only inside
+# its unreadable SI. No other relation is proposed between the two records' models: elosegui2014's other
+# models are ratios of SPR rates and densities, which Bennett does not use.
+# Values: Bennett's Table S1 cites ref. 16 for vu = 110 nm/s and dint = 300 per um^2; elosegui2014's
+# readable text prints neither (they are in its Supplementary Table 1), so no cited.yaml link is entered.
+- id: rel_viscous_clutch_from_elosegui_integrin_clutch
+  kind: derived_from
+  a: elosegui2014/integrin_clutch_sim
+  b: bennett2018/viscous_clutch_sim
+  steps:
+    - "take the integrin-FN clutch model of ref. 16 (binding kon = kont dint, FN-a5b1 catch bond, reinforcement by integrin recruitment above a force threshold) as the reference"
+    - "keep one integrin type, with Bennett's Table S1 parameters"
+    - "exchange the elastic substrate for a viscous one: each ligand (RGD) is bound to a viscous dashpot, Fsub = neng v mu"
+    - "neglect clutch elasticity and share Fsub evenly among the engaged clutches"
+    - "combine with v = vu (1 - Fsub/(nm Fm)) to give Fsub = vu / (1/(neng mu) + vu/(nm Fm))"
+  provenance: stated
+  citation: {page: 8, printed_page: "SI 2", quote: "clutch model we took our previously described model as a", where: "SI, Computational Model Implementation"}
+  assumptions:
+    - "p. 3 also says 'a modified version of the previously described clutch model (16, 17) was implemented, in which each RGD was considered to be bound to a viscous dashpot instead of an elastic spring'; ref. 17 is elosegui2016"
+    - "Elosegui's model competes two integrin types (a5b1, avb6) for each FN molecule; Bennett's has one, so the reference is Elosegui's model with a single integrin type"
+    - "the binding, catch-bond and reinforcement laws in bennett2018/viscous_clutch_sim are the reader's reconstruction of ref. 16, not Bennett's printed equations"
+#
+# Relation to Elosegui-Artola et al. 2016 (ref-17, record elosegui2016). Bennett names refs. 16 and 17 together
+# as "the previously described clutch model" it modifies (p. 3), and frames its predictions in ref. 17's terms
+# (talin unfolding above a threshold, p. 3-4). Its SI says the model takes ref. 16 alone as the reference
+# (p. 8; entered above), and its reinforcement is ref. 16's force threshold (Fthreshold), not ref. 17's talin
+# unfolding, so the model it derives from in ref. 17 is elosegui2016/clutch_talin_sim with its talin step
+# replaced by a force threshold. Steps in words: unverifiable. The mapping lists only the inputs the two share
+# (same symbols and port units; the two records enter the same Kong et al. catch-bond curve, a exp(bf) +
+# c exp(df), Elosegui with an added low-force term g that Bennett's reading does not have); Bennett's mu,
+# dintmax and Fthr have no counterpart among Elosegui's inputs.
+#
+# Proposed relations: none. bennett2018/viscous_clutch_sim and elosegui2016/clutch_no_talin_sim take the same
+# kinds of inputs to an actin flow, but (1) the substrates are of different kinds, a viscous dashpot per ligand
+# (Fsub = neng v mu, force set by speed) against an elastic spring shared by all clutches (force set by
+# displacement), and no limit of mu or E turns one into the other except the trivial free-flow limit
+# (mu -> 0, E -> 0, both v -> vu); (2) Bennett neglects clutch elasticity, which Elosegui models (kc); (3)
+# Bennett reinforces above Fthreshold and Elosegui's no-talin model never reinforces. The p. 8 claim that
+# clutch elasticity "played a negligible role" in refs. 16 and 17 is about Elosegui's models alone and is not
+# a relation between the two records' models.
+# Values: Table S1 cites "(16, 17)" for vu = 110 nm/s, which elosegui2016 prints (vu_table, 110 nm/s), but
+# data.yaml names elosegui2014 as its from_source, so no cited.yaml link to elosegui2016 is entered here;
+# dint = 300 per um^2 is cited to ref. 16 alone.
+- id: rel_viscous_clutch_from_elosegui2016_talin_clutch
+  kind: derived_from
+  a: elosegui2016/clutch_talin_sim
+  b: bennett2018/viscous_clutch_sim
+  mapping: {nm: "nm", nl: "nf", Fm: "Fm", vu: "vu", dint: "dint", kont: "kont", dadd: "dadd",
+            koff_scale: "koff_scale", koff_a: "koff_a", koff_b: "koff_b", koff_c: "koff_c", koff_d: "koff_d"}
+  steps:
+    - "take the previously described clutch model of refs. 16 and 17 (motors with a linear force-velocity law, fibronectin-integrin clutches binding at kont dint and unbinding by a catch bond, integrin recruitment by dadd)"
+    - "exchange the elastic substrate spring for a viscous one: each RGD is bound to a viscous dashpot of viscosity mu, Fsub = neng v mu"
+    - "neglect clutch elasticity (kc) and share Fsub evenly among the engaged clutches"
+    - "combine with v = vu (1 - Fsub/(nm Fm)) to give Fsub = vu / (1/(neng mu) + vu/(nm Fm))"
+    - "reinforce when the force per clutch exceeds Fthreshold (ref. 16), up to dintmax, in place of ref. 17's talin unfolding, refolding and vinculin binding"
+  provenance: stated
+  citation: {page: 3, printed_page: "1194", quote: "described clutch model (16, 17) was implemented, in which each", where: "text, The Molecular Clutch Explains Actin Flow"}
+  assumptions:
+    - "the sentence continues 'RGD was considered to be bound to a viscous dashpot instead of an elastic spring (Fig. 4A)'; the SI (p. 8) names ref. 16 alone as the reference and says neglecting clutch elasticity 'is consistent with our previous work (16, 17, 52)'"
+    - "the last step is this record's reading: Bennett's Table S1 has a threshold reinforcement force and no talin parameters (FR, unfolding and refolding rates, kvin), so ref. 17's talin step is not part of the model as entered, although the text explains its predictions by talin unfolding"
+    - "nl (Bennett's ligands, RGD) maps to nf (Elosegui's fibronectin molecules): both count the substrate binding sites of the clutches"
+    - "partial mapping: mu, dintmax and Fthr of Bennett have no counterpart in Elosegui's model, and Elosegui's E, kc, ra, FR, talin and vinculin rates, koff_g, koff_fend and ksub_factor none in Bennett's"
+    - "unverifiable: the steps are given in words and the substrate exchange is not a limit or substitution of Elosegui's inputs"
+#
+# Relations to gong2018 (Gong et al., PNAS 2018): none entered. Neither paper cites the other (Gong et al.
+# is not among Bennett's references, and Gong's text names no lipid-bilayer or viscous-surface clutch work),
+# and neither takes a value from the other. No relation is proposed:
+# (1) bennett2018/viscous_clutch_sim and gong2018/hill_flow_eq4: Bennett's v = vu (1 - Fsub/(nm Fm)) is the
+#     same Hill law as Gong's Eq. 4, but in Bennett it is a step inside the stochastic simulation, which has
+#     no substrate-force port (its inputs are mu, nm, nl, Fm, vu and the binding, catch-bond and
+#     reinforcement parameters, and Fsub is computed from the engaged clutches), so no mapping of
+#     hill_flow_eq4's inputs Fs onto the simulation's inputs exists; the shared law is a step, not a model.
+# (2) bennett2018/viscous_clutch_sim and gong2018/mean_field_sls (and its elastic and Maxwell wrappers):
+#     Gong's standard linear solid becomes a pure dashpot only in the limit kl -> 0, ka -> oo, but the two
+#     models still differ in what no limit of either's inputs removes: a mean-field ODE for the bound
+#     fraction with a Bell slip bond roff0 exp(Fc/Fb) and an elastic clutch kc, against a stochastic
+#     simulation with a catch bond, clutch elasticity neglected, and reinforcement by integrin density dadd
+#     above Fthr (Gong reinforces the on-rate by alpha (Fa - Fcr)); a single dashpot for the whole substrate
+#     (Gong's eta) against one dashpot per ligand (Bennett's Fsub = neng v mu); and the outputs are different
+#     quantities, Gong's spreading speed Vp - xc/t against Bennett's time-averaged actin flow and integrin
+#     density.
+#
+# Relations to oria2017 (ref-46, Oria et al., Nature 2017): none entered. Bennett cites Oria twice, both on
+# p. 4 about what the clutch model predicts for ligand density: "force is distributed among fewer clutches,
+# leading to a higher force per clutch, increased reinforcement, and increased adhesion growth (46)" and
+# "adhesions can no longer grow and eventually collapse (Fig. 5G and ref. 46)". These cite Oria's finding as
+# support for the trend Bennett's own model gives in Fig. 5G; they do not say that Bennett's model is, or is
+# derived from, Oria's (the SI, p. 8, names ref. 16 alone as the model's reference). Oria (2017) does not cite
+# Bennett, and its text never mentions viscous substrates. No datum in either record takes a value from the
+# other (no from_source ref-46 / oria2017 in bennett2018/data.yaml), so cited.yaml has no link.
+# No relation is proposed between bennett2018/viscous_clutch_sim and oria2017/nanodot_clutch_sim (or its
+# _corrected variant), although their ports look alike (nm, nl, Fm, vu, dint, kont, koff_scale, catch-bond
+# coefficients, threshold, dadd, to an actin flow) and both treat the clutch as rigid:
+# (1) the substrates are of different kinds: one viscous dashpot per ligand, force set by the actin speed
+#     (Fsub = neng v mu), against ligands on an elastic spring network (ksub from E, klink between
+#     neighbours), force set by displacement; no limit of mu, E or klink_ksub turns one into the other, except
+#     the trivial free-flow limit (mu -> 0, E -> 0: both v -> vu, with no clutch ever loaded), which would test
+#     nothing but that both models return vu;
+# (2) Bennett shares Fsub evenly among the engaged clutches, while Oria computes each ligand's own force from
+#     the network, so reinforcement is triggered per ligand in Oria and for all clutches at once in Bennett;
+# (3) the third outputs are different quantities: Bennett's time-averaged integrin density dint against
+#     Oria's dint times the bound fraction ("adhesion size"); and Oria's catch bond has an added low-force
+#     term (koff_g, koff_fend) that Bennett's reading lacks, and in Oria's reading dint never decreases, while
+#     Bennett's reading removes dadd again when an unreinforced clutch unbinds.
+# Both descend from the Elosegui-Artola clutch model (relations to elosegui2014 and elosegui2016 above and in
+# oria2017/relations.yaml); that common ancestry is structure around the two models, not a relation between
+# them.
+#
+# Relations to bangasser2013 (Bangasser et al., Biophys. J. 2013): none entered. Bennett does not cite Bangasser
+# (its only Odde-lab reference is Chan and Odde, ref. 45, entered above), Bangasser (2013) cannot cite Bennett,
+# and neither takes a value from the other, so cited.yaml has no link. No relation is proposed:
+# (1) bangasser2013/force_velocity_step5 and bennett2018/viscous_clutch_sim: Bennett's v = vu (1 - Fsub/(nm Fm))
+#     is the same linear law as Bangasser's step 5 with Fsub = ksub xsub, but in Bennett it is a step inside the
+#     stochastic simulation, whose inputs (mu, nl, dint, dintmax, kont, catch-bond coefficients, Fthr, dadd) have
+#     no counterpart among step 5's (vu, ksub, xsub, nm, Fm), and whose Fsub is computed from the engaged clutches,
+#     not given; no mapping of the simulation's inputs from step 5's exists (as for gong2018/hill_flow_eq4 above).
+# (2) bangasser2013/motor_clutch_ssa and bennett2018/viscous_clutch_sim: an elastic substrate spring ksub with
+#     clutch springs kc, against one viscous dashpot per ligand with clutch elasticity neglected; a Bell slip bond
+#     with constant kon against a catch bond with integrin reinforcement above Fthr. No limit of ksub or mu turns
+#     one into the other except free flow (ksub -> 0, mu -> 0: both v -> vu), which tests nothing. Both descend
+#     from chan2008/motor_clutch (rel_ssa_from_chan in bangasser2013, rel_viscous_clutch_from_chan above): common
+#     ancestry, not a relation between them.
+# (3) Bangasser's other models (catch_slip_eq9, binding_time_eq10, the Eq. 2-5 scalings, optimal_stiffness) are
+#     laws of slip and catch-slip clutches on elastic substrates; Bennett's model uses none of their forms.

@@ -1,0 +1,184 @@
+# Eq. 12 is cited to refs. 36 and 37 (Escribano et al. 2015, not in the corpus; Novikova & Storm 2013 =
+# novikova2013). Novikova & Storm's Eq. 2 is the same dimensionless law, k_u^cb = (k0 tau)^-1 =
+# e^{-(phi - phi_c)} + e^{phi - phi_s}, phi = f/f*. This paper prints it without k0; catch_slip_eq12 reads it in
+# 1/s, i.e. k0 = 1/s (q_eq12_rate_unit), which is how novikova2013's model is run as well.
+- id: rel_eq12_same_as_novikova_eq1
+  kind: same_as
+  a: sunyer2016/catch_slip_eq12
+  b: novikova2013/lifetime_eq1
+  mapping: {f: "F", fstar: "Fstar", phi_c: "phi_c", phi_s: "phi_s", k0: "1"}
+  output_map: {tau: tau}
+  regime: {F: [0, 60], Fstar: [1, 10], phi_c: [0, 6], phi_s: [0, 12]}
+  provenance: stated
+  citation: {page: 19, printed_page: "13", quote: "Unbinding was modelled as a catch/slip bond law as has been measured in different", where: "Eq. 12, refs. 36, 37"}
+  assumptions:
+    - "the paper's Eq. 12 has no rate prefactor; it is read as a rate in 1/s, which is novikova2013's k0 = 1/s"
+    - "tau = 1/k_ub is the reader's added output of catch_slip_eq12; novikova2013's lifetime_eq1 is tau = 1/(k0 k_u^cb)"
+    - "the relation joins the laws, not the parameter values: this paper's F* = 3 pN, phi_c = 0.6025, phi_s = 10.2112 differ from novikova2013's fit (f* = 5.38, phi_c = 4.02, phi_s = 7.78)"
+# Nothing else is entered for novikova2013. Ref. 37 is cited only for Eq. 12 (SI p. 13); Table S1 takes F*,
+# phi_c, phi_s from ref. 41, so no datum here comes from novikova2013 and there is no cited.yaml link. Not
+# proposed: novikova2013's clusters (Eqs. 6-12, Gillespie) or spring-fiber sensor against generalized_clutch_sim,
+# which is not runnable and has diffusing adhesion complexes on an FEM monolayer, with no limit stated by either paper.
+# Proposed: Bangasser et al.'s catch-slip off-rate is the same sum of a slip and a catch exponential, with
+# koff = k0 e^{-phi_s}, koff,c = k0 e^{phi_c} and Fb = Fc = F*. The paper does not cite bangasser2013.
+- id: rel_eq12_same_as_bangasser_eq9
+  kind: same_as
+  a: sunyer2016/catch_slip_eq12
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "F", koff: "exp(-phi_s)", Fb: "Fstar", koffc: "exp(phi_c)", Fc: "Fstar"}
+  output_map: {koff_star: k_ub}
+  regime: {F: [0, 60], Fstar: [1, 10], phi_c: [0, 6], phi_s: [0, 12]}
+  provenance: proposed
+  reason: >-
+    Eq. 12, exp(phi_c - F/F*) + exp(F/F* - phi_s), is Bangasser et al.'s Eq. 9, koff exp(F/Fb) + koff,c
+    exp(-F/Fc), with one force scale for both branches (Fb = Fc = F*) and the unloaded rates written as
+    exponentials of the nondimensional parameters, koff = e^{-phi_s}, koff,c = e^{phi_c} (in 1/s, as
+    catch_slip_eq12 reads Eq. 12).
+  assumptions:
+    - "Eq. 12 read as a rate in 1/s (q_eq12_rate_unit)"
+    - "Sunyer et al. use one force scale F* for catch and slip; Bangasser's Fb and Fc are independent, so the relation holds on Fb = Fc"
+# Proposed: Eqs. 7-8 together give the linear force-velocity relation of Chan & Odde (ref. 26), with the total
+# adhesion force F_AC in place of ksub xsub and the myosin force Fm in place of the stall force nm Fm.
+- id: rel_eq7_8_same_as_chan_force_velocity
+  kind: same_as
+  a: sunyer2016/contraction_eq7_8
+  b: chan2008/force_velocity_eq3
+  mapping: {vu: "vmax", ksub: "F_AC", xsub: "1", nm: "1", Fm: "Fm"}
+  output_map: {vfilament: v}
+  regime: {Fm: [100, 2000], F_AC: [0, 2000], vmax: [10, 200], L: [100000, 1000000], A: [100000, 1000000], dt: [0.01, 3]}
+  provenance: proposed
+  reason: >-
+    With E_contractile set by Eq. 7 at the same time step, Eq. 8 reduces to v = v_contraction,max (1 - F_AC/Fm):
+    the length, section and time step cancel. That is Chan & Odde's Eqs. 3-4, vfilament = vu (1 - ksub xsub /
+    (nm Fm)), with the substrate force ksub xsub = F_AC (ksub = F_AC pN/nm at xsub = 1 nm) and the stall force
+    nm Fm = Fm. The paper cites ref. 26 (chan2008) for clutch models and says Eq. 7 is chosen so that "the known
+    inverse relationship between force and actin retrograde speed is reproduced" (p. 11), without naming it.
+  assumptions:
+    - "Eq. 8 evaluated with the Eq. 7 modulus of the same step; the paper's E_contractile(t) and L_contractile(t) are both at time t"
+    - "Chan & Odde's sign convention (negative vu, Fm, xsub) is not used; the law is the same with all positive"
+    - "F_AC above Fm gives a negative speed in both; the regime includes it"
+# Proposed: the same linear force-velocity law as Bangasser et al.'s step 5 (bangasser2013/force_velocity_step5,
+# written there with all signs positive). The paper does not cite bangasser2013 (its text names neither the
+# authors nor the motor-clutch optimal-stiffness work), so nothing is stated between the two records.
+- id: rel_eq7_8_same_as_bangasser_step5
+  kind: same_as
+  a: sunyer2016/contraction_eq7_8
+  b: bangasser2013/force_velocity_step5
+  mapping: {vu: "vmax", ksub: "F_AC", xsub: "1", nm: "1", Fm: "Fm"}
+  output_map: {v_f: v}
+  regime: {Fm: [100, 2000], F_AC: [0, 2000], vmax: [10, 200], L: [100000, 1000000], A: [100000, 1000000], dt: [0.01, 3]}
+  provenance: proposed
+  reason: >-
+    With E_contractile set by Eq. 7 at the same time step, Eq. 8 reduces to v = v_contraction,max (1 - F_AC/Fm):
+    the length, section and time step cancel. Bangasser et al.'s step 5 is v_f = vu (1 - ksub xsub/(nm Fm)),
+    so the two are one law with the load ksub xsub = F_AC (ksub = F_AC pN/nm at xsub = 1 nm), the stall force
+    nm Fm = Fm (nm = 1) and vu = v_contraction,max.
+  assumptions:
+    - "Eq. 8 evaluated with the Eq. 7 modulus of the same step"
+    - "the relation joins the laws, not the quantities: Sunyer's Fm is a total myosin force on a contractile rod, Bangasser's nm Fm is the stall force of a motor ensemble"
+    - "F_AC above Fm gives a negative speed in both; the regime includes it"
+# Not proposed with bangasser2013: generalized_clutch_sim against motor_clutch_ssa (the former is not runnable and is
+# a 1D FEM monolayer with diffusing adhesion complexes, with no limit stated that gives a single motor-clutch), and
+# no cited.yaml link: no datum here has a from_source pointing at bangasser2013, which the paper does not cite.
+# Relation to elosegui2014 (ref-23): none entered. The paper cites it among "the so-called clutch models (23, 26,
+# 28)" that explain rigidity sensing (SI p. 11), but says its generalized model was built on ref. 28 (Escribano
+# et al. 2014, not in the corpus), not on ref. 23. Ref. 23 is cited in Table S1 only as a source of parameter
+# magnitudes: Fm and v_contraction "of the order of" refs 23 and 27, and lambda_bind, k0_bind "of the order of"
+# measured FN-integrin binding rates (SI p. 38). elosegui2014's integrin_clutch_sim is not runnable (its
+# equations are in a blank SI) and its other models are ratio arithmetic on SPR rates, so there is no stated
+# model relation and no mapping that could be written or tested. Nor are lambda_bind_tableS1 and kbind0_tableS1
+# linked in cited.yaml: elosegui2014 prints neither value (its readable kont is a second-order rate in M^-1 s^-1,
+# a different quantity from k0_bind in 1/s), and Fm, v_contraction are said to be only "of the order of" ref. 23.
+# Relation to elosegui2016 (ref-27): none entered. The paper cites ref. 27 twice: in the main text among the works
+# on "clutchlike cell-ECM dynamics at focal adhesions (23, 26-28)" (p. 3), and in Table S1 as the source of the
+# order of magnitude of Fm and v_contraction (SI p. 38). The Supplementary Text does not list ref. 27 among the
+# clutch models it builds on ("(23, 26, 28)", SI p. 11) and says the generalized model starts from ref. 28. So no
+# model relation is stated. None is proposed either:
+# - contraction_eq7_8 has the linear force-velocity law that elosegui2016's clutch simulations use for the actin
+#   speed, v = vu (1 - Fsub/(nm Fm)). In those simulations, though, the law sits inside the time loop, and the
+#   force on it is the simulated substrate force. That force is an output of clutch_no_talin_sim, not an input,
+#   so b's inputs cannot be written in a's inputs. (Because the law is linear, the run-averaged actin_flow equals
+#   vu (1 - <Fsub>/(nm Fm)) while the floor v >= 0 is not hit. That is a statement about outputs, not a mapping.)
+#   The law itself is already related to chan2008/force_velocity_eq3 above (rel_eq7_8_same_as_chan_force_velocity).
+# - generalized_clutch_sim is not runnable, and it differs from elosegui2016's clutch in kind: it is a 1D
+#   monolayer of trusses with diffusing adhesion complexes and Eq. 12 catch/slip unbinding. Elosegui's is a
+#   single-adhesion Monte Carlo clutch with a fitted catch bond and talin unfolding. Any relation would be
+#   unverifiable and would rest on no stated mapping.
+# - Both papers' catch bonds come from Kong et al. 2009 (ref. 41 here; ref. 26 there). Elosegui's two-exponential
+#   off-rate is not its own model in that record, and its coefficients are added (andreu2021_code), so it is not
+#   related to catch_slip_eq12 here.
+# Nor are Fm_tableS1 and vmax_tableS1 linked in cited.yaml. They carry no from_source, the caption says only "of
+# the order of" refs. 23 and 27, and elosegui2016 prints different values: 2 pN per motor with 800 motors, and
+# vu = 110 nm/s (q_Fm_vs_elosegui2016).
+#
+# Relation to kong2009 (ref-41). The paper cites ref. 41 only in Table S1 (SI p. 38), for F*, phi_c and phi_s
+# and the words "Catch bond parameters are of the order of previously reported values for alpha5beta1 (41)";
+# Eq. 12 itself is cited to refs. 36 and 37, not 41. So no model relation is stated. kong2009 is experimental:
+# it fits no catch-bond law and prints no F*, phi_c or phi_s (its data are measured lifetimes, figure readings
+# and adhesion frequencies), so Fstar_tableS1, phi_c_tableS1 and phi_s_tableS1 stay unlinked (no cited.yaml).
+# The law is tested against Kong's lifetimes in validations.yaml (val_eq12_kong_fig3a, q_eq12_vs_kong).
+# kong2009/survival_first_order (ln N = ln N0 - k t) is not related: its inputs ln N0 and t are not inputs of
+# catch_slip_eq12, so they could be mapped only to arbitrary constants.
+# Proposed: Eq. 12 is a sum of two first-order rates, which is kong2009's series rule (rates add).
+- id: rel_eq12_same_as_kong_series_rule
+  kind: same_as
+  a: sunyer2016/catch_slip_eq12
+  b: kong2009/series_bonds
+  mapping:
+    tau_1: "exp(F/Fstar - phi_c)"
+    tau_2: "exp(phi_s - F/Fstar)"
+  output_map: {tau_serial: tau}
+  regime: {F: [0, 60], Fstar: [1, 10], phi_c: [0, 6], phi_s: [0, 12]}
+  provenance: proposed
+  reason: >-
+    Eq. 12, k = exp(phi_c - phi) + exp(phi - phi_s), adds two independent first-order exits, a catch branch
+    that slows with force and a slip branch that speeds up with it. kong2009's series rule (p. 3) adds the
+    rates of two bonds in series, so the mean lifetime is 1/(1/tau_1 + 1/tau_2). With tau_1 = 1/exp(phi_c -
+    phi) and tau_2 = 1/exp(phi - phi_s) (each in s, Eq. 12 read in 1/s), the series rule gives catch_slip_eq12's
+    lifetime 1/k_ub. The relation joins the forms (rates add), not the physics: Eq. 12's two terms are two
+    pathways of one bond, Kong's are two bonds in a chain. It is the same rule kong2009 is related by to
+    pereverzev2005/lifetime_eq6.
+  assumptions:
+    - "Eq. 12 read as a rate in 1/s (q_eq12_rate_unit); tau = 1/k_ub is the reader's added output"
+    - "each branch, like each series bond, is an independent first-order process"
+#
+# Proposed: Chan & Odde's Bell off-rate (ref. 26, SOM Eq. 1) is the slip branch of Eq. 12. Where phi = F/F* is
+# well above (phi_c + phi_s)/2 the catch term exp(phi_c - phi) is negligible beside the slip term, and
+# k_ub = exp(phi - phi_s) = koff exp(Fclutch/Fb) with koff = e^{-phi_s} (1/s) and Fb = F*. No limit of the inputs
+# makes it exact within a finite regime (phi_c -> -oo is not a value the parameter takes), so it is entered as
+# an approximation over a high-force box. Other chan2008 relations considered and not entered:
+# - generalized_clutch_sim vs chan2008/motor_clutch: the paper cites ref. 26 among "the so-called clutch models
+#   (23, 26, 28)" (SI p. 11) but says its generalized model was built on ref. 28, not on ref. 26; the model is not
+#   runnable, and its diffusing adhesion complexes on an FEM truss have no mapping onto Chan's clutch inputs.
+# - generalized_clutch_sim vs chan2008/cerruti_force_eq11: a matching port shape only (a length from lengths and
+#   a modulus); a bead-displacement traction estimate and a monolayer simulation are unrelated.
+# - No sunyer2016 datum cites ref. 26 (no from_source), so there is no cited.yaml link.
+- id: rel_eq12_approx_by_chan_bell_eq1
+  kind: approximated_by
+  a: sunyer2016/catch_slip_eq12
+  b: chan2008/off_rate_eq1
+  mapping: {koff: "exp(-phi_s)", Fclutch: "F", Fb: "Fstar"}
+  output_map: {koff_star: k_ub}
+  regime: {F: [30, 60], Fstar: [1, 3], phi_c: [0, 1], phi_s: [5, 12]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Eq. 12, exp(phi_c - F/F*) + exp(F/F* - phi_s), is Chan & Odde's Bell off-rate koff exp(Fclutch/Fb) plus a
+    catch term. The relative size of the catch term is exp(phi_c + phi_s - 2F/F*), below 1e-3 across this
+    regime (F/F* >= 10, phi_c + phi_s <= 13), so the slip law approximates Eq. 12 at high force with
+    koff = e^{-phi_s} and Fb = F*. The paper cites ref. 26 (chan2008) among the clutch models it generalizes
+    (SI p. 11) but takes Eq. 12 from refs. 36-37, so the relation is proposed, not stated.
+  assumptions:
+    - "Eq. 12 read as a rate in 1/s (q_eq12_rate_unit), so koff = e^{-phi_s} is in 1/s"
+    - "Chan's positive-force convention; Chan's Table S1 prints Fclutch and Fb both negative, which leaves their ratio unchanged"
+    - "the relation joins the forms, not the parameter values: Chan's koff = 0.1 /s, Fb = -2 pN (as printed) differ from e^{-10.2112} /s, F* = 3 pN"
+#
+# Relation to gardel2008 (ref-42): none entered. The paper cites ref. 42 only in Table S1 (SI p. 38), for the
+# actin polymerization velocity v_growth = 12 nm/s: "Actin polymerization velocities are of the order of
+# measured actin flows upon myosin inhibition, which are driven by actin polymerization (42)". No model relation
+# is stated. None is proposed: gardel2008's models (switch_speed_claim, switch_speed_by_condition) are a claim in
+# words that maximal traction occurs at one threshold F-actin speed, and generalized_clutch_sim, the only model
+# here that could produce a traction-speed relation, is not runnable; there is no mapping to write or test.
+# vgrowth_tableS1 is not linked in cited.yaml: the paper says only "of the order of", and gardel2008 prints no
+# single F-actin speed under blebbistatin (its blebbistatin speeds are only figure readings, fig2b_speed and
+# fig4c_speed_bleb, curves against distance or stress, not one value of 12 nm/s).

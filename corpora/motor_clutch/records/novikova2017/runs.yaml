@@ -1,0 +1,284 @@
+# Fig. 1(c) and Fig. 2: the persistence gradient of the 0.2 -> 2 h ramp over [-0.1, 0.1] mm
+- id: run_g_fig1
+  model: persistence_gradient
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, x_left: x_left_fig1, x_right: x_right_fig1}
+  outputs: {g: g_fig1_pred}
+
+# Fig. 1(d): mean drift velocity over the 12 h window for the five printed gradients, v_c = 50 um/h,
+# tau_p from 0.2 to 2 h (the 'typical values' of the 2-10 um/h claim, p. 3)
+- id: run_drift_g90
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_90, vc_left: vc_fig1, vc_right: vc_fig1, t: t_total_fig1}
+  outputs: {drift: drift_g90, mean_x: mean_x_g90, DI_x: di_g90}
+- id: run_drift_g18
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_18, vc_left: vc_fig1, vc_right: vc_fig1, t: t_total_fig1}
+  outputs: {drift: drift_g18, mean_x: mean_x_g18, DI_x: di_g18}
+- id: run_drift_g9
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig1, vc_right: vc_fig1, t: t_total_fig1}
+  outputs: {drift: drift_g9, mean_x: mean_x_g9, DI_x: di_g9}
+- id: run_drift_g4p5
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_4p5, vc_left: vc_fig1, vc_right: vc_fig1, t: t_total_fig1}
+  outputs: {drift: drift_g4p5, mean_x: mean_x_g4p5, DI_x: di_g4p5}
+- id: run_drift_g1p8
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_1p8, vc_left: vc_fig1, vc_right: vc_fig1, t: t_total_fig1}
+  outputs: {drift: drift_g1p8, mean_x: mean_x_g1p8, DI_x: di_g1p8}
+
+# Fig. 3: DI_x at the end of the 12 h window for the three speed profiles, 5 x 10^4 trajectories
+- id: run_di_fig3_const
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_const, vc_right: vc_fig3_const, t: t_window_fig3}
+  settings: {n_samples: 50000}
+  outputs: {DI_x: di_fig3_const_12h, drift: drift_fig3_const, mean_x: mean_x_fig3_const}
+  note: "no comparison: Fig. 3 is not read in this record (see figures.md)"
+- id: run_di_fig3_rise
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_rise_left, vc_right: vc_fig3_rise_right, t: t_window_fig3}
+  settings: {n_samples: 50000}
+  outputs: {DI_x: di_fig3_rise_12h, drift: drift_fig3_rise, mean_x: mean_x_fig3_rise}
+  note: "DI_x = <x>/<r_path> (see q_di_variable_speed); no comparison: Fig. 3 is not read in this record"
+- id: run_di_fig3_fall
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_fall_left, vc_right: vc_fig3_fall_right, t: t_window_fig3}
+  settings: {n_samples: 50000}
+  outputs: {DI_x: di_fig3_fall_12h, drift: drift_fig3_fall, mean_x: mean_x_fig3_fall}
+  note: "DI_x = <x>/<r_path> (see q_di_variable_speed); no comparison: Fig. 3 is not read in this record"
+
+# Eq. 1 on the uniform soft and stiff substrates of Figs. 1(a), 1(b)
+- id: run_msd_soft
+  model: prw_msd_eq1
+  inputs: {vc: vc_fig1, tau_p: tau_soft_fig1, t: t_total_fig1}
+  outputs: {msd: msd_soft_12h}
+- id: run_msd_stiff
+  model: prw_msd_eq1
+  inputs: {vc: vc_fig1, tau_p: tau_stiff_fig1, t: t_total_fig1}
+  outputs: {msd: msd_stiff_12h}
+
+# arithmetic on the experiments quoted on p. 2
+- id: run_tau_ratio_raab
+  model: persistence_ratio
+  inputs: {tau_soft: tau_raab_soft, tau_stiff: tau_raab_stiff}
+  outputs: {ratio: tau_ratio_raab_pred}
+- id: run_speed_missirlis
+  model: speed_change
+  inputs: {v_soft: vc_missirlis_soft, v_stiff: vc_missirlis_stiff}
+  outputs: {factor: speed_factor_missirlis_pred, decrease: speed_decrease_missirlis_pred}
+- id: run_speed_house
+  model: speed_change
+  inputs: {v_soft: vc_house_soft, v_stiff: vc_house_stiff}
+  outputs: {factor: speed_factor_house_pred, decrease: speed_decrease_house_pred}
+
+# 1D model with the Fig. 4 parameters: Eq. 5 as printed (the caption says Fig. 4 integrates it),
+# the Erratum's E2, and the discrete walker of Eqs. 3-4
+- id: run_eq5_fig4
+  model: telegraph_eq5
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_last_fig4}
+  outputs: {mean_x: mean_x_eq5_fig4, total: total_eq5_fig4}
+- id: run_e2_fig4
+  model: telegraph_e2
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_last_fig4}
+  outputs: {mean_x: mean_x_e2_fig4, total: total_e2_fig4}
+- id: run_walker_fig4
+  model: walker_eqs34
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, Dt: walker_dt_added, t: t_last_fig4}
+  outputs: {mean_x: mean_x_walker_fig4, total: total_walker_fig4}
+
+# 1D model with the Erratum's Fig. 1 parameters
+- id: run_eq5_err
+  model: telegraph_eq5
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_last_err}
+  outputs: {mean_x: mean_x_eq5_err, total: total_eq5_err}
+- id: run_e2_err
+  model: telegraph_e2
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_last_err}
+  outputs: {mean_x: mean_x_e2_err, total: total_e2_err}
+- id: run_walker_err
+  model: walker_eqs34
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_last_err}
+  outputs: {mean_x: mean_x_walker_err, total: total_walker_err}
+
+# ================================================================ sweeps over the calibrated figure readings
+# Fig. 1(d): <x>(t) at each gradient, v_c = 50 um/h, 10^5 walkers
+- id: run_fig1d_g90
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_90, vc_left: vc_fig1, vc_right: vc_fig1}
+  sweep: {t: mean_x_fig1d_g90}
+  outputs: {mean_x: mean_x_fig1d_g90_pred}
+- id: run_fig1d_g18
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_18, vc_left: vc_fig1, vc_right: vc_fig1}
+  sweep: {t: mean_x_fig1d_g18}
+  outputs: {mean_x: mean_x_fig1d_g18_pred}
+- id: run_fig1d_g9
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig1, vc_right: vc_fig1}
+  sweep: {t: mean_x_fig1d_g9}
+  outputs: {mean_x: mean_x_fig1d_g9_pred}
+- id: run_fig1d_g4p5
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_4p5, vc_left: vc_fig1, vc_right: vc_fig1}
+  sweep: {t: mean_x_fig1d_g4p5}
+  outputs: {mean_x: mean_x_fig1d_g4p5_pred}
+- id: run_fig1d_g1p8
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1d_1p8, vc_left: vc_fig1, vc_right: vc_fig1}
+  sweep: {t: mean_x_fig1d_g1p8}
+  outputs: {mean_x: mean_x_fig1d_g1p8_pred}
+
+# Fig. 3 main: DI_x(t) for the three speed profiles, 5 x 10^4 walkers (caption)
+- id: run_fig3_const_curve
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_const, vc_right: vc_fig3_const}
+  settings: {n_samples: 50000}
+  sweep: {t: di_fig3_const}
+  outputs: {DI_x: di_fig3_const_pred}
+- id: run_fig3_rise_curve
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_rise_left, vc_right: vc_fig3_rise_right}
+  settings: {n_samples: 50000}
+  sweep: {t: di_fig3_rise}
+  outputs: {DI_x: di_fig3_rise_pred}
+- id: run_fig3_fall_curve
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, g: g_fig1, vc_left: vc_fig3_fall_left, vc_right: vc_fig3_fall_right}
+  settings: {n_samples: 50000}
+  sweep: {t: di_fig3_fall}
+  outputs: {DI_x: di_fig3_fall_pred}
+
+# Fig. 3 inset: average velocity over the 12 h window against the gradient (x positions as read)
+- id: run_fig3_inset
+  model: prw_gradient_2d
+  inputs: {tau_min: tau_soft_fig1, tau_max: tau_stiff_fig1, vc_left: vc_fig3_inset_added, vc_right: vc_fig3_inset_added, t: t_window_fig3}
+  sweep: {g: drift_fig3_inset}
+  outputs: {drift: drift_fig3_inset_pred}
+  note: "v_c is not stated for the inset (vc_fig3_inset_added); the gradients are the x positions read off the log axis"
+
+# Fig. 4 main: P(x, t) at t = 10, 20, 100 from Eq. 5 as printed (the caption) and from E2 (Erratum)
+- id: run_fig4_eq5_t10
+  model: eq5_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_first_fig4}
+  sweep: {x: P_fig4_t10}
+  outputs: {P: P_fig4_eq5_t10_pred}
+- id: run_fig4_e2_t10
+  model: e2_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_first_fig4}
+  sweep: {x: P_fig4_t10}
+  outputs: {P: P_fig4_e2_t10_pred}
+- id: run_fig4_eq5_t20
+  model: eq5_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_20_fig4}
+  sweep: {x: P_fig4_t20}
+  outputs: {P: P_fig4_eq5_t20_pred}
+- id: run_fig4_e2_t20
+  model: e2_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_20_fig4}
+  sweep: {x: P_fig4_t20}
+  outputs: {P: P_fig4_e2_t20_pred}
+- id: run_fig4_eq5_t100
+  model: eq5_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_last_fig4}
+  sweep: {x: P_fig4_t100}
+  outputs: {P: P_fig4_eq5_t100_pred}
+- id: run_fig4_e2_t100
+  model: e2_density
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, t: t_last_fig4}
+  sweep: {x: P_fig4_t100}
+  outputs: {P: P_fig4_e2_t100_pred}
+
+# Fig. 4 inset: ln DI against ln t, from Eq. 5, E2 and the discrete walker
+- id: run_fig4_inset_eq5
+  model: eq5_log_di
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added}
+  sweep: {log_t: logdi_fig4_inset}
+  outputs: {log_DI: logdi_fig4_inset_eq5_pred}
+- id: run_fig4_inset_e2
+  model: e2_log_di
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added}
+  sweep: {log_t: logdi_fig4_inset}
+  outputs: {log_DI: logdi_fig4_inset_e2_pred}
+- id: run_fig4_inset_walker
+  model: walker_log_di
+  inputs: {lam_soft: lam_soft_fig4, lam_stiff: lam_stiff_fig4, x_lo: x_lo_fig4, x_hi: x_hi_fig4, vc: vc_fig4_added, Dt: walker_dt_added}
+  sweep: {log_t: logdi_fig4_inset}
+  outputs: {log_DI: logdi_fig4_inset_walker_pred}
+
+# Erratum Fig. 1: P(x, t) at t = 20 ... 100: E2 for the lines, the discrete walker for the dots,
+# and E2 at the dots' positions (the Erratum's claim that the two agree)
+- id: run_err1_e2_t20
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_first_err}
+  sweep: {x: P_err1_e2_t20}
+  outputs: {P: P_err1_e2_t20_pred}
+- id: run_err1_walker_t20
+  model: walker_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_first_err}
+  sweep: {x: P_err1_walker_t20}
+  outputs: {P: P_err1_walker_t20_pred}
+- id: run_err1_e2_at_dots_t20
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_first_err}
+  sweep: {x: P_err1_walker_t20}
+  outputs: {P: P_err1_e2_at_dots_t20_pred}
+- id: run_err1_e2_t40
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_40_err}
+  sweep: {x: P_err1_e2_t40}
+  outputs: {P: P_err1_e2_t40_pred}
+- id: run_err1_walker_t40
+  model: walker_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_40_err}
+  sweep: {x: P_err1_walker_t40}
+  outputs: {P: P_err1_walker_t40_pred}
+- id: run_err1_e2_at_dots_t40
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_40_err}
+  sweep: {x: P_err1_walker_t40}
+  outputs: {P: P_err1_e2_at_dots_t40_pred}
+- id: run_err1_e2_t60
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_60_err}
+  sweep: {x: P_err1_e2_t60}
+  outputs: {P: P_err1_e2_t60_pred}
+- id: run_err1_walker_t60
+  model: walker_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_60_err}
+  sweep: {x: P_err1_walker_t60}
+  outputs: {P: P_err1_walker_t60_pred}
+- id: run_err1_e2_at_dots_t60
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_60_err}
+  sweep: {x: P_err1_walker_t60}
+  outputs: {P: P_err1_e2_at_dots_t60_pred}
+- id: run_err1_e2_t80
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_80_err}
+  sweep: {x: P_err1_e2_t80}
+  outputs: {P: P_err1_e2_t80_pred}
+- id: run_err1_walker_t80
+  model: walker_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_80_err}
+  sweep: {x: P_err1_walker_t80}
+  outputs: {P: P_err1_walker_t80_pred}
+- id: run_err1_e2_at_dots_t80
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_80_err}
+  sweep: {x: P_err1_walker_t80}
+  outputs: {P: P_err1_e2_at_dots_t80_pred}
+- id: run_err1_e2_t100
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_last_err}
+  sweep: {x: P_err1_e2_t100}
+  outputs: {P: P_err1_e2_t100_pred}
+- id: run_err1_walker_t100
+  model: walker_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, Dt: walker_dt_added, t: t_last_err}
+  sweep: {x: P_err1_walker_t100}
+  outputs: {P: P_err1_walker_t100_pred}
+- id: run_err1_e2_at_dots_t100
+  model: e2_density
+  inputs: {lam_soft: lam_soft_err, lam_stiff: lam_stiff_err, x_lo: x_lo_err, x_hi: x_hi_err, vc: vc_err, t: t_last_err}
+  sweep: {x: P_err1_walker_t100}
+  outputs: {P: P_err1_e2_at_dots_t100_pred}

@@ -1,0 +1,27 @@
+"""Fig. 4 (PDF p. 5): projected spreading area of individual 3T3 fibroblasts against pillar
+spring constant; filled squares with error bars.
+
+Read by `read_points` in the shared code _kit.py (method and intervals in its docstring). CONFIG
+holds only what the code cannot find by itself: the printed tick labels matched in order to the
+tick marks found (x: 0-1800, the -200 label sits on the frame; y: 400-1800, 200 and 2000 on the
+frame) and the marker size. The hash pins _kit.py: if it changes, re-check this reading and
+update KIT_SHA256.
+"""
+import hashlib
+import importlib.util
+from pathlib import Path
+
+KIT = Path(__file__).with_name("_kit.py")
+KIT_SHA256 = "6dfb65b581f41b148a3d0b6393a9a24ec15d61eb801a5cc27afa6667aec0148d"
+CONFIG = {"xlabels": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800],
+          "ylabels": [400, 600, 800, 1000, 1200, 1400, 1600, 1800],
+          "open_px": 44, "marker_px": 66, "tick_w": 30}
+
+
+def read(image, at):
+    if KIT_SHA256 != "DEV" and hashlib.sha256(KIT.read_bytes()).hexdigest() != KIT_SHA256:
+        raise RuntimeError("_kit.py changed; re-check this reading and update KIT_SHA256")
+    spec = importlib.util.spec_from_file_location("ghibaudo2008_kit", KIT)
+    kit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kit)
+    return kit.read_points(image, at, CONFIG)

@@ -31,7 +31,16 @@ import time
 from pathlib import Path
 
 from boxgraph.ingest import ingest
-from pipeline.corpus import check_papers, forget_completed, layout, load_completed, load_papers, missing_sources, record_completed
+from pipeline.corpus import (
+    check_papers,
+    finished_ids,
+    forget_completed,
+    layout,
+    load_completed,
+    load_papers,
+    missing_sources,
+    record_completed,
+)
 from pipeline.orchestrator import USAGE_KEYS, Job, Orchestrator, transcript_dir, unreported_usage
 from pipeline.pairs import candidate_pairs, split_pairs
 
@@ -233,17 +242,22 @@ def plan(js: list[Job], done: dict[str, dict], rerun: bool = False) -> list[str]
     return lines
 
 
-def _ingest_needed(p: dict) -> bool:
+def _ingest_needed(p: dict) -> str | None:
+    """None when the record's pages are those of the file listed; "pages" when the file is the one read but its
+    page text or images are absent (they are not in git: a fresh clone); "changed" when the file or its page
+    range differs from the one read, or it was never read, so the jobs that read it run again."""
     import hashlib
     import json
 
     d = ROOT / RECORDS / p["id"]
     meta = d / "ingest.json"
-    if not meta.exists() or not (d / "text").is_dir() or not (d / "pages").is_dir():
-        return True
+    if not meta.exists():
+        return "changed"
     m = json.loads(meta.read_text())
     sha = hashlib.sha256((ROOT / p["file"]).read_bytes()).hexdigest()
-    return m.get("sha256") != sha or list(m.get("page_range") or []) != list(p["pages"])
+    if m.get("sha256") != sha or list(m.get("page_range") or []) != list(p["pages"]):
+        return "changed"
+    return None if (d / "text").is_dir() and (d / "pages").is_dir() else "pages"
 
 
 def _ledger_rows(res: dict[str, dict]) -> list[dict]:
@@ -371,7 +385,7 @@ def main(argv=None) -> int:
               "ignore the ledger)")
         return 0
     ps = papers()
-    errs = check_papers(ps, ROOT)
+    errs = check_papers(ps, ROOT, finished=finished_ids(ps, load_completed(LEDGER)))
     if errs:
         print(f"{listed} has problems:", *errs, sep="\n  ")
         return 2
@@ -421,8 +435,11 @@ def main(argv=None) -> int:
         return 3
     failed_ingest, reread = [], []
     if "ingest" in stages:
+        finished = finished_ids(ps, done)
         for p in ps:
-            if p.get("kind") in ("software", "dataset") or not _ingest_needed(p):
+            absent = p["id"] in finished and not (ROOT / p["file"]).exists()  # done; its pages are not needed
+            need = None if p.get("kind") in ("software", "dataset") or absent else _ingest_needed(p)
+            if not need:
                 continue
             try:
                 d = ingest(ROOT / p["file"], p["id"], ROOT / RECORDS, pages=tuple(p["pages"]))
@@ -430,7 +447,7 @@ def main(argv=None) -> int:
                 failed_ingest.append(p["id"])
                 print(f"could not ingest {p['id']}: {e}", flush=True)
                 continue
-            stale = _stale_rows(done, p["id"])
+            stale = [] if need == "pages" else _stale_rows(done, p["id"])  # the same file: its jobs stand
             if stale:  # its jobs read the old file: they run again on the new one
                 forget_completed(LEDGER, stale)
                 reread += stale

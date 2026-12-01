@@ -1,0 +1,23 @@
+id: prw_gradient_2d
+name: 2D persistent random walk with position-dependent persistence and speed (stochastic simulation)
+role: model
+stated: {page: 2, printed_page: "078103-2", quote: "we generate trajectories as follows: starting in the origin", where: "Simulation setup and results"}
+equation: >-
+  theta_0 uniform; Delta r_1 = v_c(0) Delta t along theta_0; then each step delta theta ~ Gaussian(0, sigma^2 = 2 Delta t/tau_p(x)),
+  -pi < delta theta < pi, Delta r = v_c(x) Delta t along theta + delta theta, repeated N = t_tot/Delta t times;
+  tau_p and v_c linear in x across [-W, W] between tau_p,min, v_c,left (x <= -W) and tau_p,max, v_c,right (x >= W);
+  DI(t) = <r>(t)/(v_c t) (Eq. 2), or <r>(t)/r_path with r_path = int v_c[r(t')] dt' for a variable speed
+from_words: true
+inputs:
+  tau_min:  {quantity: persistence_time, unit: h, description: "tau_p,min, at x <= -W (soft side)"}
+  tau_max:  {quantity: persistence_time, unit: h, description: "tau_p,max, at x >= W (stiff side)"}
+  g:        {quantity: persistence_gradient, unit: h/mm, description: "Delta tau_p/Delta x; sets W = (tau_max - tau_min)/(2 g), region centred on the origin"}
+  vc_left:  {quantity: cell_speed, unit: um/h, description: "v_c,left at x <= -W"}
+  vc_right: {quantity: cell_speed, unit: um/h, description: "v_c,right at x >= W"}
+  t:        {quantity: observation_time, unit: h}
+outputs:
+  mean_x: {quantity: mean_x_displacement, unit: um}
+  drift:  {quantity: mean_drift_velocity, unit: um/h}
+  DI_x:   {quantity: durotactic_index_x, unit: dimensionless}
+settings: {dt: 0.1, n_samples: 100000, seed: 1}
+stochastic: true

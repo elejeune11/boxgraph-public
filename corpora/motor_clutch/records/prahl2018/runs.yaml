@@ -1,0 +1,194 @@
+# ---- Eq. 1 and the drug multipliers ----
+- {id: run_nmc_dmso, model: nmc_eq1, inputs: {nmotor: nmotor_ref, nclutch: nclutch_ref}, outputs: {Nmc: Nmc_dmso_calc}}
+- {id: run_nmc_ptx, model: nmc_eq1, inputs: {nmotor: nmotor_ptx, nclutch: nclutch_ptx}, outputs: {Nmc: Nmc_ptx_calc}}
+- {id: run_nmc_vbl, model: nmc_eq1, inputs: {nmotor: nmotor_vbl, nclutch: nclutch_vbl}, outputs: {Nmc: Nmc_vbl_calc}}
+- {id: run_scale_ptx_m, model: scale_motors, inputs: {n: nmotor_ref, m: mult_ptx}, outputs: {n_drug: nmotor_ptx_calc}}
+- {id: run_scale_ptx_c, model: scale_clutches, inputs: {n: nclutch_ref, m: mult_ptx}, outputs: {n_drug: nclutch_ptx_calc}}
+- {id: run_scale_vbl_m, model: scale_motors, inputs: {n: nmotor_ref, m: mult_vbl_motor}, outputs: {n_drug: nmotor_vbl_calc}}
+- {id: run_scale_vbl_c, model: scale_clutches, inputs: {n: nclutch_ref, m: mult_vbl_clutch}, outputs: {n_drug: nclutch_vbl_calc}}
+- {id: run_scale_cal, model: scale_motors, inputs: {n: nmotor_ref, m: mult_cal}, outputs: {n_drug: nmotor_cal_calc}}
+- {id: run_scale_bbs, model: scale_motors, inputs: {n: nmotor_ref, m: mult_bbs}, outputs: {n_drug: nmotor_bbs_calc}}
+- {id: run_scale_vbl_bbs, model: scale_motors, inputs: {n: nmotor_vbl_calc, m: mult_bbs}, outputs: {n_drug: nmotor_vbl_bbs_calc}, note: "VBL then BBS: the multipliers applied in turn"}
+- {id: run_scale_ptx_bbs, model: scale_motors, inputs: {n: nmotor_ptx_calc, m: mult_bbs}, outputs: {n_drug: nmotor_ptx_bbs_calc}, note: "PTX then BBS: the multipliers applied in turn"}
+
+# ---- Microtubule spring constant (Eqs. 11-14) ----
+- {id: run_mt_area, model: mt_area, inputs: {Do: D_outer, Di: D_inner}, outputs: {A: A_mt_calc}}
+- {id: run_mt_I_axis, model: mt_moment_axis, inputs: {Do: D_outer, Di: D_inner}, outputs: {I: I_mt_axis_calc}}
+- {id: run_mt_I_radii, model: mt_moment_diameters_as_radii, inputs: {Do: D_outer, Di: D_inner}, outputs: {I: I_mt_radii_calc}}
+- {id: run_mt_I_bending, model: mt_moment_bending, inputs: {Do: D_outer, Di: D_inner}, outputs: {I: I_mt_bending_calc}}
+- {id: run_E_printed_I, model: young_eq11, inputs: {EI: EI_mt_avg, I: I_mt_printed}, outputs: {E: E_mt_from_printed_I}, note: "Eq. 11 on the printed I_MT"}
+- {id: run_E_axis_I, model: young_eq11, inputs: {EI: EI_mt_avg, I: I_mt_axis_calc}, outputs: {E: E_mt_from_axis_I}, note: "Eq. 11 on the axial moment of the stated diameters"}
+- {id: run_E_bending_I, model: young_eq11, inputs: {EI: EI_mt_avg, I: I_mt_bending_calc}, outputs: {E: E_mt_from_bending_I}, note: "Eq. 11 on the bending moment (reader's reconstruction)"}
+- {id: run_k_printed, model: spring_eq14, inputs: {E: E_mt_printed, A: A_mt_printed, L0: L0_mt}, outputs: {k: kMT_from_printed}, note: "Eq. 14 on the printed E and A"}
+- {id: run_k_axis, model: spring_eq14, inputs: {E: E_mt_from_axis_I, A: A_mt_calc, L0: L0_mt}, outputs: {k: kMT_from_axis_chain}}
+- {id: run_k_bending, model: spring_eq14, inputs: {E: E_mt_from_bending_I, A: A_mt_calc, L0: L0_mt}, outputs: {k: kMT_from_bending_chain}}
+
+# ---- Imaging arithmetic ----
+- {id: run_eb1_s1d, model: eb1_velocity, inputs: {dL: dL_eb1, dt: dt_eb1_s1d}, outputs: {v: v_eb1_calc}}
+- {id: run_T_eb1, model: frames_duration, inputs: {N: nfr_eb1, dt: dt_eb1}, outputs: {T: T_eb1_calc}}
+- {id: run_T_frap, model: frames_duration, inputs: {N: nfr_frap, dt: dt_frap}, outputs: {T: T_frap_calc}}
+- {id: run_T_track, model: frames_duration, inputs: {N: nfr_track, dt: dt_track}, outputs: {T: T_track_calc}}
+- {id: run_L_coarse, model: pixel_length, inputs: {n: npx_coarse, s: pix_tfm}, outputs: {L: L_coarse_calc}}
+- {id: run_L_fine, model: pixel_length, inputs: {n: npx_fine, s: pix_tfm}, outputs: {L: L_fine_calc}}
+- {id: run_L_lattice, model: pixel_length, inputs: {n: npx_lattice, s: pix_tfm}, outputs: {L: L_lattice_calc}}
+- {id: run_kcap_fold, model: rate_fold, inputs: {k_new: kcap_increased, k_base: kcap_ref}, outputs: {fold: kcap_fold_calc}}
+- {id: run_knuc_fold, model: nuc_fold, inputs: {k_new: knuc_increased, k_base: knuc0_ref}, outputs: {fold: knuc_fold_calc}}
+
+# ---- Measured data: Fig. S2 linear fits, strain-energy maxima, CAL fold ----
+- {id: run_fit_s2a, model: dose_fit_s2, inputs: {E: figs2a_d, n: n_s2a}, outputs: {a: slope_s2a_calc, b: icpt_s2a_calc}}
+- {id: run_fit_s2b, model: dose_fit_s2, inputs: {E: figs2b_d, n: n_s2b}, outputs: {a: slope_s2b_calc, b: icpt_s2b_calc}}
+- {id: run_fit_s2c, model: dose_fit_s2, inputs: {E: figs2c_d, n: n_s2c}, outputs: {a: slope_s2c_calc, b: icpt_s2c_calc}}
+- {id: run_fit_s2d, model: dose_fit_s2, inputs: {E: figs2d_d, n: n_s2d}, outputs: {a: slope_s2d_calc, b: icpt_s2d_calc}}
+- {id: run_peak_dmso, model: peak_modulus, inputs: {U: fig3d_dmso_d}, outputs: {E_max: Emax_dmso_calc}}
+- {id: run_peak_ptx, model: peak_modulus, inputs: {U: fig3d_ptx_d}, outputs: {E_max: Emax_ptx_calc}}
+- {id: run_peak_vbl, model: peak_modulus, inputs: {U: fig3d_vbl_d}, outputs: {E_max: Emax_vbl_calc}}
+- {id: run_cal_fold, model: group_ratio, inputs: {U: fig4b_d, i_ref: cat_dmso_4b, i_test: cat_cal_4b}, outputs: {fold: cal_fold_calc}}
+
+# ---- Replotted groups (audit): Fig. 4B and Fig. S2 legends say these are the 9.3 kPa data of Fig. 3D ----
+- {id: run_3d_dmso_93, model: value_at_modulus, inputs: {U: fig3d_dmso_d, E: E_pag_93}, outputs: {y: se_3d_dmso_93}}
+- {id: run_3d_ptx_93, model: value_at_modulus, inputs: {U: fig3d_ptx_d, E: E_pag_93}, outputs: {y: se_3d_ptx_93}}
+- {id: run_3d_vbl_93, model: value_at_modulus, inputs: {U: fig3d_vbl_d, E: E_pag_93}, outputs: {y: se_3d_vbl_93}}
+- {id: run_4b_dmso, model: value_at_category, inputs: {U: fig4b_d, i: cat_dmso_4b}, outputs: {y: se_4b_dmso}}
+- {id: run_4b_vbl, model: value_at_category, inputs: {U: fig4b_d, i: cat_vbl_4b}, outputs: {y: se_4b_vbl}}
+- {id: run_4b_ptx, model: value_at_category, inputs: {U: fig4b_d, i: cat_ptx_4b}, outputs: {y: se_4b_ptx}}
+- {id: run_s2a_ptx100, model: value_at_dose, inputs: {U: figs2a_d, c: dose_ptx_100}, outputs: {y: se_s2a_ptx100}}
+- {id: run_s2b_vbl30, model: value_at_dose, inputs: {U: figs2b_d, c: dose_vbl_30}, outputs: {y: se_s2b_vbl30}}
+- {id: run_2g_on_2d, model: motility_on_gels, inputs: {U: fig2g_dmso_d, V: fig2d_dmso_d}, outputs: {y: mot_2g_dmso_on_2d}, note: "Fig. 2G DMSO at the gels read in Fig. 2D (0.74 kPa is hidden there)"}
+
+# ---- Motor-clutch model, Fig. 3G-H: printed Eq. 7 and the corrected variant, swept over the read stiffnesses ----
+- id: run_mc_dmso
+  model: mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_dmso_d}
+  outputs: {F_trac: mc_dmso_F, v_flow: mc_dmso_v}
+- id: run_mc_ptx
+  model: mc_ssa
+  inputs: {nm: nmotor_ptx, Fm: Fmotor, vm: vmotor, nc: nclutch_ptx, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_ptx_d}
+  outputs: {F_trac: mc_ptx_F, v_flow: mc_ptx_v}
+- id: run_mc_vbl
+  model: mc_ssa
+  inputs: {nm: nmotor_vbl, Fm: Fmotor, vm: vmotor, nc: nclutch_vbl, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_vbl_d}
+  outputs: {F_trac: mc_vbl_F, v_flow: mc_vbl_v}
+- id: run_mcs_dmso
+  model: mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_dmso_d}
+  outputs: {F_trac: mcs_dmso_F, v_flow: mcs_dmso_v}
+- id: run_mcs_ptx
+  model: mc_ssa_scaled
+  inputs: {nm: nmotor_ptx, Fm: Fmotor, vm: vmotor, nc: nclutch_ptx, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_ptx_d}
+  outputs: {F_trac: mcs_ptx_F, v_flow: mcs_ptx_v}
+- id: run_mcs_vbl
+  model: mc_ssa_scaled
+  inputs: {nm: nmotor_vbl, Fm: Fmotor, vm: vmotor, nc: nclutch_vbl, kon: kon, koff: koff, Fb: Fbond, kc: kclutch}
+  sweep: {ksub: fig3g_vbl_d}
+  outputs: {F_trac: mcs_vbl_F, v_flow: mcs_vbl_v}
+- id: run_mcs_dmso_k10
+  model: mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  outputs: {F_trac: mcs_dmso_k10_F, v_flow: mcs_dmso_k10_v}
+  note: "the DMSO set at ksub = 10 pN/nm, a single point for the refinement over the number of events"
+- id: run_mc_dmso_k10
+  model: mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  outputs: {F_trac: mc_dmso_k10_F, v_flow: mc_dmso_k10_v}
+  note: "as run_mcs_dmso_k10 with Eq. 7 as printed"
+- id: run_mt_nx250_k10
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c, nx: nx_250, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  outputs: {F_trac: mt_nx250_k10_F, v_flow: mt_nx250_k10_v}
+  note: "nx-link = 250 at ksub = 10 pN/nm, a single point for the refinement"
+- id: run_mts_nx250_k10
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c, nx: nx_250, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  outputs: {F_trac: mts_nx250_k10_F, v_flow: mts_nx250_k10_v}
+  note: "nx-link = 250 at ksub = 10 pN/nm, a single point for the refinement"
+
+# ---- Fig. 4C: the seven parameter sets at ksub = 10 pN/nm ----
+- id: run_mc_fig4c
+  model: mc_ssa_by_condition
+  inputs: {nm_by: nmotor_fig4c, nc_by: nclutch_fig4c, Fm: Fmotor, vm: vmotor, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  sweep: {bar: fig4c_d}
+  outputs: {F_trac: mc_fig4c_F, v_flow: mc_fig4c_v}
+- id: run_mcs_fig4c
+  model: mc_ssa_by_condition_scaled
+  inputs: {nm_by: nmotor_fig4c, nc_by: nclutch_fig4c, Fm: Fmotor, vm: vmotor, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  sweep: {bar: fig4c_d}
+  outputs: {F_trac: mcs_fig4c_F, v_flow: mcs_fig4c_v}
+
+# ---- Fig. 5C: microtubule-motor-clutch model, nx-link = 75, 250, 750 at kMT = 1 pN/nm ----
+- id: run_mt_nx75
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_75, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx75_d}
+  outputs: {F_trac: mt_nx75_F, v_flow: mt_nx75_v}
+- id: run_mt_nx250
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_250, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx250_d}
+  outputs: {F_trac: mt_nx250_F, v_flow: mt_nx250_v}
+- id: run_mt_nx750
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_750, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx750_d}
+  outputs: {F_trac: mt_nx750_F, v_flow: mt_nx750_v}
+- id: run_mts_nx75
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_75, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx75_d}
+  outputs: {F_trac: mts_nx75_F, v_flow: mts_nx75_v}
+- id: run_mts_nx250
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_250, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx250_d}
+  outputs: {F_trac: mts_nx250_F, v_flow: mts_nx250_v}
+- id: run_mts_nx750
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_ref, Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_750, kMT: kMT_fig5, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: fig5c_nx750_d}
+  outputs: {F_trac: mts_nx750_F, v_flow: mts_nx750_v}
+
+# ---- Second figure pass ----
+# Fig. S1D: the histogram's mean against the printed 44 nm
+- {id: run_s1d_mean, model: histogram_mean, inputs: {U: figs1d_d}, outputs: {mean: dL_s1d_hist_mean}}
+# Fig. 2E-F: the DMSO data reproduced from Fig. 2B-C (legend), at the gels both readings have
+- {id: run_2e_on_2b, model: area_on_gels, inputs: {U: fig2b_dmso_d, V: fig2e_dmso_d}, outputs: {y: area_2b_dmso_on_2e}}
+- {id: run_2f_on_2c, model: aspect_on_gels, inputs: {U: fig2c_dmso_d, V: fig2f_dmso_d}, outputs: {y: ar_2c_dmso_on_2f}}
+# Fig. S6A, S6C: the reference runs are those of Fig. 6 (legend)
+- {id: run_s6a_on_6b, model: cms_traction_replotted, inputs: {U: fig6b_dmso_d, V: figs6a_dmso_d}, outputs: {y: cms_F_6b_on_s6a}}
+- {id: run_s6c_on_6d, model: cms_motility_replotted, inputs: {U: figs6c_dmso_d, V: fig6d_dmso_d}, outputs: {y: cms_m_s6c_on_6d}}
+# Fig. S4C: traction against nmotor at nclutch = 750, ksub = 10 pN/nm (printed Eq. 7 and the corrected variant)
+- id: run_mc_s4c
+  model: mc_ssa
+  inputs: {Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  sweep: {nm: figs4c_d}
+  outputs: {F_trac: mc_s4c_F, v_flow: mc_s4c_v}
+- id: run_mcs_s4c
+  model: mc_ssa_scaled
+  inputs: {Fm: Fmotor, vm: vmotor, nc: nclutch_ref, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, ksub: ksub_fig4c}
+  sweep: {nm: figs4c_d}
+  outputs: {F_trac: mcs_s4c_F, v_flow: mcs_s4c_v}
+# Fig. S4F-G: the PTX set with nx-link = 450; Fig. S4I-J: the VBL set with nx-link = 125 (kMT = 1 pN/nm, Methods S1)
+- id: run_mt_s4_ptx
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_ptx, Fm: Fmotor, vm: vmotor, nc: nclutch_ptx, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_450, kMT: kMT_S1, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: figs4f_ptx_d}
+  outputs: {F_trac: mt_s4_ptx_F, v_flow: mt_s4_ptx_v}
+- id: run_mts_s4_ptx
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_ptx, Fm: Fmotor, vm: vmotor, nc: nclutch_ptx, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_450, kMT: kMT_S1, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: figs4f_ptx_d}
+  outputs: {F_trac: mts_s4_ptx_F, v_flow: mts_s4_ptx_v}
+- id: run_mt_s4_vbl
+  model: mt_mc_ssa
+  inputs: {nm: nmotor_vbl, Fm: Fmotor, vm: vmotor, nc: nclutch_vbl, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_125, kMT: kMT_S1, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: figs4i_vbl_d}
+  outputs: {F_trac: mt_s4_vbl_F, v_flow: mt_s4_vbl_v}
+- id: run_mts_s4_vbl
+  model: mt_mc_ssa_scaled
+  inputs: {nm: nmotor_vbl, Fm: Fmotor, vm: vmotor, nc: nclutch_vbl, kon: kon, koff: koff, Fb: Fbond, kc: kclutch, nx: nx_125, kMT: kMT_S1, kon_x: kon_x, koff_x: koff_x, Fb_x: Fbond_x, kx: kxlink}
+  sweep: {ksub: figs4i_vbl_d}
+  outputs: {F_trac: mts_s4_vbl_F, v_flow: mts_s4_vbl_v}

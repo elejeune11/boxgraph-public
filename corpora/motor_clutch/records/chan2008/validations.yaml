@@ -93,3 +93,136 @@
     owen2017 judges its own clutch model (eqn. 13, inspired by this paper's, p. 8) against this range ("in
     good agreement with the observed rate of stress fiber elongation (0-3 nm s-1) in our study", Supp. p. 6);
     this model gives the same velocity of actin relative to the adhesion.
+# ==== against oria2017's measured actin speed on nanopatterned gels (2026-11-26) ==================
+# motor_clutch_E with this record's Table S1 set (tuned to chick forebrain neuron filopodia on 2D
+# polyacrylamide) gives the time-averaged F-actin retrograde flow at a gel's Young's modulus. oria2017
+# measures the actin speed at the edge of breast myoepithelial cells on polyacrylamide gels of 1.5-150 kPa
+# carrying cRGD gold nanodots 50 or 100 nm apart (Fig. 2g, mean ± s.e.m.). Nothing of oria2017 entered
+# Table S1, so these are predictions across cell types, not tests of the model in its own cells
+# (q_xval_oria2017_cell_type). The model has no ligand spacing: it makes one prediction for both spacings.
+- id: val_flow_oria2017_fig2g_50nm
+  model: motor_clutch_E
+  inputs: {L: L_eq13_added, nu: nu_gel, nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1}
+  sweep: {E: oria2017/f2g_data50}
+  output: v_retro
+  against: oria2017/f2g_data50
+  purpose: validation
+  quantities: {oria2017/substrate_youngs_modulus: substrate_modulus, oria2017/actin_flow_speed: retrograde_flow_rate}
+  conditions_ok: >-
+    Both are the rearward speed of F-actin features at the cell edge, measured from kymographs, on
+    polyacrylamide gels of stated Young's modulus; the model runs at oria2017's moduli. The cells differ
+    (human breast myoepithelial cells vs chick forebrain neuron filopodia), the ligand differs (cRGD on gold
+    nanodots 50 nm apart vs a homogeneous coating), and oria2017's adhesions recruit integrins above a force
+    threshold, which this model lacks. Table S1's nc, kon and Δ were tuned to neuron filopodia, so the entry
+    is a prediction across cell types (q_xval_oria2017_cell_type). The model has no ligand-spacing input.
+  basis: >-
+    oria2017 builds its clutch model on "previous implementations22-24" (oria2017 p. 8), ref. 24 being this
+    paper, and says its rigidity and "force/actin flow" predictions "have been discussed extensively10,11,24"
+    (oria2017 p. 8). Its own unloaded speed vu = 90 nm/s rests on "Values measured here and Ref. 24" (Extended
+    Data Table 1). This model gives the actin retrograde flow at a gel's modulus, the quantity of Fig. 2g.
+- id: val_flow_oria2017_fig2g_100nm
+  model: motor_clutch_E
+  inputs: {L: L_eq13_added, nu: nu_gel, nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1}
+  sweep: {E: oria2017/f2g_data100}
+  output: v_retro
+  against: oria2017/f2g_data100
+  purpose: validation
+  quantities: {oria2017/substrate_youngs_modulus: substrate_modulus, oria2017/actin_flow_speed: retrograde_flow_rate}
+  conditions_ok: >-
+    As val_flow_oria2017_fig2g_50nm, for nanodots 100 nm apart. The model has no ligand spacing, so it
+    predicts the same flow at each modulus for both spacings; oria2017 measures different flows.
+  basis: >-
+    As val_flow_oria2017_fig2g_50nm: oria2017 bases its clutch model in part on this paper (ref. 24, p. 8) and
+    discusses its actin-flow predictions as established there; this model gives that flow at a gel modulus.
+# ==== against ghibaudo2008's measured mean force per micropillar (2026-11-28) ======================
+# motor_clutch puts the clutches on a linear substrate spring κsub and gives the time-averaged force on
+# it (F_mean). ghibaudo2008 measures the mean force per pillar under 3T3 fibroblasts (Fig. 2C) and MDCK
+# islands (Fig. 2A) on micropillar arrays whose spring constants it prints, so each pillar's k is run as
+# κsub. Neither paper cites the other, and nothing of ghibaudo2008 entered Table S1: these are
+# validations across cell types and adhesion structures, with this record's neuron-filopodium Table S1
+# set (q_xval_ghibaudo2008_parameters).
+- id: val_Fmean_ghibaudo_fib_curve
+  model: motor_clutch
+  inputs: {nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1}
+  sweep: {ksub: 'ghibaudo2008/fig2c_F_fib'}
+  output: F_mean
+  against: 'ghibaudo2008/fig2c_F_fib'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    The substrate spring is ghibaudo2008's own: the bending spring constant of the pillar the adhesion
+    sits on, at each plotted point. Everything else is this record's Table S1 set for a chick forebrain
+    neuron filopodium (75 motors, 75 clutches, nc and kon tuned to neuron flows), not values for 3T3
+    fibroblast focal adhesions, which neither paper gives; the model also lacks the force-dependent
+    adhesion reinforcement this paper says it omits (SOM p. 23). The motor and clutch numbers set the
+    force scale (the stall force nm|Fm| is 150 pN), so the entry asks whether the neuron-calibrated model
+    carries to a fibroblast's pillar forces as it stands.
+  basis: >-
+    The model's substrate is a linear spring whose time-averaged load is the traction force, and this
+    paper says the "motor-clutch simulations ... predict a biphasic relation in traction force and
+    substrate stiffness" (SOM p. 22, PDF p. 29) and that "cells that exhibit durotaxis, such as
+    fibroblasts" may "construct their motile machines with very stiff optima" (SOM p. 23, PDF p. 30). A
+    micropillar is a linear spring of spring constant k under one adhesion, and ghibaudo2008's <F> is the
+    time-averaged force per pillar under a fibroblast, the model's F_mean on that spring.
+- id: val_Fmean_ghibaudo_mdck_curve
+  model: motor_clutch
+  inputs: {nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1}
+  sweep: {ksub: 'ghibaudo2008/fig2a_F_mdck'}
+  output: F_mean
+  against: 'ghibaudo2008/fig2a_F_mdck'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    As val_Fmean_ghibaudo_fib_curve, for islands of 10 to 20 MDCK epithelial cells: the pillar spring
+    constants are ghibaudo2008's, the motor and clutch set is this record's neuron Table S1 set.
+  basis: >-
+    As val_Fmean_ghibaudo_fib_curve: the pillar is the model's substrate spring and ghibaudo2008 Fig. 2A
+    plots the time-averaged force per pillar under MDCK islands.
+- id: val_Fmean_ghibaudo_fib_softest
+  model: motor_clutch
+  inputs: {nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1, ksub: 'ghibaudo2008/k_small_soft'}
+  output: F_mean
+  against: 'ghibaudo2008/F_fib_softest'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: "As val_Fmean_ghibaudo_fib_curve; the spring constant is the 1.1 nN/um ghibaudo2008 prints for this force (p. 4)."
+  basis: "As val_Fmean_ghibaudo_fib_curve, at the softest pillars, where ghibaudo2008 prints <F> = 0.08 ± 0.01 nN (p. 4)."
+- id: val_Fmean_ghibaudo_fib_130
+  model: motor_clutch
+  inputs: {nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1, ksub: 'ghibaudo2008/k_saturation_onset'}
+  output: F_mean
+  against: 'ghibaudo2008/F_fib_130'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: "As val_Fmean_ghibaudo_fib_curve; the spring constant is the 130 nN/um ghibaudo2008 prints for this force (p. 4)."
+  basis: "As val_Fmean_ghibaudo_fib_curve, at the end of the linear regime, where ghibaudo2008 prints <F> = 10.9 ± 0.4 nN (p. 4)."
+# ==== against prahl2018's measured F-actin flow of U251 glioma cells on gels (2026-12-01) ==========
+# motor_clutch_E with this record's Table S1 set (tuned to chick forebrain neuron filopodia) gives the
+# time-averaged F-actin retrograde flow at a gel's Young's modulus. prahl2018 measures the F-actin flow of
+# vehicle (DMSO) U251 glioma cells on collagen-coated polyacrylamide gels of 0.74-98.5 kPa (Fig. 3F, mean
+# ± SEM) and names this paper's model as the one that "predicts stiffness-sensitive glioma cell behaviors".
+# Nothing of prahl2018 entered Table S1, so this is a test across cell types, as the oria2017 entries are
+# (q_xval_prahl2018_transfer). The drug-treated curves and other measurements: q_xval_prahl2018_unused.
+- id: val_flow_prahl2018_fig3f_dmso
+  model: motor_clutch_E
+  inputs: {L: L_eq13_added, nu: nu_gel, nm: nm_S1, Fm: Fm_S1, vu: vu_S1, nc: nc_S1, kon: kon_S1, koff: koff_S1, Fb: Fb_S1, kc: kc_S1}
+  sweep: {E: 'prahl2018/fig3f_dmso_d'}
+  output: v_retro
+  against: 'prahl2018/fig3f_dmso_d'
+  purpose: validation
+  quantities: {'prahl2018/substrate_modulus': substrate_modulus, 'prahl2018/retrograde_flow_rate': retrograde_flow_rate}
+  conditions_ok: >-
+    Both are the rearward F-actin flow at the cell edge from kymographs of eGFP-β-actin (prahl2018 uses
+    this paper's construct and its FlowTrack cross-correlation script, prahl2018 pp. e2, e4) on
+    polyacrylamide gels of stated Young's modulus; the model runs at prahl2018's moduli. The cells differ
+    (U251 glioma cells on collagen I vs chick forebrain neuron filopodia), and Table S1's nc,
+    kon and Δ were tuned to the neuron flows, so the entry asks whether the neuron-calibrated model
+    carries to glioma cells as it stands (q_xval_prahl2018_transfer). The 98.5 kPa gel is stiffer than any
+    gel here (57 kPa). prahl2018's own model uses another parameter set (bangasser2017's low set) and no
+    modulus-to-spring map (prahl2018/q_stiffness_mapping), so it is not what is tested here.
+  basis: >-
+    prahl2018: "A motor-clutch model (Figure 3A) (Chan and Odde, 2008) predicts stiffness-sensitive glioma
+    cell behaviors, including traction force and migration" (prahl2018 p. 3, journal p. 2592), and its
+    flow "slows from its unloaded rate with a characteristic force-velocity relationship (Chan and Odde,
+    2008)" (p. e5). This model gives the F-actin retrograde flow at a gel's modulus, the quantity of
+    prahl2018 Fig. 3F.

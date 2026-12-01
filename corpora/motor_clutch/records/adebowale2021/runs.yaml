@@ -1,0 +1,76 @@
+# CMS substrate relations (Supplementary Table 3, SI pp. 30-31)
+- id: run_cms_k0
+  model: sls_initial_stiffness
+  inputs: {k1: k1_cms, k2: k2_cms}
+  outputs: {k0: k0_cms_pred}
+- id: run_cms_tau_fast
+  model: sls_tau_s
+  inputs: {eta: eta_cms_fast, ka: k2_cms}
+  outputs: {tau_s: taus_cms_fast_pred}
+- id: run_cms_tau_slow
+  model: sls_tau_s
+  inputs: {eta: eta_cms_slow, ka: k2_cms}
+  outputs: {tau_s: taus_cms_slow_pred}
+- id: run_k_from_E_fast
+  model: spring_from_modulus
+  inputs: {c: c_k_per_E, E: E_fast_tableS1}
+  outputs: {k: k_fast_gel_pred}
+# 1D model substrate against the measured gels
+- id: run_thalf_1d
+  model: sls_half_time
+  inputs: {tau_fast: taus_fast_1d, tau_med: taus_med_1d, tau_slow: taus_slow_1d, ka: ka_1d, kl: kl_1d}
+  sweep: {cond: thalf_fig1c}
+  outputs: {t_half: thalf_1d_pred}
+# 1D Monte Carlo model (Supplementary Table 4)
+- id: run_mc_bond_lifetime
+  model: mc1d_migration
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d}
+  sweep: {tau_s: bond_lifetime_fig5l}
+  settings: {dt: 0.005, t_max: 1200.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {tau_f: bond_lifetime_pred}
+  note: "20 cells per tau_s (4 per call, 5 seeds), 20 min each; the paper's run length is not stated"
+- id: run_mc_filopodia
+  model: mc1d_by_condition
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_fast: taus_fast_1d, tau_slow: taus_slow_1d}
+  sweep: {cond: fil_length_fig6b}
+  settings: {dt: 0.005, t_max: 2400.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {fil_length: fil_length_pred, fil_lifetime: fil_lifetime_pred}
+  note: "20 cells per substrate, 40 min each (reader's choice); filopodia are both ends' adhesion episodes longer than 10 s"
+- id: run_mc_msd_fast
+  model: mc1d_msd
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_s: taus_fast_1d}
+  sweep: {lag: msd_fig5h_fast}
+  settings: {dt: 0.005, t_max: 3600.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {msd: msd_fast_pred}
+  note: "60 min per cell (the paper's MSD runs to ~2,700 min, not affordable); time- and cell-averaged MSD"
+- id: run_mc_msd_med
+  model: mc1d_msd
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_s: taus_med_1d}
+  sweep: {lag: msd_fig5h_med}
+  settings: {dt: 0.005, t_max: 3600.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {msd: msd_med_pred}
+- id: run_mc_msd_slow
+  model: mc1d_msd
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_s: taus_slow_1d}
+  sweep: {lag: msd_fig5h_slow}
+  settings: {dt: 0.005, t_max: 3600.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {msd: msd_slow_pred}
+- id: run_mc_filopodia_r
+  model: mc1d_filopodia_r
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_fast: taus_fast_1d, tau_slow: taus_slow_1d}
+  settings: {dt: 0.005, t_max: 2400.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {r: r_fil_sim_pred}
+  note: "added by the audit: the same simulations as run_mc_filopodia (20 cells per substrate, 40 min each), filopodia of both substrates pooled as in Fig. 6d"
+- id: run_mc_refine
+  model: mc1d_migration
+  inputs: {nm: nm_1d, nc: nc_1d, Fm: Fm_1d, Fb: Fb_1d, ron: ron_1d, roff0: roff_1d, kc: kc_1d,
+           vu: vu_1d, Vp: Vp_1d, ka: ka_1d, kl: kl_1d, tau_s: taus_fast_1d}
+  settings: {dt: 0.005, t_max: 300.0, n_cells: 4, min_lifetime: 10.0, record_dt: 10.0, seed: 1}
+  outputs: {tau_f: bond_lifetime_refine}
+  note: "a short run for the time-step refinement of the bond lifetime"

@@ -61,6 +61,7 @@ class Job:
     validate_timeout_s: int = 6 * 3600  # a gate that runs longer fails the attempt (it may run several long models)
     fresh: list[str] = field(default_factory=list)  # files the job must (re)write; one left from before fails it
     writable: list[str] = field(default_factory=list)  # globs (relative to the watched root) the job may change
+    idle_after_result_s: float = 1200  # an agent that only keeps alive this long after its result is stopped
 
 
 SCHEMA = """
@@ -204,8 +205,31 @@ def unreported_usage(logs: Path, job_id: str, transcripts: Path | None = None) -
     return out
 
 
+def _descendants(pid: int) -> list[int]:
+    """The processes below pid, found through /proc (empty where there is none)."""
+    children: dict[int, list[int]] = {}
+    for d in Path("/proc").glob("[0-9]*"):
+        try:
+            ppid = int((d / "stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            continue
+        children.setdefault(ppid, []).append(int(d.name))
+    out, todo = [], [pid]
+    while todo:
+        for c in children.get(todo.pop(), []):
+            out.append(c)
+            todo.append(c)
+    return out
+
+
 def _stop(proc) -> None:
-    """Kill an agent and every process it started (it runs in its own process group)."""
+    """Kill an agent and every process it started: its process group, and any it started in a session of
+    its own (an agent's background shell), which would otherwise outlive it."""
+    for pid in _descendants(proc.pid):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
     try:
         os.killpg(proc.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError):
@@ -277,9 +301,10 @@ class Orchestrator:
             limit=STREAM_LIMIT, start_new_session=True)  # its own process group, so all its children can be stopped
         result: dict = {}
         session = None
+        active = time.monotonic()
         with log.open("w") as f:
             async def pump():
-                nonlocal result, session
+                nonlocal result, session, active
                 async for line in proc.stdout:
                     f.write(line.decode(errors="replace"))
                     f.flush()
@@ -287,9 +312,22 @@ class Orchestrator:
                         ev = json.loads(line)
                     except json.JSONDecodeError:
                         continue
+                    if ev.get("type") != "keep_alive":
+                        active = time.monotonic()
                     session = ev.get("session_id", session)
                     if ev.get("type") == "result":
                         result = ev
+
+            async def idle_watch():
+                # An agent that ended its turn waiting on a background task it started may never be woken
+                # again: once it has reported a result and then only kept alive for a while, stop it.
+                while proc.returncode is None:
+                    await asyncio.sleep(min(5.0, job.idle_after_result_s))
+                    if result and time.monotonic() - active > job.idle_after_result_s:
+                        _stop(proc)
+                        return
+
+            watch = asyncio.create_task(idle_watch())
             try:
                 await asyncio.wait_for(asyncio.gather(pump(), proc.wait()), timeout=job.timeout_s)
             except TimeoutError:
@@ -298,6 +336,8 @@ class Orchestrator:
             except BaseException:  # cancelled or failed: never leave the agent (or what it started) running
                 _stop(proc)
                 raise
+            finally:
+                watch.cancel()
         err = (await proc.stderr.read()).decode(errors="replace")[-2000:] if proc.stderr else ""
         if not result:  # the agent exited without its result: an API error, an expired login, a crash
             result = {"is_error": True, "subtype": "no_result", "_crashed": True,

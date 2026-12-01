@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pipeline.corpus import add_paper, check_papers, load_completed, load_papers, record_completed
+from pipeline.corpus import add_paper, check_papers, finished_ids, load_completed, load_papers, record_completed
 
 needs_poppler = pytest.mark.skipif(shutil.which("pdfinfo") is None, reason="needs poppler")
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,6 +98,24 @@ def test_a_paper_that_is_not_added_leaves_no_copy_behind(tmp_path):
         assert r.returncode == 1 and "Traceback" not in r.stderr, (extra, r.stdout + r.stderr)
         assert not (tmp_path / "corpus" / "c" / "Paper.pdf").exists(), extra
     assert load_papers(tmp_path / "corpora" / "c" / "papers.yaml") == []
+
+
+@needs_poppler
+def test_a_finished_entry_may_lack_its_file(tmp_path):
+    """A source whose own jobs are all in the ledger may be absent (a fresh clone holds no paper); an unfinished one may not."""
+    _pdf(tmp_path / "corpus" / "a.pdf", pages=2)
+    ps = [{"id": "old2000", "file": "corpus/gone.pdf", "pages": [1, 9]},
+          {"id": "half2001", "file": "corpus/half.pdf", "pages": [1, 2]},
+          {"id": "old_code", "kind": "software", "file": "corpus/code/old_code", "papers": ["old2000"]}]
+    done = {f"{s}:old2000": {} for s in ("read", "audit", "digitize")} | {"read:half2001": {}, "read:old_code": {}}
+    assert finished_ids(ps, done) == {"old2000", "old_code"}
+    errs = check_papers(ps, tmp_path, finished=finished_ids(ps, done))
+    assert len(errs) == 1 and "half.pdf" in errs[0], errs
+    pf = tmp_path / "papers.yaml"
+    pf.write_text(yaml.safe_dump(ps[:1]))
+    record_completed(tmp_path / "completed.yaml", [{"job": j} for j in done if j.endswith("old2000")])
+    e = add_paper(pf, tmp_path, tmp_path / "corpus" / "a.pdf", "new2020", relate_with=["old2000"])
+    assert e["id"] == "new2020" and [p["id"] for p in load_papers(pf)] == ["old2000", "new2020"]
 
 
 def test_the_ledger_records_finished_jobs_and_merges(tmp_path):

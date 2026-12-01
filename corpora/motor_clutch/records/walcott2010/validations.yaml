@@ -1,0 +1,83 @@
+# ==== against chan2008's measured F-actin retrograde flow (2026-11-30) =======================
+# myosin_ac_force balances a Hill myosin (Eq. 3) against the linear drag of an adhesion complex on a gel
+# of modulus E (Eq. 2) and gives the steady sliding rate v of the pulled actin-adhesion unit over the
+# surface. chan2008 measures the rearward F-actin flow over the substrate in neuron filopodia on gels of
+# known modulus. This paper prints no values for its own parameters, so the run uses chan2008's Table S1
+# clutch and motor set (Nac = nc, κ̄ = κc, ka = kon, k0d = koff; F0, v0, c added from the same set) and this
+# paper's own 100 nm adhesion radius. nc and kon in that set were tuned to these flows, so the entries
+# are fit_quality, not validation (q_xval_chan2008_parameters).
+- id: val_flow_chan2008_fig3d
+  model: myosin_ac_force
+  inputs: {F0: F0_chan_added, v0: v0_chan_added, c: c_linear_added, Nac: 'chan2008/nc_S1', kbar: 'chan2008/kc_S1', R: R_100nm, ka: 'chan2008/kon_S1', k0d: 'chan2008/koff_S1'}
+  sweep: {E: 'chan2008/v_fig3d_exp_sem'}
+  output: v
+  against: 'chan2008/v_fig3d_exp_sem'
+  purpose: fit_quality
+  quantities: {'chan2008/substrate_modulus': substrate_modulus, 'chan2008/retrograde_flow_rate': ac_sliding_rate, 'chan2008/n_clutches': ac_molecule_number, 'chan2008/clutch_stiffness': series_protein_stiffness, 'chan2008/clutch_on_rate': attachment_rate, 'chan2008/clutch_off_rate_unloaded': detachment_rate_zero_strain}
+  conditions_ok: >-
+    The model's v is the steady speed at which myosin drags the adhesion complex, with the actin ends it
+    holds, over the surface. chan2008's flow is the steady rearward speed of F-actin over the gel while
+    myosin pulls it against clutches bound to the gel. Both are the speed of the myosin-pulled actin unit
+    relative to the substrate, in a slip regime across a population of transient bonds whose springs
+    are in series with the substrate. The friction interface differs: integrin-ligand on the surface
+    here, clutch-actin in chan2008. This paper's model is a steady drag with no load-and-fail cycles,
+    so it is compared with chan2008's time-averaged flow. The neuron filopodium is not a mature
+    adhesion complex (q_xval_chan2008_parameters).
+  basis: >-
+    This paper cites chan2008 (ref. 2, "Traction dynamics of filipodia on compliant substrates") on how
+    cells sense stiffness ("are still open questions (2)", p. 1). It states the prediction that this model
+    makes for chan2008's measurement: "Our model predicts that ACs move more quickly on soft surfaces than
+    on stiff surfaces" (p. 5), and "at low surface stiffness, ACs slide quickly ... At high stiffness, ACs
+    slide slowly" (p. 3). chan2008 measures that sliding rate against gel modulus (Fig. 3D, means ± SEM).
+    Fitted, not tested: the clutch number and on-rate taken from chan2008's Table S1 were set there "to
+    slow retrograde flow to experimentally observed levels" and "to match dynamics observed in this
+    study", i.e. tuned (for chan2008's own model) to these flows.
+- id: val_flow_chan2008_fig3c_260
+  model: myosin_ac_force
+  inputs: {F0: F0_chan_added, v0: v0_chan_added, c: c_linear_added, Nac: 'chan2008/nc_S1', kbar: 'chan2008/kc_S1', R: R_100nm, ka: 'chan2008/kon_S1', k0d: 'chan2008/koff_S1', E: 'chan2008/E_260'}
+  output: v
+  against: 'chan2008/v_fig3c_260'
+  purpose: fit_quality
+  quantities: {'chan2008/substrate_modulus': substrate_modulus, 'chan2008/retrograde_flow_rate': ac_sliding_rate, 'chan2008/n_clutches': ac_molecule_number, 'chan2008/clutch_stiffness': series_protein_stiffness, 'chan2008/clutch_on_rate': attachment_rate, 'chan2008/clutch_off_rate_unloaded': detachment_rate_zero_strain}
+  conditions_ok: "As val_flow_chan2008_fig3d, on the 260 Pa gel, where chan2008 prints the mean flow 78 ± 4 nm/s (SEM, n = 95)."
+  basis: "As val_flow_chan2008_fig3d: the model's steady sliding rate on the softest gel chan2008 measured."
+- id: val_flow_chan2008_fig3c_57k
+  model: myosin_ac_force
+  inputs: {F0: F0_chan_added, v0: v0_chan_added, c: c_linear_added, Nac: 'chan2008/nc_S1', kbar: 'chan2008/kc_S1', R: R_100nm, ka: 'chan2008/kon_S1', k0d: 'chan2008/koff_S1', E: 'chan2008/E_57k'}
+  output: v
+  against: 'chan2008/v_fig3c_57k'
+  purpose: fit_quality
+  quantities: {'chan2008/substrate_modulus': substrate_modulus, 'chan2008/retrograde_flow_rate': ac_sliding_rate, 'chan2008/n_clutches': ac_molecule_number, 'chan2008/clutch_stiffness': series_protein_stiffness, 'chan2008/clutch_on_rate': attachment_rate, 'chan2008/clutch_off_rate_unloaded': detachment_rate_zero_strain}
+  conditions_ok: "As val_flow_chan2008_fig3d, on the 57 kPa gel, where chan2008 prints the mean flow 105 ± 7 nm/s (SEM, n = 258)."
+  basis: "As val_flow_chan2008_fig3d: the model's steady sliding rate on the stiffest gel chan2008 measured."
+# ==== against bangasser2013's replotted neuron retrograde flow (Fig. S1B green squares), 2026-11-30 ====
+# bangasser2013 Fig. S1B replots Chan and Odde's measured F-actin flow in neuron filopodia against gel
+# modulus (v_figS1b_measured). myosin_ac_force gives the steady sliding rate of a myosin-pulled adhesion
+# unit at a modulus E. The run takes bangasser2013's Table 1 base set for N_ac, κ̄, ka, k0d and v0 (F0 = nm Fm
+# added), which was fitted to these same points: fit_quality, not validation (q_xval_bangasser2013).
+- id: val_flow_bangasser2013_figS1b
+  model: myosin_ac_force
+  inputs: {F0: F0_bangasser_added, v0: 'bangasser2013/vu_base', c: c_linear_added, Nac: 'bangasser2013/nc_base', kbar: 'bangasser2013/kc_base', R: R_100nm, ka: 'bangasser2013/kon_base', k0d: 'bangasser2013/koff_base'}
+  sweep: {E: 'bangasser2013/v_figS1b_measured'}
+  output: v
+  against: 'bangasser2013/v_figS1b_measured'
+  purpose: fit_quality
+  quantities: {'bangasser2013/substrate_modulus': substrate_modulus, 'bangasser2013/retrograde_flow_rate': ac_sliding_rate, 'bangasser2013/unloaded_motor_velocity': myosin_unloaded_velocity, 'bangasser2013/n_clutches': ac_molecule_number, 'bangasser2013/clutch_stiffness': series_protein_stiffness, 'bangasser2013/clutch_on_rate': attachment_rate, 'bangasser2013/clutch_off_rate_unloaded': detachment_rate_zero_strain}
+  conditions_ok: >-
+    As val_flow_chan2008_fig3d: the model's v is the steady speed at which myosin drags the adhesion
+    unit, with the actin it holds, over the surface; the measured flow is the time-averaged rearward speed
+    of F-actin over the gel in neuron filopodia. Both are taken as the speed of the myosin-pulled actin
+    unit relative to the substrate. The points are bangasser2013's reading of Chan and Odde's data at the
+    gel moduli its Fig. S1B plots them at (bangasser2013/q_xval_chan2008_figS1b_positions). The clutch is
+    taken as this paper's adhesion molecule (N_ac = nc, κ̄ = κc, ka = kon, k0d = koff) and the motors as its
+    myosin (v0 = vu, F0 = nm Fm, c = 0 for bangasser2013's linear motors); this paper's own 100 nm adhesion
+    radius sets the surface spring. The model is a steady drag with no load-and-fail cycles, compared
+    with a time-averaged flow.
+  basis: >-
+    This paper predicts how the sliding rate of the myosin-pulled unit depends on the surface modulus:
+    "Our model predicts that ACs move more quickly on soft surfaces than on stiff surfaces" (p. 5), and
+    the measured flow is that rate against modulus. Neither paper says this model predicts these points
+    (bangasser2013 does not cite this paper). Fitted, not tested: the base set's nm, nc, kon and κc were
+    obtained when "the model was fit to the embryonic chick forebrain neuron data from Chan and Odde"
+    (bangasser2013 Fig. S1 legend, p. 18), the points this datum reads, though for bangasser2013's own
+    stochastic model, not this one.

@@ -174,7 +174,7 @@ def test_a_rerun_resets_the_chosen_jobs_state(tmp_path, monkeypatch):
     monkeypatch.setattr(rp.Orchestrator, "reset", lambda self, ids: seen.setdefault("reset", sorted(ids)))
     monkeypatch.setattr(rp, "_run", lambda o, todo, done=None: {})
     monkeypatch.setattr(rp, "candidate_pairs", lambda *a, **k: {})
-    monkeypatch.setattr(rp, "check_papers", lambda *a: [])  # the PDFs are not in git
+    monkeypatch.setattr(rp, "check_papers", lambda *a, **k: [])  # the PDFs are not in git
     rp.main([*_pin(rp, monkeypatch, tmp_path / "completed.yaml"), "--stages", "read", "--papers", "chan2008", "--rerun",
              "--state", str(tmp_path / "st")])
     assert seen["reset"] == ["read:chan2008"]
@@ -205,7 +205,7 @@ def test_agents_get_no_shell_route_to_write_files():
 def _main(monkeypatch, tmp_path, argv, results=None):
     import pipeline.run_papers as rp
 
-    monkeypatch.setattr(rp, "check_papers", lambda *a: [])  # the PDFs are not in git
+    monkeypatch.setattr(rp, "check_papers", lambda *a, **k: [])  # the PDFs are not in git
     corpus = _pin(rp, monkeypatch, tmp_path / "completed.yaml")
     monkeypatch.setattr(rp, "_run", lambda o, todo, done=None: {j.id: dict(results or {}).get(j.id, {"status": "passed"})
                                                                  for j in todo})
@@ -263,6 +263,40 @@ def test_a_changed_pdf_resets_that_papers_jobs_on_this_machine(tmp_path, monkeyp
     monkeypatch.setattr(rp, "ingest", lambda *a, **k: tmp_path / "rec")
     _main(monkeypatch, tmp_path, ["--stages", "ingest", "--papers", "chan2008"])
     assert seen["reset"] == ["audit:chan2008", "read:chan2008"]
+
+
+def test_pages_missing_from_an_unchanged_pdf_are_ingested_without_rerunning_its_jobs(tmp_path, monkeypatch):
+    """On a fresh clone the page text and images are absent but the PDF is the one read: it is ingested again and its finished jobs stay finished."""
+    import hashlib
+    import json
+
+    import pipeline.run_papers as rp
+    from pipeline.corpus import load_completed, record_completed
+
+    (tmp_path / "corpus").mkdir()
+    (tmp_path / "corpus" / "a.pdf").write_bytes(b"%PDF same bytes")
+    rec = tmp_path / "records" / "chan2008"
+    rec.mkdir(parents=True)
+    sha = hashlib.sha256(b"%PDF same bytes").hexdigest()
+    (rec / "ingest.json").write_text(json.dumps({"sha256": sha, "page_range": [1, 6]}))
+    monkeypatch.setattr(rp, "ROOT", tmp_path)
+    monkeypatch.setattr(rp, "RECORDS", "records")
+    p = {"id": "chan2008", "file": "corpus/a.pdf", "pages": [1, 6]}
+    assert rp._ingest_needed(p) == "pages"
+    assert rp._ingest_needed({**p, "pages": [1, 5]}) == "changed"
+    (tmp_path / "corpus" / "a.pdf").write_bytes(b"%PDF other bytes")
+    assert rp._ingest_needed(p) == "changed"
+    monkeypatch.undo()
+
+    rows = [{"job": j, "date": "2026-01-01", "cost_usd": 0, "turns": 0} for j in ("read:chan2008", "audit:chan2008")]
+    record_completed(tmp_path / "completed.yaml", rows)
+    seen = {}
+    monkeypatch.setattr(rp.Orchestrator, "reset", lambda self, ids: seen.setdefault("reset", sorted(ids)))
+    monkeypatch.setattr(rp, "_ingest_needed", lambda p: "pages" if p["id"] == "chan2008" else None)
+    monkeypatch.setattr(rp, "ingest", lambda *a, **k: tmp_path / "rec")
+    _main(monkeypatch, tmp_path, ["--stages", "ingest", "--papers", "chan2008"])
+    assert "reset" not in seen
+    assert {"read:chan2008", "audit:chan2008"} <= set(load_completed(tmp_path / "completed.yaml"))
 
 
 def test_code_and_data_get_one_reading_job_after_their_papers(monkeypatch):

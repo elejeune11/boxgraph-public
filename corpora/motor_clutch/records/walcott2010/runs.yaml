@@ -1,0 +1,161 @@
+# Friction-model estimates (SI p. 9)
+- id: run_nondim_protein
+  model: nondim_params
+  inputs: {kappa: kappa_protein, w: w_binding_site, kT: kT_printed, L: L_separation}
+  outputs: {a: a_protein_pred, beta: beta_pred, beta_over_alpha: beta_over_alpha_pred}
+- id: run_friction_beta
+  model: friction_beta
+  inputs: {kappa: kappa_protein, ka: ka_added, k0d: k0d_low, v: v_added, beta: beta_pred}
+  outputs: {F: F_beta_pred, coef_rate: coef_rate_pred, coef_ka: coef_ka_pred}
+  note: "only the coefficients are compared; F needs ka and v, which the paper leaves open"
+- id: run_vprot_low
+  model: slow_sliding_bound
+  inputs: {V: V_criterion, a: a_protein_pred, k0d: k0d_low}
+  outputs: {v: v_protein_low_pred}
+- id: run_vprot_high
+  model: slow_sliding_bound
+  inputs: {V: V_criterion, a: a_protein_pred, k0d: k0d_high}
+  outputs: {v: v_protein_high_pred}
+# the same condition for surface proteins, with the total series stiffness kappa ~ 1e-3 pN/nm as printed
+- id: run_nondim_surface
+  model: nondim_params
+  inputs: {kappa: kappa_total_printed, w: w_binding_site, kT: kT_printed, L: L_separation}
+  outputs: {a: a_surface_pred, beta: beta_surface_pred, beta_over_alpha: beta_over_alpha_surface_pred}
+- id: run_vsurf_low
+  model: slow_sliding_bound
+  inputs: {V: V_criterion, a: a_surface_pred, k0d: k0d_low}
+  outputs: {v: v_surface_low_pred}
+- id: run_vsurf_high
+  model: slow_sliding_bound
+  inputs: {V: V_criterion, a: a_surface_pred, k0d: k0d_high}
+  outputs: {v: v_surface_high_pred}
+# Surface stiffness (SI p. 4)
+- id: run_kc_alpha05
+  model: surface_spring_kc
+  inputs: {R: R_1nm, E: E_1kPa_si, nu: nu_incompressible, alpha: alpha_dir_05}
+  outputs: {kc: kc_alpha05_pred, kc_coef: kc_coef_low_pred}
+- id: run_kc_alpha1
+  model: surface_spring_kc
+  inputs: {R: R_1nm, E: E_1kPa_si, nu: nu_incompressible, alpha: alpha_dir_1}
+  outputs: {kc: kc_alpha1_pred, kc_coef: kc_coef_high_pred}
+- id: run_kc_alpha086_1nm
+  model: surface_spring_kc
+  inputs: {R: R_1nm, E: E_1kPa_si, nu: nu_incompressible, alpha: alpha_dir_086}
+  outputs: {kc: kc_1nm_pred, kc_coef: kc_coef_mid_pred}
+- id: run_kc_alpha086_100nm
+  model: surface_spring_kc
+  inputs: {R: R_100nm, E: E_1kPa_main, nu: nu_incompressible, alpha: alpha_dir_086}
+  outputs: {kc: kc_100nm_pred, kc_coef: kc_coef_mid_100nm_pred}
+- id: run_disp_vertical
+  model: surface_disp_average
+  inputs: {nu: nu_incompressible}
+  settings: {direction: z, n: 200}
+  outputs: {kc_coef: kc_coef_vertical_avg}
+- id: run_disp_horizontal
+  model: surface_disp_average
+  inputs: {nu: nu_incompressible}
+  settings: {direction: x, n: 200}
+  outputs: {kc_coef: kc_coef_horizontal_avg}
+- id: run_kappa_total
+  model: series_stiffness_s5
+  inputs: {kbar: kbar_added, R: R_1nm, E: E_1kPa_si}
+  outputs: {kappa: kappa_total_pred}
+# Filament aspect ratio (main p. 7760), added by the audit
+- id: run_aspect_ratio
+  model: aspect_ratio_rl
+  inputs: {h: h_filament, L: L_filament}
+  outputs: {RL: aspect_ratio_pred}
+# Periodic domain (SI p. 6)
+- id: run_period_fixed
+  model: periodic_period
+  inputs: {P0: period_25, N0: n_fixed_3, N1: n_fixed_2}
+  outputs: {P1: period_fixed_pred}
+- id: run_period_free
+  model: periodic_period
+  inputs: {P0: period_25, N0: n_free_150, N1: n_free_100}
+  outputs: {P1: period_free_pred}
+# Stress-fiber fit (SI p. 8) at the N of the Fig. 3D (bottom) readings
+- id: run_sf_fit_k0_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_0, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_k0_fig3d}
+  outputs: {nsf: nsf_fit_k0_curve}
+- id: run_sf_fit_k0003_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_0003_fig3d, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_k0003_fig3d}
+  outputs: {nsf: nsf_fit_k0003_curve}
+  note: "turnover as labelled in the Fig. 3D legend"
+- id: run_sf_fit_k00033_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_00033, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_k0003_fig3d}
+  outputs: {nsf: nsf_fit_k00033_curve}
+  note: "turnover as listed in the main text (0.0033) for the same light gray series"
+- id: run_sf_fit_k0003_fitline
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_0003_fig3d, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_fitline_k0003_fig3d}
+  outputs: {nsf: nsf_fit_k0003_at_line}
+- id: run_sf_fit_k003_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_003_fig3d, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_k003_fig3d}
+  outputs: {nsf: nsf_fit_k003_curve}
+  note: "turnover as labelled in the Fig. 3D legend"
+- id: run_sf_fit_k0033_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_0033, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_k003_fig3d}
+  outputs: {nsf: nsf_fit_k0033_curve}
+  note: "turnover as listed in the main text (0.033) for the same mid gray series"
+- id: run_sf_fit_kinf_fig3d
+  model: sf_steady_fit
+  inputs: {ktotau: ktotau_inf_added, A: sf_prefactor_fit, B: sf_offset_fit, p: sf_power_fit, beta: sf_beta_fit}
+  sweep: {N: nsf_inf_kinf_fig3d}
+  outputs: {nsf: nsf_fit_kinf_curve}
+# Fig. 3D: the steady-state lines of the top panel (N = 7) and the N = 7 points of the bottom panel
+- id: run_ninf_bottom_k0_N7
+  model: ninf_at_bundle_size
+  inputs: {n: nsf_inf_k0_fig3d}
+  settings: {N0: 7}
+  outputs: {n_inf: ninf_bottom_k0_N7}
+- id: run_ninf_bottom_k0003_N7
+  model: ninf_at_bundle_size
+  inputs: {n: nsf_inf_k0003_fig3d}
+  settings: {N0: 7}
+  outputs: {n_inf: ninf_bottom_k0003_N7}
+- id: run_ninf_line_k0
+  model: ninf_line_level
+  inputs: {n_inf: ninf_bottom_k0_N7}
+  sweep: {t: ninf_line_k0_fig3d_top}
+  outputs: {n: ninf_bottom_k0_as_line}
+- id: run_ninf_line_k0003
+  model: ninf_line_level
+  inputs: {n_inf: ninf_bottom_k0003_N7}
+  sweep: {t: ninf_line_k0003_fig3d_top}
+  outputs: {n: ninf_bottom_k0003_as_line}
+# Fig. S2: the peak of the simulated friction force, and Eq. S2 (linear, prefactor unstated) against the figure
+- id: run_peak_figS2a
+  model: curve_peak_v
+  inputs: {F: F_vs_V_dots_figS2a}
+  outputs: {V_peak: V_force_peak_figS2a}
+- id: run_eq_s2_at_line
+  model: eq_s2_linear_nondim
+  inputs: {}
+  sweep: {V: F_vs_V_line_figS2b}
+  outputs: {F: F_eq_s2_at_line}
+- id: run_eq_s2_at_dots
+  model: eq_s2_linear_nondim
+  inputs: {}
+  sweep: {V: F_vs_V_dots_figS2b}
+  outputs: {F: F_eq_s2_at_dots}
+# Fig. S5B: the time average of the plotted sliding rate, and of the dashed line
+- id: run_zeta0_band
+  model: curve_time_average
+  inputs: {v: sliding_rate_band_figS5b}
+  outputs: {zeta0: zeta0_band_average}
+- id: run_zeta0_dashed
+  model: curve_time_average
+  inputs: {v: zeta0_dashed_figS5b}
+  outputs: {zeta0: zeta0_dashed_average}

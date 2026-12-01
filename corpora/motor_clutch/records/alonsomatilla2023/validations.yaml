@@ -1,0 +1,57 @@
+# Cross-validations against Ghibaudo et al. 2008 (SI ref. S10, record ghibaudo2008), 2026-11-28.
+# The paper cites S10 only for the stiffness-modulus law (SI legend E, p. 20); it never compares its
+# model with Ghibaudo's forces. These entries judge the mean-field model (Eqs. 3-4, in dimensional
+# parameters) with the paper's own SI Table 2 parameter set against Ghibaudo's measured mean force per
+# pillar, with each pillar's spring constant as the substrate spring. Nothing was fitted to Ghibaudo's
+# data, so these are validations. See question q_val_ghibaudo_parameters.
+- id: val_mf_ghibaudo_fib_curve
+  model: mean_field_dimensional
+  inputs: {nm: nm_s2, Fm: Fm_s2, vu: vu_s2, nc: nc_s2, kon: kon_s2, koff: koff_s2, Fb: Fb_s2, kc: kc_s2}
+  sweep: {ks: 'ghibaudo2008/fig2c_F_fib'}
+  output: T
+  against: 'ghibaudo2008/fig2c_F_fib'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': traction_force}
+  conditions_ok: >-
+    the model's parameters are the paper's generic SI Table 2 estimates, not values for 3T3 fibroblasts
+    (neither paper gives cell-specific clutch parameters); the substrate condition, the spring constant
+    of the pillar, is Ghibaudo's own
+  basis: >-
+    The motor-clutch model treats the substrate under one adhesion as a linear spring of stiffness
+    kappa_s ("The motor-clutch framework models the substrate as a one-dimensional linear spring", p. 20)
+    and predicts the time-averaged force T it transmits to that spring; a micropillar is such a spring,
+    of spring constant k, loaded by the adhesion on its top, and Ghibaudo's <F> is the time-averaged force
+    per pillar under a fibroblast. The paper's Table 2 notes (p. 21) use the model to predict traction
+    forces over kappa_s = 3.5 to 3.5 x 10^4 pN/um, which overlaps Ghibaudo's 1.1 to 214 nN/um.
+- id: val_mf_ghibaudo_mdck_curve
+  model: mean_field_dimensional
+  inputs: {nm: nm_s2, Fm: Fm_s2, vu: vu_s2, nc: nc_s2, kon: kon_s2, koff: koff_s2, Fb: Fb_s2, kc: kc_s2}
+  sweep: {ks: 'ghibaudo2008/fig2a_F_mdck'}
+  output: T
+  against: 'ghibaudo2008/fig2a_F_mdck'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': traction_force}
+  conditions_ok: >-
+    as val_mf_ghibaudo_fib_curve, for islands of MDCK epithelial cells: the generic Table 2 parameters
+    stand for an unspecified cell; the pillar spring constants are Ghibaudo's
+  basis: >-
+    as val_mf_ghibaudo_fib_curve: the model's substrate spring is the pillar, its T the time-averaged force
+    per pillar (Ghibaudo Fig. 2A, mean force per pillar under MDCK islands).
+- id: val_mf_ghibaudo_fib_softest
+  model: mean_field_dimensional
+  inputs: {nm: nm_s2, Fm: Fm_s2, vu: vu_s2, nc: nc_s2, kon: kon_s2, koff: koff_s2, Fb: Fb_s2, kc: kc_s2, ks: 'ghibaudo2008/k_small_soft'}
+  output: T
+  against: 'ghibaudo2008/F_fib_softest'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': traction_force}
+  conditions_ok: "as val_mf_ghibaudo_fib_curve; the pillar spring constant is the 1.1 nN/um Ghibaudo prints for this force"
+  basis: "as val_mf_ghibaudo_fib_curve, at the softest pillars, where Ghibaudo prints <F> = 0.08 ± 0.01 nN (p. 4)"
+- id: val_mf_ghibaudo_fib_130
+  model: mean_field_dimensional
+  inputs: {nm: nm_s2, Fm: Fm_s2, vu: vu_s2, nc: nc_s2, kon: kon_s2, koff: koff_s2, Fb: Fb_s2, kc: kc_s2, ks: 'ghibaudo2008/k_saturation_onset'}
+  output: T
+  against: 'ghibaudo2008/F_fib_130'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': traction_force}
+  conditions_ok: "as val_mf_ghibaudo_fib_curve; the pillar spring constant is the 130 nN/um Ghibaudo prints for this force"
+  basis: "as val_mf_ghibaudo_fib_curve, at the end of the linear regime, where Ghibaudo prints <F> = 10.9 ± 0.4 nN (p. 4)"

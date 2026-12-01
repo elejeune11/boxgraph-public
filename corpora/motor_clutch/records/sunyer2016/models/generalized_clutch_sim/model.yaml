@@ -1,0 +1,47 @@
+id: generalized_clutch_sim
+name: generalized clutch model of an expanding monolayer on a stiffness gradient (1D finite-element truss with stochastic adhesion complexes)
+role: model
+stated: {page: 17, printed_page: "11", quote: "Generalized Clutch Model description", where: "Supplementary Text 2, Eqs. 7-18, Tables S1-S2, fig. S16"}
+equation: >
+  1D monolayer of truss elements: central contractile rod (Eqs. 7-8: modulus set each step so that Fm gives
+  v_contraction,max; speed reduced by the force F_AC on engaged adhesion complexes), two rigid adhesive zones
+  of actin monomers spaced d_act, and edge zones polymerizing at v_growth. Adhesion complexes (ACs) diffuse
+  by overdamped Langevin dynamics (Eqs. 9-10, drag 6 pi eta r_AC), bind actin and substrate ligands (spaced
+  d_lig) with k_bind = k0_bind exp(-lambda_bind d_b) (Eq. 11) and unbind with
+  k_ub = exp(phi_c - phi) + exp(phi - phi_s), phi = F_b/F* (Eq. 12). Mechanics C d' + K d = F (Eq. 13), truss
+  stiffness E_i A_i/L_i (Eq. 14), Rayleigh damping C_i = (ς L_i/2) I on the monolayer (Eq. 15), backward
+  Euler (Eqs. 16-18). Substrate: trusses of length L_sub, section A_sub, with a modulus that varies along x.
+  Per step: (1) Langevin update, (2) stochastic binding, (3) displacements, (4) stochastic unbinding from AC
+  forces. Output: translation of the monolayer centre of mass after 10 h, against the initial stiffness at
+  the cluster centre (Fig. 4C, figs. S7D, S9B, S16F).
+described_from: ref-28
+inputs:
+  offset:   {quantity: stiffness_offset, unit: kPa}
+  gradient: {quantity: stiffness_gradient, unit: kPa/mm}
+  width:    {quantity: monolayer_length, unit: nm}
+  Fm:       {quantity: myosin_force, unit: pN}
+  vmax:     {quantity: max_contraction_speed, unit: nm/s}
+  vgrowth:  {quantity: polymerization_speed, unit: nm/s}
+  KAC:      {quantity: ac_stiffness, unit: pN/nm}
+  Fstar:    {quantity: catch_force_scale, unit: pN}
+  phi_c:    {quantity: catch_parameter, unit: dimensionless}
+  phi_s:    {quantity: slip_parameter, unit: dimensionless}
+  lambda_bind: {quantity: binding_compliance, unit: 1/nN}
+  kbind0:   {quantity: zero_distance_binding_rate, unit: 1/s}
+  eta:      {quantity: medium_viscosity, unit: Pa*s}
+  kBT:      {quantity: thermal_energy, unit: J}
+  d_lig:    {quantity: ligand_spacing, unit: nm}
+  friction: {quantity: monolayer_friction, unit: Pa*s}
+outputs:
+  dCM: {quantity: cm_translation, unit: um}
+settings: {dt: 0.03, t_max: 360, seed: null}
+stochastic: true
+runnable: false
+not_runnable_reason: >
+  The model is solved by the authors' own C++ finite-element code, which is not released, and the
+  Supplementary Text does not give what a rerun needs: the number (or density) of adhesion complexes, the
+  substrate modulus profile used for each condition (the one parameter the paper says it tuned, p. 15), the
+  distance within which an AC may bind and the binding probability per step, the AC modulus, section and
+  length behind K_AC, the monolayer density rho in Eq. 15, how the adhesive and polymerization zones are
+  sized at the start, and how a 10 h result follows from a stated 360 s simulation (q_sim_duration). With
+  these missing, any rerun would be a new model rather than the paper's.

@@ -1,0 +1,31 @@
+id: cms_viscoelastic
+name: 2D cell migration simulator (CMS) with a viscoelastic SLS substrate (SI pp. 29-31)
+role: model
+stated: {page: 29, quote: "Our goal is to implement viscoelastic substrate into the CMS", where: "SI pp. 29-31, Eqs. 1-5; Supplementary Table 3"}
+equation: >-
+  CMS of Bangasser et al. 2017 (motor-clutch modules), with the substrate stiffness of each module
+  kappa_visco = F/u_visco, u_visco = F(0) J_k(t) + int_0^t J_k(t - tau) dF/dtau dtau (4),
+  J_k(t) = 1/(k1+k2) + (1/k1 - 1/(k1+k2)) (1 - exp(-k1 k2 t/((k1+k2) eta))) (5)
+inputs:
+  nm:   {quantity: motor_number, unit: dimensionless}
+  nc:   {quantity: clutch_number, unit: dimensionless}
+  Fm:   {quantity: motor_stall_force, unit: pN}
+  Fb:   {quantity: clutch_rupture_force, unit: pN}
+  ron:  {quantity: clutch_on_rate, unit: 1/s}
+  roff0: {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  kc:   {quantity: clutch_stiffness, unit: pN/nm}
+  vu:   {quantity: unloaded_flow_velocity, unit: nm/s}
+  Vp:   {quantity: polymerization_speed, unit: nm/s}
+  knuc: {quantity: module_nucleation_rate, unit: 1/s}
+  kcap: {quantity: module_cap_rate, unit: 1/s}
+  k1:   {quantity: long_term_stiffness, unit: pN/nm}
+  k2:   {quantity: additional_stiffness, unit: pN/nm}
+  eta:  {quantity: substrate_viscosity, unit: pN*s/nm}
+outputs:
+  kopt: {quantity: optimal_substrate_stiffness, unit: pN/nm}
+runnable: false
+not_runnable_reason: >-
+  The CMS with a viscoelastic substrate is custom C++ code "available upon request" (p. 12); the
+  paper gives the substrate law but not the rest of the simulator's changes (actin and myosin pools,
+  module geometry, how u_visco's integral is updated, run length, how speed is measured). The CMS
+  without it is in records bangasser2017 and cms_code.

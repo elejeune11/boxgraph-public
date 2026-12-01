@@ -1,0 +1,537 @@
+# Relations to Bangasser and Odde 2013 (ref-22, record bangasser2013b), the master-equation (ODE) treatment of
+# the motor-clutch model. This paper states no relation between its model and ref. 22's: it says its base
+# model "has been described in detail11, which was in turn based on previous implementations22–24" (p. 8), and
+# cites ref. 22 for predictions (force transmission "predicted to depend on ligand density22,23", p. 3; nl
+# shifting the optimal rigidity "confirming previous analyses22,23", p. 8). The lineage runs through ref. 11
+# (elosegui2016), a Monte Carlo simulation, not through ref. 22's ODEs, so no derived_from is entered here;
+# the "optimal rigidity" remark compares predictions, and no model in this record outputs an optimum. The
+# paper takes no value from ref. 22 (no datum has from_source ref-22), so cited.yaml has no link.
+#
+# Proposed below: in the limit where the spring network becomes the "rigid rod ... connected to an elastic
+# spring" of "our previous models" (p. 8), i.e. klink/ksub -> oo, with the catch bond cut to one Bell
+# exponential and no reinforcement, this paper's simulation is the stochastic motor-clutch model whose
+# mean-field description is Bangasser and Odde's ensemble ODE with rigid clutches (kc -> oo). Units: a's ports
+# pN, nm, s, pN/nm; b's ports kPa, pN, nm/s, nm, 1/um^2, um^2/s, 1/s, 1/pN.
+# With ksub_factor = 1 and a = 1000 nm, knet in pN/nm equals E in kPa; for klink/ksub -> oo the knet iteration
+# gives knet/ksub = 2 floor(nl/2) - 1, and the rod's total substrate stiffness is nl ksub, so
+# ks = E nl / (2 floor(nl/2) - 1), i.e. E = ks (2 floor(nl/2) - 1) / nl.
+- id: rel_ensemble_ode_approximated_by_rigid_rod_nanodot_sim
+  kind: approximated_by
+  a: bangasser2013b/clutch_ensemble_cycle
+  b: oria2017/nanodot_clutch_sim
+  mapping:
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    nl: "floor(nc + 1/2)"
+    E: "ks*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_mean}
+  regime: {nm: [50, 60], Fm: [2, 2.4], vu: [100, 140], nc: [40, 60], kon: [0.2, 0.4], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [5, 5], ks: [0.01, 1], r: [2, 2]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    The paper says its earlier clutch models, on which this one builds ("based on previous
+    implementations22–24", p. 8), modelled the substrate "as a set of ligands connected to each other with a
+    rigid rod, which was in turn connected to an elastic spring" (p. 8); its spring network becomes that rod as
+    klink/ksub -> oo. Its clutches are rigid (bound ligands move with actin), its motors slow linearly to stall
+    at nm Fm, and its clutches bind at kont dint: with dint fixed at 1, no reinforcement (Fthreshold above any
+    force) and the catch bond cut to its first exponential (koff_a = koff, koff_b = 1/Fb, Bangasser and Odde's
+    Bell off-rate Eq. 5), it is the stochastic motor-clutch model on one substrate spring. Bangasser and Odde's
+    Eqs. 8-12 with the gamma closure Eq. 19 are a mean-field description of that model, so their cycle-mean
+    retrograde flow should approximate the simulation's run-averaged actin flow.
+  assumptions:
+    - "klink/ksub = 1e5 stands for the rigid-rod limit; a scratch check found the flows at 1e4 and 1e5 within 0.5%"
+    - "kc = 5 pN/nm (Bangasser and Odde's Table S1 value) stands for rigid clutches: it is far above the per-clutch share of the substrate stiffness (ks/nb <= ~0.1 pN/nm in the regime), and a scratch check found the ODE flow at kc = 5 within 0.05% of that at kc = 100 (ks = 0.01, 0.1 pN/nm) and within 0.6% of that at kc = 20 (ks = 1). Stiffer kc was not used: at ks = 1 pN/nm the ODE solver stalled at kc = 50 and exhausted memory at kc = 1000 (base values), and timed out at some corners at kc = 20"
+    - "ks is capped at 1 pN/nm and nm Fm kept >= 100 pN: a scratch scan of all 128 corners of the other inputs found the ODE reaches a failure at each ks from 0.01 to 1 pN/nm; with nm = 40, Fm = 1.6 pN the motors stall before the clutches fail and the ODE gives no cycle, and at kc = 5, ks >= 10 pN/nm it does not converge"
+    - "r = 2, the closure Bangasser and Odde use in Fig. 2; regime around Bangasser, Rosenfeld and Odde's Table 1 base values, as for the corpus's relation of this ODE to elosegui2016/clutch_no_talin_sim"
+    - "the ODE's flow averaged over one load-and-fail cycle from the unbound state and the simulation's actin speed averaged over a 100 s run both stand for the mean retrograde flow (a correspondence of quantities: cycle_mean_flow_rate and actin_flow_speed)"
+    - "the relation joins the rate laws and the mechanics, not the parameter values: with the printed catch bond, klink/ksub, dint and reinforcement the two models differ by design"
+    - "tolerance 0.25 (added; neither paper states one), as for Bangasser and Odde's own ODE-MC relations. A scratch check at nm = nc = 50, kon = 0.3, koff = 0.1, Fb = 2, seed 1 found the simulation 21-24% above the ODE at ks = 0.01-0.1 pN/nm and 10% below at 1 (kc = 20)"
+- id: rel_ensemble_ode_approximated_by_rigid_rod_nanodot_sim_corrected
+  kind: approximated_by
+  a: bangasser2013b/clutch_ensemble_cycle
+  b: oria2017/nanodot_clutch_sim_corrected
+  mapping:
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    nl: "floor(nc + 1/2)"
+    E: "ks*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_mean}
+  regime: {nm: [50, 60], Fm: [2, 2.4], vu: [100, 140], nc: [40, 60], kon: [0.2, 0.4], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [5, 5], ks: [0.01, 1], r: [2, 2]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    As rel_ensemble_ode_approximated_by_rigid_rod_nanodot_sim, for the record's variant with the corrected sign
+    of the coupling term (F = (ksub I + klink L) x). In the rigid-rod limit the ligands move together and the
+    coupling term vanishes on a uniform displacement, so the printed and corrected forms should both reduce to
+    one substrate spring; both are tested.
+  assumptions:
+    - "the same limits, regime, correspondence of quantities and tolerance as rel_ensemble_ode_approximated_by_rigid_rod_nanodot_sim"
+    - "a scratch check at nm = nc = 50, kon = 0.3, koff = 0.1, Fb = 2, seed 1 found the simulation 21-22% above the ODE at ks = 0.01-0.1 pN/nm and 9-10% below at 1 (kc = 20)"
+# Relation to Elosegui-Artola et al. 2014 (ref-11, record elosegui2014). Note: ref. 11 is elosegui2014 (Nat. Mater.
+# 2014), not elosegui2016 (ref. 10) as the comment at the top of this file says. The Methods state that this
+# model "is based on a model that has been described in detail11" (p. 8) and list what was added ("Model
+# expansion"). Elosegui's integrin clutch model is not runnable (its equations are in an SI that is blank in
+# that record's copy), and its ports (E, kon_fold, koff_fold) do not cover this model's, so the relation stands
+# on the paper's words: no mapping is given and it cannot be tested. Ref. 11 is also cited for the knet-to-E
+# conversion with an adhesion radius ("as described11,42", p. 8), with no formula. No value in Extended Data
+# Table 1 is taken from ref. 11 (its origins cite refs 10, 24, 41, 43-45), so cited.yaml gets no link.
+- id: rel_nanodot_clutch_from_elosegui2014_integrin_clutch
+  kind: derived_from
+  a: elosegui2014/integrin_clutch_sim
+  b: oria2017/nanodot_clutch_sim
+  steps:
+    - "one integrin type (a5b1 on cRGD) instead of two competing types: kon = kont dint with a single kont and dint"
+    - "the ligands are cRGD-functionalized gold nanodots, nl of them, instead of FN molecules"
+    - "a maximum integrin density dint,max caps reinforcement (dint -> dint + dadd only up to dint,max)"
+    - "a new output predictive of adhesion size: dint times the fraction of bound clutches"
+    - "the substrate, before 'a set of ligands connected to each other with a rigid rod, which was in turn connected to an elastic spring', becomes a network of springs: each ligand tied to the substrate (ksub) and to its neighbours (klink), Fi = ksub xi - klink(xi - xi-1) + klink(xi+1 - xi)"
+    - "ksub and klink are set from E through the effective network constant knet and the adhesion radius"
+  provenance: stated
+  citation: {page: 8, quote: "implementation of the molecular-clutch model is based on a model that has been", where: "Methods, 'Base model' and 'Model expansion'"}
+  assumptions:
+    - "the second citation for the expansion: 'To the model described previously and summarized above, we added two main features' (p. 8)"
+    - "the single integrin type is read from the base model as summarized on p. 8 (one kont, one dint, the fibronectin-a5b1 catch bond of ref. 41); the paper does not itself list it as a change from ref. 11"
+    - "Elosegui 2014 states its substrate as a Young's modulus (quantity substrate_stiffness, kPa) and this record as substrate_youngs_modulus (kPa): the same measured thing under two quantity names"
+# Relation to Kong et al. 2009 (ref-41, record kong2009): none entered. This paper cites ref. 41 only for data:
+# the clutch off rate is "a catch bond, which we modelled according to reported experimental values for the
+# strength of fibronectin-a5b1 bonds41" (p. 8), and Extended Data Table 1's koff row says "catch bond dependency
+# from Ref. 41" (p. 16). kong2009's two models are the first-order survival line (ln N = ln N0 - k t, k given)
+# and the series rule for two bonds (1/tau = 1/tau_1 + 1/tau_2); neither is a law of koff in force, and no model
+# here takes either form or has ports a mapping could join to them (no lifetime threshold, event count or
+# series bond). The catch-bond coefficients this record uses are added values (added.yaml, from a released-code
+# fit to Kong's data), not data.yaml values with from_source, so cited.yaml has no link either.
+# Relations to Elosegui-Artola et al. 2016 (ref-10, record elosegui2016). This paper cites ref. 10 for the
+# meaning of its reinforcement threshold ("a force which we previously identified as that leading to unfolding of
+# the actin-integrin adaptor protein talin10", p. 4; "In previous work, we identified this mechanosensitive event
+# as the unfolding of talin10", p. 8), for the clutch model's rigidity and force/flow predictions ("discussed
+# extensively10,11,24", p. 8) and for the initial integrin density (Extended Data Table 1, d_int 300/um^2, "Ref.
+# 10"; linked in cited.yaml). Its base implementation is ref. 11's (see above), not ref. 10's.
+- id: rel_nanodot_threshold_from_elosegui2016_talin
+  kind: derived_from
+  a: elosegui2016/clutch_talin_sim
+  b: oria2017/nanodot_clutch_sim
+  steps:
+    - "the per-clutch race of talin unfolding (slip bond in FR f), refolding and vinculin binding is replaced by a force threshold: a clutch whose force exceeds F_threshold before it disengages triggers a reinforcement event, the force 'previously identified as that leading to unfolding of the actin-integrin adaptor protein talin' in ref. 10"
+    - "a reinforcement event adds dadd to dint, as in ref. 10, but capped at dint,max, and dint is not lowered when a clutch unbinds"
+    - "rigid clutches (bound ligands move with actin) in place of clutch springs kc"
+    - "the single substrate spring becomes a chain of nl ligands, each on a spring ksub and linked to its neighbours by klink, with ksub and klink set from E through knet and the adhesion radius"
+    - "a new output predictive of adhesion size: dint times the fraction of bound clutches"
+  provenance: stated
+  citation: {page: 4, quote: "force which we previously identified as that leading to unfolding of the", where: "main text, the model description ('actin-integrin adaptor protein talin10', ref. 10 = Elosegui-Artola et al. 2016)"}
+  assumptions:
+    - "the paper says the same in the Methods: 'In previous work, we identified this mechanosensitive event as the unfolding of talin10' (p. 8)"
+    - "what is stated is that the threshold stands for ref. 10's talin unfolding; the list of steps is this record's comparison of the two models as recorded, the base implementation being ref. 11's (rel_nanodot_clutch_from_elosegui2014_integrin_clutch)"
+    - "unverifiable by construction: the steps are given in words, and the threshold replaces a stochastic process by a deterministic rule"
+# Proposed: in the rigid-rod limit of the ligand network (klink/ksub -> oo), with no reinforcement (Fthreshold above
+# any force, dadd = 0, dint,max = dint) and stiff clutches (Elosegui's kc = 1 nN/nm, printed), this paper's
+# simulation is Elosegui 2016's clutch simulation without talin unfolding. Units: a's ports kPa, um^2/s, 1/um^2,
+# pN, nm/s, nN/nm, nm, 1/s, 1/pN; b's the same (E kPa, a nm). With a = ra and the same ksub_factor c, the rod's
+# substrate stiffness is nl ksub = nl c E_b a / g, g = knet/ksub = 2 floor(nl/2) - 1 for klink/ksub -> oo, and
+# Elosegui's is c E_a ra, so E_b = E_a (2 floor(nl/2) - 1) / nl.
+- id: rel_no_talin_approximated_by_rigid_rod_nanodot_sim
+  kind: approximated_by
+  a: elosegui2016/clutch_no_talin_sim
+  b: oria2017/nanodot_clutch_sim
+  mapping:
+    E: "E*(2*floor(floor(nf + 1/2)/2) - 1)/floor(nf + 1/2)"
+    nl: "floor(nf + 1/2)"
+    klink_ksub: "100000"
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    dint: "dint"
+    dint_max: "dint"
+    kont: "kont"
+    koff_scale: "koff_scale"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "ra"
+    koff_a: "koff_a"
+    koff_b: "koff_b"
+    koff_c: "koff_c"
+    koff_d: "koff_d"
+    koff_g: "koff_g"
+    koff_fend: "koff_fend"
+    ksub_factor: "ksub_factor"
+  output_map: {actin_flow: actin_flow}
+  regime: {E: [0.1, 100], nf: [100, 160], kont: [2.1e-4, 2.4e-4], dint: [300, 300], nm: [150, 250], Fm: [2, 2],
+           vu: [90, 110], kc: [1, 1], ra: [750, 1700], koff_scale: [0.5, 0.9], koff_a: [11.27, 11.27],
+           koff_b: [-0.1601, -0.1601], koff_c: [0.0008882, 0.0008882], koff_d: [0.1225, 0.1225], koff_g: [0, 0],
+           koff_fend: [0.15, 0.15], ksub_factor: [1.396, 1.396]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    The paper says its earlier clutch models modelled the substrate "simply as a set of ligands connected to each
+    other with a rigid rod, which was in turn connected to an elastic spring" (p. 8), that its reinforcement
+    threshold stands for ref. 10's talin unfolding (p. 4, p. 8), and that "in the absence of adhesion reinforcement
+    and recruitment, the molecular-clutch model predicts a biphasic force-rigidity relationship" (p. 8), the
+    prediction of ref. 10's model without talin unfolding. Both are the same Monte Carlo clutch scheme: nm motors
+    slowing linearly to stall at nm Fm, clutches binding at kont dint and unbinding by the same catch bond times a
+    scaling factor, traction and Young's modulus from an adhesion radius. As klink/ksub -> oo the ligand chain is
+    that rod on one spring; with Fthreshold above any force (or dadd = 0) dint stays basal, as it does in
+    Elosegui's model without talin unfolding; Elosegui's clutches (kc = 1 nN/nm) are stiff against the substrate,
+    as Oria's rigid ones. What remains differs: the time step (5 ms against 2 ms), how a load increment is shared
+    among bound clutches (equally in Elosegui; by their place in the chain in Oria) and the random streams, so the
+    two mean actin flows should agree only approximately.
+  assumptions:
+    - "klink/ksub = 1e5 stands for the rigid-rod limit (as in this file's relation to bangasser2013b/clutch_ensemble_cycle)"
+    - "regime around Oria's Extended Data Table 1 (nl 130, nm 190, vu 90 nm/s, kont 2.31e-4 um^2/s, koff scale 0.5, a 750 nm) and Elosegui's Supplementary Table 1 (kc 1 nN/nm, ra 1700 nm, vu 110 nm/s, koff scale 0.9), with nf kept near Oria's nl, not Elosegui's 1200, so that the network solve stays fast; the catch-bond coefficients are both records' added values (andreu2021_code 'mn'), with the low-force term off (koff_g = 0, Oria's added value; Elosegui's added 1000 /s would unbind every unloaded clutch within a step and make the load sharing decide the result)"
+    - "only actin flow is compared (actin_retrograde_flow and actin_flow_speed both stand for the run-averaged actin speed). The tractions are both force / (pi a^2) in Pa, but a scratch check found Oria's ~30-40% below Elosegui's at E = 0.3-10 kPa, the load-sharing difference"
+    - >-
+      tolerance 0.25 (added; neither paper states one), as for this corpus's other relations between clutch schemes.
+      A scratch check at nf = 130, nm = 190, vu = 90 nm/s, ra = 750 nm, koff scale 0.5, seeds 1-2, found Oria's flow
+      above Elosegui's by 1-5% at E = 0.1 and 100 kPa and by 10-25% at E = 0.3-10 kPa; run at Elosegui's dt = 2 ms
+      the gap at E = 1-3 kPa fell from 17-25% to 10-17%, so part is the time step and the rest the load sharing
+- id: rel_no_talin_approximated_by_rigid_rod_nanodot_sim_corrected
+  kind: approximated_by
+  a: elosegui2016/clutch_no_talin_sim
+  b: oria2017/nanodot_clutch_sim_corrected
+  mapping:
+    E: "E*(2*floor(floor(nf + 1/2)/2) - 1)/floor(nf + 1/2)"
+    nl: "floor(nf + 1/2)"
+    klink_ksub: "100000"
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    dint: "dint"
+    dint_max: "dint"
+    kont: "kont"
+    koff_scale: "koff_scale"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "ra"
+    koff_a: "koff_a"
+    koff_b: "koff_b"
+    koff_c: "koff_c"
+    koff_d: "koff_d"
+    koff_g: "koff_g"
+    koff_fend: "koff_fend"
+    ksub_factor: "ksub_factor"
+  output_map: {actin_flow: actin_flow}
+  regime: {E: [0.1, 100], nf: [100, 160], kont: [2.1e-4, 2.4e-4], dint: [300, 300], nm: [150, 250], Fm: [2, 2],
+           vu: [90, 110], kc: [1, 1], ra: [750, 1700], koff_scale: [0.5, 0.9], koff_a: [11.27, 11.27],
+           koff_b: [-0.1601, -0.1601], koff_c: [0.0008882, 0.0008882], koff_d: [0.1225, 0.1225], koff_g: [0, 0],
+           koff_fend: [0.15, 0.15], ksub_factor: [1.396, 1.396]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    As rel_no_talin_approximated_by_rigid_rod_nanodot_sim, for the record's variant with the corrected sign of the
+    coupling term (F = (ksub I + klink L) x). In the rigid-rod limit a uniform displacement leaves the coupling term
+    at zero, so the printed and corrected forms should both reduce to one substrate spring; both are tested.
+  assumptions:
+    - "the same limits, regime, correspondence of quantities and tolerance as rel_no_talin_approximated_by_rigid_rod_nanodot_sim"
+    - "a scratch check at the same values (seed 1) found Oria's flow above Elosegui's by 1-6% at E = 0.1, 0.3 and 100 kPa and by 11-19% at E = 1-10 kPa"
+# Relations to Chan and Odde 2008 (ref-24, record chan2008), the first Monte Carlo motor-clutch simulation on a
+# compliant substrate. The paper names ref. 24 among the "previous implementations22–24" on which its base model's
+# source (ref. 11) was built (p. 8), and cites it for the model's rigidity and force/flow predictions ("discussed
+# extensively10,11,24", p. 8) and, in Extended Data Table 1, for v_u ("Values measured here and Ref. 24", p. 16).
+# vu_table carries no from_source (the value is partly measured here), and Chan prints vu = -120 nm/s, not 90, so
+# cited.yaml gets no link. chan2008/force_velocity_eq3 has the same linear motor law as this model's step 3, but this
+# record has no separate model of that law and the paper does not state the relation, so none is entered for it.
+# Units: a's ports pN, nm/s, 1/s, pN/nm (vu, Fm, Fb negative by Chan's convention); b's kPa, pN, nm/s, nm, 1/um^2,
+# um^2/s, 1/s, 1/pN. With ksub_factor = 1 and a = 1000 nm, knet in pN/nm equals E in kPa; for klink/ksub -> oo,
+# knet/ksub = 2 floor(nl/2) - 1 and the rod's total substrate stiffness is nl ksub, so E = ksub (2 floor(nl/2) - 1)/nl.
+- id: rel_nanodot_clutch_from_chan2008_motor_clutch
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: oria2017/nanodot_clutch_sim
+  steps:
+    - "the same scheme: nm motors pulling actin at vu (1 - F/(nm Fm)), clutches binding at a constant rate and unbinding at a force-dependent off rate, a Monte Carlo simulation from all clutches disengaged"
+    - "the Bell slip bond koff exp(F/Fb) becomes a catch bond fitted to fibronectin-a5b1 data (ref. 41) times a scaling factor"
+    - "the on rate kon becomes kont dint, with dint raised by dadd (up to dint,max) when a clutch exceeds Fthreshold before disengaging"
+    - "clutch springs kc become rigid clutches (bound ligands move with actin)"
+    - "the single substrate spring ksub becomes a chain of nl ligands, each on a spring ksub and linked to its neighbours by klink, with ksub and klink set from E through knet and an adhesion radius"
+    - "outputs: traction as force over pi a^2, actin flow, and dint times the fraction of bound clutches"
+  provenance: stated
+  citation: {page: 8, quote: "which was in turn based on previous implementations22", where: "Methods, 'Base model' (ref. 24 = Chan and Odde 2008)"}
+  assumptions:
+    - "what is stated is indirect: the base model 'is based on a model that has been described in detail11, which was in turn based on previous implementations22–24'; the list of steps is this record's comparison of the two models as recorded"
+    - "the paper's 'In our previous models, the substrate was modelled simply as a set of ligands connected to each other with a rigid rod, which was in turn connected to an elastic spring' (p. 8) describes the single-spring substrate of these earlier implementations"
+    - "unverifiable by construction: the steps are given in words and both models are stochastic simulations"
+- id: rel_chan_motor_clutch_approximated_by_rigid_rod_nanodot_sim
+  kind: approximated_by
+  a: chan2008/motor_clutch
+  b: oria2017/nanodot_clutch_sim
+  mapping:
+    nm: "nm"
+    Fm: "-Fm"
+    vu: "-vu"
+    nl: "floor(nc + 1/2)"
+    E: "ksub*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "-1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_retro}
+  regime: {nm: [60, 90], Fm: [-2.4, -1.6], vu: [-144, -96], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [-2.4, -1.6], kc: [5, 5], ksub: [0.01, 1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    The paper names Chan and Odde's simulation among the implementations its model builds on ("based on previous
+    implementations22–24", p. 8) and says those models put the ligands on "a rigid rod, which was in turn connected to
+    an elastic spring" (p. 8). As klink/ksub -> oo its ligand chain is that rod on one spring; with dint fixed at 1, no
+    reinforcement (Fthreshold above any force, dadd = 0) and the catch bond cut to one exponential (koff_a = koff,
+    koff_b = 1/|Fb|, Chan's Bell off rate Eq. 1), it is Chan's Monte Carlo motor-clutch model with rigid clutches in
+    place of Chan's clutch springs. Chan's clutches at its printed kc = 5 pN/nm are stiff against the per-clutch share of
+    the substrate stiffness, but what remains differs (finite against rigid clutches, Chan's substrate position updated
+    one step behind the clutch positions, time steps of 5 and 2 ms, run lengths of 300 and 100 s, random streams), so
+    the two mean retrograde flows should agree only approximately.
+  assumptions:
+    - "klink/ksub = 1e5 stands for the rigid-rod limit (as in this file's relations to bangasser2013b and elosegui2016)"
+    - "Chan's signs flipped: vu, Fm and Fb are negative in Chan's Table S1 and positive in Oria's ports; Oria's catch bond uses |F|, so koff_b = 1/|Fb| = -1/Fb"
+    - >-
+      kc fixed at Chan's printed 5 pN/nm (Table S1) rather than taken to the rigid limit: a scratch check found Chan's
+      scheme at kc = 100 pN/nm flowing freely (120 nm/s at every ksub), because each step moves the engaged clutches by
+      v dt against a substrate position from the step before, loading kc v dt = 60 pN on every clutch (30 Fb) so all
+      rupture at once; the stiff-clutch limit is not reachable in Chan's scheme
+    - "regime within 20% of Chan's Table S1 base values (nm = nc = 75, Fm = -2 pN, vu = -120 nm/s, kon = 1/s, koff = 0.1/s, Fb = -2 pN), ksub over the soft half of Chan's 0.01-100 pN/nm range"
+    - "v_retro (Chan's time-averaged -vfilament) and actin_flow (Oria's time-averaged actin speed) both stand for the mean retrograde flow (a correspondence of quantities: retrograde_flow_rate and actin_flow_speed)"
+    - >-
+      tolerance 0.25 (added; neither paper states one), as for this corpus's other relations between clutch schemes. A
+      scratch check at nm = nc = 75, Fm = -2, vu = -120, koff = 0.1, Fb = -2, kc = 5, seed 1 found Oria's flow below
+      Chan's by 0.5-20% at ksub = 0.01, 0.1, 1 pN/nm and kon = 0.8, 1.2 /s
+    - >-
+      the test found max relative error 0.94 (not_verified). A scratch check of corners (seed 1) places the largest
+      errors near stall: at nm = 60, Fm = -1.6 pN, nc = 90, kon = 1.2 /s, koff = 0.08 /s, Fb = -2.4 pN, ksub = 1 pN/nm
+      Chan's flow is 0.39 nm/s and Oria's 0.96 (ksub = 0.1: 3.3 and 9.6), while their mean forces agree (95.7 and
+      95.2 pN; stall force 96 pN). The mapping holds; the relative error of a flow near zero is large, and the regime
+      was not narrowed to avoid it
+- id: rel_chan_motor_clutch_approximated_by_rigid_rod_nanodot_sim_corrected
+  kind: approximated_by
+  a: chan2008/motor_clutch
+  b: oria2017/nanodot_clutch_sim_corrected
+  mapping:
+    nm: "nm"
+    Fm: "-Fm"
+    vu: "-vu"
+    nl: "floor(nc + 1/2)"
+    E: "ksub*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "-1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_retro}
+  regime: {nm: [60, 90], Fm: [-2.4, -1.6], vu: [-144, -96], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [-2.4, -1.6], kc: [5, 5], ksub: [0.01, 1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    As rel_chan_motor_clutch_approximated_by_rigid_rod_nanodot_sim, for the record's variant with the corrected sign of
+    the coupling term (F = (ksub I + klink L) x). In the rigid-rod limit a uniform displacement leaves the coupling term
+    at zero, so the printed and corrected forms should both reduce to one substrate spring; both are tested.
+  assumptions:
+    - "the same limits, regime, correspondence of quantities and tolerance as rel_chan_motor_clutch_approximated_by_rigid_rod_nanodot_sim"
+    - "the test found max relative error 0.96 (not_verified), from the same near-stall corners as the printed form"
+# Relations to Bangasser, Rosenfeld and Odde 2013 (ref-23, record bangasser2013), the Gillespie-SSA motor-clutch model
+# on a compliant substrate. The paper names ref. 23 among the "previous implementations22–24" on which its base model's
+# source (ref. 11) was built (p. 8); it cites ref. 23 also for predictions: force transmission predicted to depend on
+# ligand density ("d­ensity22,23", p. 3) and nl shifting the optimal rigidity "confirming previous analyses22,23" (p. 8),
+# which is Bangasser's optimal-stiffness result. No model in this record outputs an optimal rigidity, so that remark is
+# not entered as a relation to bangasser2013/optimal_stiffness. bangasser2013/force_velocity_step5 has the same linear
+# motor law as this model's actin speed, but this record has no separate model of that law and the paper does not state
+# the relation, so none is entered for it. No value in Extended Data Table 1 is taken from ref. 23 (its origins cite
+# refs 10, 24, 41, 43-45; no datum has from_source ref-23), so cited.yaml gets no link.
+# Units: a's ports pN, nm/s, 1/s, pN/nm (all positive, retrograde positive); b's kPa, pN, nm/s, nm, 1/um^2, um^2/s, 1/s,
+# 1/pN. With ksub_factor = 1 and a = 1000 nm, knet in pN/nm equals E in kPa; for klink/ksub -> oo,
+# knet/ksub = 2 floor(nl/2) - 1 and the rod's total substrate stiffness is nl ksub, so E = ksub (2 floor(nl/2) - 1)/nl.
+- id: rel_nanodot_clutch_from_bangasser2013_ssa
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: oria2017/nanodot_clutch_sim
+  steps:
+    - "the same motor-clutch scheme: nm motors pulling actin at vu (1 - F/(nm Fm)), clutches binding at a constant rate and unbinding at a force-dependent off rate, a stochastic simulation from all clutches disengaged"
+    - "the variable-step Gillespie SSA becomes a fixed-step Monte Carlo simulation (2 ms steps, 100 s, 20 runs)"
+    - "the Bell slip bond koff exp(F/Fb) becomes a catch bond fitted to fibronectin-a5b1 data (ref. 41) times a scaling factor"
+    - "the on rate kon becomes kont dint, with dint raised by dadd (up to dint,max) when a clutch exceeds Fthreshold before disengaging"
+    - "clutch springs kc become rigid clutches (bound ligands move with actin)"
+    - "the single substrate spring ksub becomes a chain of nl ligands, each on a spring ksub and linked to its neighbours by klink, with ksub and klink set from E through knet and an adhesion radius"
+    - "outputs: traction as force over pi a^2, actin flow, and dint times the fraction of bound clutches"
+  provenance: stated
+  citation: {page: 8, quote: "which was in turn based on previous implementations22", where: "Methods, 'Base model' (ref. 23 = Bangasser, Rosenfeld and Odde 2013)"}
+  assumptions:
+    - "what is stated is indirect: the base model 'is based on a model that has been described in detail11, which was in turn based on previous implementations22–24'; the list of steps is this record's comparison of the two models as recorded"
+    - "the paper's 'In our previous models, the substrate was modelled simply as a set of ligands connected to each other with a rigid rod, which was in turn connected to an elastic spring' (p. 8) describes the single-spring substrate of these earlier implementations"
+    - "unverifiable by construction: the steps are given in words and both models are stochastic simulations"
+- id: rel_bangasser_ssa_approximated_by_rigid_rod_nanodot_sim
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: oria2017/nanodot_clutch_sim
+  mapping:
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    nl: "floor(nc + 1/2)"
+    E: "ksub*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_retro}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vu: [96, 144], nc: [40, 60], kon: [0.24, 0.36], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [5, 100], ksub: [0.01, 1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    The paper names Bangasser, Rosenfeld and Odde's simulation among the implementations its model builds on ("based on
+    previous implementations22–24", p. 8) and says those models put the ligands on "a rigid rod, which was in turn
+    connected to an elastic spring" (p. 8). As klink/ksub -> oo its ligand chain is that rod on one spring; with dint fixed
+    at 1, no reinforcement (Fthreshold above any force, dadd = 0) and the catch bond cut to one exponential (koff_a = koff,
+    koff_b = 1/Fb, Bangasser's Bell off rate), it is Bangasser's stochastic motor-clutch model with rigid clutches in place
+    of clutch springs. What remains differs (finite against rigid clutches, Gillespie event steps against fixed 2 ms
+    steps, run lengths of 1000 and 100 s, random streams), so the two mean retrograde flows should agree only
+    approximately.
+  assumptions:
+    - "klink/ksub = 1e5 stands for the rigid-rod limit (as in this file's relations to bangasser2013b, elosegui2016 and chan2008)"
+    - "kc over 5-100 pN/nm stands for rigid clutches: a scratch check at Bangasser's Table 1 base values (seed 1) found the SSA flow at kc = 5 and 100 within 0.6% at ksub = 0.01 and 0.1 pN/nm and 1.4% at 1 pN/nm. Unlike Chan's fixed-step scheme, the SSA solves the force balance after each move, so the stiff-clutch limit is reachable"
+    - "regime within 20% of Bangasser's Table 1 base values (nm = nc = 50, Fm = 2 pN, vu = 120 nm/s, kon = 0.3 /s, koff = 0.1 /s, Fb = 2 pN), ksub over 0.01-1 pN/nm"
+    - "v_retro (Bangasser's time-averaged F-actin flow) and actin_flow (Oria's time-averaged actin speed) both stand for the mean retrograde flow (a correspondence of quantities: retrograde_flow_rate and actin_flow_speed)"
+    - >-
+      tolerance 0.25 (added; neither paper states one), as for this corpus's other relations between clutch schemes. A
+      scratch check at the base values (kc = 5 and 100 pN/nm, seed 1) found Oria's flow above Bangasser's by 13%, 21% and
+      1-3% at ksub = 0.01, 0.1 and 1 pN/nm
+    - "the test found max relative error 0.33 (not_verified) across the regime; the mapping holds, and the regime and tolerance were not changed to pass it"
+- id: rel_bangasser_ssa_approximated_by_rigid_rod_nanodot_sim_corrected
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: oria2017/nanodot_clutch_sim_corrected
+  mapping:
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vu"
+    nl: "floor(nc + 1/2)"
+    E: "ksub*(2*floor(floor(nc + 1/2)/2) - 1)/floor(nc + 1/2)"
+    klink_ksub: "100000"
+    dint: "1"
+    dint_max: "1"
+    kont: "kon"
+    koff_scale: "1"
+    F_threshold: "1e9"
+    dadd: "0"
+    a: "1000"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+    ksub_factor: "1"
+  output_map: {actin_flow: v_retro}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vu: [96, 144], nc: [40, 60], kon: [0.24, 0.36], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [5, 100], ksub: [0.01, 1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    As rel_bangasser_ssa_approximated_by_rigid_rod_nanodot_sim, for the record's variant with the corrected sign of the
+    coupling term (F = (ksub I + klink L) x). In the rigid-rod limit a uniform displacement leaves the coupling term at
+    zero, so the printed and corrected forms should both reduce to one substrate spring; both are tested.
+  assumptions:
+    - "the same limits, regime, correspondence of quantities and tolerance as rel_bangasser_ssa_approximated_by_rigid_rod_nanodot_sim"
+    - "the test found max relative error 0.32 (not_verified)"
+# Relations to Ghibaudo et al. 2008 (ref-42, record ghibaudo2008). The paper cites ref. 42 once, for the
+# conversion of the network spring constant k_net to an equivalent Young's modulus with a characteristic adhesion
+# radius r0 (Methods p. 8, 'as described11,42'). modulus_from_knet isolates that conversion; Ghibaudo's Eq. 6 is
+# the relation of pillar spring constant to equivalent modulus. Ghibaudo's other models (pillar bending, the
+# two-regime force law, focal-point sectors) have no counterpart in this paper, and no relation is proposed.
+- id: rel_ghibaudo_eq6_knet_conversion
+  kind: same_as
+  a: ghibaudo2008/eq6_equivalent_modulus
+  b: oria2017/modulus_from_knet
+  mapping: {knet: "k", r0: "1000*a", ksub_factor: "4*pi/9"}
+  output_map: {E: Eeff}
+  regime: {k: [1, 200], a: [0.3, 3]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 8, quote: "by assuming a characteristic adhesion radius, r0", where: "Methods p. 8 (refs. 11 = Elosegui-Artola et al. 2016, 42 = Ghibaudo et al. 2008)"}
+  assumptions:
+    - >-
+      the paper names the method only by citation ('as described11,42'); it prints neither the formula nor the
+      factor c. Reading it as Ghibaudo's Eq. 6, Eeff = 9k/(4 pi a), inverted to k_net = (4 pi/9) E r0, is this
+      record's reading (ksub_factor_added = 1.396 = 4 pi/9); with the alternative c = pi the two differ by a factor 2.25
+    - "Ghibaudo's pillar spring constant k (nN/um = pN/nm) stands for Oria's k_net, the effective spring constant of the ligand network pulled at its central ligand; Ghibaudo's focal point radius a (um) for Oria's characteristic adhesion radius r0 (nm)"
+    - "Ghibaudo's Eq. 6 is for an incompressible half-space loaded by a uniform shear stress over a disc of radius a (a focal point on a pillar array); Oria applies it to a polyacrylamide gel under an adhesion of radius r0"
+    - "nanodot_clutch_sim applies the same conversion internally (k_net = ksub_factor E a); modulus_from_knet is a helper that isolates it, since the simulation has no k_net port"
+# Relations to Sunyer et al. 2016 (record sunyer2016, Science 353, 1157-1161; collective durotaxis): none entered.
+# Neither paper cites the other: this paper's reference list has no Sunyer et al. 2016, and sunyer2016 (the earlier
+# paper) names R. Oria only as a co-author of its refs 23 and 27. So no relation is stated and no value is taken from
+# the other paper (no datum in either data.yaml has from_source naming the other), and cited.yaml gets no link.
+# None is proposed either:
+# - sunyer2016/contraction_eq7_8 (Eqs. 7-8, which reduce to v = vmax (1 - F_AC/Fm)) has the linear force-velocity
+#   law this simulation uses for the actin speed, vu (1 - F/(nm Fm)). Here the force on that law is the simulated
+#   ligand force, an output of nanodot_clutch_sim, not an input, so neither model's inputs can be written in the
+#   other's (the same reason sunyer2016 gives for elosegui2016's clutch). The shared law is already related through
+#   chan2008/force_velocity_eq3 (sunyer2016: rel_eq7_8_same_as_chan_force_velocity).
+# - sunyer2016/catch_slip_eq12 (a catch-plus-slip off-rate) has no counterpart model here: this simulation's
+#   catch bond is built into nanodot_clutch_sim with added coefficients, not a model of its own.
+# - sunyer2016/generalized_clutch_sim is not runnable, and it is a 1D monolayer of trusses with diffusing
+#   adhesion complexes, not a single-adhesion clutch on a ligand spring network; a relation would rest on no
+#   stated mapping and could not be tested.
+# The remaining models of either record (knet_iteration, modulus_from_knet, adhesion_scaling, the pick_* helpers;
+# thermal_energy and the resampling helpers) have no counterpart in the other paper.

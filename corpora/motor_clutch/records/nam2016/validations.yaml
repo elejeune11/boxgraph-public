@@ -1,0 +1,66 @@
+# Cross-record validation with grolman2020 (2026-11-26).
+# grolman2020 measures the degree of plasticity of its PEG-alginate gels against creep stress (Fig. 2F),
+# defined as this paper defines it ('normalized by the total creep (Fig. 2E) (23)', grolman2020 p. 2).
+# This record's two plastic elements give that curve's shape: SLS + Bingham with sigma_y = 0 (stress
+# independent, constant_plasticity_fit) and SLS + Norton-Hoff (stress enhanced, norton_hoff_dp_fit).
+# No parameter of either is printed (q_fit_parameters_unstated), so both are fitted to each curve:
+# these are fits (fit_quality), not predictions. See q_xval_grolman2020_scope.
+- id: val_bingham_const_grolman_nb
+  model: constant_plasticity_fit
+  inputs: {D_obs: 'grolman2020/fig2f_nb'}
+  output: D_fit
+  against: 'grolman2020/fig2f_nb'
+  purpose: fit_quality
+  quantities: {'grolman2020/plasticity': degree_of_plasticity, 'grolman2020/creep_stress': shear_stress}
+  conditions_ok: >-
+    grolman2020 takes the plasticity from repeated creep-relaxation tests (its Fig. 2D) of alginate gels with
+    non-binding PEG, at creep and recovery times it does not print; the fitted constant absorbs the creep
+    time, so the stress dependence alone is tested
+  basis: >-
+    fit: the one constant c of the SLS + Bingham element with sigma_y = 0 (stress-independent plasticity,
+    which this paper says captures alginate, p. 7) fitted to the non-binding gel's plasticity against stress;
+    grolman2020 defines plasticity as this paper does ('calculated the degree of plasticity as the total
+    irreversible creep ... normalized by the total creep (Fig. 2E) (23)', grolman2020 p. 2) and calls its
+    gels 'stress-enhanced' in plasticity (p. 2)
+- id: val_bingham_const_grolman_dyn
+  model: constant_plasticity_fit
+  inputs: {D_obs: 'grolman2020/fig2f_dyn'}
+  output: D_fit
+  against: 'grolman2020/fig2f_dyn'
+  purpose: fit_quality
+  quantities: {'grolman2020/plasticity': degree_of_plasticity, 'grolman2020/creep_stress': shear_stress}
+  conditions_ok: >-
+    as val_bingham_const_grolman_nb, for the gel with dynamically bound PEG; only its 10, 20 and 40 Pa points
+    are read (the lower ones are hidden under other markers)
+  basis: >-
+    fit: the SLS + Bingham (sigma_y = 0) constant fitted to the dynamic gel's plasticity against stress; same
+    definition of plasticity (grolman2020 p. 2, ref. 23 = this paper)
+- id: val_bingham_const_grolman_cov
+  model: constant_plasticity_fit
+  inputs: {D_obs: 'grolman2020/fig2f_cov'}
+  output: D_fit
+  against: 'grolman2020/fig2f_cov'
+  purpose: fit_quality
+  quantities: {'grolman2020/plasticity': degree_of_plasticity, 'grolman2020/creep_stress': shear_stress}
+  conditions_ok: >-
+    as val_bingham_const_grolman_nb, for the gel with covalently bound PEG; only its 10, 20 and 40 Pa points
+    are read
+  basis: >-
+    fit: the SLS + Bingham (sigma_y = 0) constant fitted to the covalent gel's plasticity against stress; same
+    definition of plasticity (grolman2020 p. 2, ref. 23 = this paper)
+- id: val_nhdp_grolman_nb
+  model: norton_hoff_dp_fit
+  inputs: {D_obs: 'grolman2020/fig2f_nb'}
+  output: D_fit
+  against: 'grolman2020/fig2f_nb'
+  purpose: fit_quality
+  quantities: {'grolman2020/plasticity': degree_of_plasticity, 'grolman2020/creep_stress': shear_stress}
+  conditions_ok: >-
+    as val_bingham_const_grolman_nb; the reduced form's B absorbs the unprinted creep time, moduli and
+    viscosity
+  basis: >-
+    fit: the reduced SLS + Norton-Hoff degree of plasticity s/(1 + B sigma^(1-N)) (three free constants)
+    fitted to the non-binding gel's five points (1-40 Pa). This paper introduces the Norton-Hoff element for
+    stress-enhanced plasticity (p. 7); grolman2020 reports 'stress-enhanced plasticity' (p. 2) and uses the
+    same Norton-Hoff law in its substrate (its Fig. 5A). Not entered for the dynamic and covalent gels, which
+    have three read points for three constants (q_xval_grolman2020_scope)

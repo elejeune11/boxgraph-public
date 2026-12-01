@@ -69,6 +69,19 @@ FAKE = textwrap.dedent('''\
                           "num_turns": 1, "is_error": True, "api_error_status": 429, "api_error": "usage_limit_reached",
                           "result": "You've hit your 5-hour limit"}))
         sys.exit(1)
+    if "IDLE" in prompt:  # reports its result, then waits on keep-alives without exiting
+        import time
+        if target:
+            open(target, "w").write(content)
+        if "ORPHAN" in prompt:  # a background check in its own session, as an agent's shell starts one
+            import subprocess
+            child = subprocess.Popen(["sleep", "120"], start_new_session=True)
+            open(os.path.join(os.path.dirname(calls), "child.pid"), "w").write(str(child.pid))
+        print(json.dumps({"type": "result", "subtype": "success", "session_id": sid, "total_cost_usd": 0.5,
+                          "num_turns": 3, "result": "Waiting.", "is_error": False}), flush=True)
+        for _ in range(120):
+            print(json.dumps({"type": "keep_alive"}), flush=True)
+            time.sleep(0.5)
     denials = [{"tool_name": "Edit", "tool_input": {"file_path": "x.yaml"}}] if "DENYEDIT" in prompt else []
     print(json.dumps({"type": "result", "subtype": "success", "session_id": sid, "total_cost_usd": 0.5,
                       "num_turns": 3, "result": "done", "is_error": False, "permission_denials": denials}))
@@ -558,3 +571,30 @@ def test_a_gate_and_a_job_outlast_the_longest_model_run():
 
     j = Job(id="x", kind="read", prompt="p", cwd=".", validate=["true"])
     assert j.validate_timeout_s >= 3 * RUN_TIMEOUT and j.timeout_s > j.validate_timeout_s
+
+
+def test_an_agent_idle_after_its_result_is_stopped(env):
+    """An agent that reports its result and then only keeps alive is stopped, and its job is judged."""
+    import time
+    tmp, fake, val, log = env
+    o = Orchestrator(tmp / "state.db", agent_bin=str(fake), logs=tmp / "logs")
+    job = make_job(tmp, val, "idle", "IDLE")
+    job.idle_after_result_s = 1
+    t = time.time()
+    res = asyncio.run(o.run([job]))
+    assert res["idle"]["status"] == "passed"
+    assert time.time() - t < 20
+
+
+def test_stopping_an_idle_agent_stops_what_it_started_in_the_background(env):
+    """Stopping an idle agent also stops the background processes it started in their own sessions."""
+    tmp, fake, val, log = env
+    o = Orchestrator(tmp / "state.db", agent_bin=str(fake), logs=tmp / "logs")
+    job = make_job(tmp, val, "orphan", "IDLE ORPHAN")
+    job.idle_after_result_s = 1
+    asyncio.run(o.run([job]))
+    pid = int((tmp / "child.pid").read_text())
+    import time
+    time.sleep(0.5)
+    state = Path(f"/proc/{pid}/stat").read_text().split()[2] if Path(f"/proc/{pid}").exists() else "gone"
+    assert state in ("gone", "Z")

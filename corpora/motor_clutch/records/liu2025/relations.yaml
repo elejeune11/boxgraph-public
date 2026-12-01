@@ -322,3 +322,97 @@
   assumptions:
     - "Liu's zero-load rate k0off of the slip term stands for Alonso-Matilla's unloaded off-rate k_off, Liu's tension F of an engaged clutch for the clutch force Fc, and Liu's xt for Alonso-Matilla's transition distance Delta (correspondences of quantities, not merged)"
     - "F >= 0 (tension), so |F| = F in both laws"
+
+# Relations to Thievessen et al. 2013 (record thievessen2013; ref. 21 = SI ref. [9]), checked 2026-11-28: none
+# entered. Liu cites ref. 21 for measured data only: traction and retrograde flow of MEF WT and vinculin-KO cells
+# (Figs. 2c,d and 4c,d, 'refs. 13,21'; pp. 9, 10: fitting the vinculin-KO data to the WT-2 model), and for
+# qualitative agreement (steady flow, vinculin roles; pp. 2, 14, 17, 21). It states no relation to a model of
+# Thievessen's, and none is proposed: thievessen2013's models are data processing, not mechanics (a single-site
+# saturation binding fit for the vinculin-F-actin Kd, the linear regression of FA growth rate on local flow, ratios
+# of means and size-class sums), and no Liu model outputs a binding curve, a growth rate or a size fraction.
+# Liu's vinculin-KO model inputs are fitted to the data (koff and tension scaling, p. 9), not taken from
+# Thievessen's Kd. The one value linked is the vinculin-KO flow on glass (cited.yaml).
+
+# Relations to Yao et al. 2016 (record yao2016; ref. 22 = SI ref. [18]), checked 2026-11-28.
+# Liu cites Yao for talin's nonlinear elasticity and the force-induced unfolding of R3 (pp. 2, 3, 6, 23), for the
+# vinculin lock of unfolded talin (p. 11), for Fig. 4g (adapted from Yao Fig. 7a), and for the R3 rate parameters
+# of Eq. F3-F5 (Table T1, p. 55: ku0 0.018 s-1, Fu 0.7 pN, kf0 22.2 s-1, all "[18]") and the rod stiffness
+# 0.12 pN/nm (Table T3). Eq. F3 lives inside talin_wt, which is not runnable; a helper model ku_r3_eq_F3 (Eq. F3
+# alone) was added to test it against Yao's Bell law. Units pN, nm, s on both sides.
+- id: rel_yao_bell_same_as_ku_r3_F3
+  kind: same_as
+  a: yao2016/bell_unfolding_rate
+  b: liu2025/ku_r3_eq_F3
+  mapping: {ku0: "ku0", Fu: "kT/dxu", F: "F"}
+  output_map: {ku: ku}
+  regime: {ku0: [1.0e-8, 0.1], dxu: [3, 6], F: [0, 15], kT: [4.0, 4.3]}
+  provenance: stated
+  citation: {page: 55, quote: "Unfolding rate of the mechanosensitive talin domain (R3)", where: "Table T1, 'ku0 0.018 s−1 [18]', 'Fu 0.7 pN [18]', the parameters of Eq. F3 (p. 44)"}
+  assumptions:
+    - "Liu's Eq. F3, ku = ku0 exp(F^f/Fu), is 'Bell's formula' (p. 44) with both parameters taken from SI ref. [18] = Yao 2016; Yao's Bell law is ku = ku0 exp(dxu F/kBT) (Methods, p. 10), so Liu's characteristic force is Fu = kBT/dxu"
+    - "Liu's tension F^f(l) of a clutch with folded R3 is Yao's force on the domain (correspondence of quantities, not merged)"
+    - "Yao prints dxu = 5.7 nm for R3 (Table 1), not Fu: Liu's 0.7 pN is kBT/dxu at kBT of about 4 pN nm (4.1/5.7 = 0.72), so cited.yaml links only ku0 and kf0"
+# Not entered:
+# - fc_v_C10 and yao2016/bell_force_peak. They share only the shape of their inputs (an energy kT, a length xt or
+#   dxu, a rate): Eq. C10 is the steady traction per clutch site at a flow v for slip-bond clutches on linear
+#   springs; bell_force_peak is the most probable unfolding force of one domain at a constant loading rate. The
+#   outputs are different quantities, neither paper relates them, and no limit makes one the other.
+# - Liu's refolding rate kf (Eqs. F4-F5, from the equilibrium constant kf0/ku0 times the work difference of the folded
+#   and unfolded force-extension curves) against yao2016/arrhenius_refolding (kf0 exp of the integral of the
+#   transition-state step dxf). Both reduce to kf0 at zero force, but Liu's form needs the force-extension curves of
+#   talin_wt, which are given only in words (not runnable), and Liu does not say it follows Yao's Arrhenius law. The
+#   two are different constructions of a force-dependent refolding rate, so no relation is proposed.
+# - talin_wt against yao2016/talin_rod_sim. Liu models one mechanosensitive domain (R3) in a chain of 12 rigid 5 nm
+#   domains and a WLC linker; Yao simulates all 11 rod domains with their own rates. talin_wt is not runnable, and
+#   its outputs (traction in Pa against E) are not Yao's (mean force on a stretched rod).
+
+# Relations to Yao et al. 2016's released MATLAB code (record yao2016_code, Supplementary Data 1 of ref. 22),
+# checked 2026-11-28: none entered, and cited.yaml has no link to it. Liu cites the paper (ref. 22 = SI ref. [18])
+# and not its code. Its own code is the authors' (p. 25, 'Code availability'). Its R3 values ku0 and kf0 are taken
+# from the paper's Tables 1-2, and they are linked there. A datum can have only one link, and yao2016_code's ku0/kf0
+# tables are linked to the same table cells.
+# - fc_v_C10 and rod_sim_port both take an energy, a length and a rate, but that is all they share. Eq. C10 is a
+#   closed-form steady traction per clutch site at a constant flow. rod_sim_port is a Gillespie simulation of 11 rod
+#   units driven by an extension trajectory, and its outputs are the mean and s.d. of the force and the mean
+#   unfolded/VBS counts. They output different quantities, and no limit turns one into the other.
+# - kf_port (talin_domain_kf_f1.m) against Liu's refolding rate kf (Eqs. F4-F5). Liu's kf lives only inside
+#   talin_wt, which is not runnable, and Liu does not say it follows Yao's code. The reasons recorded above for
+#   yao2016/arrhenius_refolding apply here too.
+# - ku_r3_eq_F3 against the code's Bell unfolding k0u exp(F dxu/4.1). The code's Bell law appears only inside
+#   rod_sim_port and is not a stand-alone model. The same law in the paper is related above
+#   (rel_yao_bell_same_as_ku_r3_F3).
+
+# Relations to Ghibaudo et al. 2008 (record ghibaudo2008; SI ref. [1], cited only in Supplementary Appendix A),
+# checked 2026-11-28. Liu derives the substrate spring constant ks of an elliptical adhesion complex "using an
+# approach similar to that described in ref. [1]" (p. 37): the Green's tensor of an incompressible half-space
+# (Eq. A4, Ghibaudo's Eq. 4) integrated over a uniformly stressed area gives the displacement at its centre
+# (Eq. A5, Ghibaudo's integral above Eq. 5), and ks = F/ux(0) (Eq. A7). It says the circular case (ec = 0,
+# Ie = 1, a = b = R) gives "the same formula as ... ref. [1]" (p. 38). Ghibaudo's Eq. 5, ux(O) = 9Pa/(4E), is
+# that circular case; a helper model ux_center_A5 (Eq. A5 alone) was added to test it. Units: Liu Pa and nm,
+# Ghibaudo kPa and um, converted in the mapping.
+- id: rel_ux_A5_reduces_to_ghibaudo_eq5
+  kind: reduces_to
+  a: liu2025/ux_center_A5
+  b: ghibaudo2008/eq5_center_displacement
+  mapping: {P: "Px/1000", a: "b/1000", E: "E/1000"}
+  output_map: {ux: ux}
+  limit: {Ie: "1"}
+  regime: {Px: [10, 10000], b: [100, 3000], Ie: [1, 5], E: [1000, 200000]}
+  provenance: stated
+  citation: {page: 38, quote: "by the same formula as in the case of round cell adhesion complexes", where: "Appendix A, after Eq. A8; ref. [1] = Ghibaudo et al. 2008"}
+  assumptions:
+    - "Liu's uniform stress Px = F/S of an adhesion complex is Ghibaudo's uniform shearing stress P of a focal point, Liu's substrate Young's modulus E is Ghibaudo's E, and for a circle Liu's b = a = R is Ghibaudo's focal-point radius a (correspondences of quantities, not merged)"
+    - "both take an incompressible substrate (Poisson's ratio 1/2) and the displacement along the applied stress at the centre of the contact"
+    - "the circular case is the limit ec -> 0, where Ie(0) = 1 (p. 38, Eq. A11); Ie is an input here, so the limit is taken as Ie -> 1"
+# Not entered:
+# - Liu's ks = 4 pi R E / 9 (Eq. A8; Eq. 1, k's = 4 pi r E / 9, for one clutch) against Ghibaudo's Eq. 6,
+#   Eeff = 9k/(4 pi a). They are the same formula solved for different unknowns (the stiffness from a modulus, a
+#   modulus from the stiffness), so no output pair has one dimension; ks lives only inside steady_linear in this
+#   record. The relation above tests the step from which both follow (with Ghibaudo's F = pi a^2 P and Liu's
+#   Eq. A7). Ghibaudo's eq4_disc_displacement (the numerical integral of Eq. 4) is already related to Eq. 5
+#   inside ghibaudo2008 (rel_eq4_disc_eq5).
+# - ghibaudo2008/deflection_from_force (Dx = F/k) and steady_linear's output xs = Fc/ks (Eq. 8, line 5) share the
+#   shape of Hooke's law, a form too plain to relate, and steady_linear is the whole clutch model, not that step.
+#   Ghibaudo's pillar beam laws (pillar_spring_eq1/eq2), its two-regime force fit and its sector and radius
+#   arithmetic have no counterpart among Liu's models.
+# - cited.yaml: no Liu datum names SI ref. [1] or ghibaudo2008, and Liu uses no value printed by Ghibaudo.

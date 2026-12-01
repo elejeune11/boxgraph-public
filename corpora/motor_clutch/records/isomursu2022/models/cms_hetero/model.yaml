@@ -1,0 +1,54 @@
+id: cms_hetero
+name: cell migration simulator (CMS) on substrates with stiffness gradients (Supplementary Note 2)
+role: model
+stated: {page: 43, quote: "we developed a modified version of the cell migration simulator (CMS) that can be used for modeling", where: "Supplementary Note 2; Methods p. 13; Supplementary Table 2"}
+equation: >-
+  The CMS of bangasser2017 (motor-clutch modules on a central cell body with cell-body clutches,
+  force balance at the centre, Gillespie SSA over clutch binding kon, unbinding by Eq. S1 capped at
+  100 1/s, module nucleation by Eq. S5 and capping kcap; flow by Eqs. S2-S3; polymerization by Eq. S4;
+  modules removed below lmin; motors, clutches and actin conserved) with the substrate spring constant
+  under the cell body and each module set by its y coordinate through Eqs. S6-S9. Cells equilibrate
+  60 min on a uniform substrate, are placed at random in a 180 µm x 180 µm region, and positions and
+  traction are recorded every second; RMC = <r^2>/4Δt from a line fitted to the first half of the
+  MSD at Δt = 10, 20, ... min; module forces averaged every 10 min.
+inputs:
+  Nm:       {quantity: n_motors_total, unit: dimensionless}
+  Nc:       {quantity: n_clutches_total, unit: dimensionless}
+  Atot:     {quantity: total_actin, unit: um}
+  vp_max:   {quantity: max_polymerization_velocity, unit: nm/s}
+  kmod_max: {quantity: max_module_birth_rate, unit: 1/s}
+  kcap:     {quantity: module_capping_rate, unit: 1/s}
+  lin:      {quantity: initial_module_length, unit: um}
+  lmin:     {quantity: min_module_length, unit: um}
+  kcell:    {quantity: cell_spring_constant, unit: pN/nm}
+  nc_cell:  {quantity: n_cell_body_clutches, unit: dimensionless}
+  nm_max:   {quantity: n_motors_module_max, unit: dimensionless}
+  Fm:       {quantity: motor_stall_force, unit: pN}
+  vm:       {quantity: unloaded_motor_velocity, unit: nm/s}
+  nc_max:   {quantity: n_clutches_module_max, unit: dimensionless}
+  kon:      {quantity: clutch_on_rate, unit: 1/s}
+  koff:     {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  kc:       {quantity: clutch_stiffness, unit: pN/nm}
+  Fb:       {quantity: bond_rupture_force, unit: pN}
+  ks_soft:  {quantity: substrate_stiffness, unit: pN/nm}
+  ks_stiff: {quantity: substrate_stiffness, unit: pN/nm}
+  dg:       {quantity: gradient_width, unit: um}
+  dp:       {quantity: plateau_width, unit: um}
+outputs:
+  F_module: {quantity: traction_per_module, unit: pN, description: "Figs. 3c, 4a"}
+  v_flow:   {quantity: actin_flow_rate, unit: nm/s, description: "Fig. 4b"}
+  rmc:      {quantity: random_motility_coefficient, unit: um^2/min, description: "Fig. 3d"}
+settings: {t_equilibrate_min: 60, record_interval_s: 1, module_force_interval_min: 10, koff_cap_per_s: 100, n_cells: 882, t_sim_h: 16, seed: null}
+stochastic: true
+described_from: bangasser2017
+built_from: [off_rate_s1, flow_rate_s2, polymerization_s4, nucleation_s5, stiffness_profile_s6_s9, rmc_msd]
+runnable: false
+not_runnable_reason: >-
+  The modified C++ simulator (SI ref. 37, compiled with GCC 4.8) is not on this machine and its
+  modifications are described only in words; the base algorithm is bangasser2017's, whose 2-D force
+  balance is itself given only in words (see bangasser2017/cms and cms_code/cms2d_code). The printed
+  results come from hundreds of cells (n = 882, 588, 744, 350) simulated for 14-16 h of cell time each
+  at one event per clutch reaction, run on a supercomputer, far beyond a build. Its equations are
+  checked one by one (off_rate_s1, flow_rate_s2, polymerization_s4, nucleation_s5,
+  stiffness_profile_s6_s9) and a single module stands in for the motor-number sweep of Fig. 4a-b
+  (module_pool_ssa, module_pool_optimum).

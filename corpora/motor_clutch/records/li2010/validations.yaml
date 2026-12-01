@@ -1,0 +1,196 @@
+# ==== against bangasser2013's replot of Kong et al.'s measured bond lifetimes (2026-11-29) =================
+# Li et al. state their three bond-breaking laws (Eqs. 1-3) for the alpha5beta1 integrin-fibronectin
+# complex, with the values of the Fig. 2 caption, and anchor them on Kong et al. 2009 (their ref. 47).
+# bangasser2013 Fig. 7C (left) replots Kong et al.'s measured lifetimes against force (its ref. 32, the
+# same paper). Each law, run at the forces of those points, gives the mean lifetime 1/ku of a single
+# bond. The parameters were chosen to fall in literature ranges (lifetimes 10-100 s, a critical force
+# "about 50 pN (30 pN in [47])") and then adjusted by hand to Gardel et al.'s traction data, not fitted to
+# Kong et al.'s lifetime points, so the entries are validations. See q_xval_kong_lifetimes.
+- id: val_twopath_kong_lifetimes
+  model: ku_twopath_eq2
+  inputs: {ku1: ku1_twopath, gamma1: gamma1_twopath, ku2: ku2_twopath, gamma2: gamma2_twopath}
+  sweep: {f: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: validation
+  quantities: {'bangasser2013/clutch_force': force_per_bond, 'bangasser2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    Kong et al. measured single alpha5beta1-fibronectin bonds held at constant force in vitro; Li et al.'s
+    laws are stated for that complex, but their values are meant as "effective properties" of the
+    interface in focal adhesions (p. 6), so a miss may reflect that choice rather than the law.
+  basis: >-
+    Li et al. "estimate the parameters in terms of the alpha5beta1 integrin-fibronectin complex" (p. 5),
+    citing Kong et al. [47] for its catch-slip transition near 30 pN and lifetimes on the order of 10 s,
+    and choose the bond parameters "to make the average lifetimes of bonds between 10 and 100 s [36, 47]"
+    with "the critical force ... set to about 50 pN (30 pN in [47])" (p. 7). Eq. 2 with the dashed-curve
+    values of Fig. 2 is the catch bond the paper's main results use (Figs. 3-5), so it predicts the
+    lifetime of the bond Kong et al. measured at each force.
+- id: val_twostate_kong_lifetimes
+  model: ku_twostate_eq1
+  inputs: {Phi: Phi_twostate, k1: k1_twostate, gamma1: gamma1_twostate, gamma12: gamma12_twostate, k2: k2_twostate, gamma2: gamma2_twostate}
+  sweep: {f: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: validation
+  quantities: {'bangasser2013/clutch_force': force_per_bond, 'bangasser2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    As for val_twopath_kong_lifetimes: single bonds in vitro against effective interface parameters.
+  basis: >-
+    Eq. 1 with the dotted-curve values of Fig. 2 is Li et al.'s second catch bond for the alpha5beta1-
+    fibronectin complex, its parameters chosen against the same literature as Eq. 2 ("between 10 and 100 s
+    [36, 47]", p. 7); it predicts the lifetime Kong et al. measured at each force.
+- id: val_slip_kong_lifetimes
+  model: ku_slip_eq3
+  inputs: {ku0: ku0_slip, gamma: gamma_slip}
+  sweep: {f: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: validation
+  quantities: {'bangasser2013/clutch_force': force_per_bond, 'bangasser2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    As for val_twopath_kong_lifetimes. The slip law cannot show the catch regime Kong et al. measured;
+    the paper offers it as the alternative to the catch bonds and finds the catch bonds fit its traction
+    data better (p. 6), so its miss on the lifetimes is the comparison the paper's choice rests on.
+  basis: >-
+    Eq. 3 with the Fig. 2 caption's values ("slip bond, ku = 0.15e0.04 f", p. 6) is Li et al.'s slip-bond
+    representation of the same alpha5beta1-fibronectin complex, with lifetimes chosen against [36, 47]
+    (p. 7); it predicts a lifetime at each force Kong et al. measured.
+
+# ==== against gardel2008's own readings of its Fig. 4 C, right (2026-11-29) ===========================
+# Li et al.'s Fig. 5 and 8 points are their replot of "figure 4 of [25]" (gardel2008, ref-25): traction
+# stress against F-actin speed for one characteristic cell per condition (cited.yaml). gardel2008's record
+# reads that panel itself (fig4c_speed_*_data). Eq. 10 (and the multi-layer stand-in), run at the speeds of
+# gardel2008's markers, gives the stress those markers measure. The parameters were "adjusted by hand to
+# give traction stresses and flow speeds close to the actual measurements" (p. 7), "chosen to give the best
+# fit of the basic model to the experimental data" (p. 10), and kuA/(A kbA) per condition and kl = 5 pN/nm
+# for Fig. 8 were set to match these same data: so every entry is fit_quality, not a test.
+- id: val_eq10_gardel_control
+  model: traction_engaged_eq10
+  inputs: {d0: d0_printed, gamma1: gamma1_twopath, gamma2: gamma2_twopath, kb0: kb0_printed, kl: kl_printed, kr: kr_printed, ku1: ku1_twopath, ku2: ku2_twopath, lam: lam_printed, ratio: ratio_1, rho_r: rho_r_printed, x0: x0_printed}
+  sweep: {v0: 'gardel2008/fig4c_speed_control_data'}
+  output: F
+  against: 'gardel2008/fig4c_speed_control_data'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_flow_speed': actin_flow_speed, 'gardel2008/mean_traction_stress': traction_stress}
+  conditions_ok: >-
+    gardel2008 measured the control cell on a gel of G' about 2,800 Pa (p. 6); Li et al. use one ligand
+    stiffness kl = 1 pN/nm for all three conditions and put the differences between them in the
+    stress-fibre density alone (p. 8), so the same kl is their stated reading of these conditions.
+  basis: >-
+    Fit: the dashed curve of Li et al.'s Fig. 5 (kuA/(A kbA) = 1) is drawn against the control cells'
+    points, "experimental data (figure 4 of [25])" (p. 8), with parameters "adjusted by hand to give
+    traction stresses and flow speeds close to the actual measurements" (p. 7). Fitted: the bond, binding
+    and stiffness values of section 2.6 and the ratio 1, against these data.
+- id: val_eq10_gardel_bleb
+  model: traction_engaged_eq10
+  inputs: {d0: d0_printed, gamma1: gamma1_twopath, gamma2: gamma2_twopath, kb0: kb0_printed, kl: kl_printed, kr: kr_printed, ku1: ku1_twopath, ku2: ku2_twopath, lam: lam_printed, ratio: ratio_4, rho_r: rho_r_printed, x0: x0_printed}
+  sweep: {v0: 'gardel2008/fig4c_speed_bleb_data'}
+  output: F
+  against: 'gardel2008/fig4c_speed_bleb_data'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_flow_speed': actin_flow_speed, 'gardel2008/mean_traction_stress': traction_stress}
+  conditions_ok: >-
+    gardel2008 measured blebbistatin-treated cells on a softer gel (G' about 1,500 Pa, p. 6); Li et al.
+    keep kl = 1 pN/nm and represent blebbistatin by a lower stress-fibre density only (kuA/(A kbA) = 4;
+    blebbistatin and active Rho "decrease and increase myosin activity and thus the stress fiber density
+    A", p. 8).
+  basis: >-
+    Fit: the dotted curve of Li et al.'s Fig. 5 (kuA/(A kbA) = 4) is drawn against the blebbistatin points
+    of "figure 4 of [25]" (p. 8); the ratio was chosen to match them and the other parameters adjusted by
+    hand to the measurements (p. 7).
+- id: val_eq10_gardel_carho
+  model: traction_engaged_eq10
+  inputs: {d0: d0_printed, gamma1: gamma1_twopath, gamma2: gamma2_twopath, kb0: kb0_printed, kl: kl_printed, kr: kr_printed, ku1: ku1_twopath, ku2: ku2_twopath, lam: lam_printed, ratio: ratio_001, rho_r: rho_r_printed, x0: x0_printed}
+  sweep: {v0: 'gardel2008/fig4c_speed_carho_data'}
+  output: F
+  against: 'gardel2008/fig4c_speed_carho_data'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_flow_speed': actin_flow_speed, 'gardel2008/mean_traction_stress': traction_stress}
+  conditions_ok: >-
+    gardel2008 measured CA-Rho cells on a stiffer gel (G' about 5,400 Pa, p. 6); Li et al. keep
+    kl = 1 pN/nm and represent active Rho by a higher stress-fibre density only (kuA/(A kbA) = 0.01, p. 8).
+  basis: >-
+    Fit: the solid curve of Li et al.'s Fig. 5 (kuA/(A kbA) = 0.01) is drawn against the "constitutively
+    active form of Rho" points of "figure 4 of [25]" (p. 8); the ratio was chosen to match them and the
+    other parameters adjusted by hand to the measurements (p. 7).
+- id: val_multilayer_gardel_control
+  model: multilayer_meanfield
+  inputs: {N: N_5, d0: d0_printed, gamma1: gamma1_twopath, gamma2: gamma2_twopath, kb0: kb0_printed, kl: kl_fig8, kr: kr_printed, ku1: ku1_twopath, ku2: ku2_twopath, lam: lam_printed, ratio: ratio_1, rho_r: rho_r_printed, x0: x0_printed}
+  sweep: {v0: 'gardel2008/fig4c_speed_control_data'}
+  output: F
+  against: 'gardel2008/fig4c_speed_control_data'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_flow_speed': actin_flow_speed, 'gardel2008/mean_traction_stress': traction_stress}
+  conditions_ok: >-
+    As for val_eq10_gardel_control (control cell on G' about 2,800 Pa); here Li et al. set kl = 5 pN/nm in
+    every layer, not from the gel modulus but "to match the experimental data" (p. 10).
+  basis: >-
+    Fit: Li et al.'s Fig. 8 compares the five-layer model with "experimental data (dots; identical to the
+    circular symbols in figure 5 [25])" (p. 10), the control cells of gardel2008's Fig. 4; they "set N = 5
+    and adjust the ligand stiffness kl to be 5 pN nm-1 to match the experimental data" (p. 10). Fitted:
+    N and kl, on top of the parameters already fitted for Fig. 5. The model is the record's reconstructed
+    deterministic stand-in for the Gillespie simulation (q_gillespie_not_runnable).
+
+# ==== against kong2009's own readings of its measured lifetimes (2026-11-29) ===========================
+# The same three laws, run at the forces of Kong et al.'s own markers as the kong2009 record reads them
+# (Fig. 3 A circles: FNIII7-10 / a5b1-Fc in Ca2+/Mg2+; Fig. 3 D triangles: membrane a5b1 in Mg2+/EGTA).
+# Li et al. name both measurements (p. 5) and took only ranges from them (lifetimes of order 10 s, a
+# critical force they set to about 50 pN instead of 30), then adjusted the values to gardel2008's traction
+# data, so these are validations, not fits (q_xval_kong2009_direct).
+- id: val_twopath_kong2009_fig3a
+  model: ku_twopath_eq2
+  inputs: {ku1: ku1_twopath, gamma1: gamma1_twopath, ku2: ku2_twopath, gamma2: gamma2_twopath}
+  sweep: {f: 'kong2009/lt_FN_a5b1Fc_CaMg'}
+  output: tau
+  against: 'kong2009/lt_FN_a5b1Fc_CaMg'
+  purpose: validation
+  quantities: {'kong2009/force_clamp': force_per_bond, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: >-
+    Kong et al. clamped single FNIII7-10/a5b1-Fc bonds in Ca2+/Mg2+ in vitro; Li et al. state no cation
+    condition and mean their values as "effective properties" of the interface (p. 6). Ca2+/Mg2+ is the
+    physiological buffer and the series whose catch-slip transition sits near the 30 pN Li et al. quote.
+  basis: >-
+    Li et al.: "By measuring the force-dependent lifetimes of single bonds between a fibronectin fragment
+    and an integrin a5b1-Fc fusion protein or membrane a5b1, the critical force ... is estimated to be
+    around 30 pN and the lifetimes to be on the order of 10 s [47]" (p. 5). Eq. 2 with the Fig. 2 dashed
+    values is their catch bond for this complex, so it predicts the mean lifetime 1/ku at each clamped force.
+- id: val_twostate_kong2009_fig3a
+  model: ku_twostate_eq1
+  inputs: {Phi: Phi_twostate, k1: k1_twostate, gamma1: gamma1_twostate, gamma12: gamma12_twostate, k2: k2_twostate, gamma2: gamma2_twostate}
+  sweep: {f: 'kong2009/lt_FN_a5b1Fc_CaMg'}
+  output: tau
+  against: 'kong2009/lt_FN_a5b1Fc_CaMg'
+  purpose: validation
+  quantities: {'kong2009/force_clamp': force_per_bond, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: As for val_twopath_kong2009_fig3a.
+  basis: >-
+    Eq. 1 with the Fig. 2 dotted values is Li et al.'s second catch bond for the a5b1-fibronectin complex,
+    its lifetimes chosen "between 10 and 100 s [36, 47]" (p. 7); it predicts the lifetime at each force.
+- id: val_slip_kong2009_fig3a
+  model: ku_slip_eq3
+  inputs: {ku0: ku0_slip, gamma: gamma_slip}
+  sweep: {f: 'kong2009/lt_FN_a5b1Fc_CaMg'}
+  output: tau
+  against: 'kong2009/lt_FN_a5b1Fc_CaMg'
+  purpose: validation
+  quantities: {'kong2009/force_clamp': force_per_bond, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: >-
+    As for val_twopath_kong2009_fig3a. A slip law cannot show the catch regime; Li et al. offer it as the
+    alternative they find fits their traction data worse (p. 6).
+  basis: >-
+    Eq. 3 ("slip bond, ku = 0.15e0.04 f", Fig. 2 caption, p. 6) is Li et al.'s slip-bond form of the same
+    complex, with lifetimes chosen against [36, 47] (p. 7).
+- id: val_twopath_kong2009_fig3d
+  model: ku_twopath_eq2
+  inputs: {ku1: ku1_twopath, gamma1: gamma1_twopath, ku2: ku2_twopath, gamma2: gamma2_twopath}
+  sweep: {f: 'kong2009/lt_FN_ma5b1_MgEGTA'}
+  output: tau
+  against: 'kong2009/lt_FN_ma5b1_MgEGTA'
+  purpose: validation
+  quantities: {'kong2009/force_clamp': force_per_bond, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: >-
+    Kong et al. measured membrane a5b1 in lipid bilayers in Mg2+/EGTA only; Li et al. name membrane a5b1
+    among the measurements their values rest on (p. 5), without a cation condition.
+  basis: >-
+    Li et al. cite the lifetimes of fibronectin with "membrane a5b1" [47] (p. 5) for the bond Eq. 2
+    represents; the law predicts the lifetime at each clamped force of Kong et al.'s Fig. 3 D.

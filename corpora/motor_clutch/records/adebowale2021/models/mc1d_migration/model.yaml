@@ -1,0 +1,36 @@
+id: mc1d_migration
+name: 1D Monte Carlo two-module motor-clutch cell on an SLS substrate (SI Eqs. 6-13, Steps 1-7)
+role: model
+stated: {page: 35, quote: "we applied the Kinetic Monte Carlo method, which allows us", where: "SI pp. 31-35, Eqs. 6-13 and Steps 1-7; Supplementary Table 4"}
+equation: >-
+  dPb,i/dt = (1 - Pb,i) ron - Pb,i roff,i (6); roff,i = roff0 exp(Fc,i/Fb); Fc,i = kc (xc,i - xs);
+  dxc,i/dt = Pb,i Vf + (1 - Pb,i) dxs/dt (7); (ka + kl) eta dxs/dt + ka kl xs = ka Fs + eta dFs/dt (8);
+  Fa = kc sum (xc,i - xs) (9); Fm+- = FM [1 - (Vr+- +- Vm)/vu] (10a,b), FM = Nm fm;
+  Fm+ = Fa+, Fm- = Fa-, Fm+ = Fm- (11); Vm = (Vs+ - Vs-)/2 = (Vr- - Vr+)/2 (12); D(t + dt) = D(t) + Vm dt (13);
+  tau_s = eta/ka; filopodium: Vf = Vp - Vr - Vm, Lf = integral of Vf over tau_life
+inputs:
+  nm:    {quantity: motor_number, unit: dimensionless}
+  nc:    {quantity: clutch_number, unit: dimensionless}
+  Fm:    {quantity: motor_stall_force, unit: pN}
+  Fb:    {quantity: clutch_rupture_force, unit: pN}
+  ron:   {quantity: clutch_on_rate, unit: 1/s}
+  roff0: {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  kc:    {quantity: clutch_stiffness, unit: pN/nm}
+  vu:    {quantity: unloaded_flow_velocity, unit: nm/s}
+  Vp:    {quantity: polymerization_speed, unit: nm/s}
+  ka:    {quantity: additional_stiffness, unit: pN/nm}
+  kl:    {quantity: long_term_stiffness, unit: pN/nm}
+  tau_s: {quantity: relaxation_timescale, unit: s}
+outputs:
+  tau_f:        {quantity: bond_lifetime, unit: s, description: "mean lifetime of the bonds that broke, averaged over cells (Fig. 5l)"}
+  fil_lifetime: {quantity: filopodia_lifetime, unit: min, description: "median over filopodia (Fig. 6c)"}
+  fil_length:   {quantity: filopodia_length, unit: um, description: "median over filopodia (Fig. 6b)"}
+  n_filopodia:  {quantity: filopodia_count, unit: dimensionless, description: "filopodia counted in the run"}
+settings:
+  dt: 0.005             # paper: Supplementary Table 4
+  t_max: 1200.0         # reader's choice: simulated time per cell, s (the paper does not state it)
+  n_cells: 4            # reader's choice: cells per call (5 seeds give 20 cells, as Fig. 5l's n = 20)
+  min_lifetime: 10.0    # reader's choice: episodes shorter than this (s) are failed attachments, not filopodia
+  record_dt: 10.0       # numerical: how often the position is recorded, s
+  seed: 1
+stochastic: true

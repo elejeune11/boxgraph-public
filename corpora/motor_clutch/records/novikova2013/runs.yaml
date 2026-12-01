@@ -1,0 +1,133 @@
+# Fig. 1: single-bond lifetime (Eqs. 1-2) with the fitted parameters
+- id: run_fig1_curve
+  model: lifetime_eq1
+  inputs: {fstar: fstar_fit, phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  sweep: {f: fig1_curve_data}
+  outputs: {tau: fig1_curve_pred}
+- id: run_fig1_points
+  model: lifetime_eq1
+  inputs: {fstar: fstar_fit, phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  sweep: {f: fig1_points_data}
+  outputs: {tau: fig1_points_pred}
+
+# Fig. 1 caption and p. 5: unforced path rates
+- id: run_rates
+  model: path_rates
+  inputs: {phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  outputs: {kc: kc_pred, ks: ks_pred, ratio: ratio_pred}
+
+# Fig. 2: mean-field equilibria (Eqs. 6-8)
+- id: run_fig2_g1_Ns
+  model: equilibria_eq7
+  inputs: {Nt: Nt_1024, gamma: gamma_fig2_1, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig2_g1_Ns_data}
+  outputs: {Ns: fig2_g1_Ns_pred}
+- id: run_fig2_g1_points
+  model: equilibria_eq7
+  inputs: {Nt: Nt_1024, gamma: gamma_fig2_1, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig2_g1_points_data}
+  outputs: {Ns: fig2_g1_points_mf}
+- id: run_fig2_g01_points
+  model: equilibria_eq7
+  inputs: {Nt: Nt_1024, gamma: gamma_fig2_01, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig2_g01_points_data}
+  outputs: {Ns: fig2_g01_points_mf}
+- id: run_fig3_Ns_1450
+  model: levels_fig3
+  inputs: {Phi: Phi_fig3_1450, Nt: Nt_fig3, gamma: gamma_fig3, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {t: fig3_Ns_1450_data}
+  outputs: {Ns: fig3_Ns_1450_pred}
+- id: run_fig3_Nu_1450
+  model: levels_fig3
+  inputs: {Phi: Phi_fig3_1450, Nt: Nt_fig3, gamma: gamma_fig3, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {t: fig3_Nu_1450_data}
+  outputs: {Nu: fig3_Nu_1450_pred}
+- id: run_fig3_Ns_450
+  model: levels_fig3
+  inputs: {Phi: Phi_fig3_450, Nt: Nt_fig3, gamma: gamma_fig3, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {t: fig3_Ns_450_data}
+  outputs: {Ns: fig3_Ns_450_pred}
+- id: run_fig3_Nu_450
+  model: levels_fig3
+  inputs: {Phi: Phi_fig3_450, Nt: Nt_fig3, gamma: gamma_fig3, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {t: fig3_Nu_450_data}
+  outputs: {Nu: fig3_Nu_450_pred}
+- id: run_fig2_g1_Nu
+  model: equilibria_eq7
+  inputs: {Nt: Nt_1024, gamma: gamma_fig2_1, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig2_g1_Nu_data}
+  outputs: {Nu: fig2_g1_Nu_pred}
+- id: run_fig2_g01_Nu
+  model: equilibria_eq7
+  inputs: {Nt: Nt_1024, gamma: gamma_fig2_01, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig2_g01_Nu_data}
+  outputs: {Nu: fig2_g01_Nu_pred}
+
+# p. 4: Phi_max against Phi_crit at the end of the stated gamma range
+- id: run_crit_gamma2
+  model: critical_force
+  inputs: {Nt: Nt_1024, gamma: gamma_upper_2, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  outputs: {error_of_max: crit_error_of_max_pred, error_of_crit: crit_error_of_crit_pred}
+
+# Fig. 4(b): barrier height
+- id: run_fig4b
+  model: barrier_eq6
+  inputs: {Nt: Nt_fig4_added, gamma: gamma_fig4, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {Phi: fig4b_data}
+  outputs: {dU: fig4b_pred}
+
+# Fig. 5: lifetimes for Nt = 128
+- id: run_fig5_solid
+  model: lifetime_eq12
+  inputs: {Nt: Nt_fig5, gamma: gamma_fig5, phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  sweep: {Phi: fig5_solid_data}
+  outputs: {tau: fig5_solid_pred}
+- id: run_fig5_dashed
+  model: lifetime_arrhenius_eq11
+  inputs: {Nt: Nt_fig5, gamma: gamma_fig5, phi_c: phi_c_fit, phi_s: phi_s_fit, tau0: tau0_fig5, Ustar: Ustar_fig5}
+  sweep: {Phi: fig5_dashed_data}
+  outputs: {tau: fig5_dashed_pred}
+- id: run_fig5_points
+  model: gillespie_lifetime
+  inputs: {Nt: Nt_fig5, gamma: gamma_fig5, phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  sweep: {Phi: fig5_points_data}
+  settings: {n_samples: 1000, seed: 1}
+  outputs: {tau: fig5_points_pred}
+  note: "The paper states neither the number of trajectories nor their starting size Ni for Fig. 5; 1000 trajectories each, started at the rounded stable size Ns, are added choices (q_fig5_sim)."
+
+# Fig. 6: lifetimes for Nt = 1024
+- id: run_fig6_solid
+  model: lifetime_eq12
+  inputs: {Nt: Nt_fig6, gamma: gamma_fig6, phi_c: phi_c_fit, phi_s: phi_s_fit, k0: k0_one}
+  sweep: {Phi: fig6_solid_data}
+  outputs: {tau: fig6_solid_pred}
+- id: run_fig6_dashed
+  model: lifetime_arrhenius_eq11
+  inputs: {Nt: Nt_fig6, gamma: gamma_fig6, phi_c: phi_c_fit, phi_s: phi_s_fit, tau0: tau0_fig6, Ustar: Ustar_fig6}
+  sweep: {Phi: fig6_dashed_data}
+  outputs: {tau: fig6_dashed_pred}
+
+# Fig. 9: motor-loaded sensor
+- id: run_fig9_1fJ
+  model: sensor_fig9
+  inputs: {L: L_fig9_added, Kcsk: Kcsk_fig9_added, Wmax: Wmax_1, fstar: fstar_fit, Nt: Nt_1024, gamma: gamma_fig9_added, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {E: fig9_1fJ_data}
+  outputs: {frac: fig9_1fJ_pred}
+- id: run_fig9_7fJ
+  model: sensor_fig9
+  inputs: {L: L_fig9_added, Kcsk: Kcsk_fig9_added, Wmax: Wmax_7, fstar: fstar_fit, Nt: Nt_1024, gamma: gamma_fig9_added, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {E: fig9_7fJ_data}
+  outputs: {frac: fig9_7fJ_pred}
+- id: run_fig9_13fJ
+  model: sensor_fig9
+  inputs: {L: L_fig9_added, Kcsk: Kcsk_fig9_added, Wmax: Wmax_13, fstar: fstar_fit, Nt: Nt_1024, gamma: gamma_fig9_added, phi_c: phi_c_fit, phi_s: phi_s_fit}
+  sweep: {E: fig9_13fJ_data}
+  outputs: {frac: fig9_13fJ_pred}
+- id: run_w_1fJ
+  model: work_per_motor
+  inputs: {Wmax: Wmax_1, n: n_motors, T: T_added}
+  outputs: {w: w_1fJ_pred}
+- id: run_w_13fJ
+  model: work_per_motor
+  inputs: {Wmax: Wmax_13, n: n_motors, T: T_added}
+  outputs: {w: w_13fJ_pred}

@@ -1,0 +1,40 @@
+id: clutch_competition_viscous
+name: molecular clutch on a viscous substrate with integrin (RGD) and cadherin (HAVDI) clutches competing for actin (Supplementary Note 1)
+role: model
+stated: {page: 27, printed_page: "SI 15", quote: "we employed the same computational clutch model described previously", where: "Supplementary Note 1 (PDF pp. 27-29), Supplementary Table 1 (p. 30)"}
+described_from: bennett2018
+from_words: true
+equation: >-
+  kon = kont d (eq. 1); kontRGD(corrected) = kontRGD nRGD/(nRGD + NHAVDI), kontHAVDI(corrected) = kontHAVDI
+  nHAVDI/(nRGD + NHAVDI); koffRGD and koffHAVDI = scaling factors (0.5, 188) applied to the force curve of ref. S3;
+  Fsub = vu / (1/(neng mu) + vu/(nm Fm)), from v = vu (1 - Fsub/(nm Fm)) and Fsub = neng v mu; reinforcement: an
+  integrin bond unbinding after its force exceeded Fthreshold adds dadd to dint, otherwise removes dadd, dint kept
+  within [dint, dmax]; Monte Carlo time steps of 5 ms, repeated for 10000 s
+inputs:
+  nm:         {quantity: n_myosin, unit: dimensionless}
+  nRGD:       {quantity: n_rgd_ligands, unit: dimensionless}
+  nHAVDI:     {quantity: n_havdi_ligands, unit: dimensionless}
+  Fm:         {quantity: myosin_stall_force, unit: pN}
+  vu:         {quantity: myosin_unloaded_speed, unit: nm/s}
+  dint:       {quantity: integrin_density, unit: 1/um^2}
+  dintmax:    {quantity: integrin_density, unit: 1/um^2}
+  kontRGD:    {quantity: integrin_binding_rate_intrinsic, unit: um^2/s}
+  koffRGD:    {quantity: koff_scaling_factor_rgd, unit: dimensionless}
+  Fthreshold: {quantity: reinforcement_threshold_force, unit: pN}
+  dadd:       {quantity: integrin_density_increment, unit: 1/um^2}
+  dcad:       {quantity: cadherin_density, unit: 1/um^2}
+  kontHAVDI:  {quantity: cadherin_binding_rate_intrinsic, unit: um^2/s}
+  koffHAVDI:  {quantity: koff_scaling_factor_havdi, unit: dimensionless}
+  mu:         {quantity: ligand_viscosity, unit: N*s/m}
+  koff_a:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_b:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_c:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_d:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+outputs:
+  actin_flow:    {quantity: actin_retrograde_flow, unit: nm/s, description: "actin speed v averaged over the whole run"}
+  adhesion_size: {quantity: model_adhesion_size, unit: dimensionless, description: "dint (per um^2) times the fraction of RGD ligands bound, averaged over the whole run (definition added: see q_adhesion_size)"}
+settings:
+  dt: 0.005        # s: "In each time step (5 ms)" (p. 28)
+  t_total: 10000.0 # s: "This process is repeated for 10000 s" (p. 29)
+  seed: 1
+stochastic: true

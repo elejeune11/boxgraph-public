@@ -1,0 +1,225 @@
+- id: rel_cms_visco_from_bangasser2017
+  kind: derived_from
+  a: bangasser2017/cms
+  b: adebowale2021/cms_viscoelastic
+  steps:
+    - "take the cell migration simulator of ref. 5 (Bangasser et al. 2017)"
+    - "replace each module's elastic substrate spring by the viscoelastic stiffness kappa_visco = F/u_visco of an SLS substrate under a 1-um circular adhesion (Eqs. 4-5)"
+    - "use 10 times fewer motors and clutches (1,000 and 750) on the relaxing substrates, other parameters as before"
+  provenance: stated
+  citation: {page: 29, quote: "Our goal is to implement viscoelastic substrate into the CMS", where: "SI p. 29; SI p. 30"}
+  assumptions:
+    - "unverifiable: cms_viscoelastic is not runnable (code on request)"
+# Not entered between adebowale2021 and bangasser2017 beyond the stated relation above (checked 2026-12-01):
+# - cms_viscoelastic against module_optimum: both give a stiffness from motor and clutch numbers, rates, forces
+#   and velocities, but not the same stiffness: module_optimum is the stiffness of minimal flow and maximal
+#   traction of one elastic module (a stand-in for Fig. 1c-d), cms_viscoelastic the stiffness of maximal whole-cell
+#   migration speed on an SLS substrate. cms_viscoelastic is not runnable, so a proposed relation could not be tested.
+# - The main text (p. 4) says the CMS of ref. 17 "predicts that cell migration speed reaches a maximum value at
+#   an optimal stiffness on purely elastic substrates": that is the elastic CMS itself (bangasser2017/cms), not a
+#   limit the paper states for its viscoelastic version; both models are not runnable, so no reduces_to is added.
+# - mc1d_msd against rmc_eq12: the 1D model gives an MSD, not a random motility coefficient, and the paper
+#   does not take Eq. 12's coefficient; no relation.
+- id: rel_mc1d_from_gong2018
+  kind: derived_from
+  a: gong2018/mean_field_sls
+  b: adebowale2021/mc1d_migration
+  steps:
+    - "take the motor-clutch model with an SLS substrate used for cell spreading (ref. 4, Gong et al. 2018)"
+    - "model the cell as two connected motor-clutch units, the left and right ends, instead of one half cell"
+    - "simulate the clutches stochastically (kinetic Monte Carlo) and balance the myosin forces of the two ends, so that the ends' retrograde flows differ and the cell moves (Eqs. 10-13)"
+    - "leave out clutch reinforcement (talin unfolding)"
+  provenance: stated
+  citation: {page: 31, quote: "based on our previous motor–clutch framework to study cell spreading on viscoelastic substrates", where: "SI p. 31"}
+  assumptions:
+    - "gong2018/mean_field_sls is a mean-field (ensemble clutch) model with reinforcement; mc1d_migration is stochastic, has two ends and no reinforcement, so no mapping of outputs is tested"
+- id: rel_mc1d_filopodia_chan2008
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: adebowale2021/mc1d_migration
+  steps:
+    - "treat each motor-clutch module as a filopodium, as in ref. 12 (Chan and Odde 2008)"
+    - "define the filopodium lifetime as the time from the first engagement of clutches to the breakage of the whole clutch cluster, and its length as the integral of Vf = Vp - Vr - Vm over it"
+  provenance: stated
+  citation: {page: 34, quote: "Previous studies have shown that the motor clutch module can capture the filopodia", where: "SI p. 34"}
+- id: rel_cms_visco_module_from_bangasser2013
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: adebowale2021/cms_viscoelastic
+  steps:
+    - "describe each module of the CMS (a protrusion) by the motor-clutch model of refs. 21 and 38 (Chan and Odde 2008; Bangasser et al. 2013): stochastic clutches binding at ron and leaving at roff0 exp(F/Fb), myosin with the linear force-velocity law vu (1 - F/(nm Fm))"
+    - "add mass conservation of actin, myosin and clutches across modules, and module nucleation and capping (the CMS of ref. 17)"
+    - "replace the module's elastic substrate spring ksub by the viscoelastic stiffness kappa_visco = F/u_visco of an SLS substrate (SI Eqs. 4-5)"
+  provenance: stated
+  citation: {page: 4, printed_page: "1293", quote: "is described by the motor–clutch model21,38. The CMS incorporates", where: "main text, citing refs. 21 and 38"}
+  assumptions:
+    - "unverifiable: cms_viscoelastic is not runnable (code on request), and its output (an optimal stiffness from migration speed) has no counterpart among the SSA's outputs"
+# Not entered between these two records (adebowale2021 against bangasser2013):
+# - mc1d_migration (and mc1d_by_condition, mc1d_filopodia_r) against motor_clutch_ssa: the 1D model's clutch
+#   kinetics (Bell slip bond roff0 exp(F/Fb), clutch springs, Hill-type linear force-velocity) are those of the
+#   SSA, and its parameters are "Adjusted based on" SI refs. 1-3 (Supplementary Table 4, p. 28), but the paper
+#   says the 1D model is based on ref. 4 (Gong et al. 2018, related above), not on Bangasser 2013. It joins two
+#   ends through a force balance (Eq. 11), moves the cell, and has an SLS substrate; no limit of its inputs
+#   gives one module on an elastic spring, and its outputs (bond lifetime, filopodia length and lifetime) are
+#   not the SSA's (flow, traction, engaged clutches, cycle time). A proposed relation would have no mapping
+#   of outputs to test.
+# - cited.yaml: no adebowale2021 datum names bangasser2013 as its source; Supplementary Table 3's motor and
+#   clutch values name ref. 5 (Bangasser 2017), and Table 4's are "Adjusted based on" refs. 1-3, i.e. changed
+#   from the cited values, so none is the same value as a bangasser2013 datum.
+# Not entered between adebowale2021 and bangasser2013b (SI ref. 3, Bangasser & Odde 2013, checked 2026-12-01):
+# - The paper cites SI ref. 3 only in Supplementary Table 4 (p. 28), for parameter values; it states no relation
+#   between its models and that paper's. The 1D model's per-clutch master equation (SI Eq. 6) and slip-bond
+#   off-rate are attributed to ref. 4 (Gong et al. 2018), not to SI ref. 3.
+# - cms_viscoelastic against clutch_ensemble_optimum: both give an optimal stiffness from motor and clutch
+#   numbers, rates, forces and a clutch stiffness, but not the same optimum. The CMS optimum is that of whole-cell
+#   migration speed on a viscoelastic SLS substrate (k1, k2, eta), with module nucleation, capping and
+#   polymerization; bangasser2013b's is the stiffness of minimum cycle-mean actin flow of one mean-field clutch
+#   ensemble on an elastic spring (gamma closure r). No limit of the CMS inputs removes the cell geometry, and
+#   cms_viscoelastic is not runnable, so a proposed relation could not be tested. None is proposed.
+# - mc1d_* against single_clutch_ode / clutch_ensemble_cycle: same per-clutch kinetics in form (SI Eqs. 6-7 vs
+#   Eqs. 1, 4-7), but the 1D model has two force-balanced ends and an SLS substrate, and its outputs (bond
+#   lifetime, filopodia lifetime, length, count) have no counterpart among the ODE outputs. None is proposed.
+# - Values: Fm, Fb and kc of Supplementary Table 4 are linked to bangasser2013b's Table S1 in cited.yaml.
+- id: rel_cms_visco_module_from_chan2008
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: adebowale2021/cms_viscoelastic
+  steps:
+    - "describe each module of the CMS (a protrusion) by the motor-clutch model of refs. 21 and 38 (Chan and Odde 2008; Bangasser et al. 2013): clutches binding at ron and leaving at roff0 exp(F/Fb), clutch springs kc, myosin with the linear force-velocity law vu (1 - F/(nm Fm)), substrate spring ksub"
+    - "add mass conservation of actin, myosin and clutches across modules, polymerization Vp, and module nucleation and capping (the CMS of ref. 17)"
+    - "replace the module's elastic substrate spring ksub by the viscoelastic stiffness kappa_visco = F/u_visco of an SLS substrate (SI Eqs. 4-5)"
+  provenance: stated
+  citation: {page: 4, printed_page: "1293", quote: "is described by the motor–clutch model21,38. The CMS incorporates", where: "main text, citing refs. 21 and 38"}
+  assumptions:
+    - "unverifiable: cms_viscoelastic is not runnable (code on request), and its output (an optimal stiffness of whole-cell migration speed) has no counterpart among chan2008/motor_clutch's outputs (flow, mean and peak traction)"
+# Not entered between adebowale2021 and chan2008 beyond rel_mc1d_filopodia_chan2008 and the relation above
+# (checked 2026-12-01):
+# - cms_viscoelastic against motor_clutch_E: both take motor and clutch numbers, forces, rates, clutch stiffness and
+#   unloaded velocity, but motor_clutch_E maps a gel modulus E to ksub (Eq. 13) and gives flow and traction of one
+#   filopodium, while cms_viscoelastic gives the optimal stiffness of whole-cell migration on an SLS substrate
+#   (k1, k2, eta). No limit of the CMS inputs removes the cell geometry, no output maps, and cms_viscoelastic is not
+#   runnable; none is proposed.
+# - The main text (p. 1) says Chan and Odde's stochastic model "mathematically describes the experimentally observed
+#   response of cell migration to substrate stiffness": a claim about data, not a relation between models.
+# - The Methods (p. 12) say "each motor–clutch module can also be used to characterize filopodia dynamics21": the same
+#   statement as SI p. 34, entered once as rel_mc1d_filopodia_chan2008. mc1d_by_condition and mc1d_filopodia_r run
+#   the same 1D model and get no separate relation.
+# - mc1d_migration against chan2008/motor_clutch: same clutch kinetics in form, but two force-balanced ends on an SLS
+#   substrate; its outputs (bond and filopodia lifetime, filopodia length and count) are not Chan's (flow, traction),
+#   so a proposed reduces_to would have no output to test.
+# - cited.yaml: Fm, Fb, kc and dt of Supplementary Table 4 cite SI refs. 1-3, which include SI ref. 2 (Chan 2008);
+#   Fm, Fb and kc are already linked to SI ref. 3 (bangasser2013b), and a datum takes one link. Chan's Table S1 prints
+#   Fm = -2 pN, Fb = -2 pN and kc = 5 pN/nm (same magnitudes) and no time step. No other datum names chan2008.
+# Not entered between adebowale2021 and chaudhuri2015 (ref. 29, checked 2026-12-01):
+# - The paper cites ref. 29 only for experimental findings (p. 2: stress relaxation regulates "spreading26-29",
+#   with effects "dependent on cell and substrate type26,27,29,30"); the SI does not cite it. Its models are said
+#   to build on ref. 4 (Gong 2018), refs. 5/17 (Bangasser 2017) and refs. 21/38 (Chan 2008, Bangasser 2013), not
+#   on Chaudhuri's lattice model. No relation is stated.
+# - Proposed relations considered and not entered: (1) the 1D model's slip-bond off-rate roff0 exp(Fc/Fb) is
+#   Chaudhuri's bell_off_rate in form, but here it is only a step inside mc1d_*, not a model of its own; the
+#   law is already related to Bell, Chan and Bangasser from chaudhuri2015. (2) mc1d_* and cms_viscoelastic
+#   against clutch_springs_nolattice / lattice_spreading: different outputs (bond and filopodia lifetimes,
+#   MSD, optimal stiffness against a spreading speed vu - v_retrograde) and different substrates (SLS against
+#   independent springs or a Burgers lattice); lattice_spreading and cms_viscoelastic are not runnable.
+#   (3) sls_creep against burgers_eq2: a Burgers element (Maxwell E1, eta1 in series with Kelvin-Voigt E2, eta2)
+#   becomes a standard linear solid (spring E1 in series with Kelvin-Voigt) as eta1 -> oo, but no paper states
+#   it, burgers_eq2 is not runnable (Supp. Eq. 2 is dimensionally inconsistent as printed) and its output is a
+#   stress under an imposed strain, not a creep displacement under a load, so the relation could not be tested.
+# - cited.yaml: no adebowale2021 datum names ref. 29 as its source; the SLS substrate values cite ref. 4.
+# adebowale2021 against cms_code (the MATLAB CMS v1.0 released with Bangasser 2017, ref. 17 / SI ref. 5),
+# checked 2026-12-01. The paper never names the released code: its CMS runs were "carried out with custom C++
+# code" (p. 12, Methods) and its 1D simulations in MATLAB of its own, so no relation is stated. One is proposed:
+- id: rel_cms_visco_from_cms_code
+  kind: derived_from
+  a: cms_code/cms2d_code
+  b: adebowale2021/cms_viscoelastic
+  steps:
+    - "take the cell migration simulator of ref. 17 (Bangasser 2017), of which cms2Dv1_0.m is the released implementation: Gillespie SSA over clutch binding, Bell unbinding koff exp(|Fc|/Fb), module capping and nucleation, linear force-velocity flow, polymerization limited by free actin"
+    - "replace each module's elastic substrate spring Ksub by the viscoelastic stiffness kappa_visco = F/u_visco of an SLS substrate under a 1-um circular adhesion (SI Eqs. 4-5, inputs k1, k2, eta)"
+    - "set the parameters of Supplementary Table 3: nm 1,000 and nc 750 on relaxing substrates (the code's shell values mpool and cpool), clutch stiffness 0.08 pN/nm (the code's Kc is 0.8), kcap fitted"
+    - "re-implement in C++ (p. 12); output the stiffness of maximal migration speed"
+  provenance: proposed
+  reason: >-
+    The paper's CMS is that of ref. 17 with a viscoelastic substrate (stated with bangasser2017/cms as
+    rel_cms_visco_from_bangasser2017); cms_code/cms2d_code is the code released with ref. 17 and is
+    described from that paper, so the viscoelastic CMS derives from the same algorithm the code implements.
+    The paper ran its own C++ code, not this MATLAB, so the relation is proposed, not stated.
+  assumptions:
+    - "unverifiable: neither model is runnable (cms2d_code is MATLAB, not ported; cms_viscoelastic is code on request), and the code outputs a retrograde flow, not an optimal stiffness"
+    - "the C++ code may differ from the MATLAB in the points cms_code's questions list (cell spring 1000 against 10,000 pN/nm, one-tenth module rule, ceil rounding, flow clip at stall); the paper does not say"
+# Not entered between adebowale2021 and cms_code:
+# - mc1d_* against off_rate_port / flow_port: the 1D model's Bell off-rate and linear force-velocity law have
+#   the code's form, but they are steps inside mc1d_*, not models of their own, and the paper attributes the 1D
+#   model to ref. 4 (Gong 2018); the code's rules are already related to bangasser2017's Eqs. 1-2 and chan2008.
+# - cited.yaml: every Supplementary Table 3 value cited to ref. 5 is a value of the paper (Bangasser 2017) and
+#   is linked to bangasser2017's Supplementary Table 2; a datum takes one link, and the paper does not say it
+#   took them from the code. nm_cms_relax and nc_cms_relax (1,000, 750) equal the shells' mpool and cpool too.
+# Not entered between adebowale2021 and elosegui2014 (SI ref. 11, checked 2026-12-01):
+# - The paper cites SI ref. 11 once (SI p. 34), with SI ref. 10 (elosegui2016), to justify leaving clutch
+#   reinforcement out of the 1D model: "talin cannot unfold for small clutch forces on the relatively soft
+#   viscoelastic substrates10,11". That is a claim about a mechanism, not a relation between models; the main
+#   text does not cite the 2014 paper.
+# - Proposed relations considered and not entered: mc1d_* against integrin_clutch_sim share the motor-clutch
+#   frame, but Elosegui's model has two competing integrin types, a catch-bond off-rate and integrin-recruitment
+#   reinforcement on an elastic substrate given as a Young's modulus, while the 1D model has one clutch type, a
+#   Bell slip bond, no reinforcement, two force-balanced ends and an SLS substrate. No limit is stated that
+#   turns one into the other, the outputs differ (traction, flow, integrin density against bond and filopodia
+#   lifetimes, MSD), and integrin_clutch_sim is not runnable (its equations are in a blank SI), so nothing
+#   could be tested. Elosegui's ratio models (koff_ratio, kon_eff_ratio, kont_ratio, density_fold) process SPR
+#   and staining data and have no counterpart here.
+# - cited.yaml: no adebowale2021 datum names SI ref. 11 as its source; none is linked.
+# Not entered between adebowale2021 and elosegui2016 (SI ref. 10, checked 2026-12-01):
+# - The paper cites SI ref. 10 once, with SI ref. 11 (SI p. 34): "we did not include talin unfolding (a clutch
+#   reinforcement mechanism), because talin cannot unfold for small clutch forces on the relatively soft
+#   viscoelastic substrates10,11". That justifies a modelling choice by a mechanism; it does not say the 1D model
+#   is, reduces to or derives from Elosegui's clutch model. The main text does not cite the 2016 paper.
+# - Proposed relations considered and not entered: (1) mc1d_* against clutch_no_talin_sim: both are stochastic
+#   clutch models without talin unfolding, but Elosegui's has a catch-bond off-rate, kon = kont dint and one
+#   module on an elastic spring ksub = c E ra, while the 1D model has a Bell slip bond, two force-balanced ends
+#   and an SLS substrate (ka, kl, tau_s). No limit of the 1D model's inputs gives one module on an elastic spring
+#   (tau_s -> oo leaves a spring of stiffness kl, but the two ends still move the cell), and the outputs differ
+#   (traction, actin flow against bond and filopodia lifetimes, filopodia length and count), so nothing could be
+#   tested. clutch_no_talin_sim is already related to chan2008 and bangasser2013, from which the 1D model's clutch
+#   kinetics come. (2) cms_viscoelastic against clutch_talin_sim / clutch_no_talin_sim: whole-cell optimal
+#   stiffness on an SLS substrate against one adhesion's traction and flow; cms_viscoelastic is not runnable.
+#   (3) spring_from_modulus (k = 1 E for a 1-um circular adhesion, SI p. 30) against modulus_from_ksub (E = ksub /
+#   (c ra)): with c ra = 1 um the two are inverses of each other, the same conversion run in opposite directions,
+#   but adebowale2021 cites no source for it (not ref. 10), and an inverse cannot be written as a mapping of b's
+#   inputs from a's inputs with outputs of the same quantity, so no relation is entered.
+# - cited.yaml: no adebowale2021 datum names SI ref. 10 as its source (Supplementary Tables 3-4
+#   name ref. 5 and SI refs. 1-3, and SI ref. 10 appears only on SI p. 34); none is linked.
+# Relations to gong2018 (main ref. 27 = SI ref. 4, Gong et al. 2018, PNAS), checked 2026-12-01, besides
+# rel_mc1d_from_gong2018 above. Numbers in each model's port units (pN, nm, s, pN*s/nm).
+- id: rel_sls_creep_same_as_gong2018
+  kind: same_as
+  a: gong2018/sls_creep
+  b: adebowale2021/sls_creep
+  mapping: {F: "F", ka: "ka", kl: "kl", eta: "eta", t: "t"}
+  output_map: {xs: xs}
+  regime: {F: [1, 1000], ka: [0.1, 10], kl: [0.01, 1], eta: [0.1, 100], t: [0, 1000]}
+  provenance: stated
+  citation: {page: 32, quote: "Similar to our previous work, we applied the SLS model to describe the ECM stress", where: "SI p. 32, Eq. 8 ('can be written as4'; SI ref. 4 = Gong et al. 2018)"}
+  assumptions:
+    - "both records enter the creep of the SLS law under a step load as a helper model: the law (Gong Eq. 2 = S4, Adebowale SI Eq. 8) is a step inside mean_field_sls and mc1d_migration; Adebowale prints it in the same symbols ka, kl, eta, Fs, xs"
+    - "Adebowale's F (substrate_load, the sum of bound clutch forces at one end of the cell) stands for Gong's substrate force Fs (correspondence of quantities, not merged)"
+    - "regime: around both papers' values (ka 0.1-10 and kl 0.01-1 pN/nm, eta 1-100 pN*s/nm)"
+# Not entered between adebowale2021 and gong2018:
+# - The main text (p. 5) says the 1D model was applied 'to obtain mechanistic insight into the impact of
+#   varying levels of substrate stress relaxation on cell migration27': the same statement as SI p. 31,
+#   entered once as rel_mc1d_from_gong2018. mc1d_by_condition and mc1d_filopodia_r run the same 1D model.
+# - sls_tau_s (tau_s = eta/ka, SI p. 32) is Gong's tau_s = eta/ka (p. 5), but in gong2018 it is a step inside
+#   mean_field_sls_taus, not a model of its own; no relation.
+# - mc1d_by_condition (or mc1d_migration) against lifetime_timescale (tau_l = Fm Nm/(vu kl)): they share
+#   inputs, but Adebowale never mentions tau_l, and its outputs are a mean bond lifetime and filopodia
+#   lifetimes of a two-ended, force-balanced stochastic cell on an SLS substrate, not the FA lifetime of one
+#   mean-field half-cell. Gong's proportionality (p. 8) holds only without reinforcement and on an elastic
+#   long-term spring; no limit of the 1D model's inputs is stated that makes its lifetimes proportional to
+#   tau_l, and a scaling test of a 40-min kinetic Monte Carlo run per sample would be dominated by its noise.
+#   None is proposed.
+# - mc1d_* against mean_field_sls as approximated_by: stochastic two-ended against mean-field one-ended with
+#   reinforcement; no output maps (bond and filopodia lifetimes against spreading speed and FA lifetime) and
+#   no tolerance is founded.
+# - cited.yaml: no adebowale2021 datum names gong2018 as from_source. ka_1d and kl_1d (1 and 0.1 pN/nm) are
+#   'Adjusted based on' ref. 4, so not the cited values; k2_cms and k1_cms (0.9, 0.1 pN/nm) are 'Based on4' and
+#   carry no from_source in data.yaml. Gong prints kl = 0.1 pN/nm (Fig. 1 caption) but no ka = 0.9 pN/nm; the
+#   data are left as entered and unlinked.

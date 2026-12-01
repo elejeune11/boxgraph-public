@@ -114,7 +114,7 @@ def test_the_plan_of_a_named_corpus_lists_only_its_papers(tmp_path, monkeypatch,
     (d / "papers.yaml").write_text(yaml.safe_dump([{"id": "wk2009", "file": "corpus/cardio/wk.pdf", "pages": [1, 4]}]))
     (d / "completed.yaml").write_text(yaml.safe_dump([{"job": "read:wk2009", "date": "2026-11-02", "cost_usd": 1.0}]))
     monkeypatch.setattr(rp, "ROOT", tmp_path)
-    monkeypatch.setattr(rp, "check_papers", lambda *a: [])  # no PDF in the test
+    monkeypatch.setattr(rp, "check_papers", lambda *a, **k: [])  # no PDF in the test
     assert rp.main(["--corpus", "cardio", "--plan"]) == 0
     out = capsys.readouterr().out
     assert "read:wk2009" in out and "done 2026-11-02" in out and "audit:wk2009" in out and "bell1978" not in out

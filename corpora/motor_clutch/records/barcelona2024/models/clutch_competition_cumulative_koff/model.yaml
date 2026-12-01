@@ -1,0 +1,48 @@
+id: clutch_competition_cumulative_koff
+name: clutch competition model with the cadherin off-rate scaled from the integrin off-rate (reading of Supplementary Table 1)
+role: model
+stated: {page: 30, printed_page: "SI 18", quote: "bonds with the same catch-bond dependency used for integrin bonds, but merely scaled them", where: "Supplementary Table 1 legend"}
+described_from: bennett2018
+from_words: true
+variant_of: clutch_competition_viscous
+built_from: [clutch_competition_viscous]
+corrections:
+  - equation: "Supplementary Table 1, koffHAVDI (with Supplementary Note 1)"
+    change: "cadherin off-rate = 188 x (0.5 x the ref. S3 curve), i.e. koffHAVDI applied to the integrin off-rate, instead of 188 x the ref. S3 curve as the table row reads"
+    evidence: >-
+      The table legend says cadherin bonds were modelled 'with the same catch-bond dependency used for integrin
+      bonds, but merely scaled them with a scaling factor', and the integrin dependency is the ref. S3 curve times
+      0.5; the high-HAVDI predictions the paper plots at high viscosity (Fig. 4d and Supplementary Fig. 15b,
+      flow near 36 nm/s at 10^-3 N s/m) are far from what the table row read literally gives (comparisons of
+      clutch_competition_viscous) and are what this reading is tested against. Not an evident misprint: a second
+      reading of an ambiguous row, kept beside the literal one.
+equation: >-
+  as clutch_competition_viscous, with k_off,HAVDI(F) = koffHAVDI koffRGD (a exp(bF) + c exp(dF))
+inputs:
+  nm:         {quantity: n_myosin, unit: dimensionless}
+  nRGD:       {quantity: n_rgd_ligands, unit: dimensionless}
+  nHAVDI:     {quantity: n_havdi_ligands, unit: dimensionless}
+  Fm:         {quantity: myosin_stall_force, unit: pN}
+  vu:         {quantity: myosin_unloaded_speed, unit: nm/s}
+  dint:       {quantity: integrin_density, unit: 1/um^2}
+  dintmax:    {quantity: integrin_density, unit: 1/um^2}
+  kontRGD:    {quantity: integrin_binding_rate_intrinsic, unit: um^2/s}
+  koffRGD:    {quantity: koff_scaling_factor_rgd, unit: dimensionless}
+  Fthreshold: {quantity: reinforcement_threshold_force, unit: pN}
+  dadd:       {quantity: integrin_density_increment, unit: 1/um^2}
+  dcad:       {quantity: cadherin_density, unit: 1/um^2}
+  kontHAVDI:  {quantity: cadherin_binding_rate_intrinsic, unit: um^2/s}
+  koffHAVDI:  {quantity: koff_scaling_factor_havdi, unit: dimensionless}
+  mu:         {quantity: ligand_viscosity, unit: N*s/m}
+  koff_a:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_b:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_c:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_d:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+outputs:
+  actin_flow:    {quantity: actin_retrograde_flow, unit: nm/s, description: "actin speed v averaged over the whole run"}
+  adhesion_size: {quantity: model_adhesion_size, unit: dimensionless, description: "dint (per um^2) times the fraction of RGD ligands bound, averaged over the whole run"}
+settings:
+  dt: 0.005
+  t_total: 10000.0
+  seed: 1
+stochastic: true

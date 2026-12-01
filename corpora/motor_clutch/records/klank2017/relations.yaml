@@ -1,0 +1,200 @@
+# Relations of klank2017's models. Stated: the paper attributes the off-rate to Bell (1978) and the
+# module rules to Bangasser et al. 2013 and Chan and Odde 2008 (SI pp. 2, 21). Proposed: the same
+# rules as printed later in Bangasser et al. 2017 (bangasser2017), whose simulator is this one,
+# published with its code; this paper (earlier) does not cite it.
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+# (1 dyne = 1e7 pN; 1 eV/nm = 160.2176634 pN).
+- id: rel_s1_bell
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: klank2017/off_rate_s1
+  mapping: {koff: "k_minus", Fc: "1e7*f", Fb: "160.2176634*kT/gamma"}
+  regime: {k_minus: [1.0e-4, 10], gamma: [0.1, 1], f: [1.0e-7, 1.0e-5], kT: [0.0257, 0.0267]}
+  provenance: stated
+  citation: {page: 15, printed_page: "2", quote: "Clutches unbind according to Bell’s Law (Bell, 1978)", where: "Eq. S1"}
+  assumptions:
+    - "Fbond is Bell's kT/gamma, and the force on one clutch is Bell's force per closed bond"
+- id: rel_bangasser2013_catch_slip_to_s1
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: klank2017/off_rate_s1
+  mapping: {koff: "koff", Fc: "F", Fb: "Fb"}
+  output_map: {koff_ij: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  tolerance: 1.0e-5
+  provenance: stated
+  citation: {page: 15, printed_page: "2", quote: "each of which follows the principles previously described", where: "SI, citing Bangasser et al. 2013"}
+  assumptions:
+    - "Bangasser et al. 2013's off-rate is the catch-slip Eq. 9; this paper uses only its slip (Bell) term, which is Eq. 9 with no catch term (koffc -> 0)"
+- id: rel_s3_chan_force_velocity
+  kind: same_as
+  a: chan2008/force_velocity_eq3
+  b: klank2017/motor_velocity_s3
+  mapping: {vm: "vu", Fj: "ksub*xsub", nm: "nm", Fm: "Fm"}
+  regime: {vu: [10, 1000], ksub: [0.01, 100], xsub: [0, 100], nm: [1, 1000], Fm: [0.5, 10]}
+  provenance: stated
+  citation: {page: 34, printed_page: "21", quote: "based on our “motor-clutch” stochastic model for cell protrusion", where: "SI Discussion, citing Bangasser et al. 2013 and Chan and Odde 2008"}
+  assumptions:
+    - "in positive (retrograde) values; Chan prints vu, Fm and xsub negative, which leaves the force-velocity relation unchanged when all three are flipped"
+    - "the force on a module Fj is the force on its substrate spring, κsub xsub,j (Eq. S4), Chan's ksub xsub"
+- id: rel_s1_same_as_bangasser2017_eq1
+  kind: same_as
+  a: klank2017/off_rate_s1
+  b: bangasser2017/off_rate_eq1
+  mapping: {koff: "koff", Fc: "Fc", Fb: "Fb"}
+  regime: {koff: [0.01, 10], Fc: [0, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: "Bangasser et al. 2017 print the same Bell off-rate as Eq. 1 of the same whole-cell simulator (Klank's Table S1 and theirs share the module rules)"
+- id: rel_s3_same_as_bangasser2017_eq2
+  kind: same_as
+  a: bangasser2017/motor_velocity_eq2
+  b: klank2017/motor_velocity_s3
+  mapping: {vm: "vm", Fj: "ks*xs", nm: "nm", Fm: "Fm"}
+  regime: {vm: [10, 1000], ks: [0.01, 100], xs: [0, 100], nm: [1, 1000], Fm: [0.5, 10]}
+  provenance: proposed
+  reason: "Bangasser et al. 2017 Eq. 2 writes the module's force as κs xs,j, the substrate spring force that Klank's Eq. S4 equates with Fj"
+- id: rel_s7_same_as_bangasser2017_eq3
+  kind: same_as
+  a: klank2017/polymerization_s7
+  b: bangasser2017/polymerization_eq3
+  mapping: {vp_max: "vp_max", AG: "AG", AT: "Atot"}
+  regime: {vp_max: [50, 500], AG: [0, 100], Atot: [100, 200]}
+  provenance: proposed
+  reason: "the same polymerization rule, printed as Eq. 3 of Bangasser et al. 2017"
+- id: rel_s8_same_as_bangasser2017_eq7
+  kind: same_as
+  a: klank2017/module_birth_s8
+  b: bangasser2017/module_birth_eq7
+  mapping: {kmod_max: "kmod_max", AG: "AG", AT: "Atot"}
+  regime: {kmod_max: [0.1, 10], AG: [0, 100], Atot: [100, 200]}
+  provenance: proposed
+  reason: "the same module birth rule, printed as Eq. 7 of Bangasser et al. 2017"
+- id: rel_s9_same_as_bangasser2017_eq8
+  kind: same_as
+  a: klank2017/module_motors_s9
+  b: bangasser2017/module_motors_eq8
+  mapping: {nm_max: "nm_max", nm_free: "Nm - nm_used", nm_tot: "Nm"}
+  regime: {nm_max: [10, 1000], Nm: [100, 10000], nm_used: [0, 90]}
+  provenance: proposed
+  reason: "the same recruitment rule; Bangasser et al. 2017 write the free pool nm,free where Klank writes Nm less the motors held by the modules"
+- id: rel_s10_same_as_bangasser2017_eq9
+  kind: same_as
+  a: klank2017/module_clutches_s10
+  b: bangasser2017/module_clutches_eq9
+  mapping: {nc_max: "nc_max", nc_free: "Nc - nc_used - nc_cell", nc_tot: "Nc"}
+  regime: {nc_max: [5, 750], Nc: [50, 7500], nc_used: [0, 30], nc_cell: [0, 10]}
+  provenance: proposed
+  reason: "the same recruitment rule; Klank's Eq. S10 subtracts the cell body clutches from the pool explicitly, Bangasser et al. 2017 write the free pool nc,free"
+  assumptions:
+    - "Bangasser et al. 2017's free clutch pool excludes the clutches of the cell body, as Klank's Eq. S10 says explicitly"
+- id: rel_whole_cell_same_as_bangasser2017_cms
+  kind: same_as
+  a: klank2017/whole_cell_sim
+  b: bangasser2017/cms
+  mapping: {Nm: "Nm", Nc: "Nc", Atot: "Atot", vp_max: "vp_max", kmod_max: "kmod_max", kcap: "kcap", lin: "linit",
+            lmin: "lmin", kcell: "kcell", nc_cell: "nc_cell", nm_max: "nm_max", Fm: "Fm", vm: "vm",
+            nc_max: "nc_frac*Nc", kon: "kon", koff: "koff", kc: "kc", Fb: "Fb", ks: "ksub"}
+  provenance: proposed
+  reason: >-
+    The same simulator: Klank's 'two-dimensional whole-cell model' (developed by B.L. Bangasser, author
+    contributions p. 9) has the module rules, the cell body, the Gillespie scheme and the Eq. S13 analysis
+    that Bangasser et al. 2017 publish as the cell migration simulator (CMS). Neither is runnable here, so
+    the relation cannot be tested as a whole; its rules are related one by one above.
+  assumptions:
+    - "parameters differ between the two papers' tables (kon 0.3 vs 1 /s; kcell 1000 vs 10,000 pN/nm; Nc 50-1250 vs 750-7500), which the mapping leaves as inputs"
+# Bangasser, Rosenfeld and Odde 2013 (record bangasser2013, ref-bangasser-2013). Each module "follows the
+# principles previously described (Bangasser et al., 2013)" (SI p. 2), so the module rules are stated to be that
+# paper's. The off-rate is related above (rel_bangasser2013_catch_slip_to_s1). Not entered: clutch_optimum against
+# optimal_stiffness (one is the clutch number of greatest simulated motility, the other the substrate stiffness of
+# least retrograde flow: different optimizations over different variables); module_motors_s9, module_clutches_s10,
+# polymerization_s7 and module_birth_s8 (whole-cell rules with no counterpart in a single-module model).
+# cited.yaml: kc_S1 (0.8 pN/nm) is already linked to bangasser2013/kc_base in data.yaml; the Table S1 note
+# "Nc ~ Nm based on Bangasser et al. 2013" names a ratio, not a value Bangasser prints, so it stays unlinked.
+- id: rel_s3_same_as_bangasser2013_step5
+  kind: same_as
+  a: bangasser2013/force_velocity_step5
+  b: klank2017/motor_velocity_s3
+  mapping: {vm: "vu", Fj: "ksub*xsub", nm: "nm", Fm: "Fm"}
+  output_map: {vm_j: v_f}
+  regime: {vu: [10, 1000], ksub: [0.01, 100], xsub: [0, 100], nm: [1, 1000], Fm: [0.5, 10]}
+  provenance: stated
+  citation: {page: 15, printed_page: "2", quote: "each of which follows the principles previously described", where: "SI, citing Bangasser et al. 2013; Eq. S3"}
+  assumptions:
+    - "the force on a module Fj is the force on its substrate spring, κsub xsub,j (Eq. S4), Bangasser's κsub x_sub"
+    - "Klank's vm,j (the motors' retraction speed) is Bangasser's F-actin flow speed v_f: both are the speed at which the motors drive the actin under the module's load"
+- id: rel_whole_cell_from_bangasser2013_ssa
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: klank2017/whole_cell_sim
+  steps:
+    - "several motor-clutch modules, each Bangasser et al.'s single model (Eqs. S1-S4), are joined at a cell body node with its own clutches, and the module forces are balanced there (Eqs. S5-S6)"
+    - "modules are born at kmod = k*mod (AG/Atot)^4 with motors and clutches drawn from finite pools (Eqs. S8-S10), polymerize at vp = v*p AG/Atot (Eq. S7) until capped, and die below lmin"
+    - "the Gillespie SSA runs over all modules together, and the cell centre's MSD gives the random motility coefficient (Eq. S13)"
+  provenance: stated
+  citation: {page: 9, quote: "The stochastic whole-cell migration model was developed based on", where: "Experimental Procedures, Stochastic Whole-Cell Model, citing Bangasser et al. 2013"}
+  assumptions:
+    - "steps given in words: neither model has a symbolic form and whole_cell_sim is not runnable here, so the relation is recorded, not tested"
+
+# Bangasser and Odde 2013 (record bangasser2013b, ref-bangasser-odde-2013), checked 2026-12-01. This paper
+# cites it once, on p. 9: the whole-cell model "was developed based on previously published motor-clutch
+# models from our group (Bangasser and Odde, 2013; Bangasser et al., 2013; Chan and Odde, 2008)". It does not
+# say which part comes from Bangasser and Odde; the SI (p. 2) and Discussion (SI p. 21) name only Bangasser
+# et al. 2013 and Chan and Odde 2008 for the module rules. The stated basis is entered below as derived_from,
+# in words. Not entered:
+# - motor_velocity_s3 against clutch_ensemble_cycle. Both take a velocity and forces, but
+#   clutch_ensemble_cycle outputs the cycle time and the flow averaged over one load-and-fail cycle, not
+#   the instantaneous motor speed. Its Eq. 11, <vf> = vu (1 - κs <xs>/(nm Fm)), is the same linear law as
+#   Eq. S3, but it is used only inside that ODE and has no model of its own. No paper states Eq. S3 against
+#   Eq. 11, so no helper model is added. Eq. S3 is already related to the same law in chan2008 and
+#   bangasser2013 above.
+# - off_rate_s1 against bangasser2013b/clutch_offrate_eq5. Both are Bell's rate in the same symbols, and
+#   each is related to bell1978/loaded_reverse_rate above and in bangasser2013b, so the atlas already
+#   joins them through Bell. Neither paper states a direct relation between the two.
+# - cited.yaml: no datum in data.yaml names bangasser2013b as its source, so there is nothing to link.
+- id: rel_whole_cell_from_bangasser2013b_ensemble
+  kind: derived_from
+  a: bangasser2013b/clutch_ensemble_cycle
+  b: klank2017/whole_cell_sim
+  steps:
+    - "the motor-clutch module that Bangasser and Odde's ensemble equations (Eqs. 8-12, 19) describe in the mean is simulated clutch by clutch instead (Eqs. S1-S4), with a Bell off-rate for each clutch rather than the gamma-closure mean off-rate"
+    - "several such modules are joined at a cell body node with its own clutches, and the module forces are balanced there (Eqs. S5-S6); modules are born, polymerize, are capped and die (Eqs. S7-S10)"
+    - "the Gillespie SSA runs over all modules together, and the cell centre's MSD gives the random motility coefficient (Eq. S13)"
+  provenance: stated
+  citation: {page: 9, quote: "published motor-clutch models from our group (Bangasser and Odde", where: "Experimental Procedures, Stochastic Whole-Cell Model, citing Bangasser and Odde 2013"}
+  assumptions:
+    - "the paper names Bangasser and Odde 2013 as one basis of the whole-cell model without saying which part it took; the model of that paper taken as the basis is its clutch-ensemble ODE for one motor-clutch module, the relator's choice"
+    - "steps given in words: whole_cell_sim is stochastic, has no symbolic form and is not runnable here, so the relation is recorded, not tested"
+
+# Chan and Odde 2008 (record chan2008, ref-chan-odde-2008), checked 2026-12-01. The paper builds its whole-cell
+# model on "our motor-clutch stochastic model ... (Bangasser et al., 2013; Chan and Odde, 2008)" (SI p. 21) and
+# names Chan and Odde as a basis (p. 9). Eq. S3 against Chan's Eqs. 3-4 is entered above
+# (rel_s3_chan_force_velocity). Added below: Eq. S1 against Chan's Eq. 1, and the whole-cell simulator as
+# derived from Chan's single-filopodium simulation. Not entered: clutch_optimum, polymerization_s7,
+# module_birth_s8, module_motors_s9, module_clutches_s10 (whole-cell rules and an optimum over clutch number,
+# with no counterpart in Chan's single-module model); chan2008/ksub_eq13, cerruti_force_eq11 (gel mechanics,
+# which Klank does not use).
+- id: rel_s1_same_as_chan_eq1
+  kind: same_as
+  a: chan2008/off_rate_eq1
+  b: klank2017/off_rate_s1
+  mapping: {koff: "koff", Fc: "Fclutch", Fb: "Fb"}
+  output_map: {koff_ij: koff_star}
+  regime: {koff: [0.01, 10], Fclutch: [0, 20], Fb: [1, 10]}
+  provenance: stated
+  citation: {page: 34, printed_page: "21", quote: "based on our “motor-clutch” stochastic model for cell protrusion", where: "SI Discussion, citing Bangasser et al. 2013 and Chan and Odde 2008; Eq. S1"}
+  assumptions:
+    - "the module's clutch off-rate is among the rules taken from the motor-clutch model the paper names; Eq. S1 itself cites Bell (1978), as Chan's Eq. 1 does"
+    - "regime in positive forces; Chan's Table S1 prints Fclutch and Fb both negative, which leaves their ratio unchanged"
+- id: rel_whole_cell_from_chan_motor_clutch
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: klank2017/whole_cell_sim
+  steps:
+    - "Chan and Odde's single filopodium (motors, an actin bundle, Hookean clutches with a Bell off-rate, one substrate spring; Eqs. 1-5) becomes one module (Eqs. S1-S4), with its retrograde flow counted positive"
+    - "several modules are joined at a cell body node with its own clutches, and the module forces are balanced there (Eqs. S5-S6); modules are born, polymerize, are capped and die (Eqs. S7-S10)"
+    - "the fixed-step Monte Carlo of Chan and Odde is replaced by the Gillespie SSA over all modules (Eqs. S11-S12), and the cell centre's MSD gives the random motility coefficient (Eq. S13)"
+  provenance: stated
+  citation: {page: 9, quote: "The stochastic whole-cell migration model was developed based on", where: "Experimental Procedures, Stochastic Whole-Cell Model, citing Chan and Odde 2008"}
+  assumptions:
+    - "steps given in words: whole_cell_sim is stochastic, has no symbolic form and is not runnable here, so the relation is recorded, not tested"

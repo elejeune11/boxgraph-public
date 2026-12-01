@@ -1,0 +1,368 @@
+- id: q_catch_curve
+  kind: unstated_input
+  about: [koff_a_added, koff_b_added, koff_c_added, koff_d_added, koffRGD, koffHAVDI, clutch_competition_viscous]
+  text: >-
+    Both off-rates are "a scaling factor applied to force curve reported in3" (Kong et al. 2009), but the paper
+    prints neither the curve nor a fit of it, and Supplementary Note 1 does not say whether the off-rate is raised
+    at very low force as in the group's earlier models. The record uses the 'mn' two-exponential fit of the same
+    group's released code (andreu2021_code koffcb.m), without a low-force term. The commented-out second fit in
+    that file (16.67, -1.945e11/N, 0.001442, 1.356e11/N) changes the high-HAVDI predictions at high viscosity a
+    great deal (in the reader's trial runs the 750-HAVDI actin flow at 10^-3 N s/m moved from about 59 to about
+    94 nm/s), so the high-HAVDI verdicts rest on this unstated curve.
+  citation: {page: 30, quote: "Unbinding rate, scaling factor applied to force", where: "Supplementary Table 1"}
+- id: q_adhesion_size
+  kind: unstated_model
+  about: [model_adhesion_size, s15a_rgd, fig3f_rgd, clutch_competition_viscous]
+  text: >-
+    "Adhesion size (a.u.)" in Fig. 3f and Supplementary Fig. 15a is not defined. The record computes it as dint
+    (per um^2) times the fraction of RGD ligands bound, averaged over the run: the definition the same group gives
+    in Oria et al. 2017 (record oria2017, Methods: "we multiplied dint by the fraction of bound clutches"), taken
+    numerically as the a.u. scale. Whether HAVDI-bound clutches count towards it is also unstated; they are not
+    counted here.
+  citation: {page: 26, quote: "Adhesion size obtained by applying the molecular clutch competition model"}
+- id: q_koffH_reading
+  kind: reading
+  about: [koffHAVDI, clutch_competition_viscous, clutch_competition_cumulative_koff]
+  text: >-
+    Supplementary Table 1 gives koffRGD = 0.5 and koffHAVDI = 188, both as a "scaling factor applied to force
+    curve reported in3". Read literally, the cadherin off-rate is 188 x the curve (clutch_competition_viscous);
+    read with the legend ("the same catch-bond dependency used for integrin bonds, but merely scaled them"), it is
+    188 x the integrin off-rate, i.e. 94 x the curve (clutch_competition_cumulative_koff). The two readings differ
+    only when HAVDI is present, and most at high viscosity. Which one the authors' code used is not stated; the
+    code is "available upon request" (p. 11). The legend's "over 100-fold higher" fits either.
+  citation: {page: 30, quote: "with a very different scale (over 100-fold higher)", where: "Supplementary Table 1 legend"}
+- id: q_averaging
+  kind: choice
+  about: [clutch_competition_viscous, s15a_rgd, s15b_rgd]
+  text: >-
+    The paper does not say how a run's adhesion size and actin flow are obtained from the simulation (time
+    average over the whole 10000 s, over a final window, or the final state). The record averages over the whole
+    run. The transient lasts seconds to minutes, so this matters little except where the bound fraction
+    fluctuates slowly (few clutches, high HAVDI, high viscosity); ref_t_total tests it at that point.
+  citation: {page: 29, quote: "This process is repeated for 10000 s to ensure that steady state is reached"}
+- id: q_step_order
+  kind: choice
+  about: [clutch_competition_viscous]
+  text: >-
+    Supplementary Note 1 describes the step in two slightly different orders (bind/unbind then move, p. 28; move,
+    then bind/unbind with the new rates, p. 29). The record, at each 5 ms step, draws unbinding of the bonds
+    present with koff at the current force and binding of the free ligands with kon, applies reinforcement for the
+    integrin bonds that unbound, then recomputes the force from the new number of engaged clutches. All engaged
+    clutches share Fsub evenly (each carries Fsub/neng = v mu, from Fsub = neng v mu), so a bond's maximum force is
+    above Fthreshold exactly when it was bound at a step where Fsub/neng was.
+- id: q_no_reinforcement
+  kind: overstated_claim
+  about: [Fthreshold, run_force_single_1e3, f_single_clutch_1e3, clutch_competition_viscous]
+  text: >-
+    In the printed force balance the force on a clutch is largest when a single clutch is engaged, and
+    run_force_single_1e3 computes it at the highest modelled viscosity (10^-3 N s/m) from the printed vu, nm and
+    Fm. It stays below the printed Fthreshold of 90 pN, so with the model as stated no integrin bond can exceed the
+    threshold anywhere in the modelled range (10^-6 to 10^-3 N s/m), and reinforcement (dint growth) never
+    happens. The predicted rise of adhesion size with viscosity then comes only from the larger bound fraction of
+    catch bonds under load, not from the reinforcement the text invokes ("the engagement of this clutch and the
+    reinforcement of adhesion only occurs above a certain threshold of viscosity").
+  citation: {page: 7, quote: "the engagement of this clutch and the reinforcement of", where: Discussion}
+- id: q_low_havdi_ratio
+  kind: unexplained_difference
+  about: [nHAVDI_75, nRGD]
+  text: >-
+    In the experiments "low HAVDI" is 0.02% mol with 0.2% mol RGD, added at a ratio RGD:HAVDI 10:1, and "high
+    HAVDI" is 2% mol (ratio 1:10) (Methods, p. 9). In the model nRGD = 75 and the low and high HAVDI numbers are 75
+    and 750, ratios 1:1 and 1:10. The high case matches the experimental ratio; the low case has ten times more
+    HAVDI relative to RGD than the experiments. nHAVDI is marked "Adjusted" without saying why.
+  citation: {page: 9, quote: "ligands are ﬁnally added at a ratio RGD:HAVDI 10:1", where: Methods}
+- id: q_flow_claim
+  kind: overstated_claim
+  about: [fig4d_low, fig4d_high, fig4d_rgd, clutch_competition_viscous]
+  text: >-
+    The text says the modified model "predicts this increase in actin flow velocity in the presence of HAVDI at
+    higher viscosity" (p. 7), the increase measured on DPPC (Fig. 4c). At the DPPC viscosity (10^-4 N s/m) the
+    model's own bars (Fig. 4d) show flows near 100 to 106 nm/s with a small HAVDI effect, against measured flows
+    of a few tens of nm/s (Fig. 4c; source data barcelona2024_data, sheet 'Figure 4c'); the large HAVDI effect in
+    the model appears only at the highest modelled viscosity, 10^-3 N s/m, which the paper assigns to no
+    substrate. The agreement claimed is in direction only. A quantitative comparison with the measured flows
+    belongs with the source-data record.
+  citation: {page: 7, quote: "The modiﬁed computational clutch model predicts this increase in"}
+- id: q_rgd_spacing
+  kind: unstated_input
+  about: [rgd_spacing]
+  text: >-
+    The RGD spacing of 44 nm is "calculated as 1/√n, where n is the particle density" with ref. 12, but n is not
+    printed in this paper, so the number cannot be rerun from this record. For 0.2 mol% of lipids carrying a
+    ligand and a typical lipid area it would come out much smaller, so n is presumably a measured ligand density
+    from ref. 12.
+  citation: {page: 2, quote: "calculated as 1/√n, where n is the"}
+- id: q_dt_havdi
+  kind: numerics
+  about: [run_ref_high_1e3, ref_dt, ref_v_dt, clutch_competition_viscous, koffHAVDI]
+  text: >-
+    With the HAVDI off-rate of the literal reading (188 x the curve, of order 10^3 /s at low force), a cadherin
+    bond unbinds within one 5 ms step almost surely, so how long a HAVDI clutch stays engaged is set by the step,
+    not by its off-rate. The high-HAVDI actin flow at 10^-3 N s/m then moves as dt is refined (ref_dt). The
+    paper's 5 ms is used for every comparison. With the variant (94 x the curve) the same point also drifts as
+    dt shrinks, less (ref_v_dt): its match with the plotted 36 nm/s holds at the paper's 5 ms step, not at
+    vanishing dt, so the plotted high-HAVDI values are in part a property of the time step.
+- id: q_high_viscosity_offset
+  kind: unexplained_difference
+  about: [cmp_s15a_rgd, cmp_s15a_low, cmp_fig3f_rgd, cmp_fig3f_low, koff_a_added]
+  text: >-
+    For RGD alone and low HAVDI the simulated adhesion size follows both plots up to about 10^-4 N s/m but runs
+    a few per cent above them at the highest viscosities (both Supplementary Fig. 15a and Fig. 3f), while the
+    actin flows agree there. The difference is small against the a.u. scale but larger than the readings'
+    intervals; candidates are the unstated catch-bond fit (q_catch_curve), the unstated averaging (q_averaging)
+    and the unstated adhesion-size definition (q_adhesion_size).
+- id: q_sliver_bars
+  kind: reading
+  about: [fig3f_low, fig3f_high]
+  text: >-
+    In Fig. 3f the low-HAVDI bar at 10^-6 and the high-HAVDI bar at 10^-4 show only a black outline above the
+    axis (their heights are below the outline's thickness, about 0.6 a.u.). The reading takes the middle of that
+    outline, which gives both the same value; the true heights may be anywhere below it, so a model value under
+    the reading there is not a clear miss. Supplementary Fig. 15a, where the same points are markers, is the
+    better reading for them.
+- id: q_hidden_markers
+  kind: reading
+  about: [s15b_low, s15b_high, s15a_low, s15a_high]
+  text: >-
+    In Supplementary Fig. 15 the three series overlap at low viscosity: in panel b the red and orange markers lie
+    under the blue ones up to about 10^-4 N s/m, and in panel a the red and orange markers near zero lie under the
+    blue ones and on the axis line. Where a marker is hidden, the reading bounds its centre by the patch of marks
+    that covers it (a whole marker must fit inside it), so those values carry the covering marker's position, not
+    an independent reading. Three positions where the covering patch is ambiguous are not read (s15b_low at
+    10^-6; s15b_high at 10^-6 and 10^-4).
+# ---- added by the audit (second reading) ----
+- id: q_audit_adhesion_vs_bennett
+  kind: reading
+  about: [q_adhesion_size, model_adhesion_size, clutch_competition_viscous, q_no_reinforcement]
+  text: >-
+    The paper says it uses "the same computational clutch model described previously1, with the same
+    parameters" (Bennett et al. 2018). The bennett2018 record's reconstruction (viscous_clutch_sim) reports the
+    time-averaged integrin density dint as its adhesion output, while this record takes adhesion size as dint
+    times the bound RGD fraction (Oria et al. 2017). With the printed force balance no clutch reaches the 90 pN
+    threshold (q_no_reinforcement), so dint stays at its initial 300/um^2 and a dint-only adhesion size would be
+    flat in viscosity, unlike the rising curves of Fig. 3f and Supplementary Fig. 15a. This supports this
+    record's choice for the plotted output, but the two records of what the paper calls one model now use
+    different definitions; the cross-paper job should reconcile them. The two records also state the
+    reinforcement rule differently (here, as this paper prints it, by the maximum force a bond reached before
+    unbinding; there, reinforcement while the force is at or above the threshold), which does not matter
+    below the threshold.
+  citation: {page: 27, quote: "we employed the same computational clutch model described previously"}
+- id: q_audit_va_symbol
+  kind: reading
+  about: [clutch_competition_viscous]
+  text: >-
+    Supplementary Note 1 says "the actin bundle moves according to va", a symbol defined nowhere else in the
+    note (the speeds defined are vu and v). The record reads it as the actin speed v of the force balance,
+    which is the only reading consistent with the rest of the note; the paragraph introducing the model is
+    also printed twice on p. 27. Neither changes the model as recorded.
+  citation: {page: 29, quote: "the actin bundle moves according to"}
+# ---- added with the Supplementary figure readings (figures.md) ----
+- id: q_fig_s13_flows
+  kind: unexplained_difference
+  about: [s13a_flow, fig4d_rgd, fig4d_high, q_flow_claim]
+  text: >-
+    Supplementary Fig. 13a is a second measurement of the actin flows of Fig. 4c (Y201 cells, RGD and RGD + high
+    HAVDI on DOPC, DPPC and glass). Read from the figure, the group means on DPPC are about 18 nm/s (RGD) and
+    50 nm/s (+ high HAVDI), on glass about 11 and 39 nm/s, on DOPC about 39 and 45 nm/s. They bear out
+    q_flow_claim: measured flows of tens of nm/s with a large HAVDI effect on DPPC, against model flows near
+    100 nm/s at the DPPC viscosity with a small HAVDI effect (Fig. 4d). No run compares them here, because the
+    plot's x axis is the substrate, not a ligand viscosity, and only DPPC is given a viscosity by the paper.
+  citation: {page: 25, quote: "Actin flow of Y201 cells on DOPC, DPPC and glass functionalised"}
+- id: q_fig_s12e_cells
+  kind: possible_error
+  about: [s12e_scfs]
+  text: >-
+    Supplementary Fig. 12e is titled "hMSCs-HAVDI" in the panel and the page heading speaks of hMSCs on surfaces
+    with RGD or RGD plus low and high HAVDI, but the caption says the values are of Y201 cells. The cell type of
+    this panel is therefore uncertain; the reading records the plotted values only.
+  citation: {page: 24, quote: "values of Y201 cells in contact for 30 seconds with surfaces"}
+- id: q_fig_s4_labels
+  kind: reading
+  about: [s04c_area, s04i_cluster]
+  text: >-
+    Two Supplementary Fig. 4 panels are labelled ambiguously. Panel c has four groups per surface (the caption
+    lists twelve n values) while the shared legend has five HAVDI conditions; which four are plotted is not
+    printed, so the reading names them by marker shade only. Panel i is titled "Cluster area 0.2% RGD- DPPC",
+    but the caption puts panels h, i and j on glass; the title repeats panel f's and is probably a misprint.
+  citation: {page: 16, quote: "culture on DPPC (e,f,g) and Glass (h,I,j)"}
+
+# ==== cross-record validation with bangasser2013 (2026-11-26): none added =======================
+- id: q_xval_bangasser2013_none
+  kind: unstated_model
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, 'bangasser2013/v_figS1b_measured', 'bangasser2013/tau_kong_fig7c']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against bangasser2013's
+    measurements. This paper does not cite bangasser2013 (its clutch model is bennett2018's), and
+    neither paper says one's model predicts the other's data. clutch_competition_cumulative_koff and
+    bangasser2013/force_velocity_step5 share a shape (a flow from a force and a speed), which relates
+    models, not a measurement. bangasser2013's measurements are: (1) Chan and Odde's neuron filopodial
+    flows redrawn in Fig. S1B (bangasser2013/v_figS1b_measured), on polyacrylamide gels given by Young's
+    modulus. The models here put the ligands on a viscous substrate (ligand viscosity mu, N s/m) and
+    have no elastic spring or modulus input, so they cannot be run on those gels, and their parameters
+    (Supplementary Table 1) are for Y201/hMSCs, not chick forebrain neurons; any conversion of a modulus
+    into a viscosity would be ours. (2) Kong et al.'s a5b1-fibronectin lifetimes redrawn in Fig. 7C
+    (bangasser2013/tau_kong_fig7c): the integrin off-rate here is the same Kong et al. curve scaled by
+    koffRGD = 0.5 (ref. S3), but its coefficients are model inputs, and no model here outputs a bond
+    lifetime at a force. (3) The normalized migration and traction against stiffness of Fig. 1A-B are
+    other papers' cell types on elastic gels, normalized, and are outputs of no model here.
+    clutch_force_balance needs the engaged clutch number, which bangasser2013 does not measure. In the
+    other direction see bangasser2013/q_xval_barcelona2024_none.
+  citation: {none: "neither paper cites the other; neither states that a model of one predicts a measurement of the other"}
+
+# ==== cross-record validation with barcelona2024_data (2026-11-26): none added ==================
+- id: q_xval_barcelona2024_data_none
+  kind: choice
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, q_flow_claim, q_adhesion_size, q_fig_s13_flows, 'barcelona2024_data/fig4c_dppc_rgd', 'barcelona2024_data/fig4f_rgd']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against its source data (record
+    barcelona2024_data). The one candidate is the actin_flow output of clutch_competition_viscous and of its
+    variant at the DOPC and DPPC viscosities (mu_DOPC, mu_DPPC) with RGD, low or high HAVDI, against the
+    measured flows of sheet 'Figure 4c' (barcelona2024_data/fig4c_dopc_rgd to fig4c_dppc_high_b2) and of
+    sheet 'Figure 4f' (DPPC, RGD and high HAVDI, untransfected: fig4f_rgd, fig4f_high). The paper makes this
+    comparison in direction only (p. 7; q_flow_claim). It cannot be checked as the records stand. Each of those
+    data holds the per-kymograph samples, indexed by sample_number, with no mean or spread, so nothing there
+    has the same shape as the model's one value per condition. No model in either record reduces the samples
+    to the plotted mean ± SD, and this job may not add one. A processing model in barcelona2024_data that
+    takes a sample table to its mean and SD would make the test possible. With it, the model's DPPC flows
+    near 100 nm/s would be set against samples mostly between 10 and 60 nm/s (see also q_fig_s13_flows).
+    Even then it would be a prediction for Y201 hMSCs from bennett2018's parameters ("with the same
+    parameters", p. 27), with nHAVDI and dcad "Adjusted" against no stated target, so it is not known
+    whether they were tuned to these flows. No model here predicts the other sheets:
+    glass (Figs. 3e, 4c, 4g) is given no viscosity; FA length in um (Figs. 3e, 3g-i) is not the model's
+    adhesion size in a.u. (q_adhesion_size), so the two are different quantities; vinculin- and
+    talin-transfected cells (Figs. 3g-i; 4f-g, columns C-D) and N-cadherin blocking (Fig. 1e-g) are not
+    modelled; the SCFS adhesion force (Fig. 4a) is a whole-cell detachment force, not Fsub on one actin
+    bundle; cell density, cell area, YAP, P-RUNX2/RUNX2, SOX9, PPARgamma and P-FAK intensity are outputs of
+    no model.
+  citation: {page: 7, quote: "The modiﬁed computational clutch model predicts this increase in"}
+
+# ==== cross-record validation with bennett2018 (2026-11-26): none added ====
+- id: q_xval_bennett2018_none
+  kind: choice
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, mu_DOPC, mu_DPPC, 'bennett2018/fig4c_native_data', 'bennett2018/fig4c_bleb_data', 'bennett2018/fig4d_vd1_data', 'bennett2018/fig5e_fa_area_data', 'bennett2018/fig5h_DOPC_data', 'bennett2018/fig5h_DPPC_data']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against bennett2018's measurements. This
+    paper says its model is "the same computational clutch model described previously" (bennett2018), "with
+    the same parameters". With nHAVDI = 0, clutch_competition_viscous (and its cumulative-koff variant, which
+    differs only in the HAVDI off-rate) reduces to bennett2018's viscous clutch. Its actin_flow at mu_DOPC and
+    mu_DPPC would then predict bennett2018's measured native C2C12 flows on DOPC and DPPC (Fig. 4C,
+    bennett2018/fig4c_native_data). That datum is one bar-chart reading indexed by condition_index (DOPC, DPPC,
+    glass), not by a viscosity. The build compares a swept curve only at the same x quantity, so runs at the two
+    viscosities cannot be set against their bars, and this job may not split or re-index the datum. Glass is
+    given no viscosity. It would also not be an independent test, but a fit_quality one: the shared
+    parameters marked 'Adjusted' in bennett2018's Table S1 (nm, nl, kont, dint, dadd) were set there for C2C12
+    on these same bilayers, and it would be a C2C12 measurement against parameters this paper reuses for
+    Y201 hMSCs. The blebbistatin and VD1 flows (Fig. 4C, 4D) are for treated cells, which the model has no
+    input for (nm or vu reduced by an unstated amount). FA area in um^2 (Fig. 5E, 5H) and FA size in um
+    (Fig. S7A) are not the model's adhesion size in a.u. (q_adhesion_size), so the two are different
+    quantities. Cell area, circularity, pFAK, YAP, differentiation, bilayer thickness and diffusion
+    coefficients are outputs of no model here. clutch_force_balance needs a number of engaged clutches that
+    bennett2018 does not measure. This paper makes the comparison with bennett2018 in words only (p. 7:
+    "predicts this increase in actin flow velocity"; q_flow_claim). For the other direction see
+    bennett2018/q_xval_barcelona2024_none.
+  citation: {page: 27, quote: "we employed the same computational clutch model described previously"}
+
+# ==== cross-record validation with chan2008 (2026-11-26): none added ============================
+- id: q_xval_chan2008_none
+  kind: unstated_model
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, 'chan2008/v_fig3d_exp_sem', 'chan2008/v_stiff_text', 'chan2008/T_max_fig', 'chan2008/v_figS8C_control']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against chan2008's measurements. This
+    paper does not cite chan2008 (its clutch model is bennett2018's), and neither paper says one's model
+    predicts the other's data. chan2008 measures chick forebrain neuron filopodia on polyacrylamide gels
+    given by Young's modulus (260 Pa to 57 kPa): F-actin retrograde flow against modulus (Fig. 3D,
+    chan2008/v_fig3d_exp_sem; v_stiff_text above ~1300 Pa), flow histograms, peak filopodial force from
+    bead displacements (T_max_fig, T_max_text), bead step sizes and failure counts, and flows of
+    transfected or treated cells (Fig. S8C). The models here put the ligands on a viscous substrate
+    (ligand viscosity mu, N s/m) with no elastic spring or modulus input, so they cannot be run on those
+    gels; converting a modulus into a viscosity would be a mapping neither paper states. Their parameters
+    (Supplementary Table 1, from bennett2018 for C2C12 and reused for Y201 hMSCs) are not for neurons,
+    and chan2008's substrates carry no HAVDI. clutch_force_balance gives a force from a number of engaged
+    clutches, which chan2008 does not measure, and its Fsub is a viscous drag, not the elastic peak force
+    of a filopodium's bead. clutch_competition_cumulative_koff and chan2008/force_velocity_eq3 share a
+    shape (a velocity from a force and a speed); that relates two models and tests no measurement. In the
+    other direction see chan2008/q_xval_barcelona2024_none.
+  citation: {none: "neither paper cites the other; neither states that a model of one predicts a measurement of the other"}
+
+# ==== cross-record validation with elosegui2016 (2026-11-26): none added ====
+- id: q_xval_elosegui2016_none
+  kind: choice
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, 'elosegui2016/fig3d_control_data', 'elosegui2016/fig3e_control_data', 'elosegui2016/fig3e_shrna_data', 'elosegui2016/fig1a_control_data', 'elosegui2016/threshold_measured_text']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against elosegui2016's measurements. This
+    paper cites elosegui2016 (ref. 54) once, for talin-driven "adhesion stabilization and increased clustering
+    of integrins" (p. 7), a qualitative point. It does not say its model explains or predicts elosegui2016's
+    data, and its clutch model is bennett2018's. elosegui2016 measures MEF tractions (Figs. 1a, 3d, 4a, 4e, 5a,
+    5e, 6a-i, S2, S5a) and actin flows (Fig. 3e) against the Young's modulus of fibronectin-coated
+    polyacrylamide gels, a threshold rigidity (5 kPa), adhesion lengths, YAP ratios and other stainings. The
+    models here put RGD and HAVDI ligands on a viscous substrate (ligand viscosity mu, N s/m) with no elastic
+    spring or modulus input, so they cannot be run at those gel moduli; turning a modulus into a viscosity is a
+    mapping neither paper states. clutch_force_balance needs a number of engaged clutches that elosegui2016
+    does not measure, and its Fsub is a viscous drag on one actin bundle, not a traction in Pa. Adhesion lengths
+    in um are not the model's adhesion size in a.u. (q_adhesion_size); YAP and the stainings are outputs of no
+    model. The shape shared by clutch_competition_cumulative_koff and elosegui2016/clutch_no_talin_sim relates
+    two models and tests no measurement. In the other direction see elosegui2016/q_xval_barcelona2024_none.
+  citation: {page: 7, quote: "adhesion stabilization and increased clustering of integrins54"}
+
+# ==== cross-record validation with gong2018 (2026-11-26): none added ====
+- id: q_xval_gong2018_none
+  kind: unstated_input
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, 'gong2018/vs_figS7_pa', 'gong2018/vs_figS7_ha', 'gong2018/vs_figS7_alg', 'gong2018/area_fig4d_box', 'gong2018/area_fig6d_visco', 'gong2018/k_fig4b_visco']
+  text: >-
+    (Cross-record validation, 2026-11-26.) No model of this record is validated against gong2018's
+    measurements. Neither paper cites the other, and neither says that a model of one explains a measurement
+    of the other. gong2018 measures spreading areas of 3T3 fibroblasts, MSCs and U2OS cells on elastic and
+    viscoelastic polyacrylamide, hyaluronic acid and alginate gels (Figs. 4D, 5D, 6D, S5A), spreading speeds
+    extracted from those areas (Fig. S7), and the gels' relaxation stiffness (Figs. 4B, 5B, S6A). The models
+    here output actin flow, a model adhesion size in a.u. (q_adhesion_size) and, for clutch_force_balance, a
+    force and flow from a given number of engaged clutches; none outputs a spreading area, a spreading speed or
+    a gel stiffness. Their substrate is a per-ligand viscous drag mu (N s/m) with no elastic spring, so they
+    cannot be run at gong2018's gel moduli and relaxation times: gong2018's eta (pN s/nm, one dashpot for the
+    whole substrate, in series or parallel with springs) has the same dimension as mu but is a different
+    quantity, and no relation in either paper maps one to the other. gong2018 measures no actin flow and no
+    number of engaged clutches. The shared shape of clutch_competition_cumulative_koff and
+    gong2018/hill_flow_eq4 (a velocity from a force and a velocity) relates two models and tests no
+    measurement. In the other direction see gong2018/q_xval_barcelona2024_none.
+  citation: {page: 27, printed_page: "SI 15", quote: "we employed the same computational clutch model described previously", where: "Supplementary Note 1"}
+
+# ==== cross-record validation with kong2009 (2026-11-26): none added ====
+- id: q_xval_kong2009_none
+  kind: unstated_model
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, koff_a_added, koff_b_added, koff_c_added, koff_d_added, 'kong2009/lt_FN_a5b1Fc_CaMg', 'kong2009/lt_FN_a5b1Fc_MgEGTA', 'kong2009/lt_FN_a5b1Fc_Mn']
+  text: >-
+    (Cross-record validation, 2026-11-26.) No model of this record is validated against kong2009's
+    measurements, although this paper cites it (ref. S3) as the source of the force curve that both its
+    off-rates scale (Supplementary Table 1). kong2009 measures mean single-bond lifetimes (+- SEM) of
+    FNIII7-10/a5b1 against clamped force (Figs. 3-6), adhesion frequencies, rupture-force histograms,
+    molecular stiffness and the ln(event count) curves of Fig. S5. The models here output actin flow and a model
+    adhesion size (clutch_competition_viscous, clutch_competition_cumulative_koff), or a substrate force, clutch
+    force and flow from a given number of engaged clutches (clutch_force_balance). None outputs a bond
+    lifetime or an off rate: the catch-bond curve sits inside the simulation and is not a model of its own, and
+    its four coefficients are added from andreu2021_code (q_catch_curve), not printed here. Comparing those
+    coefficients with kong2009's lifetimes would test andreu2021_code's fit, not a model of this paper, and
+    would need a lifetime model this record does not state. The paper does not say its model explains kong2009's
+    data; it takes only the curve's shape. In the other direction see kong2009/q_xval_barcelona2024_none.
+  citation: {page: 30, printed_page: "SI 18", quote: "bonds with the same catch-bond dependency used for integrin bonds, but merely scaled them", where: "Supplementary Table 1 legend"}
+
+# ==== cross-record validation with oria2017 (2026-11-26): none added ====
+- id: q_xval_oria2017_none
+  kind: unstated_model
+  about: [clutch_competition_viscous, clutch_competition_cumulative_koff, clutch_force_balance, 'oria2017/f2c_data50', 'oria2017/f2e_data50', 'oria2017/f2g_data50', 'oria2017/f2g_data100', 'oria2017/f3c_data_ord', 'oria2017/f3e_data_ord', 'oria2017/f1c_glass_length', 'oria2017/f4c_blebbistatin_length']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against oria2017's measurements. This
+    paper does not cite oria2017 (its clutch model is bennett2018's), and neither paper says that a model of
+    one predicts the other's data. clutch_competition_cumulative_koff and oria2017/nanodot_clutch_sim share a
+    shape (a flow from densities, binding rates, a force and a speed); that relates two models and tests no
+    measurement. oria2017 measures, in breast myoepithelial cells on cRGD nanodots (50, 100, 200 nm) on
+    polyacrylamide gels given by Young's modulus: actin flow (Fig. 2g, f2g_data50/100), traction in Pa (Figs. 2e,
+    3e, 3i), adhesion length in um (Figs. 2c, 3c, 3g, 4c, 4f, Extended Data Figs. 3d, 4b; on glass Fig. 1c), and
+    YAP, phospho-paxillin, spreading area and spread fraction. The flow is an output of the models here in
+    quantity, but not at those conditions: they put the ligands on a viscous substrate (ligand viscosity mu,
+    N s/m) with no elastic spring or modulus input, and turning a modulus into a viscosity is a mapping neither
+    paper states. The nanodots carry no HAVDI, and the parameters (Supplementary Table 1, bennett2018's,
+    reused for Y201 hMSCs) are not for myoepithelial cells, so a run would also be a prediction across cell
+    types. The glass adhesion lengths of Fig. 1c are on a substrate given no viscosity here, and adhesion length
+    in um is not the model's adhesion size in a.u. (q_adhesion_size). Traction in Pa is not clutch_force_balance's
+    Fsub on one bundle, which also needs an engaged clutch number oria2017 does not measure; YAP and the
+    stainings are outputs of no model. In the other direction see oria2017/q_xval_barcelona2024_none.
+  citation: {none: "neither paper cites the other; neither states that a model of one predicts a measurement of the other"}

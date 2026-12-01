@@ -90,10 +90,19 @@ def missing_sources(papers: list[dict], root: Path, records: Path) -> list[dict]
     return out
 
 
-def check_papers(papers: list[dict], root: Path) -> list[str]:
+def finished_ids(papers: list[dict], done: dict) -> set[str]:
+    """The entries whose own jobs are all in the ledger: a paper read, audited and digitized; code or data read."""
+    def stages(p):
+        return ("read",) if p.get("kind") in KINDS else ("read", "audit", "digitize")
+    return {p["id"] for p in papers if isinstance(p.get("id"), str)
+            and all(f"{s}:{p['id']}" in done for s in stages(p))}
+
+
+def check_papers(papers: list[dict], root: Path, finished: set[str] | frozenset = frozenset()) -> list[str]:
     """Every problem with the corpus list, one line each; empty when it is sound. An entry is a paper
     (a PDF with a page range) or, with `kind: software` or `kind: dataset`, a paper's released code
-    (a folder) or data (a file), with the `papers` it belongs to."""
+    (a folder) or data (a file), with the `papers` it belongs to. The file of an entry in `finished`
+    (finished_ids) may be absent: its jobs are done and their results are in its record."""
     errs: list[str] = []
     seen: set[str] = set()
     ids = {p.get("id") for p in papers}
@@ -111,7 +120,9 @@ def check_papers(papers: list[dict], root: Path) -> list[str]:
         if kind is not None and kind not in KINDS:
             errs.append(f"{where}: kind {kind!r} is not one of {', '.join(KINDS)} (leave it out for a paper)")
             continue
-        if kind == "software":
+        if pid in finished and f and not path.exists():
+            pass  # finished: its results are in its record
+        elif kind == "software":
             if not f or not path.is_dir():
                 errs.append(f"{where}: code folder {f} is missing (attach it with python -m pipeline.attach)")
         elif not f or not path.is_file():
@@ -161,7 +172,8 @@ def add_paper(papers_file: Path, root: Path, pdf: Path, pid: str, pages: tuple[i
     if relate_with:
         entry["relate_with"] = list(relate_with)
     papers = load_papers(papers_file)
-    errs = check_papers([*papers, entry], root)
+    done = load_completed(papers_file.parent / "completed.yaml")  # the ledger sits beside the list
+    errs = check_papers([*papers, entry], root, finished=finished_ids(papers, done))
     if errs:
         raise ValueError("; ".join(errs))
     append_entry(papers_file, entry)

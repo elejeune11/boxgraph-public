@@ -1,0 +1,119 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_rod_sim_is_released_code
+  kind: same_as
+  a: yao2016/talin_rod_sim
+  b: yao2016_code/rod_sim_port_ramp
+  mapping:
+    X0: "X0"
+    X1: "X1"
+    t_ramp: "t_ramp"
+    t_hold: "t_hold"
+    ku0: "ku0"
+    dxu: "dxu"
+    kf0: "kf0"
+    dxf: "L0"
+    Lc: "Lc"
+    Lc_force: "Lc"
+    vbs: "0"
+    kT_bell: "kT"
+    kT_kf: "kT"
+    A_kf: "A"
+    f0: "oo"
+    linker: "linker"
+    d_rigid: "d_rigid"
+    offset: "offset"
+    A_force: "A"
+    kT_force: "kT"
+  output_map: {F_mean: F_mean}
+  regime:
+    ku0: [1.7e-8, 0.018]
+    dxu: [3.1, 5.7]
+    kf0: [0.019, 22.2]
+    L0: [4.4, 18.2]
+    Lc: [49.6, 118.4]
+    A: [0.7, 0.9]
+    kT: [4.0, 4.3]
+    d_rigid: [5, 5]
+    linker: [40, 40]
+    offset: [10, 10]
+    X0: [70, 70]
+    X1: [250, 250]
+    t_ramp: [200, 200]
+    t_hold: [1800, 1800]
+  provenance: stated
+  citation: {page: 10, quote: "The MATLAB codes of the kinetics simulation is provided in Supplementary Data 1", where: "Data availability"}
+  assumptions:
+    - "the paper describes its simulation in words (Methods, Kinetics simulations) and says its MATLAB code is Supplementary Data 1; yao2016_code/rod_sim_port_ramp is a Python port of that code on the Fig. 6b ramp-and-hold"
+    - "f0 -> oo: the paper's transition state is the rigid body L0 coth(F L0/kBT) - kBT/F; the code alone stretches it by (1 + f/f_0) with f_0 = 1000 pN (yao2016_code q_f0)"
+    - "vbs feeds only the code's N_VBS output, which the paper's model does not give; it does not enter F_mean"
+    - "both sides are stochastic simulations over whole per-domain tables, so the relation cannot be tested on single values; the two records' F_mean against the printed 5.99 ± 1.13 pN (fig6b_F_mean) are the practical check"
+# Evans & Ritchie (1997). yao2016 does not cite it (its Bell's model is cited to Bell 1978, ref. 39), so no
+# relation with evans1997 is stated. Its Arrhenius refolding law (kf = kf0 exp(∫Δxf dF), with a transition
+# distance that depends on force through x_TS and the worm-like chain) is not of Bell's form and matches no
+# evans1997 model, so only the unfolding law is related. No value in either record is taken from the other.
+- id: rel_bell_unfolding_evans_bell_offrate
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: yao2016/bell_unfolding_rate
+  # both in pN, nm, pN*nm and 1/s; yao's zero-force rate lumps Evans's omega0 exp(-Eb/kBT)
+  mapping: {ku0: "omega0*exp(-Eb/kT)", dxu: "xb", F: "f", kT: "kT"}
+  output_map: {ku: nu}
+  regime: {omega0: [1.0e3, 1.0e13], Eb: [0, 100], f: [0, 50], xb: [0.1, 6], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    yao2016's Bell unfolding rate ku(F) = k0u exp(Δxu F/kBT) (Methods, p. 10) is Evans's statement of Bell's
+    off rate, nu = omega0 exp[-(Eb - f x_beta)/kBT] (p. 1), with the folded domain as the bound state, Δxu as
+    x_beta and the zero-force rate k0u as omega0 exp(-Eb/kBT); both papers take the law from Bell (1978).
+  assumptions:
+    - "the relation joins rate laws: domain unfolding over one barrier and bond dissociation have the same form, not the same quantities"
+    - "regime added: x_beta up to 6 nm to cover yao2016's Table 1 transition distances (3.1 to 5.7 nm)"
+# Elosegui-Artola et al. 2016 (record elosegui2016). Neither paper cites the other: elosegui2016's talin laws are
+# fitted to Yao et al. 2014 (its refs 25, ST1-6, SN-5 = yao2014), and yao2016's only clutch reference is Case &
+# Waterman 2015 (its ref. 16). Neither takes a value from the other, so no cited.yaml line.
+# No relation is entered:
+# - yao2016/bell_unfolding_rate (a rate, 1/s) and elosegui2016/talin_unfolding_time (its reciprocal, a mean time, s)
+#   are the same single-exponential slip law, k = k0 exp(b F) with ln_kunf0 = ln k0u and kunf_b = Δxu/kBT, but one
+#   outputs a rate and the other a time; no relation kind joins a law to its reciprocal, and no paper states the
+#   relation, so no helper model is added. Both are already related to the Bell family elsewhere
+#   (rel_bell_unfolding_evans_bell_offrate above; elosegui2016's rel_pereverzev_eq6_to_talin_unfolding).
+# - elosegui2016/unfold_refold_crossing and yao2016/r3_equilibrium_force both give the force where unfolding and
+#   refolding rates are equal, but Elosegui's refolding rate is a single exponential (constant transition distance)
+#   while Yao's is the Arrhenius law with a force-dependent Δxf(F) from the worm-like chain, chosen because a
+#   constant one does not fit (Methods, p. 10). No limit of Yao's inputs makes Δxf constant, and an effective
+#   constant would be evaluated at the output force itself, so no mapping in Yao's inputs exists to test.
+# Bell (1978), yao2016's ref. 39 (record bell1978). yao2016 takes no value from Bell, so no cited.yaml line.
+# Not entered:
+# - bell1978/lifetime_eq16 is Bell's law as a lifetime tau = tau0 exp[(E0 - gamma f)/kT], the reciprocal of a
+#   rate; no relation kind joins a law to its reciprocal, and the rate form, bell1978/loaded_reverse_rate, is
+#   related below.
+# - yao2016/arrhenius_refolding(_kT) has the inputs of a Bell rate but a force-dependent transition distance
+#   Δxf(F) from the worm-like chain; the paper says "the Bell's model is no longer applicable" for it (p. 10),
+#   and no limit of its inputs makes Δxf constant, so it is not related to Bell's law.
+- id: rel_bell_unfolding_is_bell_loaded_rate
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: yao2016/bell_unfolding_rate
+  # Bell: k_minus in 1/s, gamma in nm, f in dyne, kT in eV/particle; Yao: ku0 in 1/s, dxu in nm, F in pN, kT in pN*nm.
+  # 1 dyne = 1e7 pN; 1 eV = 160.2176634 pN*nm.
+  mapping: {ku0: "k_minus", dxu: "gamma", F: "f*1e7", kT: "kT*160.2176634"}
+  output_map: {ku: k_minus_F}
+  regime: {k_minus: [1.0e-8, 1.0e2], gamma: [0.1, 6], f: [0, 5.0e-6], kT: [0.025, 0.027]}
+  provenance: stated
+  citation: {page: 10, quote: "unfolding rates were fitted directly to the Bell's model", where: "Methods, Unfolding/folding rates of R3 domain"}
+  assumptions:
+    - "the paper names the law 'Bell's model' and cites it on the same page to Bell (1978), ref. 39 ('predicted based on the Bell's model39'); Bell's rate form is the reverse rate under force k_ exp(γf/kT) (p. 623)"
+    - "the relation joins rate laws: domain unfolding with Δxu as Bell's γ, the zero-force unfolding rate as Bell's unloaded reverse rate k_"
+    - "regime added: k_ from 1e-8 to 100 /s to cover Table 1's k_u,0 (1.7e-8 to 0.018 /s); γ up to 6 nm to cover Δxu 3.1 to 5.7 nm; force up to 5e-6 dyne (50 pN); kT about 0.025 to 0.027 eV (about 290 to 313 K)"
+- id: rel_bell_force_peak_from_bell_loaded_rate
+  kind: derived_from
+  a: bell1978/loaded_reverse_rate
+  b: yao2016/bell_force_peak
+  mapping: {ku0: "k_minus", dxu: "gamma", kT: "kT*160.2176634"}
+  output_map: {F_peak: k_minus_F}
+  steps:
+    - "with the force ramped at a constant rate, F = r t, the survival probability S obeys dS/dF = -ku(F) S / r with Bell's ku(F); the unfolding force density is rho = ku(F) S / r, and F_peak is its maximum"
+  provenance: stated
+  citation: {page: 10, quote: "II, III or IV predicted based on the Bell's model39", where: "Methods, Unfolding kinetics parameters"}
+  assumptions:
+    - "the paper states that its unfolding force density is predicted from Bell's model (ref. 39) but does not give the derivation; the step above is the standard one and is in words, so the relation cannot be tested symbolically"
+    - "the loading rate r is an input bell1978's rate law does not have (Bell considers constant forces), so the mapping cannot give it; the output is a force, not a rate, so the relation records provenance rather than an identity to test"

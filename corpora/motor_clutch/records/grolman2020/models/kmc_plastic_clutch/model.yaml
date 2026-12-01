@@ -1,0 +1,40 @@
+id: kmc_plastic_clutch
+name: kinetic Monte Carlo motor-clutch model on a viscoplastic (Norton-Hoff) substrate
+role: model
+stated: {page: 4, quote: "sliding frictional element to explicitly characterize the", where: "text p. 26002; Fig. 5A (p. 6); SI Fig. S22 (p. 26-27); Methods, Numerical Methods (p. 9)"}
+equation: >
+  Substrate (Fig. 5A, 'Norton-Hoff Model for Viscoplasticity'): spring ka in series with a viscoplastic
+  element (dashpot eta in parallel with a slider sigma_y), all in parallel with a spring kl;
+  eps_dot_p = (1 - sigma_y/|sigma|) (sigma/eta)^N.
+  Clutches (Fig. S22, as printed): roffi = roff*exp(Fci./Fb);
+  Frecord = Frecord + sum(Fci)/(Ncbound+10^-10); Fmean = Frecord*dt/t;
+  ronin = roni+ron0*alpha*(Fmean>Ftalin).*(Fmean-Ftalin) (on-rate changed only when a cycle ends);
+  Pbi = Pbi + dt*((1-Pbi).*roni-Pbi.*roffi); a1 = ks1/(ks1+ks2+kc*Ncbound);
+  Fci = kc*(xci-xst(j)).*Pbi; xci = (1-Pbi).*xst(j) + Pbi.*(vf(j)*dt+xci).
+  Output: the spreading speed plotted against the gel plasticity (irreversible / total creep), Fig. 5B.
+inputs:
+  plasticity: {quantity: plasticity, unit: dimensionless, description: "the x axis of Fig. 5B; how it sets sigma_y, eta or N is not stated"}
+  ka: {quantity: additional_stiffness, unit: pN/nm, description: "ka (Fig. 5A), ks1 (Fig. S22)"}
+  kl: {quantity: long_term_stiffness, unit: pN/nm, description: "kl (Fig. 5A), ks2 (Fig. S22)"}
+  sigma_y: {quantity: yield_stress, unit: Pa}
+  eta: {quantity: norton_viscosity, unit: Pa*s}
+  N: {quantity: norton_exponent, unit: dimensionless}
+  kc: {quantity: clutch_stiffness, unit: pN/nm}
+  Fb: {quantity: clutch_rupture_force, unit: pN}
+  roff: {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  ron0: {quantity: clutch_on_rate, unit: 1/s}
+  alpha: {quantity: reinforcement_sensitivity, unit: 1/pN}
+  Ftalin: {quantity: reinforcement_threshold_force, unit: pN}
+outputs:
+  V: {quantity: spreading_speed, unit: um/hr}
+settings: {n_simulations: 50, seed: 1}   # n = 50 from the Fig. 5 caption; the seed is not stated (the model cannot be run)
+stochastic: true
+described_from: gong2018
+runnable: false
+not_runnable_reason: >
+  The paper prints no parameter value of the model (no ka, kl, sigma_y, eta, N, kc, Fb, roff, ron0, alpha,
+  Ftalin, number of clutches or motors, motor stall force, unloaded flow speed, dt or cycle length), does not
+  say how a gel's measured plasticity is turned into the substrate parameters, and Fig. S22 lists only the
+  clutch-side update lines, not the substrate (Norton-Hoff) update or how the spreading speed is computed
+  from them ('Code is available upon request', p. 27). The Methods say only that the simulations were
+  'adapted from prior literature (21) and similarly performed in MATLAB' (p. 9).

@@ -1,0 +1,66 @@
+# FOI of an ideal random network (p. 4)
+- id: run_foi
+  model: foi_random_network
+  inputs: {}
+  settings: {n_theta: 1000}
+  outputs: {FOI: foi_pred}
+
+# Supp. Fig. S3: the SLS / Burgers creep solution fitted to the plotted experimental curve ...
+- {id: run_slsfit_collagen, model: sls_creep_fit, inputs: {eps: s3b_collagen}, outputs: {eps_fit: slsfit_collagen, tau: tau_fit_collagen, ratio: ratio_fit_collagen}}
+- {id: run_slsfit_agarose, model: sls_creep_fit, inputs: {eps: s3c_agarose}, outputs: {eps_fit: slsfit_agarose, tau: tau_fit_agarose, ratio: ratio_fit_agarose}}
+- {id: run_slsfit_alginate, model: sls_creep_fit, inputs: {eps: s3d_alginate}, outputs: {eps_fit: slsfit_alginate, tau: tau_fit_alginate, ratio: ratio_fit_alginate}}
+- {id: run_slsfit_fibrin, model: sls_creep_fit, inputs: {eps: s3e_fibrin}, outputs: {eps_fit: slsfit_fibrin, tau: tau_fit_fibrin, ratio: ratio_fit_fibrin}}
+- {id: run_burgersfit_rbm, model: burgers_creep_fit, inputs: {eps: s3f_rbm}, outputs: {eps_fit: burgersfit_rbm, tau: tau_fit_rbm, ratio: ratio_fit_rbm}}
+# ... and to the plotted model (dotted) curve, to test whether it is a creep curve of that model
+- {id: run_slsfit_collagen_model, model: sls_creep_fit, inputs: {eps: s3b_sls}, outputs: {eps_fit: slsfit_collagen_model, tau: tau_fit_collagen_model, ratio: ratio_fit_collagen_model}}
+- {id: run_slsfit_agarose_model, model: sls_creep_fit, inputs: {eps: s3c_sls}, outputs: {eps_fit: slsfit_agarose_model, tau: tau_fit_agarose_model, ratio: ratio_fit_agarose_model}}
+- {id: run_slsfit_alginate_model, model: sls_creep_fit, inputs: {eps: s3d_sls}, outputs: {eps_fit: slsfit_alginate_model, tau: tau_fit_alginate_model, ratio: ratio_fit_alginate_model}}
+- {id: run_slsfit_fibrin_model, model: sls_creep_fit, inputs: {eps: s3e_sls}, outputs: {eps_fit: slsfit_fibrin_model, tau: tau_fit_fibrin_model, ratio: ratio_fit_fibrin_model}}
+- {id: run_burgersfit_rbm_model, model: burgers_creep_fit, inputs: {eps: s3f_burgers}, outputs: {eps_fit: burgersfit_rbm_model, tau: tau_fit_rbm_model, ratio: ratio_fit_rbm_model}}
+
+# Fig. 6D: SLS + Bingham element with sigma_y = 0, at the stresses of the plotted model and data
+- id: run_bingham_fig6d
+  model: sls_bingham_plasticity
+  inputs: {mu1: mu1_added, mu2: mu2_added, eta1: eta1_added, eta: eta_bingham_added, sigma_y: sigma_y_zero, sigma_ref: sigma_ref_added, t_c: t_c_fig6d_added}
+  sweep: {sigma: f6d_bingham}
+  outputs: {D_norm: bingham_dnorm_model_x}
+- id: run_bingham_agarose
+  model: sls_bingham_plasticity
+  inputs: {mu1: mu1_added, mu2: mu2_added, eta1: eta1_added, eta: eta_bingham_added, sigma_y: sigma_y_zero, sigma_ref: sigma_ref_added, t_c: t_c_fig6d_added}
+  sweep: {sigma: f6d_agarose}
+  outputs: {D_norm: bingham_dnorm_agarose_x}
+- id: run_bingham_alginate
+  model: sls_bingham_plasticity
+  inputs: {mu1: mu1_added, mu2: mu2_added, eta1: eta1_added, eta: eta_bingham_added, sigma_y: sigma_y_zero, sigma_ref: sigma_ref_added, t_c: t_c_fig6d_added}
+  sweep: {sigma: f6d_alginate}
+  outputs: {D_norm: bingham_dnorm_alginate_x}
+
+# Fig. 6C: the reduced SLS + Norton-Hoff form fitted to the collagen data and to the plotted model
+- {id: run_nhfit_data_on_model_x, model: norton_hoff_fit, inputs: {D_obs: f6c_collagen, D_grid: f6c_nh}, outputs: {D_fit: nhfit_data_at_model_x, N: N_fit_data, B: B_fit_data}}
+- {id: run_nhfit_data, model: norton_hoff_fit, inputs: {D_obs: f6c_collagen, D_grid: f6c_collagen}, outputs: {D_fit: nhfit_data, N: N_fit_data_2, B: B_fit_data_2}}
+- {id: run_nhfit_model, model: norton_hoff_fit, inputs: {D_obs: f6c_nh, D_grid: f6c_nh}, outputs: {D_fit: nhfit_model, N: N_fit_model, B: B_fit_model}}
+
+# Second pass: Fig. 3 measurements (mean ± SD) against the stress dependence each plastic element gives.
+# SLS + Bingham with sigma_y = 0: one stress-independent constant per material and creep time
+- {id: run_const_rbm_300, model: constant_plasticity_fit, inputs: {D_obs: f3b_rbm_300s}, outputs: {D_fit: constfit_rbm_300, c: c_rbm_300}}
+- {id: run_const_rbm_1200, model: constant_plasticity_fit, inputs: {D_obs: f3b_rbm_1200s}, outputs: {D_fit: constfit_rbm_1200, c: c_rbm_1200}}
+- {id: run_const_agarose_300, model: constant_plasticity_fit, inputs: {D_obs: f3c_agarose_300s}, outputs: {D_fit: constfit_agarose_300, c: c_agarose_300}}
+- {id: run_const_agarose_1200, model: constant_plasticity_fit, inputs: {D_obs: f3c_agarose_1200s}, outputs: {D_fit: constfit_agarose_1200, c: c_agarose_1200}}
+- {id: run_const_agarose_3600, model: constant_plasticity_fit, inputs: {D_obs: f3c_agarose_3600s}, outputs: {D_fit: constfit_agarose_3600, c: c_agarose_3600}}
+- {id: run_const_alginate_300, model: constant_plasticity_fit, inputs: {D_obs: f3d_alginate_300s}, outputs: {D_fit: constfit_alginate_300, c: c_alginate_300}}
+- {id: run_const_alginate_3600, model: constant_plasticity_fit, inputs: {D_obs: f3d_alginate_3600s}, outputs: {D_fit: constfit_alginate_3600, c: c_alginate_3600}}
+- {id: run_const_fibrin_300, model: constant_plasticity_fit, inputs: {D_obs: f3e_fibrin_300s}, outputs: {D_fit: constfit_fibrin_300, c: c_fibrin_300}}
+- {id: run_const_fibrin_3600, model: constant_plasticity_fit, inputs: {D_obs: f3e_fibrin_3600s}, outputs: {D_fit: constfit_fibrin_3600, c: c_fibrin_3600}}
+# ... and for collagen, which the paper says the Bingham element does not capture
+- {id: run_const_collagen_300, model: constant_plasticity_fit, inputs: {D_obs: f3a_collagen_300s}, outputs: {D_fit: constfit_collagen_300, c: c_collagen_300}}
+- {id: run_const_collagen_3600, model: constant_plasticity_fit, inputs: {D_obs: f3a_collagen_3600s}, outputs: {D_fit: constfit_collagen_3600, c: c_collagen_3600}}
+# SLS + Norton-Hoff (reduced form) for collagen
+- {id: run_nhdp_collagen_300, model: norton_hoff_dp_fit, inputs: {D_obs: f3a_collagen_300s}, outputs: {D_fit: nhdp_collagen_300, N: N_nhdp_collagen_300, B: B_nhdp_collagen_300}}
+- {id: run_nhdp_collagen_3600, model: norton_hoff_dp_fit, inputs: {D_obs: f3a_collagen_3600s}, outputs: {D_fit: nhdp_collagen_3600, N: N_nhdp_collagen_3600, B: B_nhdp_collagen_3600}}
+
+# Third pass: Eq. 7 applied to the plotted mean-FOI curves (reconstructed stand-in), 0-30 um
+- {id: run_eq7_fig8b, model: eq7_mean_curves, inputs: {pre: f8b_pre_mean, post: f8b_post_mean, FOI_r: foi_pred}, settings: {d_max: 30}, outputs: {kappa: kappa_fig8b_mean_curves}}
+- {id: run_eq7_figS5c, model: eq7_mean_curves, inputs: {pre: fs5c_pre_mean, post: fs5c_post_mean, FOI_r: foi_pred}, settings: {d_max: 30}, outputs: {kappa: kappa_figS5c_mean_curves}}
+- {id: run_eq7_figS5d, model: eq7_mean_curves, inputs: {pre: fs5d_pre_mean, post: fs5d_post_mean, FOI_r: foi_pred}, settings: {d_max: 30}, outputs: {kappa: kappa_figS5d_mean_curves}}
+- {id: run_eq7_figS6b, model: eq7_mean_curves, inputs: {pre: fs6b_pre_mean, post: fs6b_post_mean, FOI_r: foi_pred}, settings: {d_max: 30}, outputs: {kappa: kappa_figS6b_mean_curves}}
+- {id: run_eq7_figS7b, model: eq7_mean_curves, inputs: {pre: fs7b_pre_mean, post: fs7b_post_mean, FOI_r: foi_pred}, settings: {d_max: 30}, outputs: {kappa: kappa_figS7b_mean_curves}}

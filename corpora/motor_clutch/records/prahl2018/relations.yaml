@@ -1,0 +1,413 @@
+# Relations this paper states about its models.
+- id: rel_mt_reduces_to_mc
+  kind: reduces_to
+  a: prahl2018/mt_mc_ssa
+  b: prahl2018/mc_ssa
+  mapping: {nm: "nm", Fm: "Fm", vm: "vm", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ksub"}
+  output_map: {F_trac: F_trac, v_flow: v_flow}
+  limit: {nx: "0"}
+  regime: {nm: [40, 80], Fm: [1.6, 2.4], vm: [100, 140], nc: [30, 60], kon: [0.8, 1.2], koff: [0.08, 0.12], Fb: [1.6, 2.4], kc: [0.6, 1.0], ksub: [0.1, 100], kMT: [0.1, 100], kon_x: [0.8, 1.2], koff_x: [0.08, 0.12], Fb_x: [1.6, 2.4], kx: [0.6, 1.0]}
+  provenance: stated
+  citation: {page: 9, printed_page: "2598", quote: "Black represents a reference condition when nx-link = 0", where: "Fig. 5B-C legend"}
+  assumptions:
+    - "with no cross-linkers the microtubule spring carries no force (x_MT = 0), Eq. 8 becomes the force-velocity law of the plain model and the SSA has the same events"
+    - "both models run with the same settings and seed; the regime is kept small (30-60 clutches) so the 10^6-event runs are quick"
+- id: rel_ssa_from_bangasser2013
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: prahl2018/mc_ssa
+  steps:
+    - "the first-reaction SSA of Bangasser et al. 2013 (an event time drawn for every clutch, the shortest executed) is written as the direct method: one event time from the summed rate (Eq. 6) and one random number to choose the event (Eq. 7)"
+    - "the clutch rules (slip-bond off-rate, linear force-velocity, substrate force balance) are unchanged; the parameter set is Methods S1 (kon = 1 s^-1, 750 clutches, 1000 motors)"
+  provenance: stated
+  citation: {page: 19, printed_page: "e4", quote: "In a motor-clutch model for cell traction", where: "STAR Methods, Motor-Clutch Model Simulations (cites Bangasser et al., 2013; Chan and Odde, 2008)"}
+  assumptions:
+    - "Prahl's Fbond, kclutch, vmotor, Fmotor are Bangasser's Fb, kc, vu, Fm; both take retrograde quantities positive"
+    - "the direct and first-reaction methods sample the same process (Gillespie 1977); Eq. 7 as printed does not, see prahl2018 q_eq7_urn"
+- id: rel_cms_same_as_klank2017_whole_cell
+  kind: same_as
+  a: klank2017/whole_cell_sim
+  b: prahl2018/cms
+  mapping: {nm: "Nm", nc: "Nc", Fm: "Fm", vm: "vm", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ksub",
+            kcap: "kcap", knuc0: "kmod_max", vact: "vp_max", Atot: "Atot", kcell: "kcell", Lcell: "linit",
+            Lmin: "1000*lmin", nc_cell: "nc_cell"}
+  output_map: {mu: mu}
+  regime: {Nm: [500, 3000], Nc: [50, 1250], Atot: [50, 200], vp_max: [50, 500], kmod_max: [0.1, 10], kcap: [0.0001, 0.01],
+           linit: [1, 10], lmin: [0.05, 0.5], kcell: [100, 10000], nc_cell: [5, 20], nm_max: [50, 200], nc_frac: [0.05, 0.2],
+           Fm: [1, 3], vm: [100, 200], kon: [0.1, 1], koff: [0.05, 0.2], kc: [0.5, 1], Fb: [1, 3], ksub: [0.1, 100]}
+  provenance: stated
+  citation: {page: 21, printed_page: "e6", quote: "Simulated cell migration in a compliant microenvironment using a motor-clutch model is described previously", where: "STAR Methods, Stochastic Cell Migration Simulator (cites Bangasser et al., 2017; Klank et al., 2017); also Fig. 6A legend, p. 11"}
+  assumptions:
+    - "Prahl's nmotor and nclutch (Methods S1: 1000 and 750) are the cell's totals, Klank's Nm and Nc (Table S1: 1000 and 50-1250)"
+    - "Prahl's module nucleation knuc = knuc,0 (AG/Atotal)^4 (Eq. 16) and growth vactin = vactin,max AG/Atotal (Eq. 15) are Klank's module birth (Eq. S8) and polymerization (Eq. S7) rules, so knuc,0 is k*mod and vactin,max is v*p"
+    - "Prahl's initial module length (5 um) is Klank's linit (5 um); Lmin is printed in nm by Prahl and in um in Klank's port"
+    - "Prahl gives no per-module maxima for motors and clutches (allocation 'as in Bangasser et al. 2017'); Klank's n*m and n*c = 0.1 Nc are taken to be the same rule, so they do not appear in the mapping"
+    - "Prahl's μ is in um^2/min and Klank's in um^2/hr; the output units differ by a factor 60, which a numeric test converts through the ports"
+    - "neither model is runnable in its record, so the relation is recorded as stated and cannot be tested as a whole; the component rules of Klank's simulator are related one by one to bangasser2017's in klank2017/relations.yaml"
+- id: rel_cms_same_as_bangasser2017_cms
+  kind: same_as
+  a: bangasser2017/cms
+  b: prahl2018/cms
+  mapping: {nm: "Nm", nc: "Nc", Fm: "Fm", vm: "vm", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ks",
+            kcap: "kcap", knuc0: "kmod_max", vact: "vp_max", Atot: "Atot", kcell: "kcell", Lcell: "lin",
+            Lmin: "1000*lmin", nc_cell: "nc_cell"}
+  output_map: {mu: mu}
+  regime: {Nm: [500, 10000], Nc: [375, 7500], Atot: [50, 200], vp_max: [100, 400], kmod_max: [0.1, 10], kcap: [0.0001, 0.01],
+           lin: [1, 10], lmin: [0.05, 0.5], kcell: [1000, 100000], nc_cell: [5, 100], nm_max: [50, 200], nc_max: [37, 750],
+           Fm: [1, 3], vm: [60, 240], kon: [0.5, 2], koff: [0.05, 0.2], kc: [0.4, 1.6], Fb: [1, 4], ks: [0.01, 100]}
+  provenance: stated
+  citation: {page: 21, printed_page: "e6", quote: "Simulated cell migration in a compliant microenvironment using a motor-clutch model is described previously", where: "STAR Methods, Stochastic Cell Migration Simulator (cites Bangasser et al., 2017); also p. 22: 'Simulation architecture and initial conditions are as previously described (Bangasser et al., 2017)', and the Key Resources Table (p. 17): Cell Migration Simulator v1.0 MATLAB code, Bangasser et al., 2017"}
+  assumptions:
+    - "Prahl's nmotor and nclutch (Methods S1: 1000 and 750) are the cell's totals, Bangasser's Nm and Nc (Supplementary Table 2: 1,000 or 10,000 and 750 or 7,500); p. 22 says Prahl's reference set 'corresponds to the lower number of motors and clutches in Bangasser et al. (2017)'"
+    - "Prahl's growth vactin = vactin,max AG/Atotal (Eq. 15) and nucleation knuc = knuc,0 (AG/Atotal)^4 (Eq. 16) are Bangasser's polymerization vp = v*p AG/AT (Eq. 3) and module birth kmod = k*mod (AG/AT)^4 (Eq. 7), so vactin,max is v*p and knuc,0 is k*mod; Eq. 17 is Bangasser's actin pool (g_actin_pool)"
+    - "Prahl gives no per-module maxima of motors and clutches; they are allocated 'as previously described (Bangasser et al., 2017)', so Bangasser's n*m and n*c have no counterpart in Prahl's ports and do not appear in the mapping"
+    - "Lmin is printed in nm by Prahl (100 nm) and in um by Bangasser (0.1 um), hence the factor 1000"
+    - "Prahl names Klank et al. 2017 beside Bangasser et al. 2017 for the same simulator; that relation is rel_cms_same_as_klank2017_whole_cell"
+    - "neither model is runnable in its record (simulated time and cost beyond a build; 2D geometry given in words), so the relation is recorded as stated and cannot be tested as a whole"
+- id: rel_module_ssa_approx_mc_ssa_scaled_flow
+  kind: approximated_by
+  a: bangasser2017/module_ssa
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "Fm", vm: "vm", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ks"}
+  output_map: {v_flow: v_flow}
+  regime: {nm: [80, 120], Fm: [1.6, 2.4], vm: [100, 140], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.64, 0.96], ks: [0.01, 100]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >-
+    Both are direct-method Gillespie simulations of one motor-clutch ensemble on a compliant substrate with
+    the same rules (slip-bond off-rate, linear motor force-velocity, substrate force balance): Bangasser's
+    stand-in module of the CMS (Eqs. 1, 2, 4, 10, 11) and Prahl's motor-clutch simulation (Eqs. 6-9). Prahl
+    builds its CMS modules on Bangasser 2017 and its traction simulation on Bangasser 2013; neither paper
+    says that the two single-ensemble simulations agree, so the agreement is proposed and tested. Prahl's
+    model is taken in its corrected variant (mc_ssa_scaled, Eq. 7 with URN2 times the summed rate): with
+    Eq. 7 as printed (mc_ssa) almost no clutch engages (question q_eq7_urn of this record), and the relator's
+    check of module_ssa against mc_ssa gave a relative error of 0.98 in flow and 0.95 in traction, which
+    only restates that misprint.
+  assumptions:
+    - "Prahl's ports nmotor, nclutch are a single ensemble's motors and clutches, set here to Bangasser's module maxima n*m and n*c (Supplementary Table 2: 100 and 75)"
+    - "the two differ in run length (500 s against 10^6 events), seed stream and in update order (Prahl's record follows Bangasser 2013's: event, then flow; Bangasser 2017's module advances the clutches first), so they are related as an approximation, not as the same model"
+    - "regime: +-20% around Bangasser's module set over substrate stiffness 0.01-100 pN/nm; tolerance 0.1 (added) allows the noise of one seeded run of each"
+  # Relator's check: not_verified, max relative error 0.134 (flow) and 0.249 (traction; the traction
+  # relation below). The same size and sign of gap as bangasser2013/motor_clutch_ssa against this
+  # module (bangasser2017/relations.yaml: 0.157 and 0.230), whose records follow the same update order
+  # as Prahl's; the gap is consistent with the stand-in module's order of update, not tested further.
+- id: rel_module_ssa_approx_mc_ssa_scaled_traction
+  kind: approximated_by
+  a: bangasser2017/module_ssa
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "Fm", vm: "vm", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ks"}
+  output_map: {F_trac: F_trac}
+  regime: {nm: [80, 120], Fm: [1.6, 2.4], vm: [100, 140], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.64, 0.96], ks: [0.01, 100]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: the traction output of the same proposed approximation as rel_module_ssa_approx_mc_ssa_scaled_flow
+  assumptions:
+    - "as for rel_module_ssa_approx_mc_ssa_scaled_flow"
+- id: rel_cms_same_as_cms_code
+  kind: same_as
+  a: cms_code/cms2d_code
+  b: prahl2018/cms
+  mapping: {nm: "mpool", nc: "cpool", Fm: "Fm", vm: "vu", kon: "kon", koff: "koff", Fb: "Fb", kc: "Kc", ksub: "Ksub",
+            kcap: "kcap", knuc0: "kmod0", vact: "maxpoly", Atot: "totact/1000", kcell: "Kcell", Lcell: "lcell/1000",
+            Lmin: "lmin", nc_cell: "nc"}
+  output_map: {v_flow: rgflow}
+  regime: {mpool: [500, 10000], cpool: [375, 7500], totact: [50000, 200000], maxpoly: [100, 400], kmod0: [0.1, 10],
+           kcap: [0.0001, 0.01], lcell: [1000, 10000], lmin: [50, 500], Kcell: [100, 100000], nc: [5, 100],
+           Fm: [1, 3], vu: [60, 240], kon: [0.5, 2], koff: [0.05, 0.2], Kc: [0.4, 1.6], Fb: [1, 4], Ksub: [0.01, 100]}
+  provenance: stated
+  citation: {page: 17, quote: "Cell Migration Simulator v1.0 MATLAB code Bangasser et al., 2017", where: "Key Resources Table, Software and Algorithms; also p. 23: 'MATLAB scripts for the motor-clutch model and CMS are also freely available on the Odde laboratory website'"}
+  assumptions:
+    - "the Key Resources Table names the released Cell Migration Simulator v1.0 MATLAB code as the software of the paper's CMS simulations (Fig. 6, S6-S7); the record cms_code is that code, so Prahl's CMS is taken to be the code run at Prahl's parameters"
+    - "Prahl's nmotor and nclutch are the code's pools mpool and cpool; vactin,max is maxpoly (Eq. 15), knuc,0 is kmod0 (Eq. 16), Atotal is totact (Eq. 17), Lcell is lcell, nclutch,cell is the code's nc; the code's lengths are in nm, Prahl's Atotal and Lcell in um (factor 1000), Lmin in nm in both"
+    - "the code's per-module maxima are one tenth of the pools (cms_code q_module_max_rule), Prahl's allocation is 'as previously described (Bangasser et al., 2017)'; neither has a port for them"
+    - "outputs: the code's rgflow (mean module flow over the 15-min samples) is taken as Prahl's simulated retrograde flow v_flow; the code's analysis also gives traction, motility coefficient and shape, which its model record does not declare as ports"
+    - "Prahl's Methods S1 prints kcell = 10^4 pN/nm, the code's shells 1000 pN/nm (cms_code q_kcell); the relation is about the model, not the parameter set, and does not say which Prahl ran"
+    - "neither model is runnable in its record (MATLAB not run here; hours of simulated time per cell), so the relation is recorded as stated and cannot be tested"
+# Relations to Elosegui-Artola et al. 2016 (ref-elosegui2016, record elosegui2016). Prahl cites it once (p. 7),
+# for "force-feedback adhesion reinforcement" as a mechanism outside its own model, and takes no value from it;
+# it states no relation between the models. Prahl's CMS is a whole-cell simulator and is not Elosegui's
+# single-adhesion clutch; the counterpart of Elosegui's clutch without talin unfolding is Prahl's single-ensemble SSA.
+- id: rel_mc_ssa_scaled_approx_elosegui_no_talin
+  kind: approximated_by
+  a: prahl2018/mc_ssa_scaled
+  b: elosegui2016/clutch_no_talin_sim
+  mapping:
+    nm: "nm"
+    Fm: "Fm"
+    vu: "vm"
+    nf: "nc"
+    kont: "kon"
+    dint: "1"
+    kc: "kc/1000"
+    E: "ksub"
+    ra: "1000"
+    ksub_factor: "1"
+    koff_scale: "1"
+    koff_a: "koff"
+    koff_b: "1/Fb"
+    koff_c: "0"
+    koff_d: "0"
+    koff_g: "0"
+    koff_fend: "1"
+  output_map: {actin_flow: v_flow}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vm: [100, 140], nc: [40, 60], kon: [0.2, 0.4], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.6, 1.0], ksub: [0.01, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    Both are stochastic simulations of one motor-clutch ensemble on a substrate spring: nm motors with a linear
+    force-velocity law, nc clutch springs kc binding at kon and dragged by the filament, a substrate spring and a
+    force balance. Prahl's (Eqs. 6-9, built on Bangasser et al. 2013) uses a Bell slip bond and the direct-method
+    SSA; Elosegui-Artola et al.'s simulation without talin unfolding uses a catch bond, kon = kont dint,
+    ksub = c E ra, and fixed 5 ms steps for 100 s. With the catch bond reduced to its first exponential
+    (koff_c = koff_g = 0, koff_b = 1/Fb), dint = 1, c = 1 and ra = 1000 nm (so ksub in pN/nm equals E), the two
+    compute the same model by different schemes, so their mean retrograde flows should agree approximately.
+    Prahl cites Elosegui-Artola et al. only for adhesion reinforcement (p. 7), which is Elosegui's talin model,
+    not this one. Prahl's model is taken in its corrected variant (mc_ssa_scaled, Eq. 7 with URN2 times the
+    summed rate); with Eq. 7 as printed (mc_ssa) almost no clutch engages (q_eq7_urn).
+  assumptions:
+    - "the catch bond is restricted to a single Bell exponential; with Elosegui's printed catch-bond parameters the two models differ by design"
+    - "Prahl's kclutch is in pN/nm and Elosegui's kc in nN/nm, hence kc/1000; Prahl's vmotor is Elosegui's vu"
+    - "regime and tolerance 0.15 (added, stated by neither paper) as for elosegui2016's rel_bangasser_ssa_approximated_by_no_talin, whose a (Bangasser 2013's first-reaction SSA) samples the same process as Prahl's direct method: around Bangasser's Table 1 values, where a 5 ms step moves a clutch by about 0.5 pN of load, small against Fb; the tolerance allows the scatter of single seeded runs"
+    - "only the flow output is compared; Elosegui's traction is a stress (Pa) and Prahl's F_trac a force (pN)"
+  # Relator's check: verified, max relative error 0.149 across the regime, just within 0.15 (the Bangasser
+  # 2013 SSA against the same model gave 0.122); the margin is narrow and a stricter tolerance would fail.
+# Relations to Bangasser et al. 2013 (ref-bangasser2013, record bangasser2013), beyond rel_ssa_from_bangasser2013.
+# Prahl takes no printed value from Bangasser 2013 (its Methods S1 set is its own), so cited.yaml gets no link.
+# Not entered: scale_motors / scale_clutches against bangasser2013's scale_*_eq5 (a multiplier times a number:
+# a form too plain to mean anything); prahl2018/cms against bangasser2013/force_velocity_step5 (the CMS is a
+# whole-cell simulator that is not runnable; the force-velocity law is one ingredient of it, not a model it
+# reduces to); Eq. 1 (Nmc = nmotor/nclutch, a ratio that p. 3 motivates by Bangasser 2013's results but which
+# is not a model of that paper).
+- id: rel_mt_ssa_from_bangasser2013
+  kind: derived_from
+  a: bangasser2013/motor_clutch_ssa
+  b: prahl2018/mt_mc_ssa
+  steps:
+    - "the motor-clutch SSA of Bangasser et al. 2013 is kept ('run as described previously')"
+    - "add a second ensemble of microtubule-actin cross-linkers with their own binding and unbinding events at each step"
+    - "add the microtubule spring kMT x_MT to the load on the motors (Eq. 8) and solve the microtubule position by a force balance (Eq. 10)"
+  provenance: stated
+  citation: {page: 20, printed_page: "e5", quote: "were otherwise run as described previously (Bangasser et al., 2013), but with", where: "STAR Methods, Simulation of Microtubule Mechanics, after Eq. 10"}
+  assumptions:
+    - "the steps are given in words; with no cross-linkers the model reduces to prahl2018/mc_ssa (rel_mt_reduces_to_mc), which rel_ssa_from_bangasser2013 derives from the same SSA"
+- id: rel_bangasser2013_ssa_approx_mc_ssa_scaled_flow
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "Fm", vm: "vu", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ksub"}
+  output_map: {v_flow: v_retro}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vu: [100, 140], nc: [40, 60], kon: [0.24, 0.36], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.64, 0.96], ksub: [0.01, 100]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >-
+    Prahl says its traction simulation is the motor-clutch model of Bangasser 2013 (rel_ssa_from_bangasser2013,
+    stated, steps in words, so untested). Both records simulate one ensemble with the same rules (slip-bond
+    off-rate, linear force-velocity, substrate force balance) and the same order of update (event, flow,
+    balance); Bangasser by the first-reaction method, Prahl by the direct method, which sample the same
+    process. The agreement of the two simulations is therefore proposed and tested numerically. Prahl's model
+    is taken in its corrected variant (mc_ssa_scaled): with Eq. 7 as printed almost no clutch engages
+    (prahl2018 q_eq7_urn), a misprint this relation would only restate.
+  assumptions:
+    - "Prahl's vmotor is Bangasser's vu; both take retrograde flow and traction positive"
+    - "the runs differ in length (1000 s against 10^6 events) and random stream, so the relation is an approximation, not same_as"
+    - "regime: +-20% around Bangasser's Table 1 set (nm = nc = 50, kon = 0.3 s^-1, koff = 0.1 s^-1, Fb = Fm = 2 pN, vu = 120 nm/s, kc = 0.8 pN/nm) over ksub 0.01-100 pN/nm; tolerance 0.1 (added) for the scatter of single seeded runs, as in bangasser2013's rel_ssa_approx_code_flow"
+  # Relator's check: verified, max relative error 0.014 (flow) and 0.034 (traction, the relation below).
+- id: rel_bangasser2013_ssa_approx_mc_ssa_scaled_traction
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "Fm", vm: "vu", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ksub: "ksub"}
+  output_map: {F_trac: F_mean}
+  regime: {nm: [40, 60], Fm: [1.6, 2.4], vu: [100, 140], nc: [40, 60], kon: [0.24, 0.36], koff: [0.08, 0.12],
+           Fb: [1.6, 2.4], kc: [0.64, 0.96], ksub: [0.01, 100]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: the traction output of the same proposed approximation as rel_bangasser2013_ssa_approx_mc_ssa_scaled_flow
+  assumptions:
+    - "both outputs are the time average of ksub x_sub over the run, as a positive magnitude"
+    - "regime and tolerance as in rel_bangasser2013_ssa_approx_mc_ssa_scaled_flow"
+# Relations to Bangasser and Odde 2013 (Cell. Mol. Bioeng., record bangasser2013b): this paper does not cite
+# it (its "Bangasser et al., 2013" is the Biophys. J. paper, record bangasser2013), takes no value from it
+# (cited.yaml gets no link) and states no relation. prahl2018/cms is a whole-cell simulator that is not
+# runnable; the clutch-ensemble ODE describes one ensemble, so the CMS is not related to it. The counterpart
+# of the ODE here is the single-ensemble SSA, related below as proposed.
+- id: rel_mc_ssa_scaled_flow_approximated_by_ensemble_ode
+  kind: approximated_by
+  a: prahl2018/mc_ssa_scaled
+  b: bangasser2013b/clutch_ensemble_cycle
+  mapping: {nm: "nm", Fm: "Fm", vu: "vm", nc: "nc", kon: "kon", koff: "koff", Fb: "Fb", kc: "kc", ks: "ksub", r: "2"}
+  output_map: {v_mean: v_flow}
+  regime: {nm: [75, 75], Fm: [2, 2], vm: [120, 120], nc: [75, 75], kon: [1, 1], koff: [0.1, 0.1], Fb: [2, 2], kc: [5, 5], ksub: [0.1, 0.1]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >-
+    Bangasser and Odde 2013 write the clutch-ensemble master-equation ODEs (Eqs. 8-12, gamma closure Eq. 19)
+    as a mean-field description of the stochastic motor-clutch model and say they agree with its Monte Carlo
+    simulation (bangasser2013b's stated rel_ssa_flow_approximated_by_ode, against bangasser2013's SSA).
+    Prahl's single-ensemble simulation (Eqs. 6-9) is that stochastic model run by the direct method with the
+    same rules (Bell slip bond, linear motor force-velocity, substrate force balance), so the ODE is proposed
+    to approximate it in the same way. Approximations chain badly, so the pair is tested directly. Prahl's
+    model is taken in its corrected variant (mc_ssa_scaled): with Eq. 7 as printed almost no clutch engages
+    (prahl2018 q_eq7_urn).
+  assumptions:
+    - "Prahl's vmotor is Bangasser and Odde's vu; both count retrograde flow positive"
+    - "pinned at the conditions where bangasser2013b compares its ODE with the MC (Fig. 2: Table S1 base set, ksub = 0.1 pN/nm, r = 2)"
+    - "the SSA's time-averaged flow over 10^6 events and the ODE's flow averaged over one load-and-fail cycle both stand for the mean retrograde flow (a correspondence of quantities: retrograde_flow_rate and cycle_mean_flow_rate)"
+    - "tolerance 0.25 is the relator's choice, as in bangasser2013b's relations of its ODE to the MC simulations"
+  # Relator's check (2026-12-01): verified, max relative error 0.085 (bangasser2013's SSA against the same ODE: 0.078).
+# Relations to Chan and Odde 2008 (ref-chan2008, record chan2008). Prahl cites it for the motor-clutch model
+# (pp. 3, e4), its force-velocity relationship (p. e5), the cross-linkers' single exponential unbinding rate
+# (p. e5), the CMS modules as copies of its model (p. 11, p. e6), and for FlowTrack and the motor-clutch
+# MATLAB codes (Key Resources Table, p. 17). Prahl takes no printed value from Chan (its Methods S1 set is its
+# own, and Chan's Table S1 set differs: nm = nc = 75, kc = 5 pN/nm), so cited.yaml gets no link.
+# Chan uses a sign convention in which vu, Fm, Fb and retrograde displacements are negative; Prahl takes them
+# positive. Chan's motor_clutch outputs v_retro and F_mean as positive magnitudes.
+- id: rel_fv_eq8_reduces_to_chan_eq3
+  kind: reduces_to
+  a: prahl2018/force_velocity_eq8
+  b: chan2008/force_velocity_eq3
+  mapping: {vu: "vm", ksub: "ksub", xsub: "xsub", nm: "nm", Fm: "Fm"}
+  output_map: {vfilament: vflow}
+  limit: {xMT: "0"}
+  regime: {vm: [60, 240], kMT: [0.1, 100], xMT: [0, 50], ksub: [0.01, 100], xsub: [0, 50], Fm: [1, 3], nm: [50, 1000]}
+  provenance: stated
+  citation: {page: 20, printed_page: "e5", quote: "its unloaded rate with a characteristic force-velocity relationship (Chan and Odde, 2008)", where: "STAR Methods, Motor-Clutch Model Simulations; Eq. 8 on the same page"}
+  assumptions:
+    - "the sentence attributes the force-velocity law of Prahl's motor-clutch model to Chan; Prahl prints that law only as Eq. 8, with the microtubule load kMT xMT added, so the plain model's law is Eq. 8 with no microtubule compression"
+    - "Prahl's vmotor, Fmotor, nmotor, xsub are Chan's vu, Fm, nm, xsub; the law is unchanged when vu, Fm and xsub change sign together, so the test takes all positive; Chan's own values of vu and Fm are negative and its velocity then negative"
+- id: rel_crosslinker_off_rate_same_as_chan_eq1
+  kind: same_as
+  a: chan2008/off_rate_eq1
+  b: prahl2018/crosslinker_off_rate
+  mapping: {koff_x: "koff", F: "Fclutch", Fb_x: "Fb"}
+  output_map: {koff_x_star: koff_star}
+  regime: {koff: [0.01, 10], Fclutch: [0, 10], Fb: [1, 10]}
+  provenance: stated
+  citation: {page: 20, printed_page: "e5", quote: "a single exponential force-dependent unbinding rate", where: "STAR Methods, Simulation of Microtubule Mechanics: '(koff,x-link) (Chan and Odde, 2008)'"}
+  assumptions:
+    - "Prahl gives the cross-linker rule in words only ('slip bond unbinding behavior', 'single exponential'); the helper model writes it as koff,x-link exp(F/Fbond,x-link), the clutch's slip bond, with Fbond,x-link the same as the clutches' (p. e5)"
+    - "the cross-linker tension corresponds to Chan's clutch tension Fclutch; a correspondence of form: a cross-linker and a clutch are different molecules"
+    - "regime in positive forces; Chan's Table S1 prints Fclutch and Fb both negative, which leaves their ratio unchanged"
+- id: rel_mc_ssa_from_chan_motor_clutch
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: prahl2018/mc_ssa
+  mapping: {nm: "nm", Fm: "-Fm", vm: "-vu", nc: "nc", kon: "kon", koff: "koff", Fb: "-Fb", kc: "kc", ksub: "ksub"}
+  steps:
+    - "Chan's motor-clutch model (Eqs. 1-5: slip-bond off-rate, clutch tension, linear force-velocity, stall force, substrate force balance) is kept"
+    - "the fixed-step Monte Carlo of Chan's Model Methodology is replaced by the direct-method SSA (Eqs. 6-7) run for 10^6 events, as in Bangasser et al. 2013"
+  provenance: stated
+  citation: {page: 19, printed_page: "e4", quote: "In a motor-clutch model for cell traction (Bangasser et al., 2013; Chan and Odde, 2008)", where: "STAR Methods, Motor-Clutch Model Simulations; also p. 3: 'A motor-clutch model (Figure 3A) (Chan and Odde, 2008)'"}
+  assumptions:
+    - "the steps are given in words, so the relation cannot be applied symbolically; the numerical agreement of the two simulations is the proposed rel_chan_motor_clutch_approx_mc_ssa_scaled_* below"
+    - "Prahl's Fbond, kclutch, vmotor, Fmotor are Chan's Fb, kc, vu, Fm with the opposite sign convention for Fb, vu and Fm"
+- id: rel_chan_motor_clutch_approx_mc_ssa_scaled_flow
+  kind: approximated_by
+  a: chan2008/motor_clutch
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "-Fm", vm: "-vu", nc: "nc", kon: "kon", koff: "koff", Fb: "-Fb", kc: "kc", ksub: "ksub"}
+  output_map: {v_flow: v_retro}
+  regime: {nm: [60, 90], Fm: [-2.4, -1.6], vu: [-144, -96], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [-2.4, -1.6], kc: [4, 6], ksub: [0.01, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >-
+    Prahl says its traction simulation is the motor-clutch model of Chan and Odde (rel_mc_ssa_from_chan_motor_clutch,
+    stated, steps in words, so untested). Both records simulate one ensemble with the same rules (Bell slip-bond
+    off-rate, linear force-velocity with stall force nm Fm, substrate force balance); Chan by fixed 5 ms steps for
+    300 s, Prahl by the direct-method SSA for 10^6 events. Their mean retrograde flows should therefore agree
+    approximately, and the agreement is proposed and tested. Prahl's model is taken in its corrected variant
+    (mc_ssa_scaled, Eq. 7 with URN2 times the summed rate); with Eq. 7 as printed (mc_ssa) almost no clutch
+    engages (prahl2018 q_eq7_urn), a misprint this relation would only restate.
+  assumptions:
+    - "signs: Chan's vu, Fm and Fb are negative (Table S1), Prahl's positive, hence the minus signs in the mapping; both records' outputs are positive magnitudes"
+    - "regime: +-20% around Chan's Table S1 set (nm = nc = 75, Fm = Fb = -2 pN, vu = -120 nm/s, kon = 1 s^-1, koff = 0.1 s^-1, kc = 5 pN/nm) over ksub 0.01-100 pN/nm"
+    - "tolerance 0.15 (added, stated by neither paper): single seeded runs of each, and Chan's fixed 5 ms step moves a clutch of 5 pN/nm by about 3 pN of load per step at full speed, more than Fb, where the SSA moves it continuously between events; the same tolerance as rel_mc_ssa_scaled_approx_elosegui_no_talin, also a fixed-step scheme against this SSA"
+- id: rel_chan_motor_clutch_approx_mc_ssa_scaled_traction
+  kind: approximated_by
+  a: chan2008/motor_clutch
+  b: prahl2018/mc_ssa_scaled
+  mapping: {nm: "nm", Fm: "-Fm", vm: "-vu", nc: "nc", kon: "kon", koff: "koff", Fb: "-Fb", kc: "kc", ksub: "ksub"}
+  output_map: {F_trac: F_mean}
+  regime: {nm: [60, 90], Fm: [-2.4, -1.6], vu: [-144, -96], nc: [60, 90], kon: [0.8, 1.2], koff: [0.08, 0.12],
+           Fb: [-2.4, -1.6], kc: [4, 6], ksub: [0.01, 100]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: the traction output of the same proposed approximation as rel_chan_motor_clutch_approx_mc_ssa_scaled_flow
+  assumptions:
+    - "both outputs are the time average of ksub x_sub over the run, as a positive magnitude"
+    - "regime and tolerance as in rel_chan_motor_clutch_approx_mc_ssa_scaled_flow"
+  # Relator's check (2026-12-01): not_verified, max relative error 0.989 (flow) and 0.844 (traction). The
+  # mapping is not the cause: at ksub = 100 pN/nm the two agree within 0.3% (flow 109.2 against 109.2 nm/s),
+  # and at ksub = 1 pN/nm Chan's model at dt = 0.2 ms gives 28.9 nm/s and 113.9 pN against Prahl's SSA's
+  # 29.0 nm/s and 113.8 pN, while at its own 5 ms step it gives 82 nm/s and 47 pN. The gap is the
+  # time-step dependence of Chan's fixed-step scheme on soft substrates, recorded as chan2008 q_dt_dependence;
+  # Chan's model is taken at its own settings here, so the relation stays not verified.
+- id: rel_cms_from_chan_motor_clutch
+  kind: derived_from
+  a: chan2008/motor_clutch
+  b: prahl2018/cms
+  steps:
+    - "each protrusion module of the CMS is a functioning copy of Chan's motor-clutch model, its substrate end at x_sub,j"
+    - "modules are joined to a cell body by springs kcell, with a cell-body clutch ensemble nclutch,cell"
+    - "modules are nucleated at knuc (Eq. 16), grow at vactin (Eq. 15) from a conserved actin pool (Eq. 17), are capped at kcap and destroyed below Lmin; motors and clutches are allocated to modules as in Bangasser et al. 2017"
+  provenance: stated
+  citation: {page: 11, quote: "motor-clutch model described in Chan and Odde (2008) and connect to a central cell body", where: "Fig. 6A legend; also p. 21 (e6): 'Each module consists of a functioning copy of the motor-clutch model (Chan and Odde, 2008)'"}
+  assumptions:
+    - "the steps are given in words and prahl2018/cms is not runnable, so the relation is recorded as stated and cannot be tested"
+# Relations to the released Cell Migration Simulator v1.0 code (record cms_code). The whole-simulator relation
+# is rel_cms_same_as_cms_code above (stated, untestable: neither side runs). The three below test it rule by
+# rule: Prahl prints Eqs. 15 and 16 for its CMS (written out as the helper models polymerization_eq15 and
+# nucleation_eq16) and the force-velocity law of its modules as Eq. 8 (force_velocity_eq8); the code's lines
+# 371, 171 and 200-202 are ported in cms_code. Prahl does not compare its equations with the code line by line,
+# so these are proposed. Prahl takes no printed value from the code: its Methods S1 parameters are its own table
+# and the code prints none of Prahl's results, so cited.yaml gets no link (the code's parameters are linked to
+# bangasser2017's Table S2 in cms_code; Prahl's kcell = 10^4 pN/nm differs from the code's shells, cms_code q_kcell).
+- id: rel_poly_eq15_same_as_cms_code
+  kind: same_as
+  a: prahl2018/polymerization_eq15
+  b: cms_code/polyrate_port
+  mapping: {maxpoly: "vact", factin: "1000*(Atot - AG)", totact: "1000*Atot"}
+  regime: {vact: [100, 400], AG: [0, 50], Atot: [50, 200]}
+  provenance: proposed
+  reason: >-
+    Prahl's CMS is the simulator of Bangasser et al. 2017 run as the released v1.0 code (Key Resources Table,
+    p. 17; rel_cms_same_as_cms_code), and Prahl prints its polymerization rule as Eq. 15; the code computes the
+    rate at line 371 as maxpoly*(1 - factin/totact). The two are one rule if the code's F-actin in modules is
+    Prahl's Atotal - AG (Eq. 17).
+  assumptions:
+    - "the code's factin (F-actin summed over the modules, nm) is Prahl's sum of AF,j, so AG = Atotal - factin by Eq. 17; Prahl's Atotal is in um, the code's totact in nm (factor 1000)"
+    - "regime: AG <= Atotal throughout (AG at most 50 um, Atotal at least 50 um)"
+- id: rel_nuc_eq16_same_as_cms_code
+  kind: same_as
+  a: prahl2018/nucleation_eq16
+  b: cms_code/kmod_port
+  mapping: {kmod0: "knuc0", factin: "1000*(Atot - AG)", totact: "1000*Atot"}
+  regime: {knuc0: [0.1, 10], AG: [0, 50], Atot: [50, 200]}
+  provenance: proposed
+  reason: >-
+    Prahl's CMS is the released v1.0 code (rel_cms_same_as_cms_code), and Prahl prints its module nucleation
+    rule as Eq. 16; the code computes the module birth rate at line 171 as kmod0*(1 - factin/totact)^4. Prahl's
+    knuc,0 is the code's kmod0 (both 1/s in Methods S1 and the shells).
+  assumptions:
+    - "as for rel_poly_eq15_same_as_cms_code: AG = Atotal - factin (Eq. 17), Atotal in um against the code's nm"
+- id: rel_fv_eq8_reduces_to_cms_code_flow
+  kind: reduces_to
+  a: prahl2018/force_velocity_eq8
+  b: cms_code/flow_port
+  mapping: {vu: "vm", Ksub: "ksub", sdisp: "xsub", nm: "nm", Fm: "Fm"}
+  limit: {xMT: "0"}
+  regime: {vm: [60, 240], kMT: [0.1, 100], xMT: [0, 50], ksub: [0.01, 10], xsub: [0.01, 0.9], Fm: [1, 3], nm: [10, 1000]}
+  provenance: proposed
+  reason: >-
+    Prahl says each CMS module is "a functioning copy of the motor-clutch model" (p. 21) and its CMS is the
+    released v1.0 code (rel_cms_same_as_cms_code); Prahl prints its motor-clutch force-velocity law as Eq. 8,
+    which without microtubule load (xMT = 0, the CMS has no microtubules) is the code's module flow at lines
+    200-201, vf = vu*(1 - Ksub*sdisp/(nm*Fm)).
+  assumptions:
+    - "regime: ksub xsub < Fm nm throughout (at most 9 pN against at least 10 pN), where the code's clip at zero (line 202, cms_code q_flow_clip) does not act; beyond stall Eq. 8 gives a negative flow and the code 0"
+    - "Prahl's xsub,j is the code's sdisp (the distance of the module's substrate end from its reference point); Prahl's nmotor is the code's per-module motor number nm"

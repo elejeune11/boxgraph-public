@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------- Eq. 1
+- id: run_eq1_DOPC
+  model: eq1_membrane_viscosity
+  inputs: {D: D_DOPC, T: T_eq1_added, lam: lambda_lipid, R: R_lipid}
+  outputs: {eta_h: eta_DOPC_eq1_pred}
+- id: run_eq1_DPPC
+  model: eq1_membrane_viscosity
+  inputs: {D: D_DPPC, T: T_eq1_added, lam: lambda_lipid, R: R_lipid}
+  outputs: {eta_h: eta_DPPC_eq1_pred}
+- id: run_eq1_DOPC_cell
+  model: eq1_membrane_viscosity
+  inputs: {D: D_DOPC, T: T_eq1_added, lam: lambda_cell_DOPC, R: R_lipid}
+  outputs: {eta_h: eta_DOPC_cell_pred}
+- id: run_eq1_DPPC_cell
+  model: eq1_membrane_viscosity
+  inputs: {D: D_DPPC, T: T_eq1_added, lam: lambda_cell_DPPC, R: R_lipid}
+  outputs: {eta_h: eta_DPPC_cell_pred}
+
+# ---------------------------------------------------------------- the viscous clutch model (reconstructed)
+- id: run_sim_fig4b
+  model: viscous_clutch_sim
+  inputs: {nm: nm_tableS1, nl: nl_tableS1, Fm: Fm_tableS1, vu: vu_tableS1, dint: dint_tableS1, dintmax: dintmax_tableS1, kont: kont_tableS1, koff_scale: koff_scale_tableS1, Fthr: Fthr_tableS1, dadd: dadd_tableS1, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added, koff_d: koff_d_added}
+  sweep: {mu: fig4b_model_data}
+  settings: {t_total: 2000.0, seed: 1}
+  outputs: {actin_flow: fig4b_sim_pred}
+  note: "Table S1 parameters at the viscosities read from Fig. 4B; t_total is the reader's choice (not stated), refined in ref_t_onset"
+- id: run_fit_thickness_DOPC
+  model: thickness_gauss_fit
+  inputs: {hist: fig2b_DOPC_data}
+  outputs: {h0: thickness_DOPC_fit, s: thickness_sd_DOPC_fit}
+  note: "the Gaussian refitted to the DOPC histogram as read from Fig. 2B"
+- id: run_fit_thickness_DPPC
+  model: thickness_gauss_fit
+  inputs: {hist: fig2b_DPPC_data}
+  outputs: {h0: thickness_DPPC_fit, s: thickness_sd_DPPC_fit}
+  note: "the Gaussian refitted to the DPPC histogram as read from Fig. 2B"
+- id: run_sim_onset
+  model: viscous_clutch_sim
+  inputs: {mu: mu_reinforcement_onset, nm: nm_tableS1, nl: nl_tableS1, Fm: Fm_tableS1, vu: vu_tableS1, dint: dint_tableS1, dintmax: dintmax_tableS1, kont: kont_tableS1, koff_scale: koff_scale_tableS1, Fthr: Fthr_tableS1, dadd: dadd_tableS1, koff_a: koff_a_added, koff_b: koff_b_added, koff_c: koff_c_added, koff_d: koff_d_added}
+  settings: {t_total: 2000.0, seed: 1}
+  outputs: {actin_flow: flow_sim_at_1e-4, dint_mean: dint_sim_at_1e-4}
+  note: "at mu = 10^-4 N s/m, where the paper says reinforcement starts: the reconstruction gives no reinforcement there (dint stays at 300 /um^2) - see q_onset"

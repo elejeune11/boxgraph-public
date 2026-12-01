@@ -1,0 +1,35 @@
+id: mc_ssa_scaled
+name: motor-clutch model by the direct SSA with Eq. 7 read as URN2 times the summed rate (corrected variant)
+role: model
+stated: {page: 20, printed_page: "e5", quote: "This condition maintains proportionality between individual rates", where: "STAR Methods, Eq. 7 and the sentence after it"}
+equation: >-
+  As mc_ssa, with event j chosen by sum_{i=1}^{j-1} k_i < URN2 sum_i k_i < sum_{i=1}^{j} k_i
+  (Gillespie's direct method, which the paper cites for Eq. 7).
+inputs:
+  nm:   {quantity: n_motors, unit: dimensionless}
+  Fm:   {quantity: motor_stall_force, unit: pN}
+  vm:   {quantity: unloaded_motor_velocity, unit: nm/s}
+  nc:   {quantity: n_clutches, unit: dimensionless}
+  kon:  {quantity: clutch_on_rate, unit: 1/s}
+  koff: {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  Fb:   {quantity: bond_rupture_force, unit: pN}
+  kc:   {quantity: clutch_stiffness, unit: pN/nm}
+  ksub: {quantity: substrate_stiffness, unit: pN/nm}
+outputs:
+  F_trac: {quantity: traction_force_magnitude, unit: pN, description: "time average of ksub x_sub over the run"}
+  v_flow: {quantity: retrograde_flow_rate, unit: nm/s, description: "time average of vflow over the run"}
+settings: {n_events: 1000000, seed: 1}
+stochastic: true
+from_words: true
+described_from: bangasser2013
+built_from: [mc_ssa]
+variant_of: mc_ssa
+corrections:
+  - equation: Eq. 7
+    change: "URN2 multiplied by the summed rate sum_i k_i before it is compared with the partial sums of the rates"
+    evidence: >-
+      Dimension argument: URN2 is a dimensionless uniform random number on (0, 1) and the partial sums
+      of k_i are rates (1/s), so the printed inequality compares quantities of different dimension. Read
+      literally it nearly always selects the first clutch (kon = 1 s^-1 alone exceeds any URN2), which
+      contradicts the next sentence ('events with a higher rate constant are more likely to be
+      selected') and Gillespie's direct method, which the paper cites for Eqs. 6-7.

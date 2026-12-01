@@ -1,0 +1,153 @@
+# ---- Table S1 arithmetic (SI p. 11) ------------------------------------------------------
+- id: run_vbeta
+  model: velocity_scale
+  inputs: {fb: fbstar_table, koff0: koff0_table, kb: kb_table}
+  outputs: {vbeta: vbeta_calc}
+- id: run_ron
+  model: on_rate_ratio
+  inputs: {kon: kon_table, koff0: koff0_table}
+  outputs: {ron: ron_calc}
+- id: run_a1_per_width
+  model: clutch_friction_per_width
+  inputs: {spacing: bond_spacing_table, kb: kb_table, koff0: koff0_table}
+  outputs: {a1_per_ll: a1_per_width_calc}
+- id: run_a1
+  model: clutch_friction
+  inputs: {spacing: bond_spacing_table, ll: ll_table, kb: kb_table, koff0: koff0_table}
+  outputs: {a1: a1_calc}
+- id: run_a1bar
+  model: friction_ratio
+  inputs: {a1: a1_table, a0: a0_table}
+  outputs: {a1bar: a1bar_calc}
+- id: run_a0
+  model: bare_friction_rod
+  inputs: {ll: ll_table, h: h_table, eta: eta_table}
+  outputs: {a0: a0_calc}
+- id: run_tension_scale
+  model: tension_scale
+  inputs: {a0: a0_table, vbeta: vbeta_table}
+  outputs: {scale: tension_scale_calc}
+- id: run_sigmabar
+  model: tension_dimensionless
+  inputs: {sigma: sigma_table, scale: tension_scale_table}
+  outputs: {sigmabar: sigmabar_calc}
+- id: run_vpbar
+  model: vp_dimensionless
+  inputs: {vp: vp_table, vbeta: vbeta_table}
+  outputs: {vpbar: vpbar_calc}
+- id: run_rp
+  model: stationary_off_rate
+  inputs: {vpbar: vpbar_table}
+  outputs: {rp: rp_calc}
+- id: run_stiffness_scale
+  model: stiffness_scale
+  inputs: {a0: a0_table, koff0: koff0_table, L: L_table}
+  outputs: {scale: stiffness_scale_calc}
+- id: run_kbar
+  model: stiffness_dimensionless
+  inputs: {k: k_table, a0: a0_table, koff0: koff0_table, L: L_table}
+  outputs: {kbar: kbar_calc}
+- id: run_friction_scale
+  model: friction_scale
+  inputs: {a0: a0_table, L: L_table}
+  outputs: {scale: friction_scale_calc}
+- id: run_zetabar
+  model: friction_dimensionless
+  inputs: {zeta: zeta_table, L: L_table, a0: a0_table}
+  outputs: {zetabar: zetabar_calc}
+- id: run_eff_stiffness_scale
+  model: effective_stiffness_scale
+  inputs: {a0: a0_table, koff0: koff0_table}
+  outputs: {scale: eff_stiffness_scale_calc}
+- id: run_ksigmabar
+  model: effective_stiffness_dimensionless
+  inputs: {ksigma: ksigma_table, a0: a0_table, koff0: koff0_table}
+  outputs: {ksigmabar: ksigmabar_calc}
+- id: run_ksigma
+  model: cell_stiffness
+  inputs: {k: k_table, L: L_table}
+  outputs: {ksigma: ksigma_calc}
+- id: run_taubar
+  model: relaxation_dimensionless
+  inputs: {tau: tausigma_table, koff0: koff0_table}
+  outputs: {taubar: taubar_calc}
+- id: run_D
+  model: mechanical_diffusion
+  inputs: {k: k_table, zeta: zeta_table}
+  outputs: {D: D_calc}
+# ---- Main text, p. 5: tension decay length -------------------------------------------------
+- id: run_decay_length
+  model: tension_decay_length
+  inputs: {D: D_main, tau: period_main}
+  outputs: {l: decay_length_calc}
+# ---- Main text, p. 3: force-velocity extrema and stick-slip range at physiological values --
+- id: run_fv_physiological
+  model: force_velocity_eq3
+  inputs: {ron: ron_main, a1bar: a1bar_main, vbeta: vbeta_main, scale: tension_scale_main, ll: ll_table}
+  settings: {r_max: 1.0e6, n_grid: 200000}
+  outputs: {v_slip: vslip_calc, v_stick: vstick_calc, v_fmax: v_fmax_calc, f_slip_density: fslip_density_calc}
+- id: run_eq6_physiological
+  model: stick_slip_range_eq6
+  inputs: {ron: ron_main, a1bar: a1bar_main, ksbar: ksigmabar_main, vbeta: vbeta_main}
+  settings: {r_max: 1.0e6, n_grid: 200000}
+  outputs: {vp_lo: vp_lower_calc, vp_hi: vp_upper_calc}
+# ---- Fig. 4 caption: Eq. 10 thresholds ------------------------------------------------------
+- id: run_eq10_fig4
+  model: thresholds_eq10
+  inputs: {ron: ron_fig4, a1bar: a1bar_fig4, vpbar: vpbar_fig4}
+  outputs: {kinf: kinf_calc, zinf: zinf_calc, a1star: a1star_fig4_calc}
+# ---- SI S5: maximum of the stochastic-only substrate force (r_on = 10, as in Fig. S6) --------
+- id: run_s5_max_printed
+  model: substrate_force_max_s5
+  inputs: {ron: ron_figS6}
+  outputs: {fmax: fs_max_printed_formula, rstar: rstar_printed_formula}
+  note: "No number is printed for this maximum; the run shows what the printed closed form gives (q_s5_lambert)."
+- id: run_s5_max_wre
+  model: substrate_force_max_s5_wre
+  inputs: {ron: ron_figS6}
+  outputs: {fmax: fs_max_wre, rstar: rstar_wre}
+  note: "Variant with W(r_on/e); nothing printed to compare with (q_s5_lambert)."
+# ---- Main text, p. 6: lateral front velocity -------------------------------------------------
+- id: run_vfront
+  model: front_velocity_scale
+  inputs: {sigma_m: sigma_m_added, h: h_table, koff0: koff0_table, a0: a0_table, vfbar: vfbar_added}
+  outputs: {vfront: vfront_calc}
+# ---- Figure readings: boundaries of the stick-slip region (Fig. 2A, S1a, S2a) and Eq. 3 curves (Fig. 2B) ----
+- {id: run_boundary_k0_fig2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks0_fig2a}, sweep: {ron: boundary_k0_fig2a}, outputs: {a1min: boundary_k0_fig2a_calc}}
+- {id: run_boundary_k1_fig2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks1_fig2a}, sweep: {ron: boundary_k1_fig2a}, outputs: {a1min: boundary_k1_fig2a_calc}}
+- {id: run_boundary_k5_fig2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks5_fig2a}, sweep: {ron: boundary_k5_fig2a}, outputs: {a1min: boundary_k5_fig2a_calc}}
+- {id: run_boundary_k10_fig2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks10_fig2a}, sweep: {ron: boundary_k10_fig2a}, outputs: {a1min: boundary_k10_fig2a_calc}}
+- {id: run_boundary_bc0_figS1a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks0_fig2a}, sweep: {ron: boundary_bc0_figS1a}, outputs: {a1min: boundary_bc0_figS1a_calc}}
+- {id: run_boundary_k0_figS2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks0_fig2a}, sweep: {ron: boundary_k0_figS2a}, outputs: {a1min: boundary_k0_figS2a_calc}}
+- {id: run_boundary_k1_figS2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks1_figS2a}, sweep: {ron: boundary_k1_figS2a}, outputs: {a1min: boundary_k1_figS2a_calc}}
+- {id: run_boundary_k40_figS2a, model: stick_slip_boundary_eq6, inputs: {ksbar: ks40_figS2a}, sweep: {ron: boundary_k40_figS2a}, outputs: {a1min: boundary_k40_figS2a_calc}}
+- {id: run_ff_a450_fig2b, model: force_velocity_curve_eq3, inputs: {ron: ron_fig2b, a1bar: a1bar450_fig2b}, sweep: {vr: ff_a450_fig2b}, outputs: {ff: ff_a450_fig2b_calc}}
+- {id: run_ff_a150_fig2b, model: force_velocity_curve_eq3, inputs: {ron: ron_fig2b, a1bar: a1bar150_fig2b}, sweep: {vr: ff_a150_fig2b}, outputs: {ff: ff_a150_fig2b_calc}}
+- id: run_fs_figS6b
+  model: substrate_force_curve_s5
+  inputs: {ron: ron_figS6}
+  sweep: {vr: fs_figS6b}
+  outputs: {fs: fs_figS6b_calc}
+  note: "The Fig. S6 caption gives r_on = 10 with panel (d); panel (b) states no r_on and is run with the same value."
+- {id: run_ff_figS5a, model: force_velocity_curve_eq3, inputs: {ron: ron_figS5, a1bar: a1bar_figS5}, sweep: {vr: ff_figS5a}, outputs: {ff: ff_figS5a_calc}}
+- {id: run_vstick_figS5c, model: force_velocity_extrema_bar, inputs: {ron: ron_figS5}, sweep: {a1bar: vstick_figS5c}, outputs: {vstick: vstick_figS5c_calc}}
+- {id: run_vslip_figS5c, model: force_velocity_extrema_bar, inputs: {ron: ron_figS5}, sweep: {a1bar: vslip_figS5c}, outputs: {vslip: vslip_figS5c_calc}}
+- id: run_vcell_figS6c
+  model: steady_crawling_s24
+  inputs: {ron: ron_figS6}
+  sweep: {vp: vcell_figS6c}
+  outputs: {vcell: vcell_figS6c_calc}
+  note: "r_on = 10 from the Fig. S6 caption (stated with panel d)."
+- id: run_vcell_figS6c_half
+  model: steady_crawling_s24_half
+  inputs: {ron: ron_figS6}
+  sweep: {vp: vcell_figS6c}
+  outputs: {vcell: vcell_figS6c_half_calc}
+  note: "r_on = 10 from the Fig. S6 caption (stated with panel d)."
+- {id: run_invT_ks_figS2d, model: oscillation_period_s7, inputs: {ron: ron_figS2, a1bar: a1bar_figS2, rp: rp_figS2}, sweep: {ksbar: invT_ks_figS2d}, outputs: {invT: invT_ks_figS2d_calc}}
+- {id: run_T_a1_figS2d, model: oscillation_period_s7, inputs: {ron: ron_figS2, ksbar: ks_figS2, rp: rp_figS2}, sweep: {a1bar: T_a1_figS2d}, outputs: {T: T_a1_figS2d_calc}}
+- {id: run_T_vp_figS2d, model: oscillation_period_s7_vp, inputs: {ron: ron_figS2, a1bar: a1bar_figS2, ksbar: ks_figS2}, sweep: {vpbar: T_vp_figS2d}, outputs: {T: T_vp_figS2d_calc}}
+- {id: run_vcell_AC_figS5b, model: steady_crawling_eq7, inputs: {ron: ron_figS5, a1bar: a1bar_figS5}, settings: {branch: AC}, sweep: {vpbar: vcell_AC_figS5b}, outputs: {vcell: vcell_AC_figS5b_calc}}
+- {id: run_vcell_AB_figS5b, model: steady_crawling_eq7, inputs: {ron: ron_figS5, a1bar: a1bar_figS5}, settings: {branch: AB}, sweep: {vpbar: vcell_AB_figS5b}, outputs: {vcell: vcell_AB_figS5b_calc}}
+- {id: run_vcell_BC_figS5b, model: steady_crawling_eq7, inputs: {ron: ron_figS5, a1bar: a1bar_figS5}, settings: {branch: BC}, sweep: {vpbar: vcell_BC_figS5b}, outputs: {vcell: vcell_BC_figS5b_calc}}
+- {id: run_vcell_fig3b, model: steady_crawling_eq7, inputs: {ron: ron_fig3, a1bar: a1bar_fig3b}, settings: {branch: AC}, sweep: {vpbar: vcell_fig3b}, outputs: {vcell: vcell_fig3b_calc}}

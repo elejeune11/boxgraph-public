@@ -51,6 +51,56 @@
     - "only traction is compared (Elosegui's time-averaged substrate force over pi ra^2 against Liu's Fm/(pi a_2^2) at the steady flow). A scratch check at three regime points found traction within 1-2% (MC 155, 109, 207 Pa against 157, 111, 208 Pa) but the mean flow 11-16% higher in the MC, which averages over its start from v = vu with no bound clutches"
     - "tolerance 0.05 (added, not stated by either paper): the single-run scatter and start-up transient of a 100 s simulation's mean traction"
 
+# Relations to Yao et al. 2016 (record yao2016; ref-yao2016, "Yao Mingxi article"), checked 2026-11-28.
+# talin_WT_model.m takes the R3 unfolding law from Yao 2016: k_0_unfold = 0.018 /s and unfolding_force =
+# kT / 5.7 "[Yao Mingxi article]" (lines 77, 79; Table 1 group I, R3: ku0 = 0.018, dxu = 5.7 nm), used in
+# the Bell form k_unfold = k_0_unfold exp(F / unfolding_force) (line 300). That law lives inside
+# talin_wt_port; the helper r3_unfolding_rate exposes it (lines 300, 304) so the stated correspondence can be
+# tested. It differs from Yao's only by the program's cap at 100 /s (line 304), which the regime stays below.
+# Not related:
+# - the refolding rate. The program takes k_0_refold = 22.2 /s from Yao (line 78; Table 2 R3) but forms
+#   kf = ku exp((G_u - G_f)/kT) from its own FJC + WLC free energies (lines 308-310, detailed balance), not
+#   Yao's Arrhenius law with its transition-state size L0 and Marko-Siggia unfolded chain
+#   (yao2016/arrhenius_refolding); the code's free energies are not a model of their own, so no relation is
+#   entered.
+# - linear_port and yao2016/bell_force_peak share port dimensions only (a force from a length and a rate):
+#   a clutch ensemble's steady traction against the peak of an unfolding-force density. No relation.
+# - talin_WT_model.m line 10 says vinculin-bound talins are taken to respond like unfolded talin "based on Yao
+#   Mingxi single-molecule paper?"; that is an assumption about clutch elasticity, with a question mark, and
+#   yao2016 has no model of it.
+# - the commented-out talin_K0_unfold / talin_X_unfold arrays (lines 97, 99) are Yao's Table 1 per domain;
+#   the program does not use them and this record holds them as no datum.
+#
+# Relations to Yao et al.'s released MATLAB code (record yao2016_code: kf_port, rod_sim_port,
+# rod_sim_port_ramp), checked 2026-11-28: none.
+# - The programs name only the "[Yao Mingxi article]" (talin_WT_model.m lines 10, 77-79; WT2_model.m 85-87;
+#   solve_full_master_equation_main.m 63-65), never its Supplementary Data 1, so no relation is stated, and
+#   their Yao values are linked in cited.yaml to the article's record (yao2016), not to the code's.
+# - linear_port and rod_sim_port share port dimensions only (a force from a force, a length and a rate): the
+#   steady traction of a clutch ensemble against the mean force of a Gillespie simulation of one talin rod
+#   under a prescribed extension. Different systems and outputs; no relation is proposed.
+# - r3_unfolding_rate is the Bell law that rod_sim_port uses inside its simulation (k0u exp(F dxu / 4.1)), but
+#   the code record exposes no standalone form of it and its relation to the paper's law is already entered
+#   above (rel_bell_unfolding_same_as_r3_unfolding_rate); no helper is added, since no paper states it.
+# - kf_port (Arrhenius refolding with a stretched transition state and a WLC unfolded chain) and talin_wt_port's
+#   refolding (detailed balance on its own FJC free energies) are different laws, and the latter is not a
+#   model of its own; no relation.
+- id: rel_bell_unfolding_same_as_r3_unfolding_rate
+  kind: same_as
+  a: yao2016/bell_unfolding_rate
+  b: liu_code/r3_unfolding_rate
+  mapping:
+    ku0: "ku0"
+    Fu: "kT/dxu"
+    F: "F"
+  regime: {ku0: [0.012, 0.024], dxu: [5.4, 6.0], F: [0, 5], kT: [4.1, 4.3]}
+  provenance: stated
+  citation: {file: talin_WT_model.m, lines: "79", quote: "characteristic unfolding force of talin [Yao Mingxi article]"}
+  assumptions:
+    - "Fu = kB T / dxu: the program's unfolding_force is kT / 5.7 with Yao's R3 transition distance 5.7 nm (Table 1, group I)"
+    - "the program's F (force_step(2), the load on a folded talin clutch) is Yao's force on the R3 domain: the clutch transmits its load through talin in series"
+    - "regime below the program's cap of 100 /s (line 304): at the regime's corner ku0 exp(dxu F/kT) = 0.024 exp(6 x 5/4.1) ~ 36 /s; above ~6.5 pN with Yao's values the two differ by design"
+
 # Relations to Kong et al. 2009 (record kong2009; ref-kong2009), checked 2026-11-21: none.
 # The programs name Kong 2009 once, Linear_KD_WT_model.m lines 43-47: a commented-out alternative set of
 # two-exponential catch-bond constants ("% [Kong 2009] data": k_off_1 = 5.463, k_off_2 = 0.1381 1/s,

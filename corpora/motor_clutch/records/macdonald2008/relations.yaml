@@ -1,0 +1,39 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_bell_offrate_eq2
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: macdonald2008/bell_offrate_eq2
+  mapping: {k0_off: "k_minus", gamma: "gamma", F: "f*1e-5", kT: "kT*1.602176634e-19"}   # dyne -> N, eV -> J
+  output_map: {k_off: k_minus_F}
+  regime: {k_minus: [0.01, 100], gamma: [0.1, 1.0], f: [0, 2e-6], kT: [0.024, 0.027]}
+  provenance: stated
+  citation: {page: 9, printed_page: "32", quote: "koffbase, koffA, koffB) as originally proposed by Bell", where: "Eq. 2"}
+# erdmann2004: Macdonald does not cite Erdmann & Schwarz, so the relation is proposed.
+# kT is fixed at 4.11e-21 J (4.11 pN nm); only gamma F/kT enters Eq. 2.
+- id: rel_erdmann_single_bond_rate
+  kind: same_as
+  a: erdmann2004/single_bond_rate
+  b: macdonald2008/bell_offrate_eq2
+  mapping: {k0_off: "k0", gamma: "4.11/Fb", F: "F/i*1e-12", kT: "4.11e-21"}   # pN -> N; kT/Fb in nm
+  output_map: {k_off: k}
+  regime: {k0: [0.01, 100], F: [0, 100], i: [1, 50], Fb: [1, 20]}
+  provenance: proposed
+  reason: >-
+    Both papers use Bell's force-enhanced off-rate. Erdmann's k = k0 e^{F/iFb} (p. 1) is the rate of one closed
+    bond when the cluster force F is shared by i closed bonds, with Fb = kBT/xb; Macdonald's Eq. 2,
+    k_off = k0_off exp(gamma F/kbT), is written for the force F on one linkage. With Macdonald's per-linkage force
+    equal to F/i and the cleft length gamma equal to xb = kBT/Fb, the two are one expression.
+  assumptions:
+    - "Macdonald's per-linkage force is Erdmann's cluster force divided by the closed-bond number i"
+    - "kT = 4.11e-21 J fixed (about 298 K); gamma = kT/Fb in nm, so only the ratio enters"
+    - "the relation joins the rate laws only: Macdonald's linkage force comes from Eq. 5 feedback, not from equal load sharing, so no limit of clutch_kinetics_eq6 is Erdmann's Eq. 4"
+# Gardel et al. 2008 (record gardel2008): no relation entered (checked 2026-11-29). Neither paper cites the other:
+# Macdonald's reference list has no Gardel paper, and Gardel's cites Lauffenburger and Horwitz only for their 1996
+# review, not this kinetic model. gardel2008's two models (switch_speed_claim, switch_speed_by_condition) are word
+# claims that peak traction comes at one threshold F-actin speed Vc = 8-10 nm/s. Macdonald's models are a deterministic
+# mass-action scheme of actin, connector and integrin species, with Bell off-rates and myosin-force feedback, run to
+# a steady state at a given force per linkage. They have no F-actin speed, no traction stress and no substrate. Their
+# outputs (AC/Ctotal, the dimensionless linkage level L, a specific turnover constant, F0) are not Gardel's
+# quantities, and no limit of either set of models gives the other. Macdonald's biphasic results are in ligand
+# density and in feedback strength, not in actin speed, so they cannot be checked against Gardel's biphasic
+# stress-speed curves. Neither record takes a value from the other, so cited.yaml gets no link.

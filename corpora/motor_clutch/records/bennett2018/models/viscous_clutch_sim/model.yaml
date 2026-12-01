@@ -1,0 +1,41 @@
+id: viscous_clutch_sim
+name: stochastic molecular clutch with each ligand on a viscous dashpot (SI, Computational Model Implementation; Table S1)
+role: model
+stated: {page: 8, printed_page: "SI 2", quote: "calculating the total force exerted on the substrate Fsub as follows", where: "SI p. 2 equations; Table S1"}
+equation: >-
+  Fsub = vu / (1/(neng mu) + vu/(nm Fm)), combining v = vu (1 - Fsub/(nm Fm)) and Fsub = neng v mu;
+  Fsub distributed evenly among all engaged clutches; clutch elasticity neglected; everything else
+  ("binding", "catch bond", "reinforcement" with Fthreshold, dint, dintmax, dadd) from the previously
+  described model (ref. 16), not restated
+described_from: elosegui2014
+from_words: true
+reconstructed: >-
+  The paper gives only the substrate-force equation and the parameter values of Table S1; the binding and
+  catch-bond unbinding laws, the reinforcement rule, the time stepping, the run length and how actin flow
+  and 'adhesion size' are read from a run are in ref. 16 and in the deposited MATLAB code, neither of which
+  is part of this source. The reader fills them with the corpus's reading of the Elosegui-Artola clutch
+  models (kon = kont dint, Kong et al. fibronectin-a5b1 catch bond, reinforcement by dadd above
+  Fthreshold) and simulates the resulting birth-death process exactly.
+inputs:
+  mu:         {quantity: ligand_viscosity, unit: N*s/m}
+  nm:         {quantity: n_myosin, unit: dimensionless}
+  nl:         {quantity: n_ligands, unit: dimensionless}
+  Fm:         {quantity: myosin_stall_force, unit: pN}
+  vu:         {quantity: myosin_unloaded_speed, unit: nm/s}
+  dint:       {quantity: integrin_density, unit: 1/um^2}
+  dintmax:    {quantity: integrin_density, unit: 1/um^2}
+  kont:       {quantity: integrin_binding_rate_intrinsic, unit: um^2/s}
+  koff_scale: {quantity: koff_scaling_factor, unit: dimensionless}
+  Fthr:       {quantity: reinforcement_threshold_force, unit: pN}
+  dadd:       {quantity: integrin_density_increment, unit: 1/um^2}
+  koff_a:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_b:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_c:     {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_d:     {quantity: catch_bond_force_coefficient, unit: 1/pN}
+outputs:
+  actin_flow: {quantity: actin_flow_speed, unit: nm/s, description: "time average of v over the run"}
+  dint_mean:  {quantity: integrin_density, unit: 1/um^2, description: "time average of the integrin density over the run"}
+settings:
+  t_total: 2000.0   # s; not stated by the paper (reader's choice, refined)
+  seed: 1
+stochastic: true

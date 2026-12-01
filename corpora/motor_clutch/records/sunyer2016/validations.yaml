@@ -1,0 +1,98 @@
+# ==== cross-record validation with kong2009 ====================================================
+# Table S1 cites Kong et al. (ref. 41) for F*, phi_c and phi_s and says the catch bond parameters "are of the
+# order of previously reported values for alpha5beta1 (41)". The parameters are not said to be a fit, and they
+# differ from novikova2013's fit to the same data, so the comparison is reported as validation.
+- id: val_eq12_kong_fig3a
+  model: catch_slip_eq12
+  inputs: {Fstar: Fstar_tableS1, phi_c: phi_c_tableS1, phi_s: phi_s_tableS1}
+  sweep: {F: 'kong2009/lt_FN_a5b1Fc_CaMg'}
+  output: tau
+  against: 'kong2009/lt_FN_a5b1Fc_CaMg'
+  purpose: validation
+  quantities: {'kong2009/force_clamp': bond_force, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: >-
+    Kong et al. measured the mean lifetime of the serial chain FNIII7-10/a5b1-Fc/GG-7 in Ca2+/Mg2+ at a clamped
+    force; Eq. 12 is the unbinding rate of one adhesion complex at its force, and its reciprocal the lifetime at
+    constant force. The paper gives Kong et al.'s alpha5beta1 catch bonds as the source of its parameters without
+    naming a cation condition; Ca2+/Mg2+ is the physiological one, and the comparison is on the measurement's
+    own forces.
+  basis: >-
+    "Catch bond parameters are of the order of previously reported values for alpha5beta1 (41)" (Table S1
+    caption, p. 38); F*, phi_c and phi_s are each cited to ref. 41 in Table S1. The law with these parameters is
+    therefore expected to give lifetimes of the order of Kong et al.'s. Eq. 12 is read as a rate in 1/s.
+
+# ==== cross-record validation with elosegui2014 ================================================
+# Table S1 takes Fm, v_contraction, lambda_bind and k0_bind from ref. 23 (elosegui2014) but not the catch/slip
+# parameters, which come from ref. 41. elosegui2014's SPR koff of a5b1 is an independent zero-force measurement
+# of the same bond, so the comparison is a validation. The generalized clutch simulation, the only model here
+# that could predict traction or flow against stiffness, is not runnable (and models a monolayer).
+- id: val_eq12_elosegui_spr_koff
+  model: catch_slip_eq12
+  inputs: {F: F_bond_zero_spr, Fstar: Fstar_tableS1, phi_c: phi_c_tableS1, phi_s: phi_s_tableS1}
+  output: k_ub
+  against: 'elosegui2014/koff_a5b1'
+  purpose: validation
+  quantities: {'elosegui2014/unbinding_rate': unbinding_rate}
+  conditions_ok: >-
+    elosegui2014 fitted koff to SPR curves of purified a5b1 ectodomains leaving FN7-10 in Mn2+ buffer at zero
+    force (1:1 Langmuir fit, its p. 6). Eq. 12 at F_b = 0 is the unloaded unbinding rate of an adhesion complex
+    whose parameters are said to be those of a5b1-FN. Mn2+ activates integrins, and an adhesion complex in a cell
+    is not a purified ectodomain, so agreement is expected only to order of magnitude; the comparison is made
+    because the paper says its catch bond parameters are "of the order of previously reported values for
+    alpha5beta1". Two readings bear on the verdict: Eq. 12 is read as a rate in 1/s (q_eq12_rate_unit), and the
+    SPR column multiplier is ambiguous (elosegui2014 q_koff_column_multiplier; see q_val_spr_koff).
+  basis: >-
+    "Catch bond parameters are of the order of previously reported values for alpha5beta1 (41)" (Table S1
+    caption, p. 38). Eq. 12 at zero force gives k_ub = exp(phi_c) + exp(-phi_s), the unloaded unbinding rate of
+    the a5b1-FN bond it models; elosegui2014 (the paper's ref. 23, the source of several other Table S1
+    parameters) measured that rate for a5b1 to FN7-10 by SPR.
+
+# ==== cross-record validation with novikova2013 (2026-11-30) ====================================
+# Eq. 12 is the catch/slip law of Novikova & Storm (ref. 37). novikova2013's one measurement is its Fig. 1
+# replot of Kong et al.'s FNIII7-10/a5b1 lifetimes (fig1_points_data). This paper's F*, phi_c and phi_s are
+# cited to Kong et al. (ref. 41), not fitted to these points, and differ from novikova2013's fit, so the
+# comparison is a validation. It is the same measurement as val_eq12_kong_fig3a, read from a second figure.
+- id: val_eq12_novikova_fig1_kong
+  model: catch_slip_eq12
+  inputs: {Fstar: Fstar_tableS1, phi_c: phi_c_tableS1, phi_s: phi_s_tableS1}
+  sweep: {F: 'novikova2013/fig1_points_data'}
+  output: tau
+  against: 'novikova2013/fig1_points_data'
+  purpose: validation
+  quantities: {'novikova2013/force_per_bond': bond_force, 'novikova2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    novikova2013's Fig. 1 points are Kong et al.'s mean lifetimes of one FNIII7-10/a5b1 complex held at a
+    constant force (the Ca2+/Mg2+ circles of kong2009 Fig. 3 A from about 12 pN up); Eq. 12 is the unbinding
+    rate of one adhesion complex at its force, and 1/k_ub its lifetime at constant force. Eq. 12 is read as a
+    rate in 1/s (q_eq12_rate_unit), the unit novikova2013 also takes for its k0 (k0_one).
+  basis: >-
+    "Unbinding was modelled as a catch/slip bond law as has been measured in different integrins (36, 37)"
+    (Eq. 12, p. 13), ref. 37 being Novikova & Storm 2013; Table S1 cites F*, phi_c and phi_s to Kong et al.
+    (ref. 41) and says they "are of the order of previously reported values for alpha5beta1" (p. 38).
+    novikova2013 plots exactly those alpha5beta1 lifetimes as the data its law describes, so Eq. 12 with the
+    Table S1 parameters should give them.
+
+# ==== cross-record validation with bangasser2013 (2026-11-30) ===================================
+# bangasser2013's Fig. 7C (left) redraws Kong et al.'s integrin-FN lifetimes against force (tau_kong_fig7c,
+# measured, its ref. 32), the data this paper cites (ref. 41) for F*, phi_c and phi_s of Eq. 12. Those
+# parameters are not said to be fitted to these points and differ from bangasser2013's own fit, so the entry
+# is a validation: a third reading of the measurement already tested in val_eq12_kong_fig3a.
+- id: val_eq12_bangasser_fig7c_kong
+  model: catch_slip_eq12
+  inputs: {Fstar: Fstar_tableS1, phi_c: phi_c_tableS1, phi_s: phi_s_tableS1}
+  sweep: {F: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: validation
+  quantities: {'bangasser2013/clutch_force': bond_force, 'bangasser2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    bangasser2013's points are Kong et al.'s mean lifetimes of one integrin-fibronectin bond held at a
+    constant force (Kong Fig. 3A, redrawn); Eq. 12 is the unbinding rate of one adhesion complex at its
+    force, and 1/k_ub its lifetime at constant force. Eq. 12 is read as a rate in 1/s (q_eq12_rate_unit).
+    bangasser2013 does not say what its error bars are (error_bars: unstated).
+  basis: >-
+    "Catch bond parameters are of the order of previously reported values for alpha5beta1 (41)" (Table S1
+    caption, p. 38), ref. 41 being Kong et al. 2009, to which F*, phi_c and phi_s are each cited.
+    bangasser2013 plots those same alpha5beta1 lifetimes ("A catch-slip bond model was fit to integrin catch
+    bond data", its Fig. 7C legend, p. 8), so Eq. 12 with the Table S1 parameters should give them at the
+    measured forces.

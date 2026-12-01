@@ -499,3 +499,85 @@
   assumptions:
     - "both outputs are the time average of κsub xsub in pN as a positive magnitude (the code's -avtrac)"
     - "mapping, regime and tolerance as in rel_code_approx_reinforced_flow"
+
+# Relations to yao2014 (relator, 2026-11-28): none entered. This paper cites Yao et al. 2014 only for force
+# values (Supplement p. 27): its 12 pN threshold "was within range of forces used in in vitro studies of talin
+# unfolding", and its lower 5 pN threshold "corresponds to talin domains that unfold at lower applied load". It
+# models no talin, so no model of either paper is stated to come from the other. None is proposed:
+# bell_off_rate (koff exp(F/Fbond) for a clutch) and yao2014's unfolding_rate_fit / refolding_rate_fit share the
+# Bell form ln k linear in force, but yao2014's models are least-squares fits that take a whole ln k(F) curve and
+# return its slope and intercept; no output of one stands for an output of the other, and no paper states the
+# relation in a form that would justify a helper model. The 5 pN threshold is linked to yao2014's R3 unfolding
+# force in cited.yaml.
+
+# Relations to yao2016 (relator, 2026-11-28). This paper cites Yao et al. 2016 once (Supplement p. 27): its
+# 12 pN reinforcement threshold "was within range of forces used in in vitro studies of talin unfolding (del Rio
+# et al., 2009; Yao et al., 2014; Yao et al., 2016)". It models no talin and states no model as taken from Yao
+# 2016, so nothing is stated. One relation is proposed below: the clutch off-rate and Yao's unfolding rate are
+# both Bell's law, each paper citing Bell 1978 for it, so the two rate laws are one form.
+# Not entered: arrhenius_refolding (and its _kT variant) against bell_off_rate, the "same shape" of ports (a rate
+# from a force): Yao's refolding rate falls with force through a force-dependent transition distance (a rigid
+# transition state against a worm-like-chain unfolded state), so it is not the Bell exponential at any finite
+# setting of its inputs and no paper relates it to a clutch off-rate. bell_force_peak, r3_equilibrium_force and
+# refolded_count share no output quantity with any model here; talin_rod_sim and motor_clutch_reinforced are
+# simulations of different systems (a talin rod in magnetic tweezers against a cell's clutch ensemble).
+# No cited.yaml: no datum of this record takes a value from Yao 2016 (12 pN is placed "within range" of three
+# works' forces, not taken from one), and Yao 2016, the earlier paper, takes nothing from this one.
+- id: rel_yao_unfolding_same_as_clutch_off_rate
+  kind: same_as
+  a: yao2016/bell_unfolding_rate
+  b: mekhdjian2017/bell_off_rate
+  mapping: {koff: "ku0", Fclutch: "F", Fb: "kT/dxu"}
+  output_map: {koff_star: ku}
+  regime: {ku0: [1.7e-8, 0.018], dxu: [3.1, 5.7], F: [0, 40], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    Both are Bell's single-exponential rate law, each citing Bell 1978: Yao et al. fit talin unfolding by
+    "the Bell's model" ku(F) = k0u exp(Δxu F/kBT) (Methods p. 10, ref. 39), and this paper makes each clutch
+    unbind by "a single exponential Bell's law" koff exp(Fclutch/Fbond) (Supplement p. 24). With Fbond = kBT/Δxu
+    the two are one law; this paper also places its reinforcement threshold among Yao et al.'s talin-unfolding
+    forces (Supplement p. 27).
+  assumptions:
+    - "same form only: Yao's rate is a talin domain's unfolding rate and its force the force on that domain; this paper's is a clutch's unbinding rate under the force on one clutch. The quantities are not the same and are not merged (unfolding_rate / clutch_off_rate_loaded, force / clutch_force, unfolding_rate_zero_force / clutch_off_rate_unloaded)"
+    - "this paper's characteristic bond force Fbond stands for Yao's kBT/Δxu, a combination Yao does not print as a parameter"
+    - "regime (relator's): Yao's Table 1 ranges of k0u and Δxu, kBT near room temperature in pN nm, forces 0-40 pN spanning the magnetic-tweezers range"
+
+# Relations to Ghibaudo et al. 2008 (Soft Matter, record ghibaudo2008; relator, 2026-11-28). The paper cites
+# Ghibaudo et al. for its conversion of the 1D simulated spring and force to a 2D modulus and stress (Supplement
+# p. 24; main text p. 17), and once for cells that stay spread on stiff substrates (main text p. 6, an
+# observation, not a model). Supplemental Eq. 5, E = 9 κ/(4π r), is Ghibaudo's Eq. 6, Eeff = 9k/(4πa), with the
+# adhesion radius as Ghibaudo's focal-point radius; entered as stated same_as below.
+# Not entered: Eq. 4 (Tcell = Fsubstrate/(π r^2)) against ghibaudo2008's F = π a^2 P: Ghibaudo has no separate
+# model of it (it is a step inside eq6), and here it is a step inside motor_clutch_reinforced. Ghibaudo's pillar
+# spring, displacement and force models (Eqs. 1-5) have no counterpart here. No cited.yaml: no datum of this
+# record says it is taken from Ghibaudo et al. (no from_source), and Ghibaudo, the earlier paper, takes nothing
+# from this one.
+- id: rel_ghibaudo_eq6_same_as_modulus_eq5
+  kind: same_as
+  a: ghibaudo2008/eq6_equivalent_modulus
+  b: mekhdjian2017/modulus_eq5
+  # 1 nN/um = 1 pN/nm; 1 um = 1000 nm; both outputs in kPa
+  mapping: {ksub: "k", r_adh: "1000*a"}
+  output_map: {E: Eeff}
+  regime: {k: [1.1, 214], a: [0.3, 3]}
+  provenance: stated
+  citation: {page: 24, quote: "we used a previously described mathematical relationship between 1D forces", where: "Supplemental Materials, Eqs. 4-5"}
+  assumptions:
+    - "Ghibaudo's micropillar spring constant k stands for this paper's substrate spring κsubstrate, and Ghibaudo's focal-point radius a for the adhesion radius radhesion (correspondences of quantities, not merged: pillar_spring_constant / substrate_stiffness, focal_point_radius / adhesion_radius, equivalent_youngs_modulus / substrate_modulus)"
+    - "Ghibaudo derives the relation for an incompressible semi-infinite substrate under uniform stress over a disc (p. 4, Eqs. 4-6); this paper applies it to a continuous gel, the reverse direction, as its words say"
+    - "regime (relator's): Ghibaudo's spring constants 1.1-214 nN/um (p. 4), radii 0.3-3 um spanning Ghibaudo's 0.5-1 um pillar radii and this record's added 550 nm adhesion radius"
+
+# Relations to yao2016_code (Supplementary Data 1 of Yao et al. 2016, MATLAB; relator, 2026-11-28): none entered.
+# This paper cites Yao et al. 2016 once, for a range of talin-unfolding forces (Supplement p. 27), and never
+# its released code; the code (the earlier work) does not mention this paper. Nothing is stated, and no datum of
+# this record has a from_source, so there is nothing to link in cited.yaml.
+# None is proposed: kf_port against bell_off_rate (the "same shape" of ports, a rate from a force) is the
+# code's refolding rate k0 exp(-(int x_WLC - int x_TS)/kT), which falls with force through a force-dependent
+# transition distance (worm-like-chain unfolded state against an extensible rigid transition state); it is not
+# Bell's single exponential at any finite setting of its inputs, it describes a talin domain refolding rather
+# than a clutch unbinding, and no paper relates the two (as for yao2016/arrhenius_refolding above). The code's
+# Bell unfolding rule k0u exp(F Δxu/4.1) is internal to rod_sim_port, whose outputs are time averages of a rod
+# simulation (mean force, its s.d., unfolded units, exposed VBS); the paper-level form of that rule is already
+# related above (rel_yao_unfolding_same_as_clutch_off_rate), so a helper model would only repeat it.
+# rod_sim_port / rod_sim_port_ramp against motor_clutch_reinforced: simulations of different systems (a talin
+# rod under a prescribed extension against a cell's clutch ensemble) with no shared output quantity.

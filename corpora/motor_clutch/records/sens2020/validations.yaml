@@ -1,0 +1,117 @@
+# Cross-record validations of sens2020's models against other records' measurements.
+# ---- novikova2013 (ref. 71 / SI [21]), 2026-11-29 ------------------------------------------------
+# SI Eq. S5 is novikova2013's Eqs. 1-2 in other variables (rel_sens_s5_same_as_novikova_eq1). Run with
+# novikova2013's Fig. 1 parameters, which were fitted to Kong et al.'s lifetimes, it is a fit, not a test.
+- id: val_s5_kong_lifetimes
+  model: catch_bond_lifetime_s5
+  inputs: {fbstar: 'novikova2013/fstar_fit', betac: 'novikova2013/ratio_printed', koff0: koff0_kong_added}
+  sweep: {fb: 'novikova2013/fig1_points_data'}
+  output: tau
+  against: 'novikova2013/fig1_points_data'
+  purpose: fit_quality
+  quantities:
+    'novikova2013/force_per_bond': force_per_bond
+    'novikova2013/bond_lifetime': catch_bond_lifetime
+    'novikova2013/force_scale': rupture_force_scale
+    'novikova2013/catch_slip_rate_ratio': catch_bond_parameter
+  basis: >-
+    SI Eq. S5 sets f_c = f_b^* 'following [21]' (p. 12), [21] being novikova2013, whose Eq. 2 is the same
+    two-pathway lifetime with one length scale. The parameters are novikova2013's fit of that law to the
+    FNIII7-10/a5b1 lifetimes of Kong et al. ('We have used this expression to fit the data from Kong et
+    al.', novikova2013 p. 2): f* = 5.38 pN, kc/ks = 1.3 x 10^5 (p. 5), and k_off^0 = ks + kc (added).
+    Because they were fitted to these points, the entry reports how well Eq. S5 carries that fit, not a
+    test. sens2020 itself gives no parameter values for this bond (Fig. S1 uses only beta_c = 0.2, 1, 5).
+# ---- bangasser2013 (ref. 56), 2026-11-29 ---------------------------------------------------------
+# bangasser2013's Eq. 9 fit to Kong et al.'s a5b1 lifetimes (Table S1, Fig. 7C column) has Fb = Fc = 8 pN,
+# so it is SI Eq. S5 exactly, with f_b^* = 8 pN, beta_c = koff,c/koff and k_off^0 = koff + koff,c (added).
+# Those parameters were fitted to the same points, so this is a fit, not a test (q_xval_bangasser2013).
+- id: val_s5_bangasser_kong_fig7c
+  model: catch_bond_lifetime_s5
+  inputs: {fbstar: 'bangasser2013/Fb_7c', betac: betac_bangasser_added, koff0: koff0_bangasser_added}
+  sweep: {fb: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: fit_quality
+  quantities:
+    'bangasser2013/clutch_force': force_per_bond
+    'bangasser2013/bond_lifetime': catch_bond_lifetime
+    'bangasser2013/bond_rupture_force': rupture_force_scale
+  conditions_ok: >-
+    The points are Kong et al.'s FNIII7-10/a5b1 lifetimes at a force clamped on one bond, as
+    bangasser2013 redraws them in Fig. 7C ("Fig. 3A, Kong et al"); Eq. S5 is the mean bound time of one
+    catch-bond linker at the force it feels, so the comparison is on the measurement's own forces. Eq. S5
+    uses |f_b|; all forces here are positive. Eq. S5 has one force scale (f_c = f_b^*), and the
+    bangasser2013 fit sets Fb = Fc = 8 pN, so no choice between its two scales is needed.
+  basis: >-
+    sens2020 cites bangasser2013 (ref. 56) for the catch-bond off rate: "Catch-bond effects lead to a
+    biphasic dependence of the unbinding rate, decreasing under small force and increasing under larger
+    force (56, 71)" (p. 2), and writes that off rate as SI Eq. S5 (p. 12). bangasser2013's Eq. 9,
+    koff exp(F/Fb) + koff,c exp(-F/Fc), with Fb = Fc is Eq. S5 with f_b^* = Fb, k_off^0 = koff + koff,c and
+    beta_c = koff,c/koff. Its values (koff = 0.004 s^-1, koff,c = 10 s^-1, Fb = Fc = 8 pN, Table S1,
+    bangasser2013 p. 17) were fitted to these points ("The catch-slip off-rate model was fit to integrin
+    catch bond data from Kong, et al.", bangasser2013 p. 9), so the entry reports that fit carried
+    through Eq. S5, not a test of sens2020.
+# ---- gardel2008 (ref. 51 / SI [5]), 2026-11-29 ---------------------------------------------------
+# The paper says the maximum of its friction law (Eq. 3) under the physiological values of p. 3 is
+# "consistent with those measured for focal adhesions (51)": the speed and the force density at the
+# maximum. Its inputs are not independent of gardel2008: Table S1 takes alpha_1/l_l from [5] = gardel2008
+# and sets v_beta so that "10 v_beta = 10 nm/s in [5]" is gardel2008's speed of maximum traction. So all
+# three entries are fits carried through Eq. 3, not tests (q_xval_gardel2008).
+- id: val_eq3_vmax_gardel_fa
+  model: force_velocity_eq3
+  inputs: {ron: ron_main, a1bar: a1bar_main, vbeta: vbeta_main, scale: tension_scale_main, ll: ll_table}
+  settings: {r_max: 1.0e6, n_grid: 200000}
+  output: v_fmax
+  against: 'gardel2008/v_ts_mean'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_speed_at_peak_traction': retrograde_velocity}
+  conditions_ok: >-
+    gardel2008 measures the F-actin speed at the time single FAs of PtK1 cells on a polyacrylamide gel
+    reach their peak stress (26 FAs, four cells); Eq. 3 is the stationary friction of bonds spread evenly
+    over a lamellipodium on a rigid substrate. The paper itself makes this comparison ("the retrograde
+    velocity at which it occurs vr ≃ 10 nm/s are consistent with those measured for focal adhesions
+    (51)", p. 3) and calls the model "also relevant to qualitatively describe these dense adhesive
+    structures".
+  basis: >-
+    v_fmax is the retrograde velocity at the local maximum of the friction force of Eq. 3, i.e. the
+    speed of maximal traction, the quantity gardel2008 measures ("Mean of v(ts) = 12.7 ± 3 nm/s",
+    gardel2008 p. 4). sens2020 compares the two (p. 3, quoted above). v_beta = 1 nm/s is chosen
+    "consistent with the actin flow velocity for maximum traction 10 v_beta = 10 nm/s in [5]" (Table S1,
+    footnote c), and alpha_1/l_l is taken from [5]. So the parameters rest on gardel2008's own
+    traction-speed data: fit_quality.
+- id: val_eq3_vmax_gardel_range
+  model: force_velocity_eq3
+  inputs: {ron: ron_main, a1bar: a1bar_main, vbeta: vbeta_main, scale: tension_scale_main, ll: ll_table}
+  settings: {r_max: 1.0e6, n_grid: 200000}
+  output: v_fmax
+  against: 'gardel2008/v_peak_stress_range'
+  purpose: fit_quality
+  quantities: {'gardel2008/actin_speed_at_peak_traction': retrograde_velocity}
+  conditions_ok: >-
+    gardel2008's range is the speeds of the highest stresses over all grid points of the front of a
+    control PtK1 cell on a gel (its Fig. 3 A). It is the same comparison the paper makes (p. 3), with
+    the same rigid-substrate model with evenly spread bonds as val_eq3_vmax_gardel_fa.
+  basis: >-
+    As val_eq3_vmax_gardel_fa: Eq. 3's speed of maximal friction against gardel2008's "highest stresses
+    ... at intermediate F-actin speeds (8-12 nm/s)" (gardel2008 p. 3). sens2020 quotes this as the speed
+    of maximum traction that it matched v_beta to (Table S1, footnote c): fit_quality.
+- id: val_eq3_fslip_gardel_fa
+  model: force_velocity_eq3
+  inputs: {ron: ron_main, a1bar: a1bar_main, vbeta: vbeta_main, scale: tension_scale_main, ll: ll_table}
+  settings: {r_max: 1.0e6, n_grid: 200000}
+  output: f_slip_density
+  against: 'gardel2008/sigma_ts_mean'
+  purpose: fit_quality
+  quantities: {'gardel2008/traction_stress_at_peak': slip_force_density}
+  conditions_ok: >-
+    gardel2008's value is the mean traction stress of single PtK1 FAs on a gel at the time of their peak
+    stress. Eq. 3's f_slip/l_l is the maximum friction force spread over the whole lamellipodium width
+    l_l = 2-4 um (Table S1). The paper compares the two directly ("the maximum stochastic friction force
+    density fslip/ll ≃ 100 Pa ... consistent with those measured for focal adhesions (51)", p. 3). It
+    notes that its bonds are spread evenly over l_l, while FAs are dense structures.
+  basis: >-
+    f_slip_density is the maximal friction force per area of Eq. 3, the stress the adhesions pass to
+    the substrate at the peak of the force-velocity law; gardel2008 prints "Mean of σ(ts) = 65 ± 28 Pa"
+    for the peak stress of single FAs (its p. 4). The friction coefficient alpha_1/l_l ≃ 100 Pa.s/nm
+    is taken from [5] = gardel2008 (Table S1), and v_beta from its speed of maximum traction. So the
+    stress scale rests on gardel2008's traction-speed data: fit_quality.

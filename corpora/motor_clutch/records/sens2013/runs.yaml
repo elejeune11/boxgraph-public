@@ -1,0 +1,150 @@
+# ---- p. 6: the order-of-magnitude estimates with the typical values
+- id: run_vbeta_p6
+  model: vbeta_eq3
+  inputs: {koff0: koff0_p6, fstar: fstar_p6, kb: kb_p6}
+  outputs: {vbeta: vbeta_p6_pred}
+- id: run_ron_p6
+  model: ron_eq3
+  inputs: {kon: kon_p6, koff0: koff0_p6}
+  outputs: {ron: ron_p6_pred}
+- id: run_eq4_p6
+  model: fmax_vstar_eq4
+  inputs: {N: N_p6, fstar: fstar_p6, ron: ron_p6_pred, vbeta: vbeta_p6}
+  outputs: {Fmax: Fmax_p6_pred, vstar: vstar_p6_pred}
+  note: Uses the printed v_beta = 5 nm/s and N ~ 50 as the paper does; r_on = k_on/k_off^0 = 10 is not printed and is computed from the printed rates.
+- id: run_eq6max_p6
+  model: eq6_numeric_max
+  inputs: {N: N_p6, fstar: fstar_p6, ron: ron_p6_pred, vbeta: vbeta_p6}
+  outputs: {Fmax: Fmax_p6_eq6, vstar: vstar_p6_eq6}
+  note: The exact solution's maximum, to test whether the printed F_max = 200 pN and v* = 100 nm/s come from Eq. 6 rather than Eq. 4.
+- id: run_N_p6
+  model: linker_number
+  inputs: {L: L_p6, spacing: spacing_p6}
+  outputs: {N: N_p6_pred}
+- id: run_ratio_p6
+  model: stiffness_ratio
+  inputs: {K: K_trap_p6, N: N_p6, kb: kb_p6}
+  outputs: {ratio: stiffness_ratio_p6_pred}
+- id: run_modulus_p6
+  model: sensing_modulus
+  inputs: {kb: kb_p6, a: a_p6}
+  outputs: {E: E_sense_p6_pred}
+# ---- p. 3: the overestimate of the maximum force by Eq. 2, at the r_on values the paper uses
+- id: run_factor_ron01
+  model: overestimate_factor
+  inputs: {ron: ron_fig3b_01}
+  outputs: {factor: factor_ron01}
+- id: run_factor_ron1
+  model: overestimate_factor
+  inputs: {ron: ron_fig3b_1}
+  outputs: {factor: factor_ron1}
+- id: run_factor_ron2
+  model: overestimate_factor
+  inputs: {ron: ron_fig2}
+  outputs: {factor: factor_ron2}
+- id: run_factor_ron5
+  model: overestimate_factor
+  inputs: {ron: ron_fig3}
+  outputs: {factor: factor_ron5}
+- id: run_factor_ron10
+  model: overestimate_factor
+  inputs: {ron: ron_p6_pred}
+  outputs: {factor: factor_ron10}
+# ---- the figures, swept over the x positions of the calibrated readings
+- id: run_fig2_eq6
+  model: friction_eq6
+  inputs: {ron: ron_fig2}
+  sweep: {vt: fig2_eq6_curve}
+  outputs: {F: fig2_eq6_pred}
+- id: run_fig2_eq2
+  model: friction_eq2
+  inputs: {ron: ron_fig2}
+  sweep: {vt: fig2_eq2_curve}
+  outputs: {F: fig2_eq2_pred}
+- id: run_fig2_sim_eq6
+  model: friction_eq6
+  inputs: {ron: ron_fig2}
+  sweep: {vt: fig2_sim_mean_pts}
+  outputs: {F: fig2_sim_eq6_pred}
+- id: run_fig2_sim_eq2
+  model: friction_eq2
+  inputs: {ron: ron_fig2}
+  sweep: {vt: fig2_sim_mean_pts}
+  outputs: {F: fig2_sim_eq2_pred}
+- id: run_fig3b_ron5
+  model: stability_eq8
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3b_ron5_curve}
+  outputs: {kc: fig3b_ron5_pred}
+- id: run_fig3b_ron1
+  model: stability_eq8
+  inputs: {ron: ron_fig3b_1}
+  sweep: {v0t: fig3b_ron1_curve}
+  outputs: {kc: fig3b_ron1_pred}
+- id: run_fig3b_ron01
+  model: stability_eq8
+  inputs: {ron: ron_fig3b_01}
+  sweep: {v0t: fig3b_ron01_curve}
+  outputs: {kc: fig3b_ron01_pred}
+- id: run_fig3d_eq2
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_eq2_curve}
+  outputs: {F: fig3d_eq2_pred}
+- id: run_fig3d_K008_stable
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_K008_stable_curve}
+  outputs: {F: fig3d_K008_stable_pred}
+- id: run_fig3d_K005_low
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_K005_low_curve}
+  outputs: {F: fig3d_K005_low_pred}
+- id: run_fig3d_K005_high
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_K005_high_curve}
+  outputs: {F: fig3d_K005_high_pred}
+- id: run_fig3d_dots_K008
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_dots_K008_pts}
+  outputs: {F: fig3d_dots_K008_pred}
+- id: run_fig3d_dots_K005
+  model: soft_puller_stationary
+  inputs: {ron: ron_fig3}
+  sweep: {v0t: fig3d_dots_K005_pts}
+  outputs: {F: fig3d_dots_K005_pred}
+- id: run_fig4_v1
+  model: substrate_friction
+  inputs: {ron: ron_fig4, a: unit_factor_mult, b: unit_factor_div}
+  sweep: {x: fig4_v1_curve}
+  outputs: {F: fig4_v1_pred}
+- id: run_fig4_v5
+  model: substrate_friction
+  inputs: {ron: ron_fig4, a: v0_mult_fig4, b: unit_factor_div}
+  sweep: {x: fig4_v5_curve}
+  outputs: {F: fig4_v5_pred}
+- id: run_fig4_v02
+  model: substrate_friction
+  inputs: {ron: ron_fig4, a: unit_factor_mult, b: v0_div_fig4}
+  sweep: {x: fig4_v02_curve}
+  outputs: {F: fig4_v02_pred}
+- id: run_fig3d_K008_eq7
+  model: eq7_mean_force
+  inputs: {ron: ron_fig3, kappa: K_ratio_fig3d_008}
+  sweep: {v0t: fig3d_K008_unstable_curve}
+  outputs: {Fbar: fig3d_K008_eq7_pred}
+  note: Integration settings (start, duration, averaging window, tolerances) are the reader's; the paper gives none (q_eq7_numerics).
+- id: run_fig3d_K005_eq7
+  model: eq7_mean_force
+  inputs: {ron: ron_fig3, kappa: K_ratio_fig3d_005}
+  sweep: {v0t: fig3d_K005_unstable_curve}
+  outputs: {Fbar: fig3d_K005_eq7_pred}
+  note: As run_fig3d_K008_eq7.
+- id: run_fig4_fmax
+  model: fmax_normalized_eq4
+  inputs: {ron: ron_fig4}
+  sweep: {x: fig4_dashed_line}
+  outputs: {Fmax: fig4_fmax_pred}

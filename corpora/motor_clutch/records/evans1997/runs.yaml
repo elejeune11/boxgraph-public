@@ -1,0 +1,120 @@
+# ---- most probable rupture force against loading rate (Figs. 6-8) ----
+- id: run_fig6a_constant
+  model: strength_ipl_constant
+  inputs: {Eb: Eb_fig6, n: n_fig6}
+  sweep: {ln_rf: lnf_fig6a_constant}
+  outputs: {ln_fstar: lnf_fig6a_constant_pred}
+- id: run_fig6a_hydro
+  model: strength_ipl_hydro_fi
+  inputs: {Eb: Eb_fig6, n: n_fig6, fi: fi_1d_hydro_ipl}
+  sweep: {ln_rf: lnf_fig6a_hydro}
+  outputs: {ln_fstar: lnf_fig6a_hydro_pred}
+- id: run_fig6a_hydro_onset
+  model: rate_ipl_hydro_fi
+  inputs: {Eb: Eb_fig6, n: n_fig6, fi: fi_1d_hydro_ipl}
+  sweep: {ln_fstar: lnr_fig6a_hydro_onset}
+  outputs: {ln_rf: lnr_fig6a_hydro_onset_pred}
+- id: run_fig7a_harmonic_onset
+  model: rate_harmonic_fi
+  inputs: {Eb: Eb_fig7, fi: fi_1d_harmonic}
+  sweep: {ln_fstar: lnr_fig7a_harmonic_onset}
+  outputs: {ln_rf: lnr_fig7a_harmonic_onset_pred}
+- id: run_fig8a_constant_onset
+  model: rate_ipl_constant_fi
+  inputs: {Eb: Eb_fig8, n: n_fig8, fi: fi_3d_constant}
+  sweep: {ln_fstar: lnr_fig8a_constant_onset}
+  outputs: {ln_rf: lnr_fig8a_constant_onset_pred}
+- id: run_fig8a_hydro_onset
+  model: rate_ipl_hydro_fi
+  inputs: {Eb: Eb_fig8, n: n_fig8, fi: fi_3d_hydro}
+  sweep: {ln_fstar: lnr_fig8a_hydro_onset}
+  outputs: {ln_rf: lnr_fig8a_hydro_onset_pred}
+- id: run_fold
+  model: repulsion_ratio
+  inputs: {fi_3d: fi_3d_hydro, fi_1d: fi_1d_hydro_ipl}
+  outputs: {fold: fold_pred}
+  note: "strong hydrodynamic interaction is the only damping model with a critical rate in both 1-D (Figs. 6, 7) and 3-D (Fig. 8)"
+
+# ---- biotin-avidin / biotin-streptavidin estimates ----
+- id: run_D
+  model: diffusivity_einstein
+  inputs: {kT: kT_added, gamma: gamma0}
+  outputs: {D: D_pred}
+- id: run_tD
+  model: diffusive_time
+  inputs: {xaxts: xaxts_printed, D: D_printed}
+  outputs: {tD: tD_pred}
+- id: run_rate_trap
+  model: rate_over_time
+  inputs: {f: f_barrier_level, t: tD_printed}
+  outputs: {rate: rate_trap_pred}
+- id: run_md_force
+  model: force_ramp
+  inputs: {rate: rate_md, t: t_md}
+  outputs: {f: f_md_pred}
+- id: run_ultrafast_md
+  model: strength_ultrafast
+  inputs: {finf: f_ultrafast_threshold, tD: tD_printed, rate: rate_md}
+  outputs: {fstar: f_ultrafast_md_pred}
+  note: "added in audit: the paper's ultrafast law (p. 13) at the loading rate of the slowest MD simulation"
+- id: run_ell
+  model: spring_fluctuation
+  inputs: {kT: kT_added, ks: ks_grubmuller}
+  outputs: {ell: ell_pred}
+- id: run_t_local
+  model: local_diffusion_time
+  inputs: {ell: ell_printed, D: D_printed}
+  outputs: {t: t_local_pred}
+
+# ---- second figure pass (2026-11-26) ----
+# the paper's critical-rate criterion at the fi each Fig. 5 arrow gave
+- id: run_crit_fig5a
+  model: critical_rate_ipl_hydro
+  inputs: {Eb: Eb_fig6, n: n_fig6}
+  sweep: {fi: rfc_fig5a}
+  outputs: {rf_c: rfc_fig5a_pred}
+  note: "Fig. 5A is the 1-D inverse power law with strong hydrodynamics of Fig. 6 (Eb = 5, n = 4)"
+- id: run_crit_fig5b
+  model: critical_rate_harmonic
+  inputs: {Eb: Eb_fig7}
+  sweep: {fi: rfc_fig5b}
+  outputs: {rf_c: rfc_fig5b_pred}
+- id: run_crit_fig5c
+  model: critical_rate_ipl_constant
+  inputs: {Eb: Eb_fig8, n: n_fig8}
+  sweep: {fi: rfc_fig5c}
+  outputs: {rf_c: rfc_fig5c_pred}
+- id: run_crit_fig5d
+  model: critical_rate_ipl_hydro
+  inputs: {Eb: Eb_fig8, n: n_fig8}
+  sweep: {fi: rfc_fig5d}
+  outputs: {rf_c: rfc_fig5d_pred}
+# each histogram should hold the 200 simulations at its rate
+- {id: run_hist_fig4a, model: histogram_total, inputs: {counts: counts_fig4a}, outputs: {total: total_fig4a}}
+- {id: run_hist_fig4b, model: histogram_total, inputs: {counts: counts_fig4b}, outputs: {total: total_fig4b}}
+- {id: run_hist_fig4c, model: histogram_total, inputs: {counts: counts_fig4c}, outputs: {total: total_fig4c}}
+- {id: run_hist_fig4d, model: histogram_total, inputs: {counts: counts_fig4d}, outputs: {total: total_fig4d}}
+# the force each Fig. 10 tilt line stands for
+- {id: run_tilt_fig10a, model: tilt_force, inputs: {line: tilt_line_fig10a, kT: kT_added}, outputs: {f: f_tilt_10a_pred}}
+- {id: run_tilt_fig10b, model: tilt_force, inputs: {line: tilt_line_fig10b, kT: kT_added}, outputs: {f: f_tilt_10b_pred}}
+- {id: run_tilt_fig10c, model: tilt_force, inputs: {line: tilt_line_fig10c, kT: kT_added}, outputs: {f: f_tilt_10c_pred}}
+# the transition distances the Fig. 11 slopes imply
+- {id: run_xts_fig11_lower, model: strength_slope_length, inputs: {strength: strength_fig11_lower, kT: kT_added}, outputs: {xts: xts_fig11_lower}}
+- {id: run_xts_fig11_upper, model: strength_slope_length, inputs: {strength: strength_fig11_upper, kT: kT_added}, outputs: {xts: xts_fig11_upper}}
+# the 1-D theory at the rates of the simulation points
+- id: run_smc_fig6a_constant
+  model: strength_ipl_constant
+  inputs: {Eb: Eb_fig6, n: n_fig6}
+  sweep: {ln_rf: smc_fig6a_constant}
+  outputs: {ln_fstar: smc_fig6a_constant_pred}
+- id: run_smc_fig6a_hydro
+  model: strength_ipl_hydro_fi
+  inputs: {Eb: Eb_fig6, n: n_fig6, fi: fi_1d_hydro_ipl}
+  sweep: {ln_rf: smc_fig6a_hydro}
+  outputs: {ln_fstar: smc_fig6a_hydro_pred}
+- id: run_smc_fig8a_hydro
+  model: strength_ipl_hydro_fi
+  inputs: {Eb: Eb_fig8, n: n_fig8, fi: fi_3d_hydro}
+  sweep: {ln_rf: smc_fig8a_hydro}
+  outputs: {ln_fstar: smc_fig8a_hydro_pred}
+  note: "the paper's own dashed curve in Fig. 8A is this 1-D prediction with fi ~ 1.5"

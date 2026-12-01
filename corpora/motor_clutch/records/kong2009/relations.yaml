@@ -1,0 +1,30 @@
+# Relations of this paper's models. Numbers in each model's port units:
+# x in angstrom = x/10 nm; kT = 1.380649e-2 T pN nm, so x f / kT = x f / (0.1380649 T) with f in pN, x in angstrom.
+#
+# Not entered with dembo1988, and why: this paper cites Dembo et al. (1988) once (p. 1, "force shortens bond
+# lifetimes (Dembo et al., 1988)") for the words "catch bond" and "slip bond", a qualitative definition (force
+# prolongs or shortens lifetime), not a model. Its two models are the first-order survival line (rate k given,
+# not a law in force) and the series rule k = k1 + k2; neither takes Dembo's rate laws (Eqs. 18-19, A1-A2), and
+# no mapping from either paper's inputs gives the other's (Dembo has no time or event count; kong2009 has no
+# force, gap or spring constant). No value in data.yaml is taken from Dembo, so cited.yaml has no link either.
+- id: rel_pereverzev_eq6_same_as_series_rates
+  kind: same_as
+  a: pereverzev2005/lifetime_eq6
+  b: kong2009/series_bonds
+  mapping:
+    tau_1: "1/(k1c*exp(x1c*f/(0.1380649*T)))"
+    tau_2: "1/(k1s*exp(x1s*f/(0.1380649*T)))"
+  output_map: {tau_serial: tau}
+  regime: {f: [0, 100], k1c: [1, 150], x1c: [-25, -1], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >-
+    Both rest on one rule: independent first-order exits from a bound state add their rates, so the mean
+    lifetime is 1/(1/tau_1 + 1/tau_2). kong2009 uses it for two bonds in series (either one breaking ends
+    the event, p. 3); Pereverzev's Eq. 6 uses it for two dissociation pathways of one bond. With each
+    pathway's Bell-type lifetime, 1/(k0 exp(x f/kT)), as tau_1 (catch) and tau_2 (slip), the series rule
+    gives Eq. 6's mean lifetime. Neither paper cites the other; the relation joins the forms, not the
+    physics (series bonds versus parallel pathways) nor any parameter values (Pereverzev's are fitted to
+    P-selectin, kong2009 measured integrin lifetimes and fits no model).
+  assumptions:
+    - "each pathway, like each series bond, dissociates as an independent first-order process"

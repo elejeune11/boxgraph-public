@@ -1,0 +1,312 @@
+# Relation to dembo1988 (ref-16): none entered. The paper cites Dembo et al. once, for the history of catch bonds
+# ("initially a purely theoretical speculation (16), catch bonds", p. 2), not for a model, and takes no value from
+# it. A proposed link (Eq. 1 with phi_s -> oo, a pure catch path, against Dembo's Eq. A2 with lambda_ts < lambda)
+# would join a bond lifetime to a reverse rate, which needs a reciprocal helper model the papers give no ground
+# for; Dembo's A2 is already related to bell1978 and bangasser2013 in dembo1988/relations.yaml.
+#
+# Relation to kong2009 (ref-12): none entered. The paper takes data from Kong et al., not a model: it fits its Eqs.
+# 1-2 to their FNIII7-10-a5b1 lifetimes (p. 2, Fig. 1; linked in cited.yaml). kong2009 fits no model; its two
+# models are the series rule 1/tau = 1/tau_1 + 1/tau_2 (p. 3) and the first-order survival line used to read off
+# rates (p. 8), and neither paper relates either to Eq. 1, the clusters or the Gillespie simulation. A proposed
+# same_as of Eq. 1 with the series rule (tau_1 = 1/(ks e^{f/f*}), tau_2 = 1/(kc e^{-f/f*})) would only restate
+# that two independent exits add their rates, a form already joined through pereverzev2005/lifetime_eq6 (above,
+# and in kong2009/relations.yaml), so it is not entered again. Noted, not a relation: the lifetimes fitted here
+# are Kong's FN-a5b1-Fc-GG-7 serial-chain lifetimes, which by kong2009's own series rule include the Fc-GG-7 bond;
+# Eq. 1 is fitted to them as the lifetime of the FN-a5b1 bond alone.
+#
+# Relation to chen2012(Chen, Lou, Evans & Zhu 2012, J. Cell Biol.). novikova2013 does not cite this paper: its
+# ref-32 is a different Chen et al. 2012 (B. Chen, R. Kemkemer, ..., H. Gao, PLoS ONE 7:e48346, cyclic stretch and
+# catch bonds in focal adhesions), and no LFA-1 work by Chen, Lou, Evans or Zhu is in its references. So no relation
+# is stated and no novikova2013 datum comes from chen2012 (cited.yaml has no link). The one below is proposed on
+# the model forms, using the slip-bond limit novikova2013 itself states for its Eq. 2 (p. 2).
+- id: rel_novikova_eq1_slip_limit_to_chen_state_offrate
+  kind: derived_from
+  a: novikova2013/lifetime_eq1
+  b: chen2012/bell_state_offrate
+  mapping:
+    k0: "k0*exp(-phi_s)"
+    a_kT: "1/fstar"
+    f: "f"
+  output_map: {tau: tau}
+  steps: ["limit: phi_c -> -oo"]
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [-5, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: proposed
+  reason: >-
+    novikova2013's single-bond law is the two-pathway lifetime with one length scale,
+    1/(k0 tau) = e^{-(phi - phi_c)} + e^{(phi - phi_s)}, phi = f/f* (Eqs. 1-2), and the paper states that "the
+    slip bond limit may be recovered by letting phi_c -> -infinity" (p. 2), which it identifies with Bell kinetics
+    (ref-15, p. 1). In that limit the lifetime is 1/(k0 e^{-phi_s} e^{f/f*}), chen2012's reciprocal off rate of one
+    A-domain state, 1/ki with ki = ki0 exp(ai f/kBT) (Methods), under ki0 = ks = k0 e^{-phi_s} and
+    ai/kBT = 1/f* = xi/kBT. Both outputs are lifetimes in s.
+    The relation is a reduction in a limit; it is entered as derived_from with the paper's own limit as its one
+    step because the limit is to minus infinity, which the numeric reduces_to test does not take; the step is
+    applied symbolically.
+  assumptions:
+    - "the relation joins the rate laws; novikova2013's parameters are fitted to Kong et al. 2009's alpha5beta1-FNIII7-10 data and chen2012's to LFA-1-ICAM-1 states, so the values are not the same quantity"
+    - "chen2012's catch behaviour comes from force shifting weights between states, each a Bell slip law; the reduction is to one such state's law, not to chen2012's mixture"
+    - "regime added: f* 2-10 pN and phi_s 0-10 around the Fig. 1 fit (f* = 5.38, phi_s = 7.78), phi_c from -5 to 6 (the fit has 4.02), k0 0.1-10/s (the paper sets k0 = 1/s), forces 0-60 pN as in both papers"
+#
+# Relation to pereverzev2005 (ref-21). The paper says its Eq. 1 is Pereverzev et al.'s two-pathway model, with the two
+# length scales set equal (xi_c = xi_s = xi, kBT = f* xi) and kc = k0 e^{phi_c}, ks = k0 e^{-phi_s} (p. 2). In
+# pereverzev2005's Eq. 6 the catch distance x_1c is negative (rate falls with force), so novikova's catch exponent
+# e^{-f xi/kBT} is x_1c = -xi and the slip one x_1s = +xi. Not entered: novikova2013's clusters against
+# pereverzev2005's dimer (Eq. A5); the dimer is two bonds behind a cantilever with no rebinding, the clusters share
+# force equally with rebinding, and neither paper relates them. No novikova2013 value is taken from ref-21: the
+# kc/ks range "5 to 480" (p. 5) is not recorded as a datum.
+- id: rel_novikova_eq1_same_as_pereverzev_eq6
+  kind: same_as
+  a: novikova2013/lifetime_eq1
+  b: pereverzev2005/lifetime_eq6
+  mapping:
+    f: "f"
+    k1c: "k0*exp(phi_c)"
+    k1s: "k0*exp(-phi_s)"
+    x1s: "0.1380649*300/fstar"
+    x1c: "-0.1380649*300/fstar"
+    T: "300"
+  output_map: {tau: tau}
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [0, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: stated
+  citation: {page: 2, printed_page: "1337", quote: "fit to the data for the so-called two-pathway model (21), which", where: "Eqs. 1-2"}
+  assumptions:
+    - "novikova2013 sets the catch and slip lengths equal, xi_c = xi_s = xi, and kBT = f* xi; in pereverzev2005's sign convention that is x_1s = xi, x_1c = -xi"
+    - "temperature is not an input of Eq. 1 (only f* = kBT/xi enters); T = 300 K is chosen and x_1s [angstrom] = 10 kBT/f* = 0.1380649 T/f*, so the identity holds for any T"
+    - "kc = k0 e^{phi_c}, ks = k0 e^{-phi_s} (p. 2); the paper's phi_c, phi_s > 0 is the regime"
+    - "novikova2013's force per bond is pereverzev2005's force on the single bond; the relation joins the rate laws, not the parameter values (novikova2013 fits kong2009's integrin data, pereverzev2005 selectin data)"
+#
+# Relations to evans2004 (Evans, Leung, Heinrich & Zhu 2004, PNAS). novikova2013 does not cite this paper (its
+# references have no Evans 2004; ref-4 is N. D. Evans et al. 2009 on stem cells), and evans2004 is earlier, so no
+# relation is stated and no value is taken either way (no cited.yaml link). Both below are proposed on the forms.
+- id: rel_novikova_eq1_slip_limit_to_evans_krup
+  kind: derived_from
+  a: novikova2013/lifetime_eq1
+  b: evans2004/krup_exponential
+  mapping:
+    inv_toff: "k0*exp(-phi_s)"
+    fbeta: "fstar"
+    f: "f"
+  output_map: {tau: tau}
+  steps: ["limit: phi_c -> -oo"]
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [-5, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: proposed
+  reason: >-
+    novikova2013's Eq. 1-2 lifetime is 1/(k0 [e^{-(phi - phi_c)} + e^{(phi - phi_s)}]), phi = f/f*, and the paper
+    states that "the slip bond limit may be recovered by letting phi_c -> -infinity" (p. 2), which it calls Bell
+    kinetics (p. 1). In that limit the lifetime is 1/(k0 e^{-phi_s} e^{f/f*}), evans2004's single-pathway lifetime
+    1/krup with krup = (1/toff) exp(f/f_beta), under 1/toff = k0 e^{-phi_s} and f_beta = f*. Entered as
+    derived_from with the paper's own limit as its step, since a limit to minus infinity is applied symbolically.
+  assumptions:
+    - "the relation joins the rate laws; novikova2013 fits kong2009's alpha5beta1 data and evans2004 P-selectin data, so the parameter values are not the same quantity"
+    - "regime added as for the chen2012 relation above: f* 2-10 pN and phi_s 0-10 around the Fig. 1 fit, phi_c -5 to 6, k0 0.1-10/s, forces 0-60 pN"
+- id: rel_novikova_eq1_approx_evans_two_pathway_high_force
+  kind: approximated_by
+  a: novikova2013/lifetime_eq1
+  b: evans2004/two_pathway_rate
+  mapping:
+    k1: "k0*exp(phi_c)"
+    inv_toff: "k0*exp(-phi_s)"
+    fbeta: "fstar"
+    f12: "fstar"
+    fcross: "0"
+    f: "f"
+  output_map: {tau: tau}
+  regime: {f: [50, 80], fstar: [2, 10], phi_c: [0, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    evans2004's two-state switch gives the effective rate k = [k1 Phi_o + k2rup e^{f/f12}]/(e^{f/f12} + Phi_o),
+    k2rup = (1/toff) e^{f/f_beta}. Well above the crossover, e^{f/f12} >> Phi_o, it is k1 Phi_o e^{-f/f12} + k2rup:
+    a catch exponential plus a slip exponential, which is novikova2013's two-pathway sum
+    kc e^{-f/f*} + ks e^{f/f*} when both force scales equal f* (f12 = f_beta = f*), kc = k1 Phi_o = k0 e^{phi_c} and
+    ks = 1/toff = k0 e^{-phi_s}. The exact rate is the sum divided by (1 + Phi_o e^{-f/f12}), so with Phi_o = 1
+    (fcross = 0) and f >= 5 f* the relative error is below e^{-5}, about 0.7%. It is a truncation at high force,
+    not an identity: below the crossover evans2004's rate levels off at k1, novikova2013's keeps rising as e^{-f/f*}
+    falls back toward zero force.
+  assumptions:
+    - "f_beta = f12 = f* is a choice that makes the forms match; evans2004's fits (p. 4) have f_beta and f12 different, so for its values the sum has two force scales, which novikova2013's one-length-scale law (xi_c = xi_s) cannot represent"
+    - "fcross = 0 (Delta E21 = 0, Phi_o = 1) is chosen; any fcross works with k1 = k0 e^{phi_c - fcross/f*} and f >= fcross + 5 f*"
+    - "regime added: f 50-80 pN with f* 2-10 pN keeps f/f* >= 5; phi_c 0-6 and phi_s 0-10 around novikova2013's Fig. 1 fit; k0 0.1-10/s"
+#
+# Relation to chan2008 (Chan & Odde 2008, Science 322:1687-1691): none entered. novikova2013 does not cite it (its
+# references have no Chan or Odde work), and chan2008 is earlier, so nothing is stated and no value is taken either way
+# (no cited.yaml link). The one form they share is the slip-bond limit: chan2008's Eq. 1 off rate
+# koff e^{Fclutch/Fb} is novikova2013's Eq. 1 with phi_c -> -oo, under koff = k0 e^{-phi_s} and Fb = f*. Not
+# entered as proposed: Eq. 1 here gives a lifetime and chan2008's Eq. 1 a rate, so the link needs a reciprocal helper
+# model that neither paper states, and the same connection already runs through bell1978 (chan2008/off_rate_eq1
+# same_as bell1978/loaded_reverse_rate in chan2008/relations.yaml; novikova2013/lifetime_eq1 against
+# bell1978/lifetime_eq16 above). Nor novikova2013's Gillespie cluster against chan2008's motor-clutch simulation: the
+# cluster carries a fixed force shared equally between bonds, chan2008's clutches are springs stretched by
+# motor-driven F-actin on a compliant substrate, and neither paper states a limit joining them (as for bangasser2013
+# below).
+#
+# Relation to bangasser2013 (Bangasser, Rosenfeld & Odde 2013, Biophys. J. 105:581-592, published a month before
+# this paper). Neither paper cites the other: novikova2013's references have no Bangasser or Odde work, and
+# bangasser2013's none by Novikova or Storm. So nothing is stated and no value is taken either way (no cited.yaml
+# links). Both papers fit a two-exponential catch-slip law to the same Kong et al. 2009 alpha5beta1-FNIII7-10
+# lifetimes (novikova2013 ref-12, Fig. 1; bangasser2013 ref-32, Fig. 7C). Not entered: novikova2013's clusters
+# (Gillespie, Eq. 7) against bangasser2013's motor-clutch simulation; novikova2013's cluster is loaded by a fixed
+# force shared equally, bangasser2013's clutches by springs stretched by motor-driven F-actin, with no common limit
+# either paper states.
+- id: rel_novikova_eq1_same_as_bangasser_eq9
+  kind: same_as
+  a: novikova2013/lifetime_eq1
+  b: bangasser2013/catch_slip_eq9
+  mapping:
+    F: "f"
+    koff: "k0*exp(-phi_s)"
+    Fb: "fstar"
+    koffc: "k0*exp(phi_c)"
+    Fc: "fstar"
+  output_map: {tau: tau}
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [0, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: proposed
+  reason: >-
+    bangasser2013's Eq. 9 is the off rate koff e^{F/Fb} + koff,c e^{-F/Fc}, a slip and a catch exponential with
+    their own force scales, and its lifetime under constant force is the reciprocal. novikova2013's Eqs. 1-2 give
+    the lifetime 1/(k0 [e^{-(phi - phi_c)} + e^{(phi - phi_s)}]), phi = f/f*: the same sum with one length scale,
+    xi_c = xi_s = xi, so one force scale f* = kBT/xi. With F = f, Fb = Fc = f*, koff = ks = k0 e^{-phi_s} and
+    koff,c = kc = k0 e^{phi_c} the two lifetimes are identical. novikova2013's law is the special case Fb = Fc of
+    bangasser2013's; the converse holds only when bangasser2013's two force scales are equal.
+  assumptions:
+    - "the relation joins the rate laws; both papers fit Kong et al. 2009's alpha5beta1-FNIII7-10 lifetimes, but with different parameterizations (novikova2013 one force scale, bangasser2013 two), so their fitted values are not compared as the same quantity"
+    - "novikova2013's force per bond is bangasser2013's force on one clutch, Fi"
+    - "regime added as for the pereverzev2005 relation above: f 0-60 pN, f* 2-10 pN, phi_c 0-6 and phi_s 0-10 around the Fig. 1 fit, k0 0.1-10/s"
+#
+# Relations to bell1978 (ref-15). The paper names Bell twice: the force-enhanced unbinding rate
+# ku(f) = ku0 exp(f xi/kBT) is "Kramer's rate theory (14) (alternatively known as Bell kinetics (15))" (p. 1),
+# and the mean-field cluster equation (Eq. 6) is "the catch-bond equivalent of the classical result derived for
+# slip bonds by Bell (15)", whose saddle-node bifurcation in the slip-bond limit "may be computed to occur at a
+# critical force Fc = Nt plog(g/e)" (p. 3), which is Bell's alpha_c e^(alpha_c + 1) = KN2 (Eqs. 19-20). Both are
+# entered below as stated. No value is taken from Bell (no datum has from_source ref-15; cited.yaml has no link).
+# Not entered: Eq. 1 against bell1978/detach_time_eq17. They share inputs (force, a rate) but not an output: Eq. 1
+# is one bond's mean lifetime, Eq. 17 the deterministic time for a cluster of N1 bonds to fall to zero, and neither
+# paper states a limit joining them (one bond is not a mean-field cluster). Nor novikova2013's Gillespie cluster
+# lifetime against Eq. 17: a stochastic lifetime against a deterministic detachment time, which the paper says
+# differ at high forces (p. 3) and relates to Bell only through the bifurcation, entered below.
+- id: rel_novikova_eq1_slip_limit_to_bell_eq16
+  kind: approximated_by
+  a: novikova2013/lifetime_eq1
+  b: bell1978/lifetime_eq16
+  mapping:
+    tau0: "exp(phi_s)/k0"
+    E0: "0"
+    gamma: "160.2176634*0.0267/fstar"
+    f: "f*1e-7"
+    kT: "0.0267"
+  output_map: {tau: tau}
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [-40, -30], phi_s: [0, 10], k0: [0.1, 10]}
+  tolerance: 0.000001
+  provenance: stated
+  citation: {page: 1, printed_page: "1336", quote: "alternatively known as Bell kinetics (15)) suggests the", where: "single-bond rate ku(f) = ku0 exp(f xi/kBT)"}
+  assumptions:
+    - "the slip-bond limit is the paper's own, 'the slip bond limit may be recovered by letting phi_c -> -infinity' (p. 2); in it Eq. 1 is tau = 1/(k0 e^{-phi_s} e^{f/f*}), the Bell kinetics of p. 1"
+    - "Bell's tau0 exp(E0/kT) is the unforced lifetime 1/ks = e^{phi_s}/k0; E0 = 0 is chosen so that tau0 carries it (only the product enters)"
+    - "Bell's gamma f/kT is f/f* = f xi/kBT: gamma = kT/f* with kT = 0.0267 eV (37 degC, chosen; any kT works), i.e. gamma [nm] = 160.2176634 kT[eV]/f*[pN]; f [dyne] = 1e-7 f [pN]"
+    - "the relation joins the rate laws; novikova2013 fits kong2009's alpha5beta1 data, bell1978 estimates antibody-antigen values, so the parameter values are not the same quantity"
+    - "the relation is the limit phi_c -> -infinity, but bell1978's symbolic form carries its unit factors as floats, so an exact symbolic step cannot close (exp(-1.0 f/f*) against exp(-f/f*)); it is tested as an approximation at phi_c from -40 to -30, where the catch term's share of the rate, e^{phi_c + phi_s - 2f/f*}, is below e^-20"
+    - "regime added: f 0-60 pN, f* 2-10 pN, phi_s 0-10 and k0 0.1-10/s as for the chen2012 relation above"
+- id: rel_novikova_critical_force_slip_limit_to_bell_eq19_20
+  kind: approximated_by
+  a: novikova2013/critical_force
+  b: bell1978/critical_force_eq19_20
+  mapping:
+    kT: "0.0267"
+    r0: "1"
+    KN2: "gamma*exp(phi_s)"
+  output_map: {alpha_c: Phi_crit}
+  regime: {Nt: [1, 1], gamma: [0.5, 20], phi_c: [-40, -30], phi_s: [0, 3]}
+  tolerance: 0.001
+  provenance: stated
+  citation: {page: 3, printed_page: "1338", quote: "solution may be found for the saddle node bifurcation", where: "text after Eq. 6"}
+  assumptions:
+    - "in the slip-bond limit Eq. 6 at steady state is N e^{Phi/N - phi_s} = gamma (Nt - N), Bell's Eq. 17 at steady state with Nb/N1 = N/Nt, gamma F/(kT N1) = Phi/Nt and KN2 = gamma e^{phi_s}; the fold is Phi_crit/Nt = W(gamma e^{phi_s}/e), Bell's alpha_c with alpha_c e^{alpha_c + 1} = KN2. The paper prints Fc = Nt plog(g/e), i.e. phi_s = 0"
+    - "the limit phi_c -> -infinity cannot be sampled, and novikova2013's critical_force has no symbolic form, so it is tested as an approximation at phi_c from -40 to -30, where the catch term e^{phi_c - f} is below e^-30"
+    - "Bell's output alpha_c = r0 fc/kT is the critical force per potential bond in units of kT/r0; novikova2013's Phi_crit is the total force in units of f* = kBT/xi. They are the same number per potential bond, so Nt is set to 1 (the mean-field Phi_crit is proportional to Nt); kT and r0 do not enter alpha_c and are set to 0.0267 eV and 1 nm"
+    - "regime added: gamma 0.5-20 and phi_s 0-3, so KN2 from 0.5 to about 400, the range of Bell's Fig. 6"
+#
+# Relations to erdmann2004 (ref-28, Erdmann & Schwarz 2004, PRL 92:108102). The paper cites it once, on p. 7:
+# "Inspired by Schwarz et al. (22) and Erdmann and Schwarz (28), we represent the elastic media inside and outside
+# the cell as elements connected in series (Fig. 8)". That is a modelling inspiration, not a statement relating
+# any of its models to Erdmann's (erdmann2004 has no springs or motors), so no relation is stated. No value is
+# taken from ref-28 (no datum has from_source ref-28; no cited.yaml link). The three below are proposed on the
+# forms: novikova2013's cluster is Erdmann's one-step master equation (equal force sharing, rebinding
+# g_i = gamma (Nt - i)) with the catch-slip single-bond rate in place of Bell's, and the paper's own slip-bond
+# limit phi_c -> -oo (p. 2) gives Erdmann's rate r_i = i e^{f/i} in units of k0_E = k0 e^{-phi_s}. In Erdmann's
+# units the rebinding rate is gamma_E = kon/k0_E = gamma e^{phi_s}, and the force f = F/Fb is Phi = F/f*.
+# The limit cannot be sampled and none of these novikova2013 models has a symbolic form, so each is tested as an
+# approximation at phi_c from -40 to -30, where the catch term's share of the rate, e^{phi_c + phi_s - 2 Phi/i},
+# is below e^-28.
+# Not entered: gillespie_lifetime against lifetime_adjoint. It is the stochastic estimate of the same mean first
+# passage time as lifetime_eq12 (related within novikova2013 by its comparisons), so the link adds nothing beyond
+# the lifetime_eq12 relation below, and only in a regime of short lifetimes, where it is noisy and slow.
+# Nor novikova2013's Arrhenius law (Eq. 11) or the spring-fiber model (Eqs. 13-15, Fig. 9) against Erdmann's
+# models: Erdmann states no barrier law and no elastic loading.
+- id: rel_novikova_eq12_slip_limit_approx_erdmann_adjoint
+  kind: approximated_by
+  a: novikova2013/lifetime_eq12
+  b: erdmann2004/lifetime_adjoint
+  mapping:
+    N0: "Nt"
+    gamma: "gamma*exp(phi_s)"
+    f: "Phi"
+    k0: "k0*exp(-phi_s)"
+  output_map: {T: tau}
+  regime: {Phi: [0, 1], Nt: [10, 15], gamma: [0.5, 2], phi_c: [-40, -30], phi_s: [0, 0.5], k0: [0.1, 10]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >-
+    novikova2013's Eq. 12 is the mean first passage time to i = 0 of the one-step master equation (Eq. 3) with
+    r(i) = i k_u^cb(Phi/i) and g(i) = gamma (Nt - i), written as a sum over dissociation paths; erdmann2004's
+    lifetime is the same first passage time from the adjoint master equation of its Eq. 1, with r(i) = i e^{f/i}
+    and g(i) = gamma (N0 - i). In novikova2013's slip-bond limit (phi_c -> -oo, p. 2) r(i) = i k0 e^{-phi_s}
+    e^{Phi/i}, Erdmann's rate with k0_E = k0 e^{-phi_s}, f = Phi, gamma_E = gamma e^{phi_s}, N0 = Nt. The two
+    differ by where they start: Eq. 12 sums from i = 1 to the stable mean-field size Ns (rounded), Erdmann's
+    lifetime starts from N0 closed bonds. That start-state difference is why it is an approximation, not an
+    identity: from N0 the cluster first relaxes to about Ns, which adds a small time relative to the escape.
+  assumptions:
+    - "the start state differs (Ns for novikova2013's Eq. 12, N0 = Nt for erdmann2004); tolerance 0.1 added for it: in trials it was below 2% for clusters with high barriers and up to about 20% for small clusters near the critical force"
+    - "regime added: small clusters (Nt 10-15), gamma_E = gamma e^{phi_s} from 0.5 to about 3.3, Phi 0-1, so the lifetime stays below about 1e8/k0_E; above about 1e14/k0_E erdmann2004's dense adjoint solve loses precision in double arithmetic (trials gave negative lifetimes), which is a limit of that code, not of the relation"
+    - "k0 0.1-10/s as for the other relations above; Nt is rounded to an integer by both models"
+- id: rel_novikova_eq7_slip_limit_approx_erdmann_eq4
+  kind: approximated_by
+  a: novikova2013/equilibria_eq7
+  b: erdmann2004/deterministic_eq4
+  mapping:
+    N0: "Nt"
+    gamma: "gamma*exp(phi_s)"
+    f_over_N0: "Phi/Nt"
+    tau: "50"
+  output_map: {N: Ns}
+  regime: {Phi: [0, 2], Nt: [10, 100], gamma: [1, 10], phi_c: [-40, -30], phi_s: [0, 2]}
+  tolerance: 0.000001
+  provenance: proposed
+  reason: >-
+    novikova2013's mean-field Eq. 6, dN/dt = -N [e^{-(Phi/N - phi_c)} + e^{(Phi/N - phi_s)}] + gamma (Nt - N) in
+    units of 1/k0, becomes in its slip-bond limit (phi_c -> -oo, p. 2) and in units of 1/k0_E = e^{phi_s}/k0
+    erdmann2004's deterministic Eq. 4, dN/dtau = -N e^{f/N} + gamma_E (N0 - N), with f = Phi, gamma_E =
+    gamma e^{phi_s}, N0 = Nt. Its stable root Ns (Eq. 7) is then the state Eq. 4 reaches from N(0) = N0 at long
+    times, below the critical force. The relation is tested at Erdmann time tau = 50, long against the relaxation
+    time 1/(1 + gamma_E) or shorter.
+  assumptions:
+    - "tau = 50 (in units of 1/k0_E) is chosen as a long time; in trials the relative difference from Ns was below 1e-12"
+    - "regime added: Phi/Nt at most 0.2, below the slip-limit critical force per bond plog(gamma_E/e), at least 0.28 for gamma_E >= 1, so a stable root exists; Nt 10-100, gamma 1-10, phi_s 0-2"
+- id: rel_novikova_critical_force_slip_limit_approx_erdmann_critical_force
+  kind: approximated_by
+  a: novikova2013/critical_force
+  b: erdmann2004/critical_force
+  mapping:
+    gamma: "gamma*exp(phi_s)"
+  output_map: {fc_over_N0: Phi_crit}
+  regime: {Nt: [1, 1], gamma: [0.5, 20], phi_c: [-40, -30], phi_s: [0, 3]}
+  tolerance: 0.001
+  provenance: proposed
+  reason: >-
+    novikova2013 says that in the slip-bond limit the saddle-node bifurcation of Eq. 6 "may be computed to occur
+    at a critical force Fc = Nt plog(g/e)" (p. 3), which it attributes to Bell (15); it is printed in the form
+    of erdmann2004's "fc = N0 plog(gamma/e)" (p. 3), where Erdmann too takes it from Bell. With phi_s > 0 the
+    fold of Eq. 6 in the limit phi_c -> -oo is Phi_crit/Nt = plog(gamma e^{phi_s}/e), Erdmann's fc/N0 with
+    gamma_E = gamma e^{phi_s}; the printed form is the case phi_s = 0. novikova2013's Phi_crit is the fold found
+    numerically on Eq. 8, erdmann2004's the Lambert function.
+  assumptions:
+    - "Phi_crit is the total force and fc/N0 the force per bond; the mean-field Phi_crit is proportional to Nt, so Nt is set to 1"
+    - "regime added as for the bell1978 relation above: gamma 0.5-20, phi_s 0-3"

@@ -1,0 +1,457 @@
+- id: q_force_sign
+  kind: possible_error
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected]
+  text: >-
+    The printed ligand force equation, Fi = ksub xi - klink(xi - xi-1) + klink(xi+1 - xi), gives a ligand displaced
+    against fixed neighbours the stiffness ksub - 2 klink, negative for every printed klink/ksub (10, 5, 3). Run as
+    printed (nanodot_clutch_sim) the network pushes back the wrong way: mean tractions turn negative and the actin
+    flow exceeds the unloaded motor speed at high rigidity. The k_net iteration on the same page adds the
+    neighbours in series, the stiffness of a network with the opposite sign; the record runs that as the variant
+    nanodot_clutch_sim_corrected.
+  citation: {page: 8, quote: "For each ligand, its force, Fi, and displacement from rest position, xi, were then calculated as", where: "Methods p. 8"}
+- id: q_code_unavailable
+  kind: unstated_model
+  about: [nanodot_clutch_sim]
+  text: >-
+    The MATLAB code is 'available from the corresponding author on reasonable request' and is not part of this
+    source. The model is made runnable from the Methods' words; every reading below (step order, reinforcement
+    rule, chain geometry, disorder, scaling, catch-bond curve, E conversion) is the record's, not the authors'.
+  citation: {page: 9, quote: "and the Matlab code used to generate the computational model, are available", where: "Data availability"}
+- id: q_catch_bond
+  kind: unstated_input
+  about: [koff_a_added, koff_b_added, koff_c_added, koff_d_added, koff_g_added]
+  text: >-
+    The off rate is 'a catch bond ... according to reported experimental values for the strength of
+    fibronectin-a5b1 bonds' (ref. 41) times 0.5, with no formula or coefficients. The record uses the same
+    laboratory's two-exponential fit from its released 2021 code ('mn'); its low-force increase ('cm', +1000/s at
+    zero force) is run as the alternative. The size of everything the model predicts depends on this curve.
+  citation: {page: 8, quote: "on force as a catch bond, which we modelled according to reported experimental", where: Methods}
+- id: q_koff_reference
+  kind: possible_error
+  about: [koff_scale_table]
+  text: >-
+    Extended Data Table 1 describes k_off as a 'scaling factor applied to force curve reported in 45' while its
+    Origin column ('catch bond dependency from Ref. 41') and the Methods (ref. 41, Kong et al. 2009) name ref. 41.
+    Ref. 45 is a review. The record takes the curve from ref. 41.
+  citation: {page: 16, quote: "Extended Data Table 1 Model parameters", where: "Extended Data Table 1, row k_off (image)"}
+- id: q_ksub_conversion
+  kind: unstated_input
+  about: [ksub_factor_added]
+  text: >-
+    k_net is converted to a Young's modulus with the adhesion radius 'as described' in refs. 11 and 42 without the
+    formula. The record uses k = (4 pi/9) E a (alternative k = pi E a). With either, the modelled force-rigidity
+    curves rise at lower rigidity than the printed lines (see q_rigidity_shift).
+  citation: {page: 8, quote: "substrate Young's modulus by assuming a characteristic adhesion radius, r0", where: Methods}
+- id: q_knet_index
+  kind: reading
+  about: [knet_iteration]
+  text: >-
+    The k_net iteration runs to i = nl/2 - 1 and ends at i = nl/2, which is not an integer for nl = 5 (200 nm), and it
+    starts at i = 2 without saying what k_1 is. The record takes m = floor(nl/2) - 1 terms with k_1 = ksub (the
+    end ligand) and at least one term, so for nl = 5 k_net = ksub + 2 (1/klink + 1/ksub)^-1.
+  citation: {page: 8, quote: "The factor 2 in the last expression corresponds to considering the ligands both to", where: Methods}
+- id: q_chain_geometry
+  kind: unstated_model
+  about: [nanodot_clutch_sim]
+  text: >-
+    The quasi-hexagonal 2D pattern is modelled by a spring network written with two neighbours per ligand (i-1,
+    i+1), i.e. a 1D chain; the ends of the chain are not described. The record uses an open chain of nl ligands whose
+    end ligands have one link each. The 'one-dimensional model output of force' (p. 8) supports a 1D chain.
+  citation: {page: 8, quote: "The same characteristic radius was used to convert the one", where: Methods}
+- id: q_reinforcement_rule
+  kind: unstated_model
+  about: [nanodot_clutch_sim, dadd_table]
+  text: >-
+    'If individual clutches exceed a given force threshold, Fthreshold, before disengaging, integrins are recruited
+    ... by increasing dint by a factor dadd', capped at dint,max. Whether dint ever decreases (in the laboratory's
+    2016 and 2021 models it drops when reinforced clutches unbind) is not said. The record adds dadd once per binding
+    of a clutch that crosses the threshold and never removes it; this reading is consistent with the table's
+    'Does not affect model output' for dadd (it only sets how fast dint reaches its cap), while a decreasing dint
+    would make dadd matter. dadd is also called a 'factor' but is printed as a density (120/um^2); the record adds it.
+  citation: {page: 8, quote: "This is implemented by increasing dint", where: Methods}
+- id: q_clutch_stiffness
+  kind: reading
+  about: [nanodot_clutch_sim]
+  text: >-
+    Extended Data Table 1 gives no clutch stiffness, and the Methods say bound ligands 'were displaced by the amount
+    of actin movement during the step'. The record treats clutches as rigid links (no kc), unlike the laboratory's
+    earlier models.
+  citation: {page: 8, quote: "At each time step, bound ligands were displaced by the amount of actin movement", where: Methods}
+- id: q_disorder
+  kind: unstated_model
+  about: [nanodot_clutch_sim_corrected, f3c_line_dis, f3g_line_dis]
+  text: >-
+    Disorder is modelled by 'a different value of klink to each clutch ... randomly distributed according to a
+    Poisson distribution, with a peak corresponding to the value used in the ordered simulations'. A Poisson
+    distribution of an integer-valued ratio is read as klink/ksub ~ Poisson(r) per link, r the ordered value (its
+    mode is r and r-1); ksub is set from E with the mean r. Whether the values are per link or per ligand, their
+    scale, and how ksub is set are not stated.
+  citation: {page: 8, quote: "randomly distributed according to a Poisson distribution, with a peak corresponding", where: Methods}
+- id: q_disorder_figure_reference
+  kind: possible_error
+  about: [nanodot_clutch_sim_corrected]
+  text: >-
+    The Methods take the klink distribution from 'the long-tailed distribution of distances observed in Extended
+    Data Fig. 4', but Extended Data Fig. 4 shows adhesion length in other cell types; the distances of ordered and
+    disordered patterns are in Extended Data Fig. 6.
+  citation: {page: 8, quote: "distances observed in Extended Data Fig. 4, we chose the values of klink to be", where: Methods}
+- id: q_scaling
+  kind: choice
+  about: [adhesion_scaling]
+  text: >-
+    The adhesion-size parameter is 'scaled ... to fall between the maximum and minimum experimental values' of the
+    100-nm cells. The record maps the extremes of the 100-nm model curve, taken over the rigidities at which the
+    figures are read (0.1-150 kPa), linearly onto the extremes of the 100-nm measurements read from Fig. 2c. The
+    paper does not say whether the map is linear, nor over which rigidities the model extremes are taken.
+  citation: {page: 8, quote: "predictions for cells on 100-nm substrates as a function of rigidity to fall between", where: Methods}
+- id: q_glass_and_200nm
+  kind: overstated_claim
+  about: [f2c_line200, f2c_data200]
+  text: >-
+    The text says the model 'correctly reproduces the effect of ligand spacing on focal adhesions (Fig. 2c)' and
+    notes that for 200 nm 'the experimental effects were even larger than the range that the model could predict':
+    the 200-nm model line peaks near 11 kPa while the 200-nm measurements peak at 1.5 kPa (cmp_paper_f2c_line200).
+  citation: {page: 5, quote: "For 200-nm substrates, we note that the experimental", where: text}
+- id: q_pick_no_se
+  kind: numerics
+  about: [pick_traction, pick_flow, pick_length]
+  text: >-
+    The simulations are swept once at all eight rigidities read (0.1-150 kPa), and each printed curve is read only
+    where it has a value (a line that ends, a gel without a point). The pick_* runs take a swept curve at the
+    printed curve's rigidities so the two can be compared point by point. A curve port carries no sampling error,
+    so these comparisons judge the mean of the 20 runs per point without its standard error, slightly more
+    strictly than a direct sweep would.
+- id: q_rigidity_shift
+  kind: unexplained_difference
+  about: [nanodot_clutch_sim_corrected, ksub_factor_added, koff_g_added]
+  text: >-
+    Run with the printed parameters (Extended Data Table 1), the corrected model loads its clutches at about ten
+    times lower rigidity than the paper's lines show. Its mean traction reaches a plateau near 210 Pa (the motor
+    stall force nm Fm over the adhesion area) by 1.5-5 kPa for every spacing and pattern, where the printed lines
+    (Figs. 2e, 3e, 3i) are still at about 50-125 Pa and rise to 150-180 Pa only at 11-30 kPa; its actin flow falls below
+    15 nm/s by 1.5 kPa where the printed lines (Fig. 2g) are near 55 nm/s up to 5 kPa. Only the lowest rigidity
+    (0.1 kPa) agrees. The scaled adhesion lengths agree with the lines at some rigidities ('close') but not as
+    curves, and the 200-nm curve peaks at 1.5 kPa rather than at the printed line's 11 kPa. Neither documented
+    alternative (the low-force k_off term, +1000/s; k = pi E a instead of (4 pi/9) E a) changes a verdict. The
+    record cannot tell which unstated element moves the curve: the catch-bond curve (q_catch_bond), the E
+    conversion (q_ksub_conversion), the rigid clutches (q_clutch_stiffness) or the chain geometry
+    (q_chain_geometry); the authors' code would settle it.
+- id: q_fig3g_caption
+  kind: possible_error
+  about: [f3g_line_dis, f3g_data_ord, f3g_data_dis]
+  text: >-
+    The Fig. 3 caption describes panel g as 'corresponding model predictions (lines) and experimental average
+    traction values', but the panel's axis is 'Adhesion length (um)' (page image p. 4), and the cell counts and
+    'at least three adhesions per cell' fit adhesion lengths. The record reads g as adhesion length, as drawn;
+    the caption's 'traction' appears to be a slip (audit).
+  citation: {page: 4, quote: "predictions (lines) and experimental average traction values (at least", where: "Fig. 3 caption, panel g"}
+- id: q_knet_nl_claim
+  kind: overstated_claim
+  about: [knet_iteration, run_knet_200]
+  text: >-
+    The Methods say that 'with the parameters used, knet quickly converged and was largely independent of either nl
+    or ligand position'. For nl = 5 (200 nm) the iteration has at most one step, so k_net is not converged: with
+    klink/ksub = 3 the record's reading gives k_net/k_sub = 2.5, against about 3.6 for a long chain with the same
+    ratio. Whether that counts as 'largely independent' depends on the unstated index reading for nl = 5
+    (q_knet_index) (audit).
+  citation: {page: 8, quote: "used, knet quickly converged and was largely independent of either nl", where: Methods}
+- id: q_r0_vs_a
+  kind: reading
+  about: [a_table, ksub_factor_added, nanodot_clutch_sim]
+  text: >-
+    The Methods convert k_net to a Young's modulus, and force to traction, with 'a characteristic adhesion radius,
+    r0', while Extended Data Table 1 lists 'a, Radius of adhesion, 750 nm'. The record takes r0 = a without saying so
+    in a question; the paper never states that they are the same parameter (audit; the reading is plausible and is
+    kept).
+  citation: {page: 8, quote: "substrate Young's modulus by assuming a characteristic adhesion radius, r0", where: Methods}
+- id: q_disorder_histograms
+  kind: reading
+  about: [ed6c_hist_dis, ed6d_hist_dis, ed6c_hist_ord, ed6d_hist_ord, nanodot_clutch_sim_corrected]
+  text: >-
+    (Second figure pass.) The distance histograms of Extended Data Fig. 6c, d are now read bin by bin, so the
+    measured spread of the disordered patterns can be set against the model's disorder (q_disorder). They do not
+    settle it: the Methods do not say how a distance is turned into a klink value, so the measured distribution
+    cannot be carried into a klink/ksub distribution without an added rule. As read, the 100-nm disordered
+    distances have a right tail out to about twice the mean (bins to 200 nm), which fits the Methods' 'long-tailed
+    distribution of distances'; the 50-nm disordered distances (bins 20-80 nm) show no such tail.
+  citation: {page: 8, quote: "distances observed in Extended Data Fig. 4, we chose the values of klink to be", where: Methods}
+- id: q_glass_histogram_twice
+  kind: reading
+  about: [ed1c_glass_hist, ed6d_hist_ord, cmp_ed6d_ord_vs_ed1c_glass]
+  text: >-
+    (Second figure pass.) The 'Glass' histogram of Extended Data Fig. 1c and the 'Ordered' histogram of Extended
+    Data Fig. 6d read the same bin by bin (five bins, 65-115 nm). Both captions describe the 100-nm ordered pattern
+    on glass with 300 particles, so this is most likely one measurement drawn twice, not two independent ones; the
+    consistency comparison then checks the reading, not the reproducibility of the pattern.
+  citation: {page: 15, quote: "the distribution of interparticle distances for ordered and disordered", where: "Extended Data Fig. 6d"}
+- id: q_no_validation_andreu2021
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, f2c_data50, f2c_data100, f2c_data200]
+  text: >-
+    (Cross-record validation.) No model of this record is validated against andreu2021's measurements, and no
+    andreu2021 model is validated against this record's. Neither paper says one explains the other's data. andreu2021
+    cites this paper only for ligand density as a mechanical cue and for its gel protocol, and this paper predates it.
+    This direction: the clutch model (nanodot_clutch_sim and its corrected variant) gives adhesion size, traction and
+    actin flow against rigidity for cRGD nanodots. Its spacing enters through nl and klink/ksub (Methods p. 8,
+    Extended Data Table 1), printed only for 50, 100 and 200 nm, and it is calibrated on breast myoepithelial cells.
+    andreu2021 measures MEFs on homogeneous fibronectin coatings. Its only measurement with a matching output is
+    actin flow on 0.6 kPa gels and on glass (andreu2021 Fig. 1b; glass has no rigidity). The model has no ligand
+    spacing for a homogeneous coating, so nl and klink/ksub would both have to be added. That would be a
+    cross-cell-type run that this paper itself declines for its own MEFs (Extended Data Fig. 4: thresholds 'varied',
+    no parameters). andreu2021's adhesion lengths are measured under imposed cyclic stretch, which this model
+    cannot impose. Other direction: andreu2021's clutch_stretch_sim has no myosin and moves clutches only by stretch.
+    For this paper's unstretched cells it gives the baseline density at every rigidity, which is not a prediction.
+    adhesion_scaling and andreu2021/clutch_stretch_sim both map an integrin density onto an adhesion length, but each
+    is scaled to its own paper's measured range, so the shared form is not a test of either.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+- id: q_xval_bangasser2013b_none
+  kind: choice
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, f2g_data50, f2g_data100]
+  text: >-
+    (Cross-record validation, 2026-11-26.) No validation is entered between this record and bangasser2013b
+    in either direction. This paper cites bangasser2013b (ref. 22) twice. First, as one of the "previous
+    implementations" its clutch model rests on (Methods p. 8). Second, as the "previous analyses" confirming that
+    the clutch number shifts the optimal rigidity (p. 8). That is a trend, not a quantity measured here.
+    Neither paper says one's model explains the other's measurements. This direction: bangasser2013b's
+    only measurements are the software run times of its Fig. 6b (fig6b_*_cal). No model here outputs
+    those. Other direction: see bangasser2013b/q_xval_oria2017_none. The only measurements here that a
+    bangasser2013b model would measure are the actin flows f2g_data50 and f2g_data100. They are indexed
+    by gel Young's modulus, and that model takes a spring constant in pN/nm, with no conversion in its record.
+  citation: {page: 8, quote: "which was in turn based on previous implementations", where: "Methods, Base model"}
+# cross-record validation against elosegui2014 (2026-11-26): none added
+- id: q_xval_elosegui2014_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration]
+  text: >-
+    (Cross-record validation.) No model of this record is validated against elosegui2014's measurements. This
+    paper cites elosegui2014 (ref. 11) for its base clutch model ("is based on a model that has been described in
+    detail11", p. 8), for the knet-to-E conversion and for its myoepithelial cell lines (p. 7). It does not say
+    its model explains or reproduces any of that paper's data. The cell lines are the same, so a run would not
+    cross cell types. What blocks it is the substrate. elosegui2014 measures traction, actin flow and adhesion
+    integrin density of myo ctrl / myo b6 cells on homogeneously fibronectin-coated polyacrylamide (its Figs. 1b,c
+    and 4d-l). This model represents ligand presentation only through nl and klink/ksub for 50-, 100- and 200-nm
+    cRGD nanodots (Extended Data Table 1), and klink was 'merely adjusted to fit the data' of this paper (p. 8).
+    A homogeneous FN coating has no spacing. Both parameters would have to be invented, and those two parameters
+    alone set the peak position and height (p. 8), so the run would test the invented values, not the model.
+    The model also has one integrin type with the a5b1 catch bond. It cannot run elosegui2014's avb6 conditions
+    (Fig. 4g-i) or their two-integrin conditions (Fig. 4j-l). Its adhesion output is scaled onto this paper's own
+    100-nm lengths (adhesion_scaling), not onto an integrin density in arbitrary units. In the other direction,
+    see elosegui2014/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+# ==== cross-record validation with kong2009 (2026-11-26): none added ==============================
+- id: q_xval_kong2009_none
+  kind: unstated_model
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, koff_a_added, koff_b_added, koff_c_added, koff_d_added, koff_g_added, 'kong2009/lt_FN_a5b1Fc_Mn']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of kong2009
+    (ref. 41). This paper cites ref. 41 only as the source of the clutch off rate ("a catch bond, which we
+    modelled according to reported experimental values for the strength of fibronectin-a5b1 bonds", p. 8;
+    Extended Data Table 1, "catch bond dependency from Ref. 41"). It does not say its model explains any of
+    kong2009's data. In this record that off rate is not a model of its own. It is a part of nanodot_clutch_sim
+    and nanodot_clutch_sim_corrected, whose outputs are cell traction, actin flow and an adhesion-size
+    parameter. Its coefficients are added values (andreu2021_code 'mn', a fit to kong2009's lifetimes), and the
+    paper scales the curve by 0.5. No model here outputs a single-bond lifetime at a clamped force. So none,
+    run on kong2009's forces, gives a quantity kong2009 measured. Even a lifetime law with these coefficients
+    would be a fit to kong2009's FN-a5b1 lifetimes (fit_quality), not a test, and it would be the
+    andreu2021_code fit rather than this paper's. kong2009's other measurements are adhesion frequencies,
+    rupture-force histograms, molecular stiffness, ln event counts and flow cytometry. None of them is an
+    output of a model here, and knet_iteration and adhesion_scaling take nothing kong2009 measures. In the
+    other direction, see kong2009/q_xval_oria2017_none.
+  citation: {page: 8, quote: "on force as a catch bond, which we modelled according to reported experimental", where: Methods}
+# ==== cross-record validation with elosegui2016 (2026-11-26): none added ====
+- id: q_xval_elosegui2016_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, nl_50_table, ratio_50_table, 'elosegui2016/fig3d_control_data', 'elosegui2016/fig3e_control_data', 'elosegui2016/fig6a_control_data']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of elosegui2016.
+    This paper cites elosegui2016 (ref. 10) for the talin-unfolding reinforcement event ("we identified this
+    mechanosensitive event as the unfolding of talin10", p. 8), for parameters of Extended Data Table 1 ("Where
+    indicated, data are from refs 10, ...", p. 16) and for rigidity/force/flow trends "discussed extensively10,11,24"
+    (p. 8). It does not say its model explains or reproduces any elosegui2016 measurement. elosegui2016 measures
+    the cell traction and actin rearward flow of control and talin-depleted MEFs on polyacrylamide gels coated
+    homogeneously with fibronectin (Figs. 1a, 3d,e, 4-6, Supp. Figs. 2, 5). These are outputs of
+    nanodot_clutch_sim, but this model represents ligand presentation only through nl and klink/ksub, printed for
+    50-, 100- and 200-nm cRGD nanodots (Extended Data Table 1), and these two parameters alone set the position and
+    height of the force peak (p. 8). A homogeneous fibronectin coating (1, 10 or 100 ug/ml in Fig. 6a-c) has no
+    spacing, so both would have to be invented, and the run would test the invented values. The model is
+    calibrated on breast myoepithelial cells; elosegui2016's cells are MEFs, for which this paper gives no
+    parameters (Extended Data Fig. 4 shows MEF adhesion lengths only). The model has no talin depletion and no
+    myosin-inhibitor or coating doses (Fig. 6), and its adhesion output is scaled onto this paper's own 100-nm
+    lengths (adhesion_scaling), so elosegui2016's vinculin adhesion lengths are not a prediction of it either.
+    YAP ratios, spread areas, pMLC ratios, staining densities and attachment percentages are outputs of no model
+    here. In the other direction, see elosegui2016/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+# ==== cross-record validation with grolman2020 (2026-11-26): none added ====
+- id: q_xval_grolman2020_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, 'grolman2020/fig5b_exp_speed', 'grolman2020/s24_fa_0uM_m', 'grolman2020/s24_fa_15uM_m']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of grolman2020.
+    This paper predates grolman2020 and does not mention it; grolman2020 cites this paper (its ref. 7) only
+    for adhesion through transmembrane receptors (p. 1) and for YAP mechanotransduction (p. 7), not as a model
+    of its data. nanodot_clutch_sim outputs traction, actin flow and an adhesion-size parameter (dint times the
+    bound fraction); grolman2020 measures none of the first two, and its adhesion measurement is the volume of
+    FAK clusters (SI Fig. S24, um^3), not this model's parameter, nor the adhesion length that adhesion_scaling
+    produces by scaling onto this paper's own 100-nm lengths. Its other measurements (spreading speed in um/hr,
+    aspect ratios, cell and nuclear shape, volume, YAP ratios, gel plasticity, moduli and creep/relaxation)
+    are outputs of no model here. The model also has no plastic or viscous substrate: grolman2020's alginate
+    gels are about equally stiff (1.1-8 kPa) and differ in plasticity, which this model cannot represent, and
+    their RGD presentation has no nanodot spacing, so nl and klink/ksub (which set the force peak, p. 8)
+    would have to be invented. The model is calibrated on breast myoepithelial cells; grolman2020 uses
+    MSCs, so any such run would be a prediction across cell types resting on invented inputs. In the other
+    direction, see grolman2020/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+# ==== cross-record validation with chan2008 (2026-11-26): none added in this direction ====
+- id: q_xval_chan2008_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, vu_table, 'chan2008/v_fig3d_exp_sem', 'chan2008/v_fig3c_260', 'chan2008/v_fig3c_57k']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against chan2008's measurements. This
+    paper cites chan2008 (ref. 24) as one of the "previous implementations" of its clutch model and for
+    rigidity and force/actin-flow trends "discussed extensively" (p. 8), and takes its unloaded myosin speed
+    from "Values measured here and Ref. 24" (Extended Data Table 1). It does not say its model explains any
+    chan2008 measurement, and because vu rests partly on chan2008's flows, a flow comparison would be partly a
+    fit. chan2008 measures F-actin retrograde flow of chick neuron filopodia on homogeneously coated
+    polyacrylamide gels (Figs. 3C, 3D, S8C), an output of nanodot_clutch_sim. But this model represents the
+    ligand only through nl and klink/ksub, printed for 50-, 100- and 200-nm cRGD nanodots, and these set the
+    force peak (p. 8). A homogeneous coating has no spacing, so both would be invented, together with every
+    cell-specific parameter for neurons. chan2008's other measurements (bead displacements and step
+    histograms, failure frequencies, peak filopodial force in pN, contact-bead distance, membrane tension)
+    are outputs of no model here. The other direction is entered: chan2008/val_flow_oria2017_fig2g_50nm and
+    chan2008/val_flow_oria2017_fig2g_100nm (chan2008/q_xval_oria2017_cell_type).
+  citation: {page: 8, quote: "which was in turn based on previous implementations", where: "Methods, Base model"}
+# ==== cross-record validation with bennett2018 (2026-11-26): none added ====
+- id: q_xval_bennett2018_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, nl_50_table, ratio_50_table, 'bennett2018/fig4c_native_data', 'bennett2018/fig4c_bleb_data', 'bennett2018/fig4d_vd1_data', 'bennett2018/fig5e_fa_area_data', 'bennett2018/fig5h_DPPC_data']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against bennett2018's measurements;
+    oria2017 predates bennett2018 and says nothing of it. bennett2018's cells (C2C12 myoblasts) sit on
+    RGD-functionalized lipid bilayers (DOPC, DPPC), whose ligands move in the plane, and on RGD-glass.
+    nanodot_clutch_sim and its corrected variant tie each ligand to an elastic substrate spring (ksub from E)
+    and to its neighbours (klink), with no viscous or mobile-ligand term, so the bilayers are outside what
+    they can be run at. Only the RGD-glass actin flow of Figs. 4C and 4D is an output of these models at a
+    condition they could represent, but a run there would rest wholly on inputs neither paper states: a
+    Young's modulus standing for glass (far above the gels of Fig. 2), and nl and klink/ksub, which Extended
+    Data Table 1 prints only for 50-, 100- and 200-nm cRGD nanodots and which set the force peak (p. 8); a
+    homogeneous RGD coating of unstated density has no spacing. Every cell-specific parameter would also be
+    carried from myoepithelial cells to C2C12, a prediction across cell types. bennett2018's FA area (Figs.
+    5E, 5H, um^2) and FA size (Fig. S7) are neither this record's adhesion length nor the model's adhesion
+    size parameter (1/um^2); its cell area, circularity, pFAK, YAP, differentiation, bilayer thickness and
+    diffusion are outputs of no model here. For the other direction see bennett2018/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+
+# ==== cross-record validation with bangasser2013 (2026-11-26): none added ====
+- id: q_xval_bangasser2013_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, 'bangasser2013/v_figS1b_measured', 'bangasser2013/traction_fig1b_neuron', 'bangasser2013/traction_fig1b_t24', 'bangasser2013/traction_fig1b_baec', 'bangasser2013/migration_fig1a_u87', 'bangasser2013/tau_kong_fig7c']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against bangasser2013's measurements.
+    This paper cites bangasser2013 (ref. 23) only as an earlier analysis whose trend its own model
+    confirms ("responsible for shifting the optimal rigidity for adhesion formation, confirming previous
+    analyses22,23", p. 8), never for data. bangasser2013's measured values are Chan and Odde's neuron
+    retrograde flow on gels (Fig. S1B, v_figS1b_measured), migration and traction normalized to each cell
+    type's maximum, taken from other studies (Figs. 1A, 1B), and Kong et al.'s integrin bond lifetimes
+    (Fig. 7C). nanodot_clutch_sim and its corrected variant give actin flow and traction against a Young's
+    modulus, so the Fig. S1B flow is their output in quantity, but not at a condition they can be run at:
+    nl and klink/ksub are printed (Extended Data Table 1) only for 50-, 100- and 200-nm cRGD nanodots, and
+    a homogeneous coating of unstated ligand density has no spacing; every cell-specific parameter is
+    calibrated on breast myoepithelial cells, and this paper gives no parameters for other cell types
+    (Extended Data Fig. 4). A run would be a prediction across cell types resting wholly on inputs neither
+    paper states. The Fig. 1B tractions are normalized to a per-cell-type maximum (dimensionless), not this
+    record's cell_traction in Pa, and the normalization would need the model's own maximum over the
+    measurement's substrates, which are not this paper's; migration is an output of no model here. The
+    catch-bond k_off inside the simulation (ref. 41) is no output port, so Kong et al.'s lifetimes are
+    predicted by no model of this record. For the other direction see bangasser2013/q_xval_oria2017_none.
+  citation: {page: 8, quote: "responsible for shifting the optimal rigidity for adhesion formation, confirming", where: "Methods, Model parameters and prediction"}
+
+# ==== cross-record validation with barcelona2024 (2026-11-26): none added ====
+- id: q_xval_barcelona2024_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, 'barcelona2024/s13a_flow', 'barcelona2024/s09b_falen', 'barcelona2024/s10b_falen', 'barcelona2024/s12a_scfs', 'barcelona2024/s04e_cluster', 'barcelona2024/rgd_spacing']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against barcelona2024's measurements;
+    oria2017 predates barcelona2024 and says nothing of it. barcelona2024's Y201 cells and hMSCs sit on RGD (and
+    HAVDI) lipid bilayers (DOPC, DPPC), whose ligands move in the plane, and on RGD-glass. nanodot_clutch_sim and
+    its corrected variant tie each ligand to an elastic substrate spring (ksub from E) and to its neighbours
+    (klink), with no viscous or mobile-ligand term and no cadherin clutch, so the bilayers and the HAVDI
+    conditions are outside what they can be run at. The one measurement in their output quantity at a
+    representable condition is the RGD-glass actin flow of Supplementary Fig. 13a (s13a_flow, groups 3 and 6),
+    but it is one bar-chart reading indexed by condition_index, not by a Young's modulus, and a run there would
+    rest on inputs neither paper states: a modulus standing for glass (far above the gels of Fig. 2), and nl and
+    klink/ksub, which Extended Data Table 1 prints only for 50-, 100- and 200-nm cRGD nanodots (barcelona2024's
+    44-nm RGD spacing on a fluid bilayer is none of them). Every cell-specific parameter would also be carried
+    from myoepithelial cells to Y201 hMSCs, a prediction across cell types. barcelona2024's FA length in um
+    (Supplementary Figs. 9b, 10b-c) is on bilayers or glass of no stated modulus and with jasplakinolide or
+    transfection the model has no input for; integrin cluster area (no unit) and FA number are not the
+    model's adhesion size parameter (1/um^2); the SCFS force (nN) is a whole-cell detachment force, not a
+    traction in Pa; cell area, YAP, N-cadherin, beta-catenin and differentiation markers are outputs of no model
+    here. For the other direction see barcelona2024/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+- id: q_xval_ghibaudo2008_none
+  kind: choice
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, modulus_from_knet, 'ghibaudo2008/fig3_F_pillars', 'ghibaudo2008/fig2a_F_mdck', 'ghibaudo2008/fig2c_F_fib', 'ghibaudo2008/fig2b_Fmax_mdck', 'ghibaudo2008/fig2d_Fmax_fib', 'ghibaudo2008/fig4_area_vs_k']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against ghibaudo2008's measurements.
+    This paper cites Ghibaudo et al. (ref. 42) only for the method of converting k_net into an equivalent
+    Young's modulus through an adhesion radius (p. 8, the relation modulus_from_knet stands for, the same shape
+    as ghibaudo2008/eq6_equivalent_modulus), not for data its model explains. nanodot_clutch_sim and its
+    corrected variant output a traction stress (Pa: the ligand force divided by pi a^2), an actin flow speed and
+    an adhesion-size parameter (1/um^2); ghibaudo2008 measures the mean and maximal force per pillar (nN)
+    against the pillar spring constant or Eeff, projected cell area, and orientation histograms, none of which
+    is one of those quantities (a force is not a stress, and converting one to the other would need a
+    force-bearing area neither paper states for a pillar). A run would also rest on inputs neither paper gives
+    for micropillars: nl and klink/ksub are printed only for 50-, 100- and 200-nm cRGD nanodots on gels, while
+    ghibaudo2008's pillar tops are coated with fibronectin at no stated ligand spacing, and every cell-specific
+    parameter (set for breast myoepithelial cells) would be carried to 3T3 fibroblasts and MDCK cells. Nothing
+    ghibaudo2008 measures is a quantity modulus_from_knet could be checked against either (its equivalent
+    moduli are Eq. 6 results, not measurements). For the other direction see ghibaudo2008/q_xval_oria2017_none.
+  citation: {page: 8, quote: "substrate Young's modulus by assuming a characteristic adhesion radius, r0,", where: "Methods, Implementation of the molecular-clutch model"}
+# ==== cross-record validation with sunyer2016 (2026-11-30): none added ====
+- id: q_xval_sunyer2016_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, nl_50_table, ratio_50_table, 'sunyer2016/fd_figs6c_actin_flow', 'sunyer2016/fd_figs6a_fa_length', 'sunyer2016/fd_figs7c_500', 'sunyer2016/fd_fig4d_steep']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against sunyer2016's measurements.
+    Neither paper cites the other (see the note on sunyer2016 in relations.yaml), and neither says one paper's
+    model explains the other's data. The only sunyer2016 measurement in an output quantity of
+    nanodot_clutch_sim or its corrected variant is the actin rearward flow of MCF-10A cells at the soft and the
+    stiff edge of monolayers on steep (57 kPa/mm) fibronectin gradient gels (fig. S6C,
+    sunyer2016/fd_figs6c_actin_flow). It cannot be a test here, for three reasons. (1) It is a two-bar reading
+    indexed by condition (soft edge, stiff edge), not by a Young's modulus: sunyer2016 prints no stiffness for
+    the two edges, which depends on where each cluster sat on the gradient (the steep AFM profile spans about
+    1-100 kPa), so the model's E would be invented. (2) The model represents ligand presentation only through
+    nl and klink/ksub, printed (Extended Data Table 1) for 50-, 100- and 200-nm cRGD nanodots; these set the
+    force peak (p. 8), and a homogeneous fibronectin coating has no spacing, so both would be invented too.
+    (3) The model is calibrated on breast myoepithelial cells; sunyer2016's cells are MCF-10A, for which this
+    paper gives adhesion lengths only (Extended Data Fig. 4h), no model parameters. sunyer2016 explains the
+    flow difference with its own generalized clutch model, not with this one (fig. S6 caption, p. 31). The
+    focal adhesion lengths of fig. S6A (sunyer2016/fd_figs6a_fa_length) are on the same unstated edge
+    stiffnesses, and adhesion_scaling maps the model onto this paper's own 100-nm lengths, so its lengths
+    are not a prediction for other substrates. sunyer2016's other measurements (centre-of-mass translation, tactic
+    indices, cell speeds and persistence, edge advancement, nuclei counts, cell areas, stiffness and
+    fibronectin profiles, durotactic velocities) are outputs of no model here. For the other direction see
+    sunyer2016/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}
+# ==== cross-record validation with prahl2018 (2026-12-01): none added ====
+- id: q_xval_prahl2018_none
+  kind: unstated_input
+  about: [nanodot_clutch_sim, nanodot_clutch_sim_corrected, adhesion_scaling, knet_iteration, 'prahl2018/fig3f_dmso_d', 'prahl2018/fig3f_ptx_d', 'prahl2018/fig3f_vbl_d', 'prahl2018/fig3d_dmso_d', 'prahl2018/fig4b_d', 'prahl2018/fig5g_d']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of prahl2018.
+    This paper predates prahl2018 and does not mention it. prahl2018 cites it only for the qualitative
+    remark that calyculin A reduced adhesion size, "consistent with" its own motor-clutch trend (prahl2018
+    p. 2596). It does not compare this paper's model with its data. Two prahl2018 measurements share
+    output quantities with nanodot_clutch_sim:
+    - F-actin flow against gel modulus, 0.7-195 kPa (Fig. 3F, DMSO, 100 nM PTX, 30 nM VBL);
+    - flow with and without microtubules (Fig. 5G).
+    Those measurements are on U251 glioma cells on polyacrylamide gels coated homogeneously with type I
+    collagen. This model represents ligand presentation only through nl and klink/ksub, which are printed
+    for 50-, 100- and 200-nm cRGD nanodots and set the force peak (p. 8). A homogeneous collagen coating
+    has no spacing, so both would have to be invented. The model has no parameters for glioma cells, and it
+    represents neither the microtubule agents nor microtubules. prahl2018's traction is a strain energy
+    (pJ; Figs. 3D, 4B, S2), not this model's traction stress (Pa). Its spread areas, aspect ratios, motility
+    coefficients, EB1 velocities and tubulin mobile fractions are outputs of no model here. A run would
+    test invented inputs across cell types, so none is added. For the other direction see
+    prahl2018/q_xval_oria2017_none.
+  citation: {page: 8, quote: "increased ligand spacing was modelled by decreasing the number of clutches, nl,", where: "Methods, Model parameters and prediction"}

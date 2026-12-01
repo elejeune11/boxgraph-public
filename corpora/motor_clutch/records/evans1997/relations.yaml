@@ -1,0 +1,53 @@
+- id: rel_harmonic_small_force
+  kind: approximated_by
+  a: evans1997/offrate_harmonic
+  b: evans1997/offrate_harmonic_small_force
+  mapping: {f: "f", fbeta: "1 + 1/(4*Eb)"}
+  output_map: {nu_ratio: nu_ratio}
+  regime: {f: [0.5, 4], Eb: [4, 7]}
+  tolerance: 0.5
+  provenance: stated
+  citation: {page: 5, printed_page: "1545", quote: "follows the relation v - (flft3) exp(f/ftB)", where: text}
+  assumptions:
+    - "fbeta ~ 1 + 1/4Eb, the paper's thermal force scale for the harmonic well (p. 5)"
+    - "regime added: f below Eb, where the paper says dEb ~ f/fbeta (p. 5); Eb around the simulations' 3 to 7 (p. 8)"
+    - "tolerance 0.5 added: the paper writes '~' with no prefactor, so only rough agreement is claimed"
+- id: rel_bell_offrate_bell1978
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: bell1978/loaded_reverse_rate
+  # Bell's k_ lumps the zero-force rate omega0 exp(-Eb/kT); pN -> dyne is 1e-7; pN*nm -> eV is 1/160.2176634
+  mapping: {k_minus: "omega0*exp(-Eb/kT)", gamma: "xb", f: "f*1e-7", kT: "kT/160.2176634"}
+  output_map: {k_minus_F: nu}
+  regime: {omega0: [1.0e3, 1.0e13], Eb: [0, 100], f: [0, 50], xb: [0.1, 1], kT: [4.0, 4.3]}
+  provenance: stated
+  citation: {page: 1, printed_page: "1541", quote: "In the model of Bell (1978), the off rate, v, is the", where: text}
+  assumptions:
+    - "Bell's zero-force reverse rate k_ (Eq. 12, p. 623) stands for Evans's omega0 exp(-Eb/kBT); Bell's gamma for Evans's x_beta"
+    - "Bell's lifetime form (Eq. 16, tau = tau0 exp[(E0 - gamma f)/kT]) is the reciprocal of the same law with tau0 = 1/omega0; it is not entered as a relation because a lifetime and a rate are different outputs"
+    - "regime added: physical ranges for a single noncovalent bond near room temperature"
+# Dembo et al. (1988). The paper cites Dembo only in words (p. 6): hindered bonds as Dembo's catch bonds and ideal
+# bonds as slip bonds, with f_beta > kBT/x_beta for hindered bonds. That names no equation and gives no mapping, so
+# it is not entered as a stated relation. Dembo's main law (Eq. 19) is Gaussian in force, not of Bell's form; its
+# Appendix 1 reverse rate (Eq. A2) is, and that relation is proposed here. No value in either record is taken from
+# the other, so there is no cited.yaml link.
+- id: rel_bell_offrate_dembo_A2
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: dembo1988/rates_A1_A2
+  # c.g.s. on Dembo's side: pN -> dyn 1e-7, nm -> cm 1e-7, pN*nm -> erg 1e-14. kappa = 0.01 dyn/cm and
+  # lambda = 1e-6 cm are chosen values (only kappa (Y - lambda) and lambda_ts - lambda enter Kr); Kf is not compared.
+  mapping: {Kf0: "1", Kr0: "omega0*exp(-Eb/kT)", kappa: "0.01", lam: "1e-6", Y: "1e-6 + f*1e-7/0.01",
+            lam_ts: "1e-6 + xb*1e-7", Bz: "kT*1e-14"}
+  output_map: {Kr: nu}
+  regime: {omega0: [1.0e3, 1.0e13], Eb: [0, 100], f: [0, 50], xb: [0.1, 1], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    Dembo's Appendix 1 reverse rate (Eq. A2), Kr(Y) = Kr(lambda) exp{kappa (lambda_ts - lambda)(Y - lambda)/B_z},
+    is Evans's statement of Bell's off rate, nu = omega0 exp[-(Eb - f x_beta)/kBT], with the bond force
+    f = kappa (Y - lambda), x_beta = lambda_ts - lambda, B_z = kBT and the unstressed reverse rate
+    Kr(lambda) = omega0 exp(-Eb/kBT). The regime takes x_beta > 0, Dembo's slip-bond case of A2.
+  assumptions:
+    - "Evans's force f is the force kappa (Y - lambda) on one stretched Hookean Dembo bond"
+    - "Dembo's lambda_ts - lambda (difference of rest lengths of transition and bound states) stands for Evans's x_beta; the relation joins rate laws, not quantities"
+    - "with lambda_ts < lambda, A2 is Dembo's catch bond, a negative x_beta that Evans's stated law does not take"

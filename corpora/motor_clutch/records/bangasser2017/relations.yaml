@@ -413,3 +413,61 @@
   # The same pattern as rel_bangasser2013_ssa_approx_module_* and rel_chan_mc_approx_module_*: the lab's
   # code agrees with bangasser2013/motor_clutch_ssa within a few per cent (noted above), so the gap sits in
   # this record's stand-in module (update order), not shown to be in the paper's simulator.
+
+# Relations to Sunyer et al. 2016 (ref. 11, record sunyer2016), reviewed 2026-11-30. The paper cites ref. 11
+# once, in the list of applications: "the motor–clutch-based modelling was used to study ... collective cell
+# durotaxis ... 10–12" (p. 2). That says Sunyer used clutch modelling, not that any model here is Sunyer's;
+# the module rules are attributed to refs 7 and 14 (p. 7). Sunyer (earlier) does not cite this paper. So no
+# relation is stated; one is proposed below. Not entered:
+# - cms against sunyer2016/contraction_eq7_8 (the shape that paired these papers): cms is not runnable, and
+#   its outputs are whole-cell (mean module flow, summed traction) while Eqs. 7-8 give the contraction speed
+#   of one monolayer rod at one time step. Their shared content is the linear force-velocity law, entered
+#   at the level of Eq. 2 below.
+# - cms or module_ssa against sunyer2016/generalized_clutch_sim: neither cms nor the generalized clutch is
+#   runnable, and Sunyer's is a 1D monolayer of trusses with diffusing adhesion complexes and catch/slip
+#   unbinding, not a motor-clutch module.
+# - off_rate_eq1 against sunyer2016/catch_slip_eq12: Eq. 12 is Bell's law only in the limit phi_c -> -oo
+#   (no catch branch), which is already in the atlas by two tested steps (sunyer2016/rel_eq12_same_as_bangasser_eq9
+#   and rel_bangasser2013_catch_slip_to_eq1 above); a direct entry would add nothing.
+# Values: no datum of this record names ref-11 as its from_source, and sunyer2016 cannot cite this later
+# paper, so neither cited.yaml has anything to link.
+- id: rel_sunyer_eq7_8_same_as_eq2
+  kind: same_as
+  a: sunyer2016/contraction_eq7_8
+  b: bangasser2017/motor_velocity_eq2
+  mapping: {vm: "vmax", ks: "F_AC", xs: "1", nm: "1", Fm: "Fm"}
+  output_map: {vm_j: v}
+  regime: {Fm: [100, 2000], F_AC: [0, 2000], vmax: [10, 200], L: [100000, 1000000], A: [100000, 1000000], dt: [0.01, 3]}
+  provenance: proposed
+  reason: >-
+    With E_contractile set by Eq. 7 at the same time step, Sunyer's Eq. 8 reduces to v = v_contraction,max
+    (1 - F_AC/Fm): the length, section and time step cancel. That is this paper's Eq. 2, vm,j = v*m (1 - κs
+    xs,j / (nm,j Fm)), the linear force-velocity law of myosin-driven F-actin motion, with the resisting
+    force κs xs,j = F_AC (κs = F_AC pN/nm at xs = 1 nm) and the stall force nm,j Fm = Fm (nm,j = 1). Both
+    take it from the Chan and Odde lineage (Sunyer ref. 26; this paper refs 7, 14).
+  assumptions:
+    - "Sunyer's Eq. 8 evaluated with the Eq. 7 modulus of the same step (as in sunyer2016/rel_eq7_8_same_as_chan_force_velocity)"
+    - "Sunyer's myosin force Fm is the stall force of the whole contractile rod and F_AC the total adhesion force resisting it; here nm,j Fm is the stall force of one module and κs xs,j the substrate force on it (correspondences of quantities, not merged)"
+    - "both count the speed and forces positive; F_AC above Fm gives a negative speed in both, and the regime includes it"
+
+# Relations to Klank et al. 2017 (ref. 12, record klank2017), reviewed 2026-12-01. This paper cites ref. 12
+# once that this record knows of, in the list of applications: "the motor–clutch-based modelling was used to
+# study ... ex vivo cell migration as a function of adhesion molecule expression10–12" (p. 2). That says Klank
+# used motor-clutch modelling. It does not say that any model here is Klank's: the module rules are attributed
+# to refs 7 and 14 (p. 7). This paper's PDF is not on this machine, so no other mention could be checked. No
+# relation is stated. The proposed relations of this pair are already entered in klank2017/relations.yaml,
+# written when that record was read: Eq. S1 = Eq. 1, Eq. S3 = Eq. 2, Eq. S7 = Eq. 3, Eq. S8 = Eq. 7, Eq. S9 = Eq. 8,
+# Eq. S10 = Eq. 9 (all verified at 40 points), and whole_cell_sim = cms (unverifiable: neither is runnable). They
+# are not repeated or moved here. Not entered:
+# - cms against klank2017/motor_velocity_s3 (the shape that paired these papers): a whole-cell simulator is
+#   not a single force-velocity law. Eq. S3's counterpart is Eq. 2, already related (rel_s3_same_as_bangasser2017_eq2).
+# - rmc_eq12 against klank2017/rmc_s13_cohorts: both apply μ = <r^2>/(4t), but with different estimators
+#   (here the slope of a line through the origin fitted to the first half of the MSD; Klank uses the MSD at
+#   t = 90 min over 4t for each of four cohorts). Both take curve inputs, and relations between curve models
+#   are not tested.
+# - clutch_max_rule and g_actin_pool: Klank has no model of its own for either. Its n*c = 0.1 Nc (Table S1)
+#   enters whole_cell_sim as the input nc_frac and is mapped in rel_whole_cell_same_as_bangasser2017_cms.
+# - module_ssa or module_optimum against whole_cell_sim: whole_cell_sim is not runnable.
+# Values: no datum of this record names ref-12 as its from_source, and no klank2017 datum names this later
+# paper, so neither cited.yaml has anything to link. The two parameter tables differ (kon, κcell, Nc ranges;
+# see klank2017 source notes). They are different choices, not shared values.

@@ -1,0 +1,132 @@
+- id: run_kBT_room
+  model: thermal_energy
+  inputs: {T: T_room_added}
+  outputs: {kBT: kBT_pred}
+- id: run_xbeta_psgl1
+  model: x_beta_from_fbeta
+  inputs: {kBT: kBT_room, fbeta: fbeta_psgl1}
+  outputs: {xbeta: xbeta_pred}
+- id: run_rf0_psgl1
+  model: zero_force_ramp
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1}
+  outputs: {rf0: rf0_pred}
+- id: run_rate_70
+  model: krup_exponential
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f: force_70}
+  outputs: {k: rate_70_pred}
+- id: run_rate_150
+  model: krup_exponential
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f: force_150}
+  outputs: {k: rate_150_pred}
+- id: run_tau2_zero_force
+  model: krup_exponential
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f: f_zero_added}
+  outputs: {tau: tau2_zero_pred}
+- id: run_peak_300
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, rf: rf_300}
+  outputs: {fstar: peak_300_pred}
+- id: run_peak_30000
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, rf: rf_30000}
+  outputs: {fstar: peak_30000_pred}
+- id: run_dE21_psgl1
+  model: energy_difference
+  inputs: {fcross: fcross_psgl1, f12: f12_psgl1}
+  outputs: {dE21: dE21_pred}
+- id: run_k1_ratio
+  model: rate_ratio
+  inputs: {ka: k1_gp1, kb: k1_psgl1}
+  outputs: {ratio: k1_ratio_pred}
+- id: run_transition_psgl1
+  model: two_pathway_transition
+  inputs: {k1: k1_psgl1, inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f12: f12_psgl1, fcross: fcross_psgl1}
+  settings: {df: 0.05, f_max: 300.0, rf_min: 1.0, rf_max: 100000.0, rel_tol: 1.0e-4}
+  outputs: {rf_switch: rf_switch_pred, f_after: f_after_pred}
+  note: The paper gives no numerical settings; these are the reader's (q_transition_numerics). Range inputs (k1 8-12, f12 4-6, f_cross 20-24) enter at their midpoints.
+- id: run_fig5b_one_bond_zero_force
+  model: two_pathway_rate
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b, f: f_zero_added}
+  outputs: {tau: tau_fig5b_one_bond_zero}
+  note: Fig. 5B one-bond lifetime at zero force; nothing printed to compare it with until Fig. 5B is read (q_figures_not_read).
+- id: run_fig5b_two_bonds_zero_force
+  model: two_bond_lifetime
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b, f: f_zero_added}
+  outputs: {t2: tau_fig5b_two_bonds_zero}
+  note: Fig. 5B two-bond lifetime at zero force (1.5 times the one-bond value there); not compared until Fig. 5B is read.
+- id: run_ramp_low
+  model: ramp_from_speed
+  inputs: {kf: kf_low, V: speed_low}
+  outputs: {rf: ramp_low_pred}
+- id: run_ramp_high
+  model: ramp_from_speed
+  inputs: {kf: kf_high, V: speed_high}
+  outputs: {rf: ramp_high_pred}
+- id: run_ramp_jump
+  model: ramp_from_speed
+  inputs: {kf: kf_jump_added, V: speed_jump}
+  outputs: {rf: ramp_jump_pred}
+- id: run_force_jump
+  model: force_after_ramp
+  inputs: {rf: ramp_jump, t: t_jump}
+  outputs: {f: f_jump_pred}
+  note: The 5-6 msec duration enters at its midpoint, as the record does for other printed ranges.
+
+# ---- runs over figure readings (figures.yaml) ----------------------------------------------------
+- id: run_fig3a_steady_bell
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1}
+  sweep: {rf: peak_force_steady_fig3a}
+  outputs: {fstar: fig3a_steady_bell_pred}
+- id: run_fig3a_jump_bell
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1}
+  sweep: {rf: peak_force_jump_fig3a}
+  outputs: {fstar: fig3a_jump_bell_pred}
+- id: run_fig3a_line_bell
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1}
+  sweep: {rf: peak_line_fig3a}
+  outputs: {fstar: fig3a_line_bell_pred}
+- id: run_fig5a_psgl1
+  model: two_pathway_rate
+  inputs: {k1: k1_psgl1, inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1, f12: f12_psgl1, fcross: fcross_psgl1}
+  sweep: {f: lifetime_psgl1_fig5a}
+  outputs: {tau: fig5a_psgl1_pred}
+  note: Range inputs (k1 8-12/sec, f12 4-6 pN, crossover 20-24 pN) enter at their midpoints (q_range_inputs_midpoint).
+- id: run_fig5a_tau2
+  model: krup_exponential
+  inputs: {inv_toff: inv_toff_psgl1, fbeta: fbeta_psgl1}
+  sweep: {f: lifetime_pathway2_psgl1_fig5a}
+  outputs: {tau: fig5a_tau2_pred}
+- id: run_fig5a_slex
+  model: krup_exponential
+  inputs: {inv_toff: inv_toff_slex, fbeta: fbeta_slex}
+  sweep: {f: lifetime_slex_fig5a}
+  outputs: {tau: fig5a_slex_pred}
+- id: run_fig5b_one_bond
+  model: two_pathway_rate
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b}
+  sweep: {f: lifetime_one_bond_fig5b}
+  outputs: {tau: fig5b_one_bond_pred}
+  note: The crossover ≈15-20 pN enters at its midpoint; f12 is added (q_fig5b_f12_unstated).
+- id: run_fig5b_two_bonds
+  model: two_bond_lifetime
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b}
+  sweep: {f: lifetime_two_bonds_fig5b}
+  outputs: {t2: fig5b_two_bonds_pred}
+- id: run_fig5b_neutrophils
+  model: two_bond_lifetime
+  inputs: {k1: k1_fig5b, inv_toff: inv_toff_fig5b, fbeta: fbeta_fig5b, f12: f12_fig5b_added, fcross: fcross_fig5b}
+  sweep: {f: lifetime_neutrophils_fig5b}
+  outputs: {t2: fig5b_neutrophils_pred}
+- id: run_fig6a_points_bell
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_sgp3, fbeta: fbeta_sgp3}
+  sweep: {rf: peak_force_sgp3_fig6a}
+  outputs: {fstar: fig6a_points_bell_pred}
+- id: run_fig6a_line_bell
+  model: bell_peak_force
+  inputs: {inv_toff: inv_toff_sgp3, fbeta: fbeta_sgp3}
+  sweep: {rf: peak_line_sgp3_fig6a}
+  outputs: {fstar: fig6a_line_bell_pred}

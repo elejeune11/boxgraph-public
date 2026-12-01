@@ -1,0 +1,324 @@
+- id: rel_eq1_reduces_to_eq2
+  kind: reduces_to
+  a: li2010/ku_twostate_eq1
+  b: li2010/ku_twopath_eq2
+  mapping:
+    ku1: "k1*Phi/(1 + Phi)"
+    gamma1: "gamma1"
+    ku2: "k2/(1 + Phi)"
+    gamma2: "gamma2"
+    f: "f"
+  output_map: {ku: ku, tau: tau}
+  limit: {gamma12: "0"}
+  regime: {Phi: [0.1, 200], k1: [0.01, 2], gamma1: [0.0, 0.2], k2: [1e-6, 0.1], gamma2: [0.0, 0.3], f: [0, 80]}
+  provenance: stated
+  citation: {page: 5, quote: "are held constant (γ12 = 0), the effective rate becomes", where: "Eq. 2"}
+- id: rel_eq2_reduces_to_eq3
+  kind: reduces_to
+  a: li2010/ku_twopath_eq2
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "ku2"
+    gamma: "gamma2"
+    f: "f"
+  output_map: {ku: ku, tau: tau}
+  limit: {ku1: "0"}
+  regime: {ku1: [0.01, 1], gamma1: [0.0, 0.2], ku2: [1e-6, 0.5], gamma2: [0.0, 0.3], f: [0, 80]}
+  provenance: stated
+  citation: {page: 5, quote: "blocked, the model reduces to Bell’s form of the slip bond and", where: "Eq. 3"}
+  assumptions: ["'the first pathway is blocked' read as ku1 -> 0"]
+# ---- Relations to bell1978 (ref-34) -----------------------------------------------------------------------------
+# Unit factors: Bell's gamma*f is nm*dyne -> erg (1e-7) -> eV (/1.602176634e-12), over kT in eV;
+# Li's gamma*f is (1/pN)*pN. With f_pN = 1e7 f_dyne: gamma_Li = gamma_Bell * 1e-14 / (1.602176634e-12 kT).
+- id: rel_bell_eq16_same_as_eq3
+  kind: same_as
+  a: bell1978/lifetime_eq16
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "exp(-E0/kT)/tau0"
+    gamma: "gamma*1e-14/(1.602176634e-12*kT)"
+    f: "1e7*f"
+  output_map: {tau: tau}
+  regime: {tau0: [1e-14, 1e-12], E0: [0.3, 1.0], gamma: [0.1, 1.0], f: [0, 1e-5], kT: [0.025, 0.028]}
+  provenance: stated
+  citation: {page: 5, quote: "blocked, the model reduces to Bell’s form of the slip bond and", where: "Eq. 3"}
+  assumptions:
+    - "Bell's lifetime tau0 exp[(E0 - gamma f)/kT] (Eq. 16) is the 'Bell's form' meant; p. 4 calls Bell's model one 'in which the lifetime decreases exponentially with force'"
+    - "Li's zero-force rate ku0 stands for Bell's exp(-E0/kT)/tau0, and Li's gamma for Bell's gamma/kT"
+- id: rel_bell_loaded_rate_same_as_eq3
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "k_minus"
+    gamma: "gamma*1e-14/(1.602176634e-12*kT)"
+    f: "1e7*f"
+  output_map: {ku: k_minus_F}
+  regime: {k_minus: [1e-4, 10], gamma: [0.1, 1.0], f: [0, 1e-5], kT: [0.025, 0.028]}
+  provenance: stated
+  citation: {page: 11, quote: "to Bell’s [34] (equation (3)) is used for the kinetics of the", where: "section 4, text"}
+  assumptions:
+    - "Bell's force per closed bond F/Nb (p. 623) is Li's force on one bound complex f"
+- id: rel_bell_force_scale_same_as_breaking_force
+  kind: same_as
+  a: bell1978/critical_force_eq21
+  b: li2010/breaking_force_estimate
+  mapping:
+    kT: "160.2176634*kT"
+    x_ts: "10*r0"
+  output_map: {f_b: force_scale}
+  regime: {kT: [0.025, 0.028], r0: [0.05, 1.0], KN2: [2, 1000]}
+  provenance: proposed
+  reason: >
+    Both papers take thermal energy over the distance to the transition state as the force scale of bond
+    breaking: Bell's kT/r0, the coefficient of alpha_c in Eq. 21, and Li's 'dividing temperature in energy
+    units by this extension' (section 2.2, which cites ref-36, not Bell). Units: eV -> pN nm is 160.2176634;
+    nm -> angstrom is 10.
+# ---- Relations to chan2008 (ref-27) -----------------------------------------------------------------------------
+- id: rel_chan_force_velocity_same_as
+  kind: same_as
+  a: chan2008/force_velocity_eq3
+  b: li2010/chan_force_velocity
+  mapping:
+    vu: "vu"
+    Fsubstrate: "ksub*xsub"
+    Fstall: "nm*Fm"
+  regime: {vu: [10, 5000], ksub: [0.01, 100], xsub: [0, 100], nm: [10, 1000], Fm: [1, 5]}
+  provenance: stated
+  citation: {page: 10, quote: "conform to a linear force–velocity relation of myosin motors", where: "section 3, text"}
+  assumptions:
+    - "Li's force on the substrate Fsubstrate is Chan's substrate spring force ksub xsub (Eq. 3), and Li's stall force Fstall is Chan's nm Fm (Eq. 4)"
+    - "regime in positive velocities and forces; Chan's Table S1 prints vu, Fm and xsub negative, which leaves the law unchanged"
+- id: rel_chan_off_rate_same_as_eq3
+  kind: same_as
+  a: chan2008/off_rate_eq1
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "koff"
+    gamma: "1/Fb"
+    f: "Fclutch"
+  output_map: {ku: koff_star}
+  regime: {koff: [1.0e-3, 10], Fclutch: [0, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Both papers take the loaded off-rate from Bell (Chan ref. S5, Li ref-34): Chan's koff exp(Fclutch/Fb) for
+    one clutch under its own tension and Li's slip-bond ku0 exp(gamma f) for one complex under force f are the
+    same exponential law with Li's force sensitivity gamma = 1/Fb. Regime in positive forces; Chan's Table S1
+    prints Fclutch and Fb both negative, which leaves their ratio unchanged.
+- id: rel_chan_ksub_scales_ligand_stiffness
+  kind: scales_as
+  a: chan2008/ksub_eq13
+  b: li2010/ligand_stiffness_estimate
+  mapping:
+    E: "E/1000"
+    L: "L"
+  regime: {E: [100, 1.0e6], L: [0.1, 1000], nu: [0.3, 0.5]}
+  provenance: proposed
+  reason: >-
+    Both papers turn a substrate Young's modulus into a spring constant by multiplying it by a length: Chan's
+    1-D Cerruti estimate pi E delta/(1 + nu) (Eq. 13) and Li's estimate kl = E L for the ligand (section 2.1,
+    citing ref-29, not Chan). Both are linear in E and in L; they differ by the geometric factor pi/(1 + nu),
+    about 2.1-2.4, so they scale alike but are not the same law. The two lengths are different things
+    (Chan's bead/adhesion size, Li's fibronectin length scale). Units: Pa -> kPa is 1/1000.
+# ---- Relations to erdmann2004 (not cited by Li: ref-29 is Erdmann & Schwarz 2006, so all are proposed) ---------
+# Not entered: erdmann2004/rebinding_from_critical_force (gamma = e x e^x with x = Fc/(Fb N0)) has the same
+# exponential-times-linear shape as ku0 e^(gamma f) only by coincidence: it inverts a cluster stability
+# criterion, not a rate law, and no mapping of physical meanings turns one into the other.
+- id: rel_erdmann_single_bond_rate_same_as_eq3
+  kind: same_as
+  a: erdmann2004/single_bond_rate
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "k0"
+    gamma: "1/Fb"
+    f: "F/i"
+  output_map: {ku: k}
+  regime: {k0: [1.0e-3, 10], F: [0, 100], i: [1, 20], Fb: [1, 10]}
+  provenance: proposed
+  reason: >-
+    Both papers take Bell's exponential off-rate for a slip bond: Erdmann's k = k0 e^{F/iFb} for each of i
+    closed bonds sharing the cluster force F (p. 1, citing Bell) and Li's ku0 e^(gamma f) for one complex under
+    force f (Eq. 3, "Bell's form of the slip bond"). Li's force per bond f is Erdmann's F/i, and Li's force
+    sensitivity gamma (1/pN) is Erdmann's 1/Fb = xb/kBT. All forces in pN.
+# ---- Relations to evans2004 (ref-44) ----------------------------------------------------------------------------
+- id: rel_eq1_reduces_to_evans_two_pathway
+  kind: reduces_to
+  a: li2010/ku_twostate_eq1
+  b: evans2004/two_pathway_rate
+  mapping:
+    k1: "k1"
+    inv_toff: "k2"
+    fbeta: "1/gamma2"
+    f12: "1/gamma12"
+    fcross: "log(Phi)/gamma12"
+    f: "f"
+  output_map: {k: ku}
+  limit: {gamma1: "0"}
+  regime: {Phi: [1.5, 200], k1: [0.01, 60], gamma1: [0.0, 0.2], gamma12: [0.05, 0.5], k2: [1.0e-3, 1.0], gamma2: [0.02, 0.2], f: [0, 80]}
+  provenance: stated
+  citation: {page: 5, quote: "heights are insensitive to the force", where: "text after Eq. 1"}
+  assumptions:
+    - "Li writes the case of [44] as gamma1 = gamma2 = 0, (Phi k1 + e^(gamma12 f) k2)/(Phi + e^(gamma12 f)); evans2004's slip pathway still rises with force, k2rup = (1/toff) exp(f/f_beta), so the case that gives evans2004's rate is gamma1 = 0 alone, with Li's gamma2 = 1/f_beta. Li's printed gamma1 = gamma2 = 0 is the further limit f_beta -> infinity of evans2004's rate"
+    - "Li's Phi = S1/S2 at zero force is evans2004's Phi_o = exp(Delta E21/kBT) = exp(fcross/f12); Li's gamma12 is 1/f12; Li's k1, k2 are evans2004's k1rup and 1/toff"
+    - "regime: Phi > 1 so that the crossover force is positive, as in evans2004 (fcross 10-30 pN)"
+- id: rel_evans_krup_same_as_eq3
+  kind: same_as
+  a: evans2004/krup_exponential
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "inv_toff"
+    gamma: "1/fbeta"
+    f: "f"
+  output_map: {ku: k}
+  regime: {inv_toff: [0.05, 100.0], fbeta: [5.0, 50.0], f: [0.0, 150.0]}
+  provenance: proposed
+  reason: >-
+    Both are Bell's exponential slip-bond rate: evans2004's single-pathway failure rate (1/toff) exp(f/f_beta)
+    ("Consistent with the model postulated by Bell", p. 2) and Li's Eq. 3, ku0 e^(gamma f) ("Bell's form of the slip
+    bond"). Li's zero-force rate ku0 is 1/toff and Li's force sensitivity gamma (1/pN) is 1/f_beta. Li does not
+    cite evans2004 for Eq. 3, only for the gamma1 = gamma2 = 0 case of Eq. 1, so the relation is proposed. All forces in pN.
+# ---- Relations to kong2009 (ref-47) -----------------------------------------------------------------------------
+# Li cites Kong et al. only for values in words (catch-slip crossover "around 30 pN", lifetimes "on the order of
+# 10 s", breaking force 50 pN; pp. 5, 7). None is recorded with from_source ref-47, and kong2009 prints none as a
+# single number (its lifetimes are plotted curves), so cited.yaml gets no link. Kong fits no lifetime model; its
+# first-order survival line (rate k given) has no counterpart among Li's models.
+- id: rel_eq2_same_as_kong_series_rates
+  kind: same_as
+  a: li2010/ku_twopath_eq2
+  b: kong2009/series_bonds
+  mapping:
+    tau_1: "1/(ku1*exp(-gamma1*f))"
+    tau_2: "1/(ku2*exp(gamma2*f))"
+  output_map: {tau_serial: tau}
+  regime: {ku1: [0.01, 1], gamma1: [0.0, 0.2], ku2: [1e-6, 0.5], gamma2: [0.0, 0.3], f: [0, 80]}
+  provenance: proposed
+  reason: >-
+    Both rest on one rule: independent first-order exits from a bound state add their rates, so the mean
+    lifetime is 1/(1/tau_1 + 1/tau_2). kong2009 states it for two bonds in series (p. 3, either breaking ends the
+    event); Li's Eq. 2 adds the rates of two unbinding pathways of one bond, ku1 e^(-gamma1 f) + ku2 e^(gamma2 f).
+    With each pathway's lifetime as tau_1 and tau_2, Kong's rule gives Li's lifetime 1/ku. Li cites Kong only for
+    values, not for this rule; the relation joins the forms, not the physics (series bonds versus parallel
+    pathways). It parallels kong2009's entry with pereverzev2005/lifetime_eq6, the model Li cites for Eq. 2.
+  assumptions:
+    - "each pathway, like each series bond, dissociates as an independent first-order process"
+# ---- Relations to pereverzev2005 (ref-45) -----------------------------------------------------------------------
+# Units: Pereverzev's x in angstrom, kT = 0.01380649 T pN nm, so x f/kT = x f/(0.1380649 T) with f in pN;
+# Li's gamma is in 1/pN. Pereverzev's catch distance x_1c is negative; Li writes the catch term e^(-gamma1 f).
+# Not entered: pereverzev2005/dimer_lifetime_A5 shares only the "lifetime from force and rates" shape with
+# ku_slip_eq3; it averages the lifetimes of a two-bond dimer, Li has no dimer model, and no limit of A5 gives a
+# single exponential. Li takes no value from Pereverzev (no datum has from_source ref-45): no cited.yaml link.
+- id: rel_pereverzev_eq6_same_as_eq2
+  kind: same_as
+  a: pereverzev2005/lifetime_eq6
+  b: li2010/ku_twopath_eq2
+  mapping:
+    ku1: "k1c"
+    gamma1: "-x1c/(0.1380649*T)"
+    ku2: "k1s"
+    gamma2: "x1s/(0.1380649*T)"
+    f: "f"
+  output_map: {ku: inv_tau}
+  regime: {f: [0, 80], k1c: [0.01, 150], x1c: [-25, -0.5], k1s: [1.0e-6, 10], x1s: [0.3, 6], T: [290, 315]}
+  provenance: stated
+  citation: {page: 5, quote: "arises in a model that assumes a single bound state and two", where: "Eq. 2"}
+  assumptions:
+    - "Li's 'model that assumes a single bound state and two unbinding pathways [45, 46]' is Pereverzev's Eq. 6, 1/tau = k0_1c exp(x_1c f/kT) + k0_1s exp(x_1s f/kT)"
+    - "Li's ku1 (strengthening, catch pathway) is k0_1c and gamma1 = -x_1c/kT; Li's ku2 (weakening, slip pathway) is k0_1s and gamma2 = x_1s/kT; the relation joins the rate laws, not the parameter values (Li's Fig. 2 values are for integrins, Pereverzev's fitted to selectin data)"
+- id: rel_pereverzev_eq6_reduces_to_eq3
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "k1s"
+    gamma: "x1s/(0.1380649*T)"
+    f: "f"
+  output_map: {ku: inv_tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 80], k1c: [0, 150], x1c: [-25, -0.5], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    Li states that Eq. 2, the form of [45], reduces to Bell's slip bond Eq. 3 "if the first pathway is blocked"
+    (p. 5), but states it of its own Eq. 2, not of Pereverzev's Eq. 6. Blocking Pereverzev's catch pathway
+    (k0_1c -> 0) leaves k0_1s exp(x_1s f/kT), Li's ku0 e^(gamma f) with ku0 = k0_1s and gamma = x_1s/kT.
+  assumptions:
+    - "'the first pathway is blocked' read as k0_1c -> 0, the catch pathway of Eq. 6"
+# ---- Relations to macdonald2008 (not cited by Li, nor Li by Macdonald: all proposed) ---------------------------
+# Not entered: li2010/breaking_force_estimate (f_b = kT/x_ts) and macdonald2008/clutch_kinetics_eq6 share only the
+# force scale kT/gamma inside Eq. 2's exponent; clutch_kinetics_eq6 has no output that is that force, and its F
+# output is the myosin feedback force of Eq. 5, so no mapping makes one the other. Li's kinetic models
+# (multilayer_meanfield, traction_*) have actin speed and substrate stiffness, which Macdonald's mass-action
+# scheme lacks, and no limit of either gives the other. Neither record takes a value from the other: no cited.yaml link.
+- id: rel_macdonald_bell_offrate_same_as_eq3
+  kind: same_as
+  a: macdonald2008/bell_offrate_eq2
+  b: li2010/ku_slip_eq3
+  mapping:
+    ku0: "k0_off"
+    gamma: "gamma*1e-9/kT*1e-12"   # nm/J = 1e-9 1/N -> 1/pN is a further 1e-12
+    f: "F*1e12"                    # N -> pN
+  output_map: {ku: k_off}
+  regime: {k0_off: [0.01, 100], gamma: [0.1, 1.0], F: [0, 2.0e-11], kT: [4.0e-21, 4.4e-21]}
+  provenance: proposed
+  reason: >-
+    Both papers take Bell's force-enhanced off-rate for one bond under its own force: Macdonald's Eq. 2,
+    k_off = k0_off exp(gamma F/kbT) ("as originally proposed by Bell", ref. 32 = bell1978), and Li's Eq. 3,
+    ku0 e^(gamma f) ("Bell's form of the slip bond", ref-34 = bell1978). Li's zero-force rate ku0 is Macdonald's
+    k0_off, Li's force sensitivity gamma (1/pN) is Macdonald's cleft length over kbT, and Li's force on one complex
+    f is Macdonald's force per linkage F. Neither paper cites the other, so the relation is proposed.
+  assumptions:
+    - "Macdonald's force per linkage F (one actin-connector-integrin bond) is Li's force on one bound complex f"
+    - "regime: kT near 298-310 K; forces 0-20 pN"
+# ---- Relations to sabass2010 (not cited by Li, nor Li by Sabass: the two are consecutive articles of one issue,
+# 194112 and 194113; all proposed, entered here as Li's is the later article number) -------------------------------
+# Not entered: li2010/pb_twopath and sabass2010/reactive_compliance share only an output dimension (1/length);
+# one is a probability density in the extension, the other a stiffness times a length over kT. Likewise
+# li2010/breaking_force_estimate (kT/x_ts) and sabass2010/reactive_compliance (kappa x_b/kT) contain the same
+# force scale (r = kappa/f_b) but have different outputs, and no mapping makes one the other. Li's steady-state
+# traction (traction_slip, Eqs. 7, 9) and Sabass's mean-field friction (mf_friction_dim) are both biphasic in the
+# flow speed, but Li's bond force is the nonlinear tilted-integrin geometry (kl, kr, d0) with relaxing unbound
+# receptors rebinding in a Gaussian window, Sabass's a Hookean bond formed at zero extension; no stated limit of
+# Li's inputs gives Sabass's law, so it is not entered. Neither record takes a value from the other: no cited.yaml link.
+- id: rel_sabass_bell_evans_same_as_eq3
+  kind: same_as
+  a: sabass2010/bell_evans_rupture
+  b: li2010/ku_slip_eq3
+  # Sabass: k- exp(r x), x the bond extension (nm), r = kappa x_b/kT (1/nm). Li: ku0 exp(gamma f), f in pN.
+  # On a Hookean bond f = kappa x; kappa = 1 pN/nm chosen, since only r x = gamma f enters: f = 1.0*x, gamma = r/1.0.
+  mapping:
+    ku0: "kminus"
+    gamma: "r/1.0"
+    f: "1.0*x"
+  output_map: {ku: krupt}
+  regime: {kminus: [0.01, 10], r: [0.05, 2.0], x: [0, 20]}
+  provenance: proposed
+  reason: >-
+    Both papers take Bell's exponential slip-bond rate for one bond: Sabass's "well-known Bell-Evans formula"
+    krupt(x) = k- e^{r x} (p. 3, refs. 21-23, with 21 = Bell 1978) and Li's Eq. 3, ku0 e^(gamma f) ("Bell's form
+    of the slip bond", ref-34 = Bell 1978). Li's zero-force rate ku0 is Sabass's k-, and Li's gamma f is Sabass's
+    r x when the bond force is f = kappa x, so gamma = x_b/kB T = r/kappa. Neither paper cites the other.
+  assumptions:
+    - "kappa = 1 pN/nm chosen: the law depends on kappa only through r x = gamma f"
+    - "regime added: forces per bond 0-20 pN at kappa = 1 pN/nm; the papers state no range for this comparison"
+- id: rel_li_chan_fv_same_as_sabass_eq1
+  kind: same_as
+  a: li2010/chan_force_velocity
+  b: sabass2010/force_balance_eq1
+  # Li: vfilament = vu (1 - Fsubstrate/Fstall). Sabass Eq. 1: v = (FD - Fel)/xi. With FD = Fstall and
+  # xi = Fstall/vu the two are one law; pN, nm, s on both sides (pN*s/nm for xi).
+  mapping:
+    FD: "Fstall"
+    xi: "Fstall/vu"
+    Fel: "Fsubstrate"
+  output_map: {v: vfilament}
+  regime: {vu: [10, 200], Fsubstrate: [0, 500], Fstall: [10, 500]}
+  provenance: proposed
+  reason: >-
+    Li states the motor law of Chan et al. as a "linear force-velocity relation of myosin motors" (p. 10), and
+    Sabass says the friction xi of its Eq. 1 "can also be interpreted as arising from a linear force-velocity
+    relation for the molecular motors driving the flow" (p. 9). Both are the same linear law, with Sabass's
+    driving force FD as Li's stall force and xi as Fstall/vu, and Sabass's elastic bond force as Li's force on
+    the substrate. Each record already relates its model to chan2008/force_velocity_eq3; neither paper cites
+    the other.
+  assumptions:
+    - "a correspondence of form: Sabass's FD and xi are not stated to be motor parameters, only interpretable as such"

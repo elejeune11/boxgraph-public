@@ -1,0 +1,127 @@
+# --- bond lifetime (Eqs. S14, S15)
+- {id: run_tau_0, model: tau_s15, inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d, f: f_zero}, outputs: {tau: tau_0_pred}}
+- {id: run_tau_37, model: tau_s15, inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d, f: f_opt}, outputs: {tau: tau_37_pred}}
+- {id: run_tau_60, model: tau_s15, inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d, f: f_60}, outputs: {tau: tau_60_pred}}
+- {id: run_tau_peak, model: tau_s15_peak, inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}, outputs: {f_peak: f_peak_pred, tau_peak: tau_peak_pred}}
+- {id: run_s15_from_s14, model: s15_from_s14, inputs: {tau0: tau_0pN, fhat: f_opt, c: s15_c, d: s15_d}, outputs: {p_dec: p_dec_pred, p_grow: p_grow_pred}}
+- {id: run_d_lambert, model: d_lambert, inputs: {c: s15_c, tau0: tau_0pN, fhat: f_opt, tauhat: tau_opt}, settings: {branch: 0}, outputs: {d: d_pred},
+   note: "tau0 (lifetime at 0 pN) and tau_hat (at 37 pN) are two points of one curve, so their force conditions differ by design"}
+
+# --- parameter estimation (pp. 25-28)
+- {id: run_h, model: spacing_s21, inputs: {A1: A1_mean_area, E: E_enrich, N2: N2_mn, Iin: Iin_density}, outputs: {h: h_pred}}
+- {id: run_CI, model: membrane_density_s20, inputs: {Iin: Iin_density, A1: A1_mean_area, h: h_pred, E: E_enrich}, outputs: {CI: CI_pred}}
+- id: run_region3
+  model: region3_s26_s29
+  inputs: {N3: N3_noligand, A1: A1_mean_area, E: E_enrich, A3: A3_noligand, Iin: Iin_density, N2: N2_mn, delta: delta, Ainf: Ainf_fit}
+  outputs: {Kin: Kin_pred, Kon: Kon_r3_pred, Kbind: Kbind_pred, b: b_pred}
+- id: run_kon_r2
+  model: region2_kon_s30
+  inputs: {b: b_table, delta: delta, E: E_enrich, N2: N2_mn, A1: A1_mean_area, Iin: Iin_density, Ainf: Ainf_fit, Kin: Kin_table, L_thr: ligand_threshold, ratio: binding_ratio}
+  outputs: {Kon: Kon_r2_pred}
+- {id: run_kbind_s23, model: kbind_s23, inputs: {E: E_enrich, Kin: Kin_table}, outputs: {Kbind: Kbind_s23_pred}}
+- {id: run_kbind_s23_chain, model: kbind_s23, inputs: {E: E_enrich, Kin: Kin_pred}, outputs: {Kbind: Kbind_s23_chain_pred}}
+- {id: run_paxillin, model: paxillin_cp, inputs: {conc: paxillin_conc, V: V_cell, Acell: A_cell}, outputs: {Npax: Npax_pred, CP: CP_pred}}
+- {id: run_din, model: din_from_kin, inputs: {Dout: Dout, Kin: Kin_table}, outputs: {Din: Din_pred}}
+- {id: run_k0on_r2, model: k0on_from_kon, inputs: {Kon: Kon_r2, koff: koff}, outputs: {k0on: k0on_r2_pred}}
+- {id: run_k0on_r3, model: k0on_from_kon, inputs: {Kon: Kon_r3, koff: koff}, outputs: {k0on: k0on_r3_pred}}
+- {id: run_kbind, model: kbind_from_kbind, inputs: {Kbind: Kbind_table, tau0: tau_0pN}, outputs: {kbind: kbind_pred}}
+- {id: run_rate_r2, model: adaptor_rate_footnote, inputs: {k0on: k0on_r2, CP: CP, rho: rho}, outputs: {rate: rate_r2_pred}}
+- {id: run_rate_r3, model: adaptor_rate_footnote, inputs: {k0on: k0on_r3, CP: CP, rho: rho}, outputs: {rate: rate_r3_pred}}
+- {id: run_phi_lsq, model: phi_from_ainf, inputs: {Ainf: Ainf_fit, h: h_pred}, outputs: {phi: phi_lsq_pred}}
+- {id: run_phi_def_r2, model: phi_definition, inputs: {CP: CP, rho: rho, delta: delta, Kon: Kon_r2}, outputs: {phi: phi_def_r2_pred}}
+- {id: run_phi_def_r3, model: phi_definition, inputs: {CP: CP, rho: rho, delta: delta, Kon: Kon_r3}, outputs: {phi: phi_def_r3_pred}}
+- {id: run_A0_r3, model: a0_definition, inputs: {h: h_table, CP: CP, rho: rho, Kon: Kon_r3}, outputs: {A0: A0_r3_pred}}
+- {id: run_delta_low, model: delta_from_frap, inputs: {ratio: frap_ratio_low}, outputs: {delta: delta_low_pred}}
+- {id: run_delta_high, model: delta_from_frap, inputs: {ratio: frap_ratio_high}, outputs: {delta: delta_high_pred}}
+
+# --- integrin footprint (p. 6)
+- {id: run_fp_closed, model: footprint_area, inputs: {l: footprint_closed_l, w: footprint_closed_w}, outputs: {area: fp_closed_pred}}
+- {id: run_fp_open, model: footprint_area, inputs: {l: footprint_open_l, w: footprint_open_w}, outputs: {area: fp_open_pred}}
+- {id: run_dens_closed, model: packing_density, inputs: {area: footprint_closed}, outputs: {density: dens_closed_pred}}
+- {id: run_dens_open, model: packing_density, inputs: {area: footprint_open}, outputs: {density: dens_open_pred}}
+- {id: run_dens_changede, model: packing_density, inputs: {area: footprint_changede}, outputs: {density: dens_changede_pred}}
+
+# --- thresholds and stress
+- {id: run_ligand_fold, model: ligand_fold, inputs: {L: ligand_fig6_thick, k: ligand_fourfold}, outputs: {L_reduced: ligand_thin_pred}}
+- id: run_ligand_threshold_r2
+  model: ligand_threshold_s13
+  inputs: {ratio: binding_ratio, b: b_table, delta: delta, phi: phi_table, Kon: Kon_r2, CI: CI_table, Kin: Kin_table}
+  outputs: {L_thr: ligand_threshold_pred}
+- id: run_sigma_c_r2
+  model: stress_critical
+  inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table,
+           p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}
+  settings: {f_max: 120, n_grid: 2400}
+  outputs: {sigma_c: sigma_c_r2_pred}
+
+# --- Eq. 3 (printed and corrected) in the limit C_I -> infinity, region-3 parameters (Table S3)
+- id: run_eq3_limit
+  model: steady_area_eq3
+  inputs: {h: h_pred, CI: CI_limit, Kin: Kin_table, Kbind: Kbind_table, Kon: Kon_r3, phi: phi_table, delta: delta, b: b_table}
+  outputs: {A: A_limit_eq3}
+- id: run_eq3c_limit
+  model: steady_area_eq3_corrected
+  inputs: {h: h_pred, CI: CI_limit, Kin: Kin_table, Kbind: Kbind_table, Kon: Kon_r3, phi: phi_table, delta: delta, b: b_table}
+  outputs: {A: A_limit_eq3c}
+
+# --- figure pass: models run at the x positions of the calibrated figure readings
+- {id: run_figS1, model: tau_s15, inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}, sweep: {f: tau_figS1}, outputs: {tau: tau_figS1_pred}}
+- {id: run_fig2a_eq2, model: nullcline_eq2, inputs: {Ainf: Ainf_fit, b: b_fit, A0: A0_fit}, sweep: {Nin: A_fig2a_eq2}, outputs: {A: A_fig2a_eq2_pred}}
+- {id: run_fig2a_map, model: nullcline_eq2, inputs: {Ainf: Ainf_fit, b: b_fit, A0: A0_fit}, sweep: {Nin: A_fig2a_map}, outputs: {A: A_fig2a_map_pred}}
+- {id: run_fig2b_eq2, model: nullcline_density_eq2, inputs: {Ainf: Ainf_fit, b: b_fit, A0: A0_fit}, sweep: {Nin: dens_fig2b_eq2}, outputs: {density: dens_fig2b_eq2_pred}}
+- {id: run_fig2b_map, model: nullcline_density_eq2, inputs: {Ainf: Ainf_fit, b: b_fit, A0: A0_fit}, sweep: {Nin: dens_fig2b_map}, outputs: {density: dens_fig2b_map_pred}}
+- {id: run_fig3a_eq3, model: steady_area_eq3, inputs: {h: h_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {CI: A_fig3a}, outputs: {A: A_fig3a_eq3_pred}}
+- {id: run_fig3a_eq3c, model: steady_area_eq3_corrected, inputs: {h: h_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {CI: A_fig3a}, outputs: {A: A_fig3a_eq3c_pred}}
+- {id: run_fig3b_cp, model: steady_area_cp, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, rho: rho, delta: delta, b: b_table},
+   sweep: {CP: A_fig3b}, outputs: {A: A_fig3b_cp_pred}}
+- {id: run_fig3b_cpc, model: steady_area_cp_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, rho: rho, delta: delta, b: b_table},
+   sweep: {CP: A_fig3b}, outputs: {A: A_fig3b_cpc_pred}}
+- {id: run_fig3b_ainf, model: ainf_from_cp, inputs: {h: h_table, rho: rho, delta: delta, Kon: Kon_r2}, sweep: {CP: Ainf_fig3b}, outputs: {Ainf: Ainf_fig3b_pred}}
+- {id: run_fig3c_lig, model: steady_area_ligand, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig3c}, outputs: {A: A_fig3c_lig_pred}}
+- {id: run_fig3c_ligc, model: steady_area_ligand_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig3c}, outputs: {A: A_fig3c_ligc_pred}}
+- {id: run_fig4a_d0, model: cp_threshold_p8, inputs: {rho: rho, Kon: Kon_r2, delta: delta_fig4_0, Kbind: Kbind0_figs, Kin: Kin_table, b: b_table}, sweep: {CI: CP_fig4a_d0}, outputs: {CP: CP_fig4a_d0_pred},
+   note: "Fig. 4A does not state Kon, Kbind, Kin, b or rho; the Table S3 region-2 values are used (q_fig4a_parameters)"}
+- {id: run_fig4a_d13, model: cp_threshold_p8, inputs: {rho: rho, Kon: Kon_r2, delta: delta_fig4_13, Kbind: Kbind0_figs, Kin: Kin_table, b: b_table}, sweep: {CI: CP_fig4a_d13}, outputs: {CP: CP_fig4a_d13_pred},
+   note: "Table S3 region-2 values, as for run_fig4a_d0"}
+- {id: run_fig4a_d23, model: cp_threshold_p8, inputs: {rho: rho, Kon: Kon_r2, delta: delta_fig4_23, Kbind: Kbind0_figs, Kin: Kin_table, b: b_table}, sweep: {CI: CP_fig4a_d23}, outputs: {CP: CP_fig4a_d23_pred},
+   note: "Table S3 region-2 values, as for run_fig4a_d0"}
+- {id: run_fig4a_d1, model: cp_threshold_p8, inputs: {rho: rho, Kon: Kon_r2, delta: delta_fig4_1, Kbind: Kbind0_figs, Kin: Kin_table, b: b_table}, sweep: {CI: CP_fig4a_d1}, outputs: {CP: CP_fig4a_d1_pred},
+   note: "Table S3 region-2 values, as for run_fig4a_d0"}
+- {id: run_fig4b_eq3, model: steady_area_eq3, inputs: {h: h_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {CI: A_fig4b_n1}, outputs: {A: A_fig4b_eq3_pred}, note: "n = 1 branch; Fig. 4B shows the stable branch of Fig. 3A, so the Fig. 3A inputs are used"}
+- {id: run_fig4b_eq3c, model: steady_area_eq3_corrected, inputs: {h: h_table, Kin: Kin_table, Kbind: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table},
+   sweep: {CI: A_fig4b_n1}, outputs: {A: A_fig4b_eq3c_pred}, note: "n = 1 branch, as run_fig4b_eq3"}
+- {id: run_fig5a_black, model: steady_area_ligand_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_fig5_black, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig5a_black}, outputs: {A: A_fig5a_black_pred}, note: "Kon = 0.7 for the black lines, as the caption says"}
+- {id: run_fig5a_gray, model: steady_area_ligand_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_fig5_gray, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig5a_gray}, outputs: {A: A_fig5a_gray_pred}, note: "Kon = 0.3 for the gray lines, as the caption says"}
+- {id: run_fig5a_black_swap, model: steady_area_ligand_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_fig5_gray, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig5a_black}, outputs: {A: A_fig5a_black_swap_pred}, note: "the caption's colours swapped: Kon = 0.3 for the black line (q_fig5a_colours)"}
+- {id: run_fig5a_gray_swap, model: steady_area_ligand_corrected, inputs: {h: h_table, CI: CI_table, Kin: Kin_table, ratio: binding_ratio, Kon: Kon_fig5_black, phi: phi_table, delta: delta, b: b_table},
+   sweep: {L: A_fig5a_gray}, outputs: {A: A_fig5a_gray_swap_pred}, note: "the caption's colours swapped: Kon = 0.7 for the gray line (q_fig5a_colours)"}
+- {id: run_fig5b, model: kon_boundary_s13, inputs: {ratio: binding_ratio, b: b_table, delta: delta, phi: phi_table, CI: CI_table, Kin: Kin_table}, sweep: {L: Kon_fig5b_boundary}, outputs: {Kon: Kon_fig5b_pred}}
+- {id: run_fig6a_thick, model: stress_branch,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: A_fig6a_thick}, outputs: {A: A_fig6a_thick_pred}}
+- {id: run_fig6a_thin, model: stress_branch,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_thin, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: A_fig6a_thin}, outputs: {A: A_fig6a_thin_pred}}
+- {id: run_fig6b_thick, model: stress_branch,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_figs, Kon: Kon_r3, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: A_fig6b_thick}, outputs: {A: A_fig6b_thick_pred}}
+- {id: run_fig6b_thin, model: stress_branch,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_thin, Kon: Kon_r3, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: A_fig6b_thin}, outputs: {A: A_fig6b_thin_pred}}
+- {id: run_fig6a_thick_u, model: stress_branch_unstable,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_figs, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: Au_fig6a_thick}, outputs: {A: Au_fig6a_thick_pred}}
+- {id: run_fig6a_thin_u, model: stress_branch_unstable,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_thin, Kon: Kon_r2, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: Au_fig6a_thin}, outputs: {A: Au_fig6a_thin_pred}}
+- {id: run_fig6b_thick_u, model: stress_branch_unstable,
+   inputs: {h: h_table, CI: CI_table, Kin: Kin_table, Kbind0: Kbind0_figs, Kon: Kon_r3, phi: phi_table, delta: delta, b: b_table, p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d},
+   settings: {f_max: 120, n_grid: 2400}, sweep: {sigma: Au_fig6b_thick}, outputs: {A: Au_fig6b_thick_pred}}

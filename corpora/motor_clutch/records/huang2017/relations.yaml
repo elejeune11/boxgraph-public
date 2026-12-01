@@ -1,0 +1,261 @@
+# Huang et al. cite Evans & Ritchie (ref-21) once, beside Bell (ref-20), for slip bonds in general (p. 3:
+# "increasing load leads to an exponential increase in the dissociation rate (termed a slip bond) (20, 21)").
+# Their own rate law, the "modified Bell model" (p. 4; Eq. 5, p. 16), is credited to Bell (20) alone, so no
+# relation to evans1997 is stated; the one below is proposed. No value in either record is taken from the other,
+# so there is no cited.yaml link.
+- id: rel_transition_rate_evans_bell
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: huang2017/transition_rate
+  # Huang's k0ij lumps Evans's omega0 exp(-Eb/kBT); both sides in pN, nm, pN*nm and 1/s, so no unit factors.
+  mapping: {F: "f", k0: "omega0*exp(-Eb/kT)", x_m: "xb", x_p: "xb", kT: "kT"}
+  output_map: {k: nu}
+  regime: {omega0: [1.0e3, 1.0e13], Eb: [0, 100], f: [0, 50], xb: [0.1, 1], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    For load toward the barbed end (F >= 0) Huang's modified Bell rate, kij(F) = k0ij exp(|F| xij/kBT), is
+    Evans's statement of Bell's off rate, nu = omega0 exp[-(Eb - f x_beta)/kBT], with f = F, x_beta = xij of the
+    (+) end set and k0ij = omega0 exp(-Eb/kBT). Huang cites Evans & Ritchie (ref-21) with Bell for the
+    exponential rise of a slip-bond dissociation rate with load (p. 3).
+  assumptions:
+    - "regime added: f >= 0 only; for F < 0 Huang takes |F| with the (-) end distance, a direction dependence Evans's law has no counterpart for, so x_m is set equal to xb only to give it a value"
+    - "Huang's rate is a transition between bound states as well as to the unbound state; the relation joins rate laws, not quantities"
+    - "regime added: physical ranges for a single noncovalent bond near room temperature, as in evans1997's relation to bell1978"
+#
+# Relations to evans2004 (ref-23). Huang et al. cite Evans et al. 2004 twice, both times to set it apart from their
+# own model: "Catch bond models that feature a single bound state (23) predict a single exponential distribution of
+# lifetimes at any given force" (p. 4), and "Load-dependent stabilization of ... selectins (23) have previously been
+# explained using a one-state catch bond ... it predicts that the probability distribution of bond lifetimes at any
+# given force follows a single exponential" (SI p. 14). That is a contrast, not a relation between model forms, so no
+# stated relation is entered. Evans's two-pathway switch does have two bound states, but with "rapid inner
+# conversion" between them (evans2004 p. 4), which makes them one effective state with one exponential: that is
+# Huang's two-bound-state model in the limit of fast exchange, proposed below. No value in either record is taken
+# from the other, so there is no cited.yaml link.
+- id: rel_two_state_fast_exchange_evans2004
+  kind: approximated_by
+  a: huang2017/catch_bond_two_state
+  b: evans2004/two_pathway_rate
+  # all forces in pN, distances in nm, kT in pN*nm, rates in 1/s on both sides: no unit factors.
+  mapping:
+    k1: "k10_0"
+    inv_toff: "k20_0"
+    fbeta: "kT/x20_p"
+    f12: "kT/(x12_p - x21_p)"
+    fcross: "kT*log(k21_0/k12_0)/(x12_p - x21_p)"
+    f: "F"
+  output_map: {tau: tau}
+  regime: {F: [0, 30], k10_0: [1, 10], k12_0: [1.0e+4, 1.0e+5], k20_0: [0.05, 1], k21_0: [1.0e+6, 1.0e+7],
+           x10_m: [0.1, 1], x12_m: [0.1, 1], x20_m: [0.1, 1], x21_m: [0.1, 1],
+           x10_p: [0, 0], x12_p: [0.8, 1.2], x20_p: [0.1, 0.4], x21_p: [0, 0.2], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    When the exchange between Huang's weak (1) and strong (2) bound states is much faster than either unbinding
+    rate, the bound states stay in force-dependent equilibrium, p2/p1 = k12(F)/k21(F) = (k012/k021) exp(F (x12 -
+    x21)/kBT), and the mean lifetime is 1/(p1 k10 + p2 k20). That is evans2004's two-pathway rate with rapid inner
+    conversion, k = [k1 Phi_o + k2rup exp(f/f12)]/[exp(f/f12) + Phi_o], with k1 = k10 (force-free, x10 = 0),
+    k2rup = (1/toff) exp(f/f_beta) = k20(F) (1/toff = k020, f_beta = kBT/x20), f12 = kBT/(x12 - x21) and
+    Phi_o = exp(f_cross/f12) = k021/k012. Huang's initial occupancy (zero-load equilibrium) relaxes in a time of
+    order 1/(k12 + k21), so the relative error is of order (k10 + k20)/(k12 + k21): a truncation, not an exact
+    limit at finite rates. Huang's own fits (Table 1) are not in this regime, which is why they see two exponentials.
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given ranges only so the model can run"
+    - "evans2004's pathway-1 rate k1rup does not depend on force, so x10 = 0"
+    - "the relation joins the kinetic schemes; Huang's vinculin-actin rates and Evans's P-selectin rates are not the same quantities"
+    - "regime added: exchange rates k012 1e4-1e5/s and k021 1e6-1e7/s, far above unbinding rates 0.05-10/s; distances 0-1.2 nm with x12 > x21 so that load favours the strong state (Evans's switch), giving f12 of 3-7 pN and f_cross of 16-48 pN, near evans2004's fits (p. 4)"
+- id: rel_two_state_no_switch_krup
+  kind: reduces_to
+  a: huang2017/catch_bond_two_state
+  b: evans2004/krup_exponential
+  mapping:
+    inv_toff: "k10_0"
+    fbeta: "kT/x10_p"
+    f: "F"
+  output_map: {tau: tau}
+  limit: {k12_0: "0"}
+  regime: {F: [0, 20], k10_0: [1, 10], k12_0: [0.01, 1], k20_0: [1, 10], k21_0: [1, 10],
+           x10_m: [0.1, 1], x12_m: [0.1, 1], x20_m: [0.1, 1], x21_m: [0.1, 1],
+           x10_p: [0.1, 1], x12_p: [0, 0.5], x20_p: [0, 0.5], x21_p: [0, 0.5], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    With the weak-to-strong transition switched off (k012 -> 0) a bond that binds into the weak state (Huang's
+    initial occupancy p1 = k021/(k021 + k012) -> 1) can only leave it by unbinding, at the modified Bell rate
+    k10(F) = k010 exp(F x10/kBT), so its mean lifetime is 1/k10(F). That is evans2004's single-pathway failure
+    rate krup(f) = (1/toff) exp(f/f_beta), with 1/toff = k010 and f_beta = kBT/x10: the "one-state slip bond"
+    Huang fits first and rejects (SI p. 14), credited there to Bell (ref-20).
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given ranges only so the model can run"
+    - "the relation joins the rate laws; Huang's k010 and Evans's 1/toff for P-selectin are not the same quantity"
+    - "regime added: rates 1-10/s and distances 0.1-1 nm, forces to 20 pN, so that the residual (1 - p1) weight of the strong state is negligible at the smallest k012 tested"
+#
+# Not entered with kong2009, and why: neither paper cites the other, and no value in either data.yaml is taken from
+# the other, so there is no stated relation and no cited.yaml link. The one form they share is first-order
+# dissociation: with k012 -> 0, survival_two_state gives S(t) = exp(-k10(F) t), and kong2009's survival_first_order
+# is the log of an event count, ln N = ln N0 - k t. Joining them needs ln S on one side, an output transform that
+# output_map (a renaming) cannot express, and adding a helper model for it is allowed only for a stated relation.
+# kong2009's series_bonds (k = k1 + k2) has no counterpart here: Huang's two bound states are sequential, not in series.
+#
+# Relations to pereverzev2005 (Pereverzev et al., Biophys. J. 2005, the two-pathway catch-slip bond). Huang et al. do
+# not cite it (it is not in their reference list), and the 2005 paper cannot cite this one, so no relation is stated
+# and no value in either data.yaml is taken from the other: no cited.yaml link. The two proposed below join the
+# kinetic schemes. Pereverzev's bond has one bound state with two escape routes, a catch route (negative distance,
+# rate falling with force) and a slip route. Huang's network contains that bond when the weak state (1) unbinds
+# directly with a negative distance x10 and its transition to state 2 is followed at once by unbinding from 2
+# (k20 >> k21 >> k12): state 2 is then a short-lived intermediate on the slip route, and the bond leaves state 1 at
+# k10(F) + k12(F), Pereverzev's Eq. 6. Huang's own fits (Table 1, S1-S3) have x10 >= 0 and a long-lived strong state,
+# and their catch behaviour comes from x21 < 0 (load shifting the bond into the strong state, Evans's mechanism, see
+# rel_two_state_fast_exchange_evans2004), not from a negative unbinding distance: these relations hold for the
+# schemes, not for the fitted vinculin-actin parameters.
+# Units: Huang's distances in nm, Pereverzev's in angstrom (x [A] = 10 x [nm]); Huang's kT in pN*nm, Pereverzev's T
+# in K (T = kT/0.01380649); forces in pN and rates in 1/s on both sides.
+- id: rel_two_state_transient_strong_eq6
+  kind: approximated_by
+  a: huang2017/catch_bond_two_state
+  b: pereverzev2005/lifetime_eq6
+  mapping:
+    f: "F"
+    k1c: "k10_0"
+    x1c: "10*x10_p"
+    k1s: "k12_0"
+    x1s: "10*x12_p"
+    T: "kT/0.01380649"
+  output_map: {tau: tau}
+  regime: {F: [0, 40], k10_0: [10, 20], k12_0: [0.3, 0.5], k20_0: [1.0e+7, 1.0e+8], k21_0: [1.0e+3, 1.0e+4],
+           x10_m: [-0.5, -0.4], x12_m: [0.25, 0.3], x20_m: [0, 0], x21_m: [0, 0],
+           x10_p: [-0.5, -0.4], x12_p: [0.25, 0.3], x20_p: [0, 0], x21_p: [0, 0], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Pereverzev's Eq. 6, 1/tau = k0_1c exp(x_1c f/kT) + k0_1s exp(x_1s f/kT) with x_1c < 0, is the mean lifetime of
+    one bound state with a catch and a slip escape route. In Huang's two-bound-state scheme, with kij(F) = k0ij
+    exp(|F| xij/kBT), a bond bound in the weak state 1 leaves it either to the unbound state at k10(F) or to state 2
+    at k12(F). When state 2 unbinds much faster than it returns (k20 >> k21) and the bond binds almost always into
+    state 1 (Huang's initial occupancy k021/(k021 + k012) -> 1, i.e. k021 >> k012), every 1 -> 2 transition ends the
+    bond, and the mean lifetime is 1/(k10(F) + k12(F)): Eq. 6 with k0_1c = k010, x_1c = x10 < 0 (the catch route)
+    and k0_1s = k012, x_1s = x12 (the slip route through the short-lived state 2). The relative error is of order
+    k21/k20 + k012/k021, a truncation at finite rates, not an exact limit.
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given the same ranges only so the model can run"
+    - "x10 < 0: a catch route by a negative unbinding distance, which Huang's fits do not have (x10 >= 0 in Tables 1 and S1-S3); the relation joins the kinetic schemes, not the vinculin-actin and selectin parameters"
+    - "regime added: Pereverzev-like catch and slip rates (k010 10-20 /s, x10 -4 to -5 A; k012 0.3-0.5 /s, x12 2.5-3 A), with k020 1e7-1e8 /s >> k021 1e3-1e4 /s >> k012, and x20 = x21 = 0 so the separation holds at every force to 40 pN"
+- id: rel_peak_transient_strong_critical_force
+  kind: approximated_by
+  a: huang2017/catch_bond_peak
+  b: pereverzev2005/critical_force_eq9
+  mapping:
+    k1c: "k10_0"
+    x1c: "10*x10_m"
+    k1s: "k12_0"
+    x1s: "10*x12_m"
+    T: "kT/0.01380649"
+  output_map: {fcr: F_peak}
+  regime: {k10_0: [10, 20], k12_0: [0.3, 0.5], k20_0: [1.0e+7, 1.0e+8], k21_0: [1.0e+3, 1.0e+4],
+           x10_m: [-0.5, -0.4], x12_m: [0.25, 0.3], x20_m: [0, 0], x21_m: [0, 0],
+           x10_p: [-0.5, -0.4], x12_p: [0.25, 0.3], x20_p: [0, 0], x21_p: [0, 0], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Both give the load at which a catch bond lives longest. Pereverzev's Eq. 9, f_cr = kT/(x_1s - x_1c) ln(alpha)
+    with alpha = -k0_1c x_1c/(k0_1s x_1s) (Eq. 8), is where the inverse lifetime of Eq. 6 is smallest. Huang's
+    F_peak is the load (toward the pointed end) of the largest mean lifetime of the two-bound-state model. In the
+    limit of rel_two_state_transient_strong_eq6 (k20 >> k21 >> k12, x10 < 0) that lifetime is 1/(k10(F) + k12(F)),
+    Eq. 6 with x_1c = x10 and x_1s = x12, so its maximum is at Eq. 9's f_cr.
+  assumptions:
+    - "Huang's F_peak is for load toward the pointed (-) end, so the (-) end distances map to Pereverzev's; the (+) end set is given ranges only so the model can run"
+    - "x10 < 0, which Huang's fits do not have; the relation joins the schemes, not the fitted parameters"
+    - "regime added: as in rel_two_state_transient_strong_eq6, chosen so that f_cr lies between about 17 and 31 pN, inside Huang's 0-40 pN scan (step 0.01 pN)"
+#
+# Relations to bell1978 (ref-20). Huang et al. credit their load-dependent transition rates to Bell three times: "the
+# Bell model (20) of load-dependent kinetic rates is" Eq. 5 (SI p. 16), the "modified Bell model" of Eq. 27 (SI p. 22,
+# and main text p. 4), and the one-state slip bond that "follows the Bell model (20)" (SI p. 14). Bell's rate law is
+# bell1978/loaded_reverse_rate, k-(f) = k- exp(gamma f/kT) (p. 623, the replacement for k- in Eq. 12); the stated
+# relation joins it to transition_rate. Bell's Eq. 16 gives the same law as a lifetime (lifetime_eq16), which the
+# two-state model reduces to when the weak-to-strong transition is switched off: proposed below. No value in huang2017
+# is taken from bell1978, so there is no cited.yaml link. Not entered: the pair detach_time_eq17 / catch_bond_peak
+# (both a time-like result from a length and a rate) - Bell's is the time for a cell's bond population to vanish under
+# a fixed total force, Huang's the load of longest single-bond lifetime; neither reduces to the other.
+# Units: Bell's force per bond in dyne (F [pN] = 1e7 f [dyne]), kT in eV/particle (kT [pN*nm] = 160.2176634 kT [eV]),
+# distances in nm and rates in 1/s on both sides.
+- id: rel_transition_rate_bell_reverse_rate
+  kind: same_as
+  a: bell1978/loaded_reverse_rate
+  b: huang2017/transition_rate
+  mapping: {F: "1e7*f", k0: "k_minus", x_m: "gamma", x_p: "gamma", kT: "160.2176634*kT"}
+  output_map: {k: k_minus_F}
+  regime: {k_minus: [1.0e-3, 1.0e+3], gamma: [0.1, 1], f: [0, 5.0e-6], kT: [0.0250, 0.0267]}
+  provenance: stated
+  citation: {page: 16, quote: "In this case, the Bell model (20) of load-dependent kinetic rates is", where: "Eq. 5"}
+  assumptions:
+    - "Huang's Eq. 5 carries a misalignment angle, r cos(beta) = x (Eq. 6); the record's transition_rate takes x directly, so Bell's gamma maps to x"
+    - "regime added: load toward the barbed end (f >= 0, 0-50 pN); Bell's law has no direction, so both of Huang's distance sets are set to gamma"
+    - "the relation joins rate laws; Bell's k- (a membrane reverse rate) and Huang's k0ij (a vinculin-actin transition rate) are not the same quantity"
+    - "regime added: rates 1e-3 to 1e3 /s, distances 0.1-1 nm, kT near room to body temperature"
+- id: rel_two_state_no_switch_bell_eq16
+  kind: reduces_to
+  a: huang2017/catch_bond_two_state
+  b: bell1978/lifetime_eq16
+  mapping: {tau0: "1/k10_0", E0: "0", gamma: "x10_p", f: "1e-7*F", kT: "kT/160.2176634"}
+  output_map: {tau: tau}
+  limit: {k12_0: "0"}
+  regime: {F: [0, 20], k10_0: [1, 10], k12_0: [0.01, 1], k20_0: [1, 10], k21_0: [1, 10],
+           x10_m: [0.1, 1], x12_m: [0.1, 1], x20_m: [0.1, 1], x21_m: [0.1, 1],
+           x10_p: [0.1, 1], x12_p: [0, 0.5], x20_p: [0, 0.5], x21_p: [0, 0.5], kT: [4.0, 4.3]}
+  provenance: proposed
+  reason: >-
+    With k012 -> 0 a bond binds into the weak state (p1 = k021/(k021 + k012) -> 1) and leaves it only by unbinding at
+    k10(F) = k010 exp(F x10/kBT), so its mean lifetime is 1/k10(F): the "one-state slip bond" whose rate "follows the
+    Bell model (20)" (SI p. 14), which Huang fits first and rejects. That is Bell's Eq. 16, tau = tau0 exp[(E0 - gamma
+    f)/kT] with gamma = x10 and tau0 exp(E0/kT) = 1/k010 (E0 = 0 here, since Huang's k010 lumps the barrier).
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given ranges only so the model can run"
+    - "Bell's tau0 and E0 enter only through tau0 exp(E0/kT), so E0 is set to 0 and the barrier is carried by tau0 = 1/k010"
+    - "regime added: as in rel_two_state_no_switch_krup"
+#
+# Not entered with chan2008 (ref-76), and why: Huang et al. cite Chan & Odde once, in Table S4 (p. 40), for the
+# values behind the simulation's spring stiffness ("a molecular clutch stiffness ... of 5 pN nm-1 and substrate
+# stiffness 0.01-100 pN nm-1 (76)"). That is a citation of values, linked in cited.yaml, not a statement about
+# models: the series combination (series_stiffness) is Huang's own, and Chan's Eq. 5 combines the clutches and the
+# substrate inside a stochastic simulation with no output a series-stiffness model could be compared to. Chan's
+# Bell off-rate (off_rate_eq1) and Huang's modified Bell rate (transition_rate) are each related as same_as to
+# bell1978/loaded_reverse_rate (stated in both records), so a direct relation would only repeat what that family
+# already says. motor_clutch_E and catch_bond_peak share only port shapes (a length and rates in, a force out):
+# one is a filopodial traction simulation, the other the peak of a single-bond lifetime; neither reduces to the other.
+#
+# Relations to bangasser2013. Huang et al. do not cite Bangasser et al. (2013), and Bangasser's paper is earlier, so
+# no relation is stated either way and no value is taken from one by the other (no cited.yaml link). One is proposed:
+# Bangasser's catch-slip law (Eq. 9, a sum of a slip and a catch exponential in the off rate) is a limit of Huang's
+# two-bound-state catch bond. Not entered: Huang's simulation force-velocity law vx = vdrift (1 - Fx/Fmax) (SI Eq. 22)
+# has the form of Bangasser's linear motor law, but it lives inside actin_orientation_sim, which is not runnable,
+# and Huang states it only as part of that model; catch_bond_peak, survival_two_state and weak_fraction have no
+# counterpart in Bangasser's record, whose clutch models (motor_clutch_ssa, the Eq. 5 scalings) are cell-level.
+- id: rel_two_state_strong_fast_exchange_catch_slip_eq9
+  kind: approximated_by
+  a: huang2017/catch_bond_two_state
+  b: bangasser2013/catch_slip_eq9
+  # forces in pN, distances in nm, kT in pN*nm, rates in 1/s on both sides: no unit factors.
+  mapping:
+    F: "F"
+    koff: "k20_0"
+    Fb: "kT/x20_p"
+    koffc: "k21_0*k10_0/k12_0"
+    Fc: "kT/(x12_p - x21_p - x10_p)"
+  output_map: {tau: tau}
+  regime: {F: [0, 20], k10_0: [0.5, 1], k12_0: [1.0e+6, 2.0e+6], k20_0: [0.001, 0.005], k21_0: [1000, 2000],
+           x10_m: [0.1, 1], x12_m: [0.1, 1], x20_m: [0.1, 1], x21_m: [0.1, 1],
+           x10_p: [0.1, 0.3], x12_p: [1.0, 1.5], x20_p: [0.1, 0.3], x21_p: [0, 0.2], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    When exchange between Huang's weak (1) and strong (2) bound states is much faster than unbinding, the mean
+    lifetime is 1/(p1 k10 + p2 k20) with p1/p2 = k21(F)/k12(F). If the strong state also dominates (k12 >> k21),
+    p2 ~ 1 and p1 ~ k21/k12, so the effective off rate is k20(F) + (k021 k010/k012) exp(-F (x12 - x21 - x10)/kBT):
+    a sum of a slip exponential and a catch exponential, which is Bangasser's Eq. 9, koff* = koff exp(F/Fb) +
+    koff,c exp(-F/Fc), with koff = k020, Fb = kBT/x20, koff,c = k021 k010/k012 and Fc = kBT/(x12 - x21 - x10).
+    Both models give the mean lifetime as the reciprocal of the off rate. The relative error is of order
+    k21/k12 + (k10 + k20)/k21, about 0.2% in the regime below. The two models share the shape the pairing was
+    chosen for (a lifetime from force and rates); Bangasser fits Eq. 9 to Kong's integrin lifetimes, Huang fits
+    the two-state model to vinculin-actin lifetimes, and Huang's own fits (Table 1) are not in this regime.
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given ranges only so the model can run, and Bangasser's law has no direction"
+    - "regime added: k012 1e6-2e6/s and k021 1e3-2e3/s, far above the unbinding rates (k010 0.5-1/s, k020 0.001-0.005/s, at most ~5/s at 20 pN), so that both the catch term k021 k010/k012 (2.5e-4 to 2e-3/s) and the slip term k020 matter; x12 > x21 + x10 so that Fc is positive (2.7-8.6 pN) and Fb = kBT/x20 is 13-43 pN"
+    - "the relation joins the kinetic laws; Bangasser's integrin clutch rates and Huang's vinculin-actin rates are not the same quantities"

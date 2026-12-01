@@ -1,0 +1,78 @@
+# ==== cross-record validation with kong2009 (2026-11-30) ======================================
+# Eq. S15 (the numerical two-pathway lifetime) is this paper's integrin-ligand bond lifetime. Its four
+# numbers are fixed by Table S1 values the paper attributes to Kong et al. 2009 (ref. S26: tau_0pN = 1.5 s,
+# f_opt = 37 pN, tau_60pN = 0.1 s) and Kong et al. 2013 (ref. S31: tau_opt = 30 s), so a comparison with
+# kong2009's lifetimes is a fit, not a test. The series compared is the Fig. 3 A circles (Ca2+/Mg2+), the
+# physiological cations; the choice is q_xval_kong2009_series.
+- id: val_tau_s15_kong_fig3a
+  model: tau_s15
+  inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}
+  sweep: {f: 'kong2009/lt_FN_a5b1Fc_CaMg'}
+  output: tau
+  against: 'kong2009/lt_FN_a5b1Fc_CaMg'
+  purpose: fit_quality
+  quantities: {'kong2009/force_clamp': force_per_integrin, 'kong2009/bond_lifetime_mean': bond_lifetime}
+  conditions_ok: >-
+    Kong et al. measured the mean lifetime of the serial chain FNIII7-10/a5b1-Fc/GG-7 in Ca2+/Mg2+ at a force
+    clamped on that one complex; Eq. S15 is the mean lifetime of one integrin-ligand bond at the force on one
+    integrin, with no cation condition. The paper takes its lifetimes from Kong et al. as those of the
+    integrin-ligand bond (O5, p. 3: "The integrin-ligand bond lifetime varies with force (42)"), without
+    separating the Fc/GG-7 link or naming the cations; Ca2+/Mg2+ is the physiological condition and its
+    curve is the one of Fig. 3 A.
+  basis: >-
+    Table S1 (p. 26) gives the "integrin-ligand bond lifetime in the absence of force 1.5 s", "The force that
+    optimizes bond lifetime 37 pN" and the lifetime "at very large forces 0.1 s" as from ref. S26 (Kong et al.
+    2009), and p. 27 uses tau_0pN = 1.5 s and tau_60pN = 0.1 s with tau_opt = 30 s (ref. S31) to fix the
+    coefficients of Eqs. S14-S15. The model's parameters were thus set from values attributed to this
+    measurement, so the comparison is reported as fit quality. kong2009 plots no lifetime at 0 or 60 pN and
+    its Fig. 3 A circles peak near 30 pN at about 3 s, not 37 pN at 30 s (the 30 s optimum is Kong et al.
+    2013's), so the fit need not match the plotted curve.
+
+# ==== cross-record validation with novikova2013 (2026-11-30) ==================================
+# novikova2013's one measurement is its Fig. 1 replot of Kong et al. 2009's FNIII7-10/a5b1 lifetimes
+# (fig1_points_data, nine points from about 12 pN up). Eq. S15's coefficients were set from Table S1
+# values this paper attributes to Kong et al. 2009 (ref. S26), so this is fit quality, as for kong2009.
+- id: val_tau_s15_novikova_fig1
+  model: tau_s15
+  inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}
+  sweep: {f: 'novikova2013/fig1_points_data'}
+  output: tau
+  against: 'novikova2013/fig1_points_data'
+  purpose: fit_quality
+  quantities: {'novikova2013/force_per_bond': force_per_integrin, 'novikova2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    novikova2013 replots Kong et al.'s lifetimes of "the FNIII7-10-a5b1 bond" at a force clamped on one
+    bond; Eq. S15 is one integrin-ligand bond's mean lifetime at the force on one integrin. Neither paper
+    names a cation condition when it uses these data. The points coincide with kong2009's Fig. 3 A circles
+    (Ca2+/Mg2+), the series this record already compares (q_xval_kong2009_series).
+  basis: >-
+    Table S1 (p. 26) gives the "integrin-ligand bond lifetime in the absence of force 1.5 s", the optimizing
+    force 37 pN and the large-force lifetime 0.1 s from ref. S26 (Kong et al. 2009). p. 27 fixes the
+    coefficients of Eqs. S14-S15 from them, with tau_opt = 30 s from ref. S31 (Kong et al. 2013).
+    novikova2013's points are Kong et al. 2009's measurement, so the parameters rest on the same data and
+    the comparison is reported as fit quality, not as a test. The 30 s optimum is Kong et al. 2013's,
+    while the Fig. 1 points peak near 3 s, so the fit need not follow these points.
+
+# ==== cross-record validation with bangasser2013 (2026-11-30) ================================
+# bangasser2013's measured lifetimes are its Fig. 7C (left) redraw of Kong et al. 2009's Fig. 3A circles
+# (tau_kong_fig7c, "Fig. 3A, Kong et al"). Eq. S15's coefficients were set from Table S1 values this paper
+# attributes to Kong et al. 2009 (ref. S26), so this is fit quality, as for kong2009 and novikova2013.
+- id: val_tau_s15_bangasser_fig7c
+  model: tau_s15
+  inputs: {p_dec: s15_p_decay, c: s15_c, p_grow: s15_p_grow, d: s15_d}
+  sweep: {f: 'bangasser2013/tau_kong_fig7c'}
+  output: tau
+  against: 'bangasser2013/tau_kong_fig7c'
+  purpose: fit_quality
+  quantities: {'bangasser2013/clutch_force': force_per_integrin, 'bangasser2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    bangasser2013's points are its redraw of Kong et al.'s Fig. 3A circles (FNIII7-10/a5b1-Fc/GG-7 in
+    Ca2+/Mg2+), plotted against the force on one clutch bond; Eq. S15 is one integrin-ligand bond's mean
+    lifetime at the force on one integrin. Neither paper names the cations when it uses the data; this is
+    the series this record already compares in kong2009 (q_xval_kong2009_series).
+  basis: >-
+    Table S1 (p. 26) gives the "integrin-ligand bond lifetime in the absence of force 1.5 s", the optimizing
+    force 37 pN and the large-force lifetime 0.1 s from ref. S26 (Kong et al. 2009); p. 27 fixes the
+    coefficients of Eqs. S14-S15 from them, with tau_opt = 30 s from ref. S31 (Kong et al. 2013).
+    bangasser2013 Fig. 7C redraws that same measurement ("Fig. 3A, Kong et al"), so the parameters rest on
+    these data and the comparison reports fit quality, not a test. Neither paper cites the other.

@@ -1,0 +1,49 @@
+id: whole_cell_sim
+name: stochastic two-dimensional whole-cell motor-clutch migration simulator (Eqs. S1-S13, Fig. S3)
+role: model
+stated: {page: 15, printed_page: "2", quote: "Mathematical description of the stochastic whole-cell model", where: "SI, Eqs. S1-S13 (pp. 2-6)"}
+equation: >-
+  Gillespie SSA (Eqs. S11-S12) over clutch binding (kon), unbinding koff(i,j) = k*off exp(Fclutch/Fbond)
+  (Eq. S1), module birth kmod = k*mod (AG/Atot)^4 (Eq. S8) and capping (kcap); Hookean clutches
+  Fclutch = κc (xi,j - xsub,j) (Eq. S2); retrograde flow vm,j = v*m (1 - Fj/(nm,j Fm)) (Eq. S3); module
+  force balance Fj = κsub xsub,j = κc Σ xc,i = κcell xcell,j (Eq. S4); cell body clutches Fcell (Eq. S5);
+  Fcell + Σ Fj = 0 (Eq. S6); polymerization vp = v*p AG/Atot (Eq. S7) until capped; new modules get
+  motors and clutches from the free pools (Eqs. S9, S10) in a random direction; modules shorter than lmin
+  die; run to 10 h; random motility coefficient μ = <r^2>/(4t) from the cell centre's MSD (Eq. S13),
+  averaged over simulated cells.
+described_from: bangasser2013
+inputs:
+  Nm:       {quantity: n_motors_total, unit: dimensionless}
+  Nc:       {quantity: n_clutches_total, unit: dimensionless}
+  Atot:     {quantity: total_actin, unit: um}
+  vp_max:   {quantity: max_polymerization_velocity, unit: nm/s}
+  kmod_max: {quantity: max_module_birth_rate, unit: 1/s}
+  kcap:     {quantity: module_capping_rate, unit: 1/s}
+  linit:    {quantity: initial_module_length, unit: um}
+  lmin:     {quantity: min_module_length, unit: um}
+  kcell:    {quantity: cell_spring_constant, unit: pN/nm}
+  nc_cell:  {quantity: n_cell_body_clutches, unit: dimensionless}
+  nm_max:   {quantity: n_motors_module_max, unit: dimensionless}
+  nc_frac:  {quantity: clutch_module_fraction, unit: dimensionless}
+  Fm:       {quantity: motor_stall_force, unit: pN}
+  vm:       {quantity: unloaded_motor_velocity, unit: nm/s}
+  kon:      {quantity: clutch_on_rate, unit: 1/s}
+  koff:     {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  kc:       {quantity: clutch_stiffness, unit: pN/nm}
+  Fb:       {quantity: bond_rupture_force, unit: pN}
+  ksub:     {quantity: substrate_stiffness, unit: pN/nm}
+outputs:
+  mu: {quantity: random_motility_coefficient, unit: um^2/hr, description: "mean over simulated cells of the slope-based μ (Eq. S13)"}
+settings: {t_total_h: 10, n_modules_initial: 3, n_cells: null, seed: null}
+stochastic: true
+built_from: [off_rate_s1, motor_velocity_s3, polymerization_s7, module_birth_s8, module_motors_s9, module_clutches_s10]
+runnable: false
+not_runnable_reason: >-
+  Not run in this record. One simulated cell is 10 h of a direct Gillespie simulation over up to 1250
+  clutches (about 10^3 events per simulated second at kon = 0.3/s), tens of millions of events per
+  cell, far beyond the run budget of a build in Python; the number of simulated cells per clutch
+  number, the MSD time lags used for the slope and the seed are not printed; and the 2D geometry of the
+  force balance (reference points, cell-spring direction, how a module's reference point advances with
+  polymerization) is given only in words and in the schematic of Fig. S3. The same simulator, published
+  later with its code (bangasser2017/cms, cms_code/cms2d_code), is not ported either. Its component
+  rules are entered one by one (Eqs. S1, S3, S7-S10) and related to bangasser2017's.

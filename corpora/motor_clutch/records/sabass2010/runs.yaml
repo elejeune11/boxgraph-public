@@ -1,0 +1,167 @@
+# ---- Section 4 estimates -------------------------------------------------------------------
+- id: run_rescaling
+  model: rescaling
+  inputs: {kappa: kappa_est, r: r_est, kminus: kminus_est}
+  outputs: {F_ref: F_ref_pred, v_ref: v_ref_pred, xi_ref: xi_ref_pred}
+- id: run_dimensionless
+  model: to_dimensionless
+  inputs: {v: v_typical, r: r_est, kminus: kminus_est, xi: xi_est, kappa: kappa_est}
+  outputs: {v_star: v_star_pred, xi_star: xi_star_pred}
+- id: run_reactive_compliance
+  model: reactive_compliance
+  inputs: {kappa: kappa_est, xb: xb_est, kT: kT_added}
+  outputs: {r: r_pred}
+- id: run_kplus_low
+  model: kplus_estimate
+  inputs: {Kk: Kk_bulk, inv_theta: inv_theta_formula, phi: phi_low}
+  outputs: {kplus: kplus_low_pred}
+- id: run_kplus_high
+  model: kplus_estimate
+  inputs: {Kk: Kk_bulk, inv_theta: inv_theta_formula, phi: phi_high}
+  outputs: {kplus: kplus_high_pred}
+- id: run_xi_free_low
+  model: free_sliding_xi
+  inputs: {FD: FD_lam_low, v: v_lamellipodium}
+  outputs: {xi: xi_free_low_pred}
+- id: run_xi_free_high
+  model: free_sliding_xi
+  inputs: {FD: FD_lam_high, v: v_lamellipodium}
+  outputs: {xi: xi_free_high_pred}
+- id: run_molar_volume
+  model: molar_volume
+  inputs: {K: K_molar_unit}
+  outputs: {K_vol: K_vol_pred}
+- id: run_slender_drag
+  model: slender_drag
+  inputs: {eta: eta_cortex, L: L_fiber, d: d_fiber}
+  outputs: {xi: xi_drag_pred}
+
+# ---- Mean-field results --------------------------------------------------------------------
+- id: run_vmax_kzero
+  model: mf_vmax
+  inputs: {kp: kplus_tiny}
+  outputs: {vmax: vmax_kzero_pred}
+- id: run_kratio
+  model: kplus_from_vmax
+  inputs: {v: v_max_traction, r: r_discussion, kminus: kminus_est}
+  outputs: {kratio: kratio_pred}
+- id: run_fig2a_mf_k1
+  model: mf_friction
+  inputs: {kp: kp_fig2a_1, N: N_fig2}
+  sweep: {v: fig2a_mf_k1_curve}
+  outputs: {f_total: fig2a_mf_k1_pred}
+- id: run_fig2a_mf_k10
+  model: mf_friction
+  inputs: {kp: kp_fig2a_10, N: N_fig2}
+  sweep: {v: fig2a_mf_k10_curve}
+  outputs: {f_total: fig2a_mf_k10_pred}
+- id: run_fig2a_mf_k30
+  model: mf_friction
+  inputs: {kp: kp_fig2a_30, N: N_fig2}
+  sweep: {v: fig2a_mf_k30_curve}
+  outputs: {f_total: fig2a_mf_k30_pred}
+- id: run_fig2a_mf_at_sim_k1
+  model: mf_friction
+  inputs: {kp: kp_fig2a_1, N: N_fig2}
+  sweep: {v: fig2a_sim_k1_points}
+  outputs: {f_total: fig2a_mf_at_sim_k1}
+- id: run_fig2a_mf_at_sim_k10
+  model: mf_friction
+  inputs: {kp: kp_fig2a_10, N: N_fig2}
+  sweep: {v: fig2a_sim_k10_points}
+  outputs: {f_total: fig2a_mf_at_sim_k10}
+- id: run_fig2a_mf_at_sim_k30
+  model: mf_friction
+  inputs: {kp: kp_fig2a_30, N: N_fig2}
+  sweep: {v: fig2a_sim_k30_points}
+  outputs: {f_total: fig2a_mf_at_sim_k30}
+- id: run_fig3a_mf
+  model: mf_driving_force
+  inputs: {kp: kp_fig3, N: N_fig3, xi: xi_fig3}
+  sweep: {v: fig3a_mf_curve}
+  outputs: {FD: fig3a_mf_pred}
+
+# ---- Stochastic simulation -----------------------------------------------------------------
+- id: run_fig3a_sim
+  model: slider_sim
+  inputs: {kp: kp_fig3, N: N_fig3, xi: xi_fig3}
+  sweep: {FD: fig3a_sim_curve}
+  settings: {t_max: 500, t_burn: 20, seed: 1}
+  outputs: {v: fig3a_sim_pred}
+  note: "run length t_max = 500/k- after a burn-in of 20/k- (added; the paper does not state its run length); 5 seeds"
+- id: run_fig4a_xi1
+  model: slider_sim
+  inputs: {FD: FD_fig4, N: N_fig4, xi: xi_fig4_1}
+  sweep: {kp: fig4a_xi1_curve}
+  settings: {t_max: 200, t_burn: 20, seed: 1}
+  outputs: {v_rel: fig4a_xi1_pred}
+  note: "run length t_max = 200/k- (added); <v*>/max[<v*>] is computed as <v*>/(F_D*/xi*), the free-sliding speed that the curve reaches at low k+*"
+- id: run_fig4a_xi005
+  model: slider_sim
+  inputs: {FD: FD_fig4, N: N_fig4, xi: xi_fig4_005}
+  sweep: {kp: fig4a_xi005_curve}
+  settings: {t_max: 200, t_burn: 20, seed: 1}
+  outputs: {v_rel: fig4a_xi005_pred}
+  note: "run length t_max = 200/k- (added); <v*>/max[<v*>] is computed as <v*>/(F_D*/xi*)"
+
+# ---- Figure readings at 800 dpi (second pass) ------------------------------------------
+- id: run_fig2b_approx
+  model: mf_vmax
+  inputs: {}
+  sweep: {kp: fig2b_approx_curve}
+  outputs: {vmax: fig2b_approx_pred}
+- id: run_fig2b_mf_at_sim_xi1_N50
+  model: mf_vmax
+  inputs: {}
+  sweep: {kp: fig2b_sim_xi1_N50_points}
+  outputs: {vmax: fig2b_mf_at_sim_xi1_N50}
+- id: run_fig2b_mf_at_sim_xi1_N1
+  model: mf_vmax
+  inputs: {}
+  sweep: {kp: fig2b_sim_xi1_N1_points}
+  outputs: {vmax: fig2b_mf_at_sim_xi1_N1}
+- id: run_fig2c_approx_k10
+  model: mf_vmax_xi
+  inputs: {kp: kp_fig2cd_10}
+  sweep: {xi: fig2c_approx_k10_curve}
+  outputs: {vmax: fig2c_approx_k10_pred}
+- id: run_fig2c_approx_k1
+  model: mf_vmax_xi
+  inputs: {kp: kp_fig2cd_1}
+  sweep: {xi: fig2c_approx_k1_curve}
+  outputs: {vmax: fig2c_approx_k1_pred}
+- id: run_fig2d_approx_k10
+  model: mf_vmax_N
+  inputs: {kp: kp_fig2cd_10}
+  sweep: {N: fig2d_approx_k10_curve}
+  outputs: {vmax: fig2d_approx_k10_pred}
+- id: run_fig2d_approx_k1
+  model: mf_vmax_N
+  inputs: {kp: kp_fig2cd_1}
+  sweep: {N: fig2d_approx_k1_curve}
+  outputs: {vmax: fig2d_approx_k1_pred}
+- id: run_fig2d_mf_at_sim_xi1_k10
+  model: mf_vmax_N
+  inputs: {kp: kp_fig2cd_10}
+  sweep: {N: fig2d_sim_xi1_k10_points}
+  outputs: {vmax: fig2d_mf_at_sim_xi1_k10}
+- id: run_fig2d_mf_at_sim_xi1_k1
+  model: mf_vmax_N
+  inputs: {kp: kp_fig2cd_1}
+  sweep: {N: fig2d_sim_xi1_k1_points}
+  outputs: {vmax: fig2d_mf_at_sim_xi1_k1}
+- id: run_fig2a_hd_mf_k30
+  model: mf_friction
+  inputs: {kp: kp_fig2a_30, N: N_fig2}
+  sweep: {v: fig2a_hd_mf_k30_curve}
+  outputs: {f_total: fig2a_hd_mf_k30_pred}
+- id: run_fig2a_hd_mf_k10
+  model: mf_friction
+  inputs: {kp: kp_fig2a_10, N: N_fig2}
+  sweep: {v: fig2a_hd_mf_k10_curve}
+  outputs: {f_total: fig2a_hd_mf_k10_pred}
+- id: run_fig2a_hd_mf_k1
+  model: mf_friction
+  inputs: {kp: kp_fig2a_1, N: N_fig2}
+  sweep: {v: fig2a_hd_mf_k1_curve}
+  outputs: {f_total: fig2a_hd_mf_k1_pred}

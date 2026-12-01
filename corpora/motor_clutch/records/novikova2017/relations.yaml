@@ -1,0 +1,106 @@
+# Stated in the Erratum (p. 6): integrating Eqs. E2 'confirms their solutions agree with numerical results for
+# the discrete walker model'. The discrete walker is Eqs. 3-4 of the Letter; E2 is their continuum limit
+# (Delta t -> 0), so agreement is approximate at finite walker step Dt.
+- id: rel_walker_approximated_by_e2
+  kind: approximated_by
+  a: novikova2017/walker_eqs34
+  b: novikova2017/telegraph_e2
+  mapping: {lam_soft: "lam_soft", lam_stiff: "lam_stiff", x_lo: "x_lo", x_hi: "x_hi", vc: "vc", t: "t"}
+  output_map: {mean_x: mean_x}
+  regime: {lam_soft: [0.1, 0.5], lam_stiff: [0.01, 0.05], x_lo: [-5, -5], x_hi: [5, 5], vc: [0.5, 2], Dt: [0.01, 0.1], t: [10, 40]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 6, printed_page: "159901-1", quote: "confirms their solutions agree with numerical results for the discrete walker model", where: "Erratum, text and Fig. 1"}
+  assumptions:
+    - "the Erratum's 'discrete random walker simulation' moves by the rules of Eqs. 3-4 (reverse with probability lambda Dt, step v_c Dt); Eqs. 3-4 are its exact master equation, iterated here instead of sampled"
+    - "compared on the first moment of P (the averaged displacement), not on the whole distribution; the walker step Dt is not given and is sampled in [0.01, 0.1]"
+
+# Stated (pp. 1-2): 'The limiting behavior of Eq. (1) is instructive: for short times t << tau_p, it describes
+# ballistic motion <|r^2|>(t) ≈ (v_c t)^2, whereas for long times t >> tau_p, the motion is a pure random walk:
+# <|r^2|>(t) ≈ 2 v_c^2 tau_p t.' Added by the audit; tolerances are set from the regime (relative error about
+# t/(3 tau_p) <= 0.34% and tau_p/t <= 1%).
+- id: rel_eq1_short_time_ballistic
+  kind: approximated_by
+  a: novikova2017/prw_msd_eq1
+  b: novikova2017/msd_ballistic
+  mapping: {vc: "vc", t: "t"}
+  output_map: {msd: msd}
+  regime: {vc: [10, 100], tau_p: [1, 5], t: [0.001, 0.01]}
+  tolerance: 0.005
+  provenance: stated
+  citation: {page: 1, printed_page: "078103-1", quote: "it describes ballistic motion", where: "text below Eq. 1"}
+  assumptions:
+    - "t << tau_p taken as t/tau_p <= 0.01"
+- id: rel_eq1_long_time_diffusive
+  kind: approximated_by
+  a: novikova2017/prw_msd_eq1
+  b: novikova2017/msd_diffusive
+  mapping: {vc: "vc", tau_p: "tau_p", t: "t"}
+  output_map: {msd: msd}
+  regime: {vc: [10, 100], tau_p: [0.1, 1], t: [100, 1000]}
+  tolerance: 0.011
+  provenance: stated
+  citation: {page: 1, printed_page: "078103-1", quote: "whereas for long times t ≫ τp , the motion is a pure random", where: "text below Eq. 1, continued on p. 2"}
+  assumptions:
+    - "t >> tau_p taken as t/tau_p >= 100"
+
+# Proposed: Eq. 1 is the persistent-random-walk MSD that prahl2020 fits (its Eq. 1) with n = 2 dimensions.
+- id: rel_eq1_same_as_prahl_prw
+  kind: same_as
+  a: novikova2017/prw_msd_eq1
+  b: prahl2020/msd_prw_eq1
+  mapping: {n: "2", S: "vc/60", P: "tau_p*60", t: "t*60"}
+  output_map: {msd: msd}
+  regime: {vc: [10, 100], tau_p: [0.1, 5], t: [0.1, 24]}
+  provenance: proposed
+  reason: >-
+    Both print the mean squared displacement of a persistent random walk (Furth's formula): Novikova's Eq. 1,
+    2 v_c^2 tau_p^2 [t/tau_p + e^(-t/tau_p) - 1], is Prahl's n S^2 P^2 (e^(-t/P) + t/P - 1) in two dimensions,
+    with the speed v_c as S and the persistence time tau_p as P.
+  assumptions:
+    - "units: Novikova um/h and h, Prahl um/min and min (factor 60); MSD in um^2 on both sides"
+    - "n = 2: Novikova restricts itself to 2D motility (p. 1)"
+
+# Not entered:
+# - harland2011 (ref. 20) is cited as an earlier, 'fundamentally different' durotaxis mechanism (p. 1): a mechanical
+#   adhesion-dynamics model with no persistence random walk, so no model maps onto these. Checked by the
+#   harland2011+novikova2017 relate job: ref. 20 is cited once, on p. 1 ("fundamentally different from those reported
+#   in earlier theoretical works on durotaxis [20,21]"), which states a contrast, not a relation. Harland's inputs are
+#   stress-fibre tension, adhesion-molecule number and kinetics, substrate modulus and its gradient (Pa/um); its
+#   outputs are fibre and cell drift velocities (um/s). Novikova's take persistence times, crawling speeds and a
+#   persistence gradient (h/mm), or turning frequencies in arbitrary units, and give no map from stiffness to tau_p
+#   or v_c. No input of one model can be written in terms of the other's, so even a scales_as relation between the
+#   two drift velocities cannot be tested. Neither paper takes a value from the other, so nothing goes in cited.yaml.
+# - telegraph_eq5 and telegraph_e2: the corrected model is entered as a variant of the printed one (variant_of), which
+#   carries the Erratum's statement; with a uniform lambda the two coincide (the extra term of E1 is proportional to
+#   d_x lambda), but the stated difference concerns non-uniform lambda only.
+# - the identification 2 lambda(x) ~ 1/tau_p (p. 4) links the 1D and 2D models only approximately and in words; the
+#   1D drift and the 2D drift are different quantities, so no relation could be tested.
+# - novikova2013 (same group) is a catch-bond cluster model with no motility; nothing to relate. Checked by the
+#   novikova2013+novikova2017 relate job: novikova2017 does not cite it (refs. 1-32 and the Erratum have no Storm
+#   work) and never mentions bonds, clusters or adhesion forces; novikova2013 names "persistent motility, durotaxis"
+#   only in words as processes its sensor might bear on (p. 9). The two records share no quantity, and novikova2017
+#   takes tau_p and v_c as measured inputs with no map from bond or cluster kinetics, so no stated or proposed
+#   relation can be written without inventing one. Neither takes a value from the other; nothing in cited.yaml.
+# - bangasser2017 (checked by the bangasser2017+novikova2017 relate job): neither paper cites the other, and no
+#   relation is testable. Bangasser's Eq. 12 (rmc_eq12, mu = <r^2>/(4t)) would turn the long-time limit msd_diffusive
+#   into mu = v_c^2 tau_p/2, but rmc_eq12 takes a whole MSD curve, and the atlas tests relations on single values
+#   only. The CMS (bangasser2017/cms) gives mu from substrate stiffness with no persistence time or speed as an input,
+#   and Novikova gives no map from stiffness to tau_p or v_c, so no mapping between their inputs exists. Neither
+#   paper takes a value from the other, so nothing is linked in cited.yaml.
+# - sunyer2016 (checked by the novikova2017+sunyer2016 relate job): neither paper cites the other. prw_gradient_2d
+#   and sunyer2016/contraction_eq7_8 match only in port shape: the first is a 2D persistent random walk of a single
+#   cell's position (inputs persistence times, crawling speeds, gradient, observation time); the second is the
+#   linear force-velocity law of a myosin rod (v = vmax (1 - F_AC/Fm)) inside a monolayer. No input of one maps to
+#   the other's. sunyer2016/generalized_clutch_sim (collective durotaxis) is not runnable and takes substrate
+#   stiffness, not tau_p or v_c, and Novikova gives no map from stiffness to tau_p or v_c; Sunyer's measured cluster
+#   speed and persistence are an unsigned path speed and a straightness ratio over a cluster, not tau_p, so no value
+#   is shared. Neither paper takes a value from the other, so nothing is linked in cited.yaml.
+# - chan2008 (checked by the chan2008+novikova2017 relate job): novikova2017 does not cite it (refs. 1-32 and the
+#   Erratum name no Chan or Odde work, and the text never mentions clutches, retrograde flow or traction). Chan's
+#   models (off_rate_eq1, force_velocity_eq3, cerruti_force_eq11, ksub_eq13, motor_clutch, motor_clutch_E) take
+#   clutch, motor and substrate parameters and give retrograde flow and traction; Novikova's take the persistence
+#   time and crawling speed as measured inputs, with no map from substrate stiffness or clutch kinetics to tau_p or
+#   v_c. Chan's retrograde flow rate (nm/s) is F-actin flow in a filopodium, not Novikova's whole-cell crawling
+#   speed (um/h), so the two share no quantity and no mapping can be written without inventing one. Neither paper
+#   takes a value from the other, so nothing is linked in cited.yaml.

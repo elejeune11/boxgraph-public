@@ -140,3 +140,139 @@
     observed rate of stress fiber elongation (0-3 nm s-1) in our study", Supp. p. 6) and cites this
     paper for the force balance that sets the velocity (p. 10); this model gives the same velocity of
     actin relative to the adhesion.
+
+# ==== against ghibaudo2008's measured mean force per micropillar (2026-11-28) ====================
+# The SSA motor-clutch model puts its clutches on a linear substrate spring κsub and gives the
+# time-averaged load on it (F_mean). ghibaudo2008 measures the mean force per pillar under 3T3
+# fibroblasts (Fig. 2C) and MDCK islands (Fig. 2A) on micropillar arrays whose bending spring constants
+# it prints, so each pillar's k is run as κsub. This paper cites ghibaudo2008 (ref. 37) among the
+# micropost studies of rising traction (p. 9); nothing of ghibaudo2008 entered the Table 1 base set,
+# which was fitted to neuron filopodia (Chan and Odde), so these are validations, with the base set as
+# it stands (q_xval_ghibaudo2008_parameters).
+- id: val_Fmean_ghibaudo_fib_curve
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base}
+  sweep: {ksub: 'ghibaudo2008/fig2c_F_fib'}
+  output: F_mean
+  against: 'ghibaudo2008/fig2c_F_fib'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    The substrate spring is ghibaudo2008's own: the bending spring constant of the pillar under the
+    adhesion, at each plotted point (nN/um = pN/nm). Everything else is this paper's Table 1 base set,
+    fitted to embryonic chick forebrain neuron filopodia (50 motors, 50 clutches), not values for 3T3
+    fibroblast focal adhesions, which neither paper gives. The motor number and stall force set the force
+    scale (nm Fm = 100 pN), so the entry asks whether the neuron-calibrated module carries to a
+    fibroblast's pillar forces as it stands, one module per pillar.
+  basis: >-
+    This paper explains the rising traction of "micropost arrays (36-38)" (ref. 37 is ghibaudo2008) by
+    the biphasic motor-clutch traction: "the other cell types may have a traction maximum at a stiffness
+    above the highest one observed" (p. 9). The model's substrate is a linear spring whose time-averaged
+    load is the traction force; a micropillar is a linear spring under one adhesion, and ghibaudo2008's
+    <F> is the time-averaged force per pillar, the model's F_mean on that spring.
+- id: val_Fmean_ghibaudo_mdck_curve
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base}
+  sweep: {ksub: 'ghibaudo2008/fig2a_F_mdck'}
+  output: F_mean
+  against: 'ghibaudo2008/fig2a_F_mdck'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    As val_Fmean_ghibaudo_fib_curve, for islands of 10 to 20 MDCK epithelial cells: the pillar spring
+    constants are ghibaudo2008's, the motor and clutch set is this paper's neuron-fitted base set.
+  basis: >-
+    As val_Fmean_ghibaudo_fib_curve: ghibaudo2008 is among the micropost studies this paper explains
+    (p. 9), the pillar is the model's substrate spring, and Fig. 2A plots the time-averaged force per
+    pillar under MDCK islands.
+- id: val_Fmean_ghibaudo_fib_softest
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base, ksub: 'ghibaudo2008/k_small_soft'}
+  output: F_mean
+  against: 'ghibaudo2008/F_fib_softest'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: "As val_Fmean_ghibaudo_fib_curve; the spring constant is the 1.1 nN/um ghibaudo2008 prints for this force (p. 4)."
+  basis: "As val_Fmean_ghibaudo_fib_curve, at the softest pillars, where ghibaudo2008 prints <F> = 0.08 ± 0.01 nN for fibroblasts (p. 4)."
+- id: val_Fmean_ghibaudo_fib_130
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base, ksub: 'ghibaudo2008/k_saturation_onset'}
+  output: F_mean
+  against: 'ghibaudo2008/F_fib_130'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: "As val_Fmean_ghibaudo_fib_curve; the spring constant is the 130 nN/um ghibaudo2008 prints for this force (p. 4)."
+  basis: "As val_Fmean_ghibaudo_fib_curve, at the end of the linear regime, where ghibaudo2008 prints <F> = 10.9 ± 0.4 nN for fibroblasts (p. 4)."
+- id: val_Fmean_ghibaudo_mdck_130
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base, ksub: 'ghibaudo2008/k_linear_range_discussion_high'}
+  output: F_mean
+  against: 'ghibaudo2008/F_disc_mdck'
+  purpose: validation
+  quantities: {'ghibaudo2008/pillar_spring_constant': substrate_stiffness, 'ghibaudo2008/mean_traction_force': mean_traction_force}
+  conditions_ok: >-
+    As val_Fmean_ghibaudo_mdck_curve; the spring constant is the 130 nN/um that ghibaudo2008's discussion
+    gives as the end of the linear regime for both cell types, where it prints 18 nN for MDCK cells (p. 7).
+  basis: "As val_Fmean_ghibaudo_mdck_curve, at the end of the linear regime (ghibaudo2008 p. 7: 'up to 11 nN for fibroblasts and 18 nN for MDCK cells')."
+
+# ==== against thievessen2013's measured F-actin flow within focal adhesions (2026-11-28) =========
+# The SSA motor-clutch model gives the time-averaged flow of F-actin past a clutch ensemble anchored to
+# a substrate spring. thievessen2013 measures the F-actin flow speed within segmented nascent and mature
+# FA of control MEF on FN-coated glass (Fig. 1 E means), and frames vinculin as a component of the
+# molecular clutch of Chan and Odde. Nothing of thievessen2013 entered the Table 1 base set (fitted to
+# chick forebrain neuron filopodia), so these are validations of the base set as it stands, on glass
+# (ksub_glass_added). See q_xval_thievessen2013 for the choices and what is not entered.
+- id: val_flow_thievessen_mature_fa_ctrl
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base, ksub: ksub_glass_added}
+  output: v_retro
+  against: 'thievessen2013/mature_fa_flow_ctrl_fig1e'
+  purpose: validation
+  quantities: {'thievessen2013/mature_fa_actin_flow_velocity': retrograde_flow_rate}
+  conditions_ok: >-
+    Both are the speed of F-actin flowing rearward past adhesions bound to a fixed substrate:
+    thievessen2013's within the FA mask, measured by qFSM relative to the coverslip, the model's v_retro
+    relative to the clutches' anchor on the substrate spring. The substrate is glass (thievessen2013
+    p. 12, "on FN-coated coverslips"), entered as the added rigid spring ksub_glass_added; the flow is on
+    the plateau there, so the choice of κsub does not move the result. The cells differ: control mouse
+    embryonic fibroblasts against the neuron filopodia the base set was fitted to; neither paper gives
+    motor or clutch numbers for MEF adhesions, so the entry asks whether the neuron-calibrated module
+    carries to fibroblast FA flow as it stands.
+  basis: >-
+    This paper's model is the motor-clutch model of Chan and Odde, whose output is "F-actin retrograde
+    flow rate" against substrate stiffness (p. 3); thievessen2013 tests "the molecular clutch hypothesis
+    (Lin and Forscher, 1995; Hu et al., 2007; Chan and Odde, 2008 ...)" (its p. 2) by measuring that flow
+    in FA, where clutches engage it. Neither paper states that this model predicts these values.
+- id: val_flow_thievessen_nascent_fa_ctrl
+  model: motor_clutch_ssa
+  inputs: {nm: nm_base, Fm: Fm_base, vu: vu_base, nc: nc_base, kon: kon_base, koff: koff_base, Fb: Fb_base, kc: kc_base, ksub: ksub_glass_added}
+  output: v_retro
+  against: 'thievessen2013/nascent_fa_flow_ctrl_fig1e'
+  purpose: validation
+  quantities: {'thievessen2013/nascent_fa_actin_flow_velocity': retrograde_flow_rate}
+  conditions_ok: >-
+    As val_flow_thievessen_mature_fa_ctrl, within nascent FA (the small adhesions near the edge) of the
+    same control MEF on FN-coated glass. One base set stands for both adhesion classes; the model has no
+    adhesion size or maturity input.
+  basis: "As val_flow_thievessen_mature_fa_ctrl: the flow of F-actin within adhesions, the model's v_retro, measured in control MEF (thievessen2013 Fig. 1 E)."
+
+# ==== against novikova2013's replotted Kong et al. lifetimes (2026-11-29) =======================
+# novikova2013 Fig. 1 replots nine of Kong et al.'s Fig. 3 A circles (fig1_points_data), the
+# measurement Eq. 9's Fig. 7C parameters were fitted to: a fit, not a test (q_xval_novikova2013).
+- id: val_lifetime_novikova_fig1
+  model: catch_slip_eq9
+  inputs: {koff: koff_7c, Fb: Fb_7c, koffc: koffc_7c, Fc: Fc_7c}
+  sweep: {F: 'novikova2013/fig1_points_data'}
+  output: tau
+  against: 'novikova2013/fig1_points_data'
+  purpose: fit_quality
+  quantities: {'novikova2013/force_per_bond': clutch_force, 'novikova2013/bond_lifetime': bond_lifetime}
+  conditions_ok: >-
+    novikova2013's points are "experimental results from Kong et al. (12)" for the FNIII7-10-a5b1 bond
+    at the force on that one bond; they coincide with Kong's Ca2+/Mg2+ circles from about 12 pN up, the
+    measurement this paper redraws in Fig. 7C as its integrin clutch bond. Eq. 9 is one clutch bond's
+    lifetime at its tension, so the comparison is on the measurement's own forces.
+  basis: >-
+    "The catch-slip off-rate model was fit to integrin catch bond data from Kong, et al. (32) (Fig. 7 C)"
+    (p. 9); the Table S1 Fig. 7C parameters are that fit, to the measurement novikova2013's Fig. 1
+    replots. This reports the fit's quality against a second reading of those data, not a test.

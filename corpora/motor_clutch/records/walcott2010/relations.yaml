@@ -1,0 +1,48 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units.
+- id: rel_friction_beta_large
+  kind: reduces_to
+  a: walcott2010/friction_beta
+  b: walcott2010/friction_eq1
+  mapping: {kappa: "kappa", ka: "ka", k0d: "k0d", v: "v"}
+  output_map: {F: F}
+  limit: {beta: "oo"}
+  regime: {kappa: [0.001, 10], ka: [0.1, 100], k0d: [0.1, 100], v: [1, 1000], beta: [1, 100]}
+  provenance: stated
+  citation: {page: 9, printed_page: "SI 3", quote: "which, for β ≫ 1, reduces to", where: "Eq. S2"}
+- id: rel_owen_clutch_no_force_sensitivity
+  kind: reduces_to
+  a: owen2017/clutch_velocity_eq13
+  b: walcott2010/ac_sliding_ensemble
+  mapping: {F: "Ftot", N: "Ct", kappa: "kappa", ka: "kon", k0d: "k0"}
+  output_map: {v: v}
+  limit: {alpha_c: "0"}
+  regime: {Ftot: [1, 50], kon: [0.1, 10], k0: [0.5, 10], kappa: [0.1, 5], Ct: [10, 1000], alpha_c: [0.001, 0.01]}
+  provenance: proposed
+  reason: >-
+    Owen et al.'s pseudo-equilibrium clutch ensemble (Supp. eqns 11-13) has clutches that bind at kon, release at
+    k0 + alpha_c F and stretch a spring kappa as actin slides; with a force-independent release rate (alpha_c -> 0)
+    its sliding speed under a total force is v = Ftot (kon + k0) k0/(kappa kon Ct), which is Walcott and Sun's
+    slow-sliding friction of an ensemble of N molecules (Eq. 1 times N_ac, Eq. 2 with the overall spring constant
+    of Eq. S5) solved for the sliding rate. Neither paper cites the other for it; Walcott and Sun cite ref. 17
+    (Srinivasan and Walcott 2009) for the same expression.
+  assumptions:
+    - "Owen's adhesion stiffness kappa (linkages in series with the ECM) stands for Walcott's overall spring constant kappa of Eq. S5"
+    - "Owen's total clutch number Ct is Walcott's N_ac; Walcott's linear drag holds only at slow sliding (V << 1), Owen's mean-field expression is stated without that limit"
+- id: rel_kc_scales_with_chan_ksub
+  kind: scales_as
+  a: walcott2010/surface_spring_kc
+  b: chan2008/ksub_eq13
+  mapping: {E: "1000*E", L: "R", nu: "0.5"}
+  output_map: {ksub: kc}
+  regime: {R: [1, 1000], E: [0.1, 100], nu: [0.3, 0.5], alpha: [0.5, 1]}
+  provenance: proposed
+  reason: >-
+    Both papers turn a substrate's Young's modulus into the spring constant a surface-bound linkage pulls against
+    from a point-load (Cerruti/Boussinesq) solution averaged over a small loaded region: Walcott and Sun's
+    kappa_c = (4/7) pi R E/((1+nu)(1-alpha nu)) over a disc of radius R, Chan and Odde's ksub = pi E delta/(1+nu)
+    over a length delta. Both are proportional to the modulus times the length of the loaded region; the
+    prefactors differ (at nu = 0.5, alpha = 0.86 Walcott's is 0.67 pi R E, Chan's 0.67 pi delta E), so only the
+    scaling is claimed.
+  assumptions:
+    - "Chan's delta (the length in Eq. 13) is set to Walcott's disc radius R"
+    - "Chan's Poisson ratio is fixed at 0.5 (incompressible, the value both papers use) so that only R and E are compared"

@@ -508,3 +508,125 @@
 # - prahl2020/force_velocity_s2, polymerization_s3, nucleation_s8: mekhdjian2017 has the motor force-velocity law only
 #   inside motor_clutch_reinforced, and its actin mass balance (spread_area_pss) processes a whole flow curve; no
 #   separate model to relate. modulus_eq5, total_force_product, traction_optimum have no counterpart in this paper.
+#
+# Relations to klank2017 (main-text ref. 11 = Supporting ref. S2; relator, 2026-12-01). This paper cites Klank et al.
+# among the "previously described 2D CMS (9-12)" from which its 1D CMS is modified (p. 2), and among the "previous
+# versions" of the CMS (Supporting refs 1-3, p. S1). That derivation is entered as stated. The module rate laws
+# (Eqns. S1-S3, S8) are attributed to Bell, Chan and ref. 9 or to no one, never to Klank, so their identity with
+# Klank's Eqs. S1, S3, S7 and S8 is proposed. Units: pN, nm, s, actin lengths in um on both sides.
+- id: rel_cms1d_from_klank2017_whole_cell
+  kind: derived_from
+  a: klank2017/whole_cell_sim
+  b: prahl2020/cms_1d
+  mapping: {nmotor: "Nm", nmotor_module: "nm_max", Fmotor: "Fm", vmotor: "vm", nclutch: "Nc", nclutch_module: "nc_frac*Nc",
+            Fbond: "Fb", kclutch: "kc", kon: "kon", koff: "koff", ksub: "ksub", kcap: "kcap", knuc0: "kmod_max",
+            vactin_max: "vp_max", Atotal: "Atot", kcell: "kcell", Lcell: "linit", Lmin: "lmin*1000",
+            nclutch_cell: "nc_cell", psi_pol: "0.5"}
+  output_map: {mu: mu}
+  steps:
+    - "restrict module nucleation from a random direction in the plane to +x (probability psi_pol) or -x (p. S3)"
+    - "solve the force balances (Eqns. S5-S7, Klank's Eqs. S4-S6) for the cell position along x only"
+    - "start from two modules in +x and one in -x; sample xcell every 5 min, drop the first hour, fit Eq. 2 to the first half of the MSD (Klank: mu = <r^2>/4t from the 2D MSD, Eq. S13)"
+  provenance: stated
+  citation: {page: 2, printed_page: "1710", quote: "The 1D CMS employed in this study is modified from a previously", where: "Materials and Methods; refs 9-12, ref. 11 = Klank et al. 2017"}
+  assumptions:
+    - "Klank's module clutch maximum n*c is the fraction nc_frac of the pool Nc (Table S1 there: 0.1 Nc), Prahl's nclutch,module = 0.1*nclutch"
+    - "psi_pol = 0.5 (equal likelihood of +x and -x, p. S3) is the 1D counterpart of Klank's random module direction"
+    - "Lmin: Klank in um, Prahl in nm (factor 1000); Klank's mu in um^2/hr from a 2D MSD (<r^2> = 4 mu t), Prahl's in um^2/min from a 1D fit (<r^2> = 2 mu t + v^2 t^2): the output map relates the symbols, not the values; Prahl's drift v has no counterpart"
+    - "parameter values differ (Klank kon 0.3 1/s, kcell 1000 pN/nm, Nc 50-1250; Prahl kon 1 1/s, kcell 10^4 pN/nm, Nc 750); the mapping leaves them as inputs"
+    - "neither model runs (both not runnable in their records), so the steps cannot be applied: the relation stands on the paper's words"
+- id: rel_klank_s1_same_as_slip_bond_s1
+  kind: same_as
+  a: klank2017/off_rate_s1
+  b: prahl2020/slip_bond_s1
+  mapping: {koff: "koff", Fclutch: "Fc", Fbond: "Fb"}
+  output_map: {koff_i: koff_ij}
+  regime: {koff: [0.001, 10], Fc: [0, 20], Fb: [0.5, 10]}
+  provenance: proposed
+  reason: >-
+    Both unbind each clutch by Bell's slip bond, both citing Bell 1978: Klank's Eq. S1, koff(i,j) = k*off
+    exp(Fclutch(i,j)/Fbond), and Prahl's Eqn. S1, koff,i = koff exp(Fclutch,i/Fbond), in 1/s and pN. Prahl
+    attributes Eqn. S1 to Bell (ref. 6), not to Klank, so the identity is proposed.
+  assumptions:
+    - "Klank's clutch_force Fclutch(i,j) is Prahl's clutch_tension Fclutch,i: a correspondence of quantities, not merged"
+- id: rel_force_velocity_s2_same_as_klank_s3
+  kind: same_as
+  a: prahl2020/force_velocity_s2
+  b: klank2017/motor_velocity_s3
+  mapping: {vm: "vmotor", Fj: "ksub*dxsub", nm: "nmotor_j", Fm: "Fmotor"}
+  output_map: {vm_j: vflow}
+  regime: {vmotor: [50, 200], ksub: [0.1, 100], dxsub: [0, 50], Fmotor: [1, 3], nmotor_j: [10, 200]}
+  provenance: proposed
+  reason: >-
+    Klank's Eq. S3, vm,j = v*m (1 - Fj/(nm,j Fm)), with Fj = κsub xsub,j (Eq. S4), is Prahl's Eqn. S2,
+    vflow = vmotor (1 - κsub Δxsub,j/(Fmotor nmotor,j)), term for term. Prahl attributes Eqn. S2 to Chan and
+    Odde, not to Klank, so the identity is proposed.
+  assumptions:
+    - "Klank's module force Fj is the substrate spring force κsub xsub,j (Klank Eq. S4), Prahl's κsub Δxsub,j; Klank's motor retraction velocity vm,j is Prahl's retrograde flow vflow (correspondences of quantities, not merged)"
+- id: rel_klank_s7_same_as_polymerization_s3
+  kind: same_as
+  a: klank2017/polymerization_s7
+  b: prahl2020/polymerization_s3
+  mapping: {vactin_max: "vp_max", AG: "AG", Atotal: "Atot"}
+  output_map: {vactin: vp}
+  regime: {vp_max: [50, 500], AG: [1, 100], Atot: [100, 1000]}
+  provenance: proposed
+  reason: >-
+    Klank's Eq. S7, vp = v*p AG/Atot, is Prahl's Eqn. S3, vactin = vactin,max AG/Atotal, with lengths in um and
+    speeds in nm/s on both sides. Prahl gives Eqn. S3 without a citation, so the identity is proposed.
+  assumptions:
+    - "Klank's v*p, AG, Atot are Prahl's vactin,max, AG, Atotal: correspondences of quantities, not merged"
+- id: rel_klank_s8_same_as_nucleation_s8
+  kind: same_as
+  a: klank2017/module_birth_s8
+  b: prahl2020/nucleation_s8
+  mapping: {knuc0: "kmod_max", AG: "AG", Atotal: "Atot"}
+  output_map: {knuc: kmod}
+  regime: {kmod_max: [0.1, 10], AG: [1, 100], Atot: [100, 1000]}
+  provenance: proposed
+  reason: >-
+    Klank's Eq. S8, kmod = k*mod (AG/Atot)^4, is Prahl's Eqn. S8, knuc = knuc,0 (AG/Atotal)^4: the same fourth
+    power of the free G-actin fraction, rates in 1/s and lengths in um. Prahl cites ref. 9 (Bangasser et al. 2017)
+    for this law, not Klank, so the identity with Klank's Eq. S8 is proposed.
+  assumptions:
+    - "Klank's maximum module birth rate k*mod is Prahl's maximum nucleation rate knuc,0 (both 1 1/s in the base sets): a correspondence of quantities, not merged"
+# Not entered: klank2017/module_motors_s9 and module_clutches_s10 (recruitment from the free pools): p. S2 says only that
+# new modules "are assigned motors and clutches as a fraction of the available pool", and this record has no model of
+# that assignment. module_clutch_cap / module_motor_cap (0.1 of the pool) cite ref. S1, and Klank has no model of the
+# rule (nc_frac is an input of whole_cell_sim). clutch_optimum, single_estimate, rmc_s13_cohorts, cohort_median_cd44 have
+# no counterpart here.
+# Not linked (cited.yaml): no prahl2020 datum carries from_source ref-11 or ref-S2; Table S1 cites (1) = Bangasser et al.
+# 2017 for the values Klank also uses, and klank2017 (earlier) cites no prahl2020 value.
+#
+# Relations to prahl2018 (main-text ref. 10 = Supporting ref. S3; relator, 2026-12-01). (The review cited as ref. 3,
+# Prahl and Odde 2018, Adv. Exp. Med. Biol., is a different work and has no record.) This paper cites Prahl et al. 2018
+# among the "previously described 2D CMS (9-12)" from which its 1D CMS is modified (p. 2). That derivation is entered
+# as stated. Units: pN, nm, s; actin lengths and the initial module length in um, Lmin in nm, on both sides.
+- id: rel_cms1d_from_prahl2018_cms
+  kind: derived_from
+  a: prahl2018/cms
+  b: prahl2020/cms_1d
+  mapping: {nmotor: "nm", nmotor_module: "nm/10", Fmotor: "Fm", vmotor: "vm", nclutch: "nc", nclutch_module: "nc/10",
+            Fbond: "Fb", kclutch: "kc", kon: "kon", koff: "koff", ksub: "ksub", kcap: "kcap", knuc0: "knuc0",
+            vactin_max: "vact", Atotal: "Atot", kcell: "kcell", Lcell: "Lcell", Lmin: "Lmin",
+            nclutch_cell: "nc_cell", psi_pol: "0.5"}
+  output_map: {mu: mu}
+  steps:
+    - "restrict module nucleation from a direction in the plane to +x (probability psi_pol) or -x (p. S3)"
+    - "solve the force balances (Eqns. S5-S7) for the cell position along x only"
+    - "start from two modules in +x and one in -x; sample xcell every 5 min (2018: 15 min), drop the first hour, fit Eq. 2 to the first half of the MSD (2018: Eq. 4, the 2D random motility coefficient)"
+  provenance: stated
+  citation: {page: 2, printed_page: "1710", quote: "The 1D CMS employed in this study is modified from a previously", where: "Materials and Methods; refs 9-12, ref. 10 = Prahl et al. 2018"}
+  assumptions:
+    - "Prahl 2018 allocates motors and clutches to modules 'as in Bangasser et al. 2017' and has no per-module maxima as inputs; Prahl 2020's nmotor,module = 0.1*nmotor and nclutch,module = 0.1*nclutch (Table S1, citing ref. S1) are taken to be that rule"
+    - "Eqs. 15-16 of 2018 (vactin = vactin,max AG/Atotal, knuc = knuc,0 (AG/Atotal)^4) are Eqns. S3 and S8 of 2020 in the same symbols, so knuc,0 and vactin,max carry over"
+    - "psi_pol = 0.5 (equal likelihood of +x and -x, p. S3) is the 1D counterpart of the 2D CMS's undirected module nucleation"
+    - "both mu are in um^2/min, but 2018's is from a 2D MSD and 2020's from a 1D fit with drift (<r^2> = 2 mu t + v^2 t^2): the output map relates the symbols, not the values; 2020's drift v has no counterpart"
+    - "the 2018 microtubule spring (mt_mc_ssa) is not part of its CMS (Eqs. 15-17), and the 1D CMS has none either"
+    - "neither model runs (both not runnable in their records), so the steps cannot be applied: the relation stands on the paper's words"
+# Not entered (proposed and rejected): prahl2020/fold_reduction (nclutch/fold) and prahl2018/scale_clutches (n x m) are
+# the same product with m = 1/fold, a form too plain to mean anything as a relation. prahl2018/mc_ssa and mt_mc_ssa
+# (single motor-clutch module, traction and flow) have no runnable counterpart here: this record's module laws
+# (slip_bond_s1, force_velocity_s2) are steps inside them, and are already related to chan2008 and bangasser2013.
+# Not linked (cited.yaml): no prahl2020 datum carries from_source ref-10 or ref-S3; Table S1 cites ref. S1 (Bangasser
+# et al. 2017) for its CMS values, and prahl2018 (earlier) cites no prahl2020 value.

@@ -221,3 +221,60 @@
 # introduces Gong's cycle analysis (tbind, tlife, tau_l); chan2008 has no model of these timescales.
 # cited.yaml: no link to chan2008. Gong's Table S1 values give sources (1, 2) and are recorded from
 # ref-S1-1 (Bangasser & Odde 2013), already linked; no datum names ref-15 or ref-S1-2 as its source.
+#
+# Relations to nam2016 (Nam et al. 2016, Biophys J): none entered.
+# Stated: none. Neither paper cites the other (Gong's reference list, p. 10 and SI p. 13, has no Nam et
+# al.; Nam 2016 does not mention motor-clutch models).
+# Proposed: none. The one thing the papers share is the standard linear solid. Gong's substrate law
+# (Eq. 2 = S4: (ka + kl) eta dxs/dt + ka kl xs = ka Fs + eta dFs/dt, a Maxwell arm (ka, eta) beside a
+# spring kl) and Nam's Eq. 2 (sigma + eta1/(mu1+mu2) dsigma/dt = mu1 mu2/(mu1+mu2)(eps + (eta1/mu1)
+# deps/dt), a Kelvin-Voigt arm (mu1, eta1) in series with mu2) are the two usual forms of one SLS, related
+# by kl = mu1 mu2/(mu1+mu2), ka = mu2^2/(mu1+mu2), eta = eta1 (mu2/(mu1+mu2))^2. But neither record has
+# that law as a model of its own: in gong2018 it is a step inside mean_field_sls (outputs spreading
+# speed, FA lifetime, mean clutch force), and in nam2016 it is inside sls_creep_fit (a reconstructed
+# least-squares fit whose only input is a creep curve) and inside the plasticity models (output: degree
+# of plasticity, with a plastic element no Gong model has). No mapping of model inputs to model outputs
+# can join them, and since no paper states the relation, no helper model is added for it. The quantities
+# differ too: Gong's ka, kl, eta are lumped substrate springs (pN/nm, pN*s/nm), Nam's mu1, mu2, eta1 gel
+# shear moduli and viscosities (Pa, Pa*s).
+# cited.yaml: no link. No datum in either record has the other paper as its source.
+#
+# Relations to walcott2010 (SI ref. 7 = ref-S7, Walcott & Sun 2010, PNAS).
+# Numbers in each model's port units: Walcott's R in nm, Gong's R in um; both E in kPa, stiffness in pN/nm.
+- id: rel_boussinesq_s9_from_walcott_kc
+  kind: derived_from
+  a: walcott2010/surface_spring_kc
+  b: gong2018/boussinesq_eq_s9
+  mapping: {R: "R/1000", E: "E", nu: "nu"}
+  output_map: {k: kc}
+  steps: ["subs: alpha = 43/50"]
+  regime: {R: [50, 2000], E: [0.1, 100], nu: [0.3, 0.5], alpha: [0.5, 1]}
+  provenance: stated
+  citation: {page: 12, quote: "with contact radius R can be written as", where: "Eq. S9 (SI p. 2; SI ref. 7 = Walcott & Sun 2010)"}
+  assumptions:
+    - "Gong's Eq. S9, kc = 4/7 pi R E/((1 + nu)(1 - 0.86 nu)), is Walcott and Sun's surface spring constant kappa_c = (4/7) pi R E/((1 + nu)(1 - alpha nu)) (walcott2010 SI p. 4) with their direction factor alpha fixed at the intermediate value they choose ('or, equivalently, alpha = 0.86', walcott2010 PDF p. 10); the 0.86 appears in no other source of Gong's"
+    - "the attribution of Eq. S9 to SI ref. 7 is as this record's reader found it on SI p. 2 (see rel_boussinesq_scales_as_chan_ksub: 'Gong cites the Boussinesq solution to its SI ref. 7'); the Gong PDF is not on this machine, so the '(7)' next to Eq. S9 was not re-read by the relator"
+    - "Gong's contact radius R and modulus E stand for Walcott's adhesion radius R and substrate modulus E (correspondences of quantities, not merged); both papers then set nu = 0.5"
+    - "only the stiffness output is related: Gong's coef is k/(R E), Walcott's kc_coef is kappa_c/(pi R E)"
+- id: rel_boussinesq_s9_approx_walcott_s5_stiff_proteins
+  kind: approximated_by
+  a: walcott2010/series_stiffness_s5
+  b: gong2018/boussinesq_eq_s9
+  mapping: {R: "R/1000", E: "E", nu: "0.5"}
+  output_map: {k: kappa}
+  regime: {kbar: [100000, 1000000], R: [50, 2000], E: [0.1, 100]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Walcott and Sun's Eq. S5 puts the surface spring in series with the adhesion proteins,
+    kappa = 2 kbar pi R E/(2 pi R E + 3 kbar), having rounded the surface spring to kappa_c = 2 pi R E/3
+    (incompressible surface). For proteins much stiffer than the surface (kbar >> 2 pi R E/3) it tends to
+    2 pi R E/3, which Gong's Eq. S9 at nu = 0.5 gives within 0.3% (4 pi/(7 x 1.5 x 0.57) = 0.668 pi against
+    0.667 pi). Gong uses Eq. S9 alone as the substrate spring the clutches pull on, without the protein
+    compliance Walcott adds in series.
+  assumptions:
+    - "Gong's Poisson ratio is fixed at its stated 0.5 (SI p. 2), the value Walcott assumes in reaching Eq. S5"
+    - "regime: kbar from 1e5 pN/nm up, so the protein spring adds at most about 0.4% compliance over the regime's surface springs (up to 2 pi x 2000 nm x 100 kPa x 1e-3 / 3 = 419 pN/nm); Gong states no protein stiffness, so the relation is of the stiff-protein limit only"
+    - "tolerance 0.01 is the relator's choice: it covers the 0.3% rounding of Walcott's kappa_c to 2 pi R E/3 (Walcott's own 'kappa_c = 0.66 pi R E') plus the residual protein compliance"
+# cited.yaml: no link to walcott2010. No gong2018 datum names ref-S7 as its source; Gong's nu = 0.5 is its
+# own assumption ("Here we assumed", SI p. 2), and R = 0.5 um its own choice.

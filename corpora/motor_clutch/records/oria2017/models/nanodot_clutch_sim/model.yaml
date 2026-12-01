@@ -1,0 +1,46 @@
+id: nanodot_clutch_sim
+name: Monte Carlo molecular-clutch model with ligands on a spring network and capped integrin recruitment (as printed)
+role: model
+stated: {page: 8, quote: "Implementation of the molecular-clutch model. Base model. The present", where: "Methods, 'Implementation of the molecular-clutch model' and 'Model expansion'; Extended Data Table 1"}
+equation: >-
+  In words (Methods p. 8): nm myosins pull an actin fibre at vu (1 - F/(nm Fm)); nl ligands bind clutches
+  at kon = kont dint and unbind with a catch-bond koff(F) (ref. 41) times a scaling factor; a clutch that
+  exceeds Fthreshold before disengaging recruits integrins, dint -> dint + dadd, up to dint,max; ligands are
+  tied to the substrate (ksub) and to neighbours (klink):
+  "Fi = ksub xi - klink(xi - xi-1) + klink(xi+1 - xi)"; bound ligands move with actin, unbound ones carry
+  zero force; ksub and klink follow from E through knet and the adhesion radius; outputs: traction (force /
+  area of radius a), actin flow, and dint times the fraction of bound clutches (adhesion size). 100 s, 2 ms
+  steps, 20 runs per condition.
+built_from: [knet_iteration]
+from_words: true
+inputs:
+  E:           {quantity: substrate_youngs_modulus, unit: kPa}
+  nl:          {quantity: n_ligands, unit: dimensionless}
+  klink_ksub:  {quantity: klink_ksub_ratio, unit: dimensionless}
+  nm:          {quantity: n_myosin, unit: dimensionless}
+  Fm:          {quantity: myosin_stall_force, unit: pN}
+  vu:          {quantity: myosin_unloaded_speed, unit: nm/s}
+  dint:        {quantity: integrin_density, unit: 1/um^2, description: initial integrin density}
+  dint_max:    {quantity: integrin_density, unit: 1/um^2, description: maximum integrin density}
+  kont:        {quantity: true_binding_rate, unit: um^2/s}
+  koff_scale:  {quantity: koff_scaling_factor, unit: dimensionless}
+  F_threshold: {quantity: reinforcement_threshold_force, unit: pN}
+  dadd:        {quantity: integrin_density_increment, unit: 1/um^2}
+  a:           {quantity: adhesion_radius, unit: nm}
+  koff_a:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_b:      {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_c:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_d:      {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_g:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_fend:   {quantity: low_force_term_vanishing_force, unit: pN}
+  ksub_factor: {quantity: ksub_geometry_factor, unit: dimensionless}
+outputs:
+  traction:   {quantity: cell_traction, unit: Pa, description: "time average over the run of the total ligand force divided by pi a^2"}
+  actin_flow: {quantity: actin_flow_speed, unit: nm/s, description: "time average of the actin speed"}
+  adhesion:   {quantity: adhesion_size_parameter, unit: 1/um^2, description: "time average of dint times the fraction of ligands bound"}
+settings:
+  dt: 0.002          # s, printed (p. 8)
+  t_total: 100.0     # s, printed (p. 8)
+  seed: 1
+  disorder: false    # true: k_link drawn per link from a Poisson distribution peaked at the ordered value
+stochastic: true

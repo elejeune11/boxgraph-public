@@ -1,0 +1,329 @@
+# sens2020 and prahl2020: no relation entered. Sens cites Prahl (ref. 64) only among works that treat
+#   stick-slip "in a population of stochastic bonds (47, 63-65)" (p. 2), not for a model it builds on, and
+#   takes no value from it. prahl2020/cms_1d (a kinetic Monte Carlo cell simulator, runnable: false) gives a
+#   motility coefficient and drift velocity; force_velocity_eq3 gives the extrema of a mean-field friction law
+#   in dimensionless rates r, r_on, alpha_1bar. Their outputs measure different quantities and Prahl's clutch
+#   parameters (Fbond, kclutch, nclutch, motors) do not map onto Sens's viscous-linker scales without a model
+#   neither paper gives. Prahl's slip_bond_s1 and force_velocity_s2 have no counterpart among Sens's models.
+# sens2020 and chan2008 (ref. 47 / SI [1]): no relation entered (checked 2026-11-29). Sens cites Chan for
+#   stick-slip "in the cellular context (47, 48)" and "in a population of stochastic bonds (47, 63-65)", and
+#   among the sources of Eq. 2 "(45, 47, 68, 69)" (p. 2), but builds no model on Chan's simulation: Eq. 2 is a
+#   mean-field kinetic equation at imposed retrograde velocity, which chan2008 does not write.
+#   - chan2008/force_velocity_eq3 and sens2020/force_velocity_eq3 share a name and a port shape only: Chan's is
+#     the linear force-velocity law of the myosin motors (filament velocity against substrate load), Sens's the
+#     velocities and force at the extrema of the stationary linker friction law. Sens has no motor law (its
+#     retrograde force is a set tension sigma_c). Different quantities: no relation.
+#   - chan2008/motor_clutch (stochastic motors, clutches and a substrate spring; mean flow vs substrate stiffness)
+#     against Sens's friction laws: no mapping without a model neither paper gives (Sens's force is set by a
+#     tension, not by motors loading a spring); the rigid-substrate, constant-flow comparison of clutches with
+#     linkers goes through sabass2010, as for bangasser2013 below.
+#   - chan2008/off_rate_eq1 is Bell's rate (chan2008 rel_bell_off_rate); Sens's slip rate cites (37, 70), not 47,
+#     and is related to Bell through catch_bond_lifetime_s5 (rel_s5_slip_limit_is_bell_eq16).
+#   - chan2008/cerruti_force_eq11, ksub_eq13, motor_clutch_E have no counterpart among Sens's models.
+#   Two SI Table S1 values are taken from Chan: see cited.yaml (kon, and kb, which Sens prints 0.5 pN/nm and Chan 5).
+# sens2020 and bangasser2013b (Bangasser & Odde, CMB 2013): no relation entered (checked 2026-11-29). Sens does
+#   not cite this paper; its ref. 56 ("for the traction force dependence on substrate stiffness (55, 56)" and
+#   "under larger force (56, 71)", p. 2) is Bangasser, Rosenfeld & Odde, Biophys. J. 2013 (record bangasser2013).
+#   bangasser2013b/clutch_ensemble_cycle gives the cycle time and cycle-mean flow of motor-driven clutches loading
+#   a substrate spring. force_velocity_eq3 gives the velocities at the extrema of a stationary friction law at an
+#   imposed sliding velocity, in dimensionless rates (r_on, alpha_1bar) with no stiffness or motor input. Their
+#   outputs measure different quantities, and no limit either paper states takes one to the other. No sens2020
+#   datum is taken from bangasser2013b, so there is no cited.yaml entry.
+- id: rel_eq6_kzero_slip
+  kind: reduces_to
+  a: sens2020/stick_slip_range_eq6
+  b: sens2020/force_velocity_eq3
+  mapping: {ron: ron, a1bar: a1bar, vbeta: vbeta, scale: "1", ll: "1"}
+  output_map: {v_slip: vp_lo}
+  limit: {ksbar: "0"}
+  regime: {ron: [5, 20], a1bar: [500, 2000], ksbar: [0, 1], vbeta: [0.5, 2]}
+  provenance: stated
+  citation: {page: 3, quote: "If k̄σ → 0, this condition means that the fixed point lies in the", where: "below Eq. 6"}
+  assumptions: ["the lower edge of the Eq. 6 range of v_p is v_slip of Eq. 3 (v_slip < v_p < v_stick)"]
+- id: rel_eq6_kzero_stick
+  kind: reduces_to
+  a: sens2020/stick_slip_range_eq6
+  b: sens2020/force_velocity_eq3
+  mapping: {ron: ron, a1bar: a1bar, vbeta: vbeta, scale: "1", ll: "1"}
+  output_map: {v_stick: vp_hi}
+  limit: {ksbar: "0"}
+  regime: {ron: [5, 20], a1bar: [500, 2000], ksbar: [0, 1], vbeta: [0.5, 2]}
+  provenance: stated
+  citation: {page: 3, quote: "If k̄σ → 0, this condition means that the fixed point lies in the", where: "below Eq. 6"}
+  assumptions: ["the upper edge of the Eq. 6 range of v_p is v_stick of Eq. 3"]
+# ---- bangasser2013 (ref. 56) --------------------------------------------------------------------------
+# Sens cites ref. 56 twice (p. 2): for "the traction force dependence on substrate stiffness (55, 56)", which
+#   stick-slip dynamics is said to explain (a claim about Bangasser's results, not a model Sens builds on), and for
+#   "a biphasic dependence of the unbinding rate, decreasing under small force and increasing under larger force
+#   (56, 71)". The SI's model of that rate, Eqs. S4-S5 (p. 12), cites SI refs. [20, 21] (Dembo, Novikova), not
+#   Bangasser, so the relation below is proposed. Not entered:
+#   - bangasser2013/force_velocity_step5 and sens2020/force_velocity_eq3 share only a port shape: Bangasser's is the
+#     linear force-velocity law of the myosin motors (flow against substrate load), Sens's the extrema of the
+#     stationary linker friction law (velocities at the maximum and minimum friction). Sens has no motor law; its
+#     retrograde force is a set tension sigma_c. Different quantities: no relation.
+#   - motor_clutch_ssa against Sens's mean-field friction (substrate_force_curve_s5): on a rigid substrate at constant
+#     flow the SSA's clutches are Sens's linkers, but S5's output is dimensionless (f_s/(alpha_1 v_beta)) and the SSA's
+#     traction is in pN; the chain goes through sabass2010 (rel_ssa_approx_sabass_mf_friction here and
+#     rel_sabass_mean_field_approx_by_sens_s5 above), and no relation is entered directly.
+#   - Sens's stick-slip, protrusion and crawling models have no counterpart in Bangasser's record.
+# No sens2020 datum is taken from bangasser2013, so there is no cited.yaml entry.
+- id: rel_sens_s5_same_as_bangasser_eq9
+  kind: same_as
+  a: sens2020/catch_bond_lifetime_s5
+  b: bangasser2013/catch_slip_eq9
+  mapping:
+    F: "fb"
+    koff: "koff0/(1 + betac)"
+    Fb: "fbstar"
+    koffc: "koff0*betac/(1 + betac)"
+    Fc: "fbstar"
+  output_map: {tau: tau}
+  regime: {fb: [0, 30], fbstar: [1, 10], koff0: [0.01, 10], betac: [0, 100]}
+  provenance: proposed
+  reason: >-
+    Sens's Eq. S4, k_off = k_s e^{|f_b|/f_b^*} + k_c e^{-|f_b|/f_c}, is Bangasser's Eq. 9, koff* = koff exp(Fi/Fb) +
+    koff,c exp(-Fi/Fc): a slip and a catch pathway of one bond. Eq. S5 sets f_c = f_b^* and writes the rate with
+    the zero-force rate k_off^0 = k_s + k_c and beta_c = k_c/k_s, so k_s = k_off^0/(1 + beta_c) and
+    k_c = k_off^0 beta_c/(1 + beta_c); every S5 rate is the Eq. 9 rate with Fb = Fc = f_b^*. Sens cites ref. 56
+    (bangasser2013) in the main text (p. 2) for this biphasic unbinding rate, but the SI's equation cites Dembo and
+    Novikova, not Bangasser.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Sens's force f_b per linker (taken non-negative, so |f_b| = Fi)"
+    - "Eq. S5's k_off^0 is the zero-force rate k_s + k_c, as in rel_sens_s5_same_as_novikova_eq1; Eq. S4 prints the slip prefactor with the same symbol"
+    - "the relation joins the rate laws, not the values: Bangasser fits Eq. 9 to Kong et al.'s integrin lifetimes, Sens sets no catch-bond values in the main analysis"
+    - "regime added: forces 0-30 pN and force scales 1-10 pN around Bangasser's Fig. 7C fit; beta_c from 0 (slip bond) to 100"
+# ---- sens2013 (ref. 55 / SI [19]) ---------------------------------------------------------------------
+# sens2013/sensing_modulus (k_b/a) and sens2020/cell_stiffness (k/L) share only the form of a ratio, and their
+#   quantities differ (linker stiffness over anchor size, membrane stiffness over cell length): no relation.
+# No sens2020 datum is taken from sens2013, so there is no cited.yaml entry.
+- id: rel_s5_force_same_as_sens2013_eq2
+  kind: same_as
+  a: sens2013/friction_eq2
+  b: sens2020/substrate_force_curve_s5
+  mapping: {vr: vt, ron: ron}
+  output_map: {fs: F}
+  regime: {vt: [0.1, 50], ron: [0.1, 20]}
+  provenance: proposed
+  reason: >
+    Both are the mean-field stationary force of slip-bond linkers, r_on log r/(r_on + r) with v/v_beta = r log r,
+    normalised by N f* (sens2013 Eq. 2) and by alpha_1 v_beta (sens2020 SI S5). With alpha_1 = rho l_l k_b/k_off^0
+    and v_beta = k_off^0 f*/k_b, alpha_1 v_beta = rho l_l f*, the linker number per unit edge length times f*,
+    so the two normalisations correspond. sens2020 does not say this force is sens2013's Eq. 2.
+- id: rel_s5_max_printed_vs_sens2013_eq4
+  kind: same_as
+  a: sens2013/fmax_normalized_eq4
+  b: sens2020/substrate_force_max_s5
+  mapping: {ron: ron}
+  output_map: {fmax: Fmax}
+  regime: {ron: [0.1, 20], x: [0.01, 100]}
+  provenance: proposed
+  reason: >
+    The maximum of the same force law (rel_s5_force_same_as_sens2013_eq2): sens2013 Eq. 4 prints
+    F_max/(N f*) = W(r_on/e), sens2020 SI S5 prints f_s^*/(alpha_1 v_beta) = W(r_on) as printed (q_s5_lambert).
+- id: rel_s5_max_wre_vs_sens2013_eq4
+  kind: same_as
+  a: sens2013/fmax_normalized_eq4
+  b: sens2020/substrate_force_max_s5_wre
+  mapping: {ron: ron}
+  output_map: {fmax: Fmax}
+  regime: {ron: [0.1, 20], x: [0.01, 100]}
+  provenance: proposed
+  reason: >
+    As rel_s5_max_printed_vs_sens2013_eq4, against the variant of SI S5 with W(r_on/e), which follows from the
+    maximiser r^* = r_on/W(r_on/e) printed in the same sentence.
+- id: rel_sens2013_stochastic_approx_by_mean_field
+  kind: approximated_by
+  a: sens2013/friction_eq6
+  b: sens2020/substrate_force_curve_s5
+  mapping: {vr: vt, ron: ron}
+  output_map: {fs: F}
+  regime: {vt: [0.1, 50], ron: [0.1, 5]}
+  tolerance: 0.3
+  provenance: stated
+  citation: {page: 12, printed_page: "3", quote: "been shown however [19] that this approximation correctly recapitulate the stick-slip dynamics", where: "SI S2.1"}
+  assumptions:
+    - "the approximation <n f_b> ≃ <n><f_b> of SI S2.1 is tested on the stochastic-linker force alone (alpha_0 = 0), the form SI S5 prints"
+    - "tolerance 0.3 as for sens2013's own rel_eq6_approx_eq2: sens2013 says the mean field overestimates the maximum force by a factor"
+# ---- sabass2010 (ref. 69 / SI [18]) -------------------------------------------------------------------
+# Units: Sabass rescales length by 1/r (r = kappa x_b/kT), time by 1/k- and force by kappa/r = kT/x_b. With
+#   Sens's f_b^* = kT/x_b, k_b = kappa and k_off^0 = k-, Sabass's <v>* = <v> r/k- is Sens's v_r/v_beta,
+#   Sabass's k+* = k+/k- is Sens's r_on, and Sabass's f* = f r/kappa is the mean force per linker over f_b^*,
+#   which is Sens's f_s/(alpha_1 v_beta) = f_s/(rho l_l f_b^*).
+# sabass2010/rescaling and sens2020/front_velocity_scale: no relation. The front velocity sqrt(2 sigma_m h
+#   k_off^0/alpha_0) involves membrane tension and bare friction, which have no counterpart in Sabass's scales;
+#   the velocity scale that maps is sens2020/velocity_scale (rel_vbeta_same_as_sabass_vref).
+# No sens2020 datum is taken from sabass2010, so there is no cited.yaml entry.
+- id: rel_vbeta_same_as_sabass_vref
+  kind: same_as
+  a: sabass2010/rescaling
+  b: sens2020/velocity_scale
+  mapping: {fb: "kappa/r", koff0: kminus, kb: kappa}
+  output_map: {vbeta: v_ref}
+  regime: {kappa: [0.1, 10], r: [0.1, 10], kminus: [0.01, 100]}
+  provenance: proposed
+  reason: >
+    Sabass's speed unit k-/r with r = kappa x_b/kT is k- (kT/x_b)/kappa; Sens's v_beta = k_off^0 f_b^*/k_b with the
+    force scale f_b^* = kT/x_b of the same exponential (Bell) off rate. sens2020 does not say so.
+- id: rel_sabass_mean_field_approx_by_sens_s5
+  kind: approximated_by
+  a: sabass2010/mf_friction
+  b: sens2020/substrate_force_curve_s5
+  mapping: {vr: v, ron: kp}
+  output_map: {fs: f_bond}
+  regime: {v: [0.1, 50], kp: [0.1, 5], N: [1, 25]}
+  tolerance: 0.3
+  provenance: stated
+  citation: {page: 2, printed_page: "24671", quote: "the fraction of bound linkers and the total substrate friction force", where: "Eq. 2, citing (45, 47, 68, 69)"}
+  assumptions:
+    - "Eq. 2 is cited to refs. 45, 47, 68 and 69; ref. 69 is sabass2010. Sabass's Eqs. 11-13 average the force over the distribution of bond extensions; Sens replaces it by <n><f_b> with one extension v_r/k_off (SI S2.1, p. 12), so the relation is an approximation, not an identity"
+    - "tested on the stochastic-linker force alone (alpha_0 = 0), the form SI S5 prints; Sabass's xi <v> term is likewise left out"
+    - "tolerance 0.3 added, as for rel_sens2013_stochastic_approx_by_mean_field; regime as there"
+- id: rel_sabass_fmax_approx_by_sens_s5_wre
+  kind: approximated_by
+  a: sabass2010/mf_vmax
+  b: sens2020/substrate_force_max_s5_wre
+  mapping: {ron: kp}
+  output_map: {fmax: fmax_bond}
+  regime: {kp: [0.1, 5]}
+  tolerance: 0.3
+  provenance: proposed
+  reason: >
+    The maxima of the two laws of rel_sabass_mean_field_approx_by_sens_s5, against the variant of SI S5 with
+    W(r_on/e), which follows from the maximiser printed in the same sentence.
+- id: rel_sabass_fmax_approx_by_sens_s5_printed
+  kind: approximated_by
+  a: sabass2010/mf_vmax
+  b: sens2020/substrate_force_max_s5
+  mapping: {ron: kp}
+  output_map: {fmax: fmax_bond}
+  regime: {kp: [0.1, 5]}
+  tolerance: 0.3
+  provenance: proposed
+  reason: >
+    As rel_sabass_fmax_approx_by_sens_s5_wre, against SI S5's maximum W(r_on) as printed (q_s5_lambert).
+# ---- novikova2013 (ref. 71 / SI [21]) ----------------------------------------------------------------
+# Main text p. 2 cites (56, 71) for the biphasic catch-bond unbinding rate; SI S2.2 (p. 12) writes the
+#   two-exponential off rate of [20, 21] (Eq. S4) and, "following [21]", sets f_c = f_b^* (Eq. S5): the one
+#   length scale of novikova2013's Eqs. 1-2. sens2020 had no model of Eq. S5, so the helper
+#   sens2020/catch_bond_lifetime_s5 (1/k_off of Eq. S5) was added for this relation only. Eq. S5's k_off^0 is
+#   the zero-force rate k_s + k_c (k_off(0) = k_off^0), so k_s = k_off^0/(1 + beta_c), k_c = beta_c k_s.
+#   novikova2013's cluster models (Eqs. 6-12, sensor) and sens2020's friction laws: no relation; Sens's
+#   stick-slip analysis uses slip bonds (p. 2) and its catch-bond friction (Eq. S6, Fig. S1) is not modelled.
+#   No sens2020 datum is taken from novikova2013, so there is no cited.yaml entry.
+- id: rel_sens_s5_same_as_novikova_eq1
+  kind: same_as
+  a: novikova2013/lifetime_eq1
+  b: sens2020/catch_bond_lifetime_s5
+  mapping:
+    fb: "f"
+    fbstar: "fstar"
+    koff0: "k0*(exp(-phi_s) + exp(phi_c))"
+    betac: "exp(phi_c + phi_s)"
+  output_map: {tau: tau}
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [0, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: stated
+  citation: {page: 12, printed_page: "3", quote: "Following [21] one may assume fc = fb∗ to reduce the number of parameter", where: "SI Eqs. S4-S5"}
+  assumptions:
+    - "SI ref. [21] is novikova2013; its kc = k0 e^{phi_c}, ks = k0 e^{-phi_s} (p. 2) give beta_c = kc/ks = e^{phi_c + phi_s} and k_off^0 = ks + kc"
+    - "f_c = f_b^* is novikova2013's xi_c = xi_s, so f_b^* = f* = kBT/xi"
+    - "the relation joins the rate laws only: neither paper sets the other's parameter values; forces are taken non-negative so |f_b| = f"
+    - "regime added: around novikova2013's Fig. 1 fit (f* = 5.38 pN, phi_c = 4.02, phi_s = 7.78, k0 = 1/s), forces 0-60 pN"
+# ---- craig2015 (ref. 54) ------------------------------------------------------------------------------
+# Sens cites Craig only among works on "the biphasic relationship between actin flow and traction force
+#   (51-54)" (p. 2), which stick-slip dynamics is said to explain; it builds no model on Craig's and takes no
+#   value from it, so no relation is stated and there is no cited.yaml entry.
+# craig2015/tension_viscosity and sens2020/clutch_friction share only a dimension: one gives membrane tension
+#   and network viscosity from traction, width and flow gradient, the other a linker friction coefficient
+#   rho l_l k_b/k_off^0. Their outputs measure different quantities: no relation.
+# Craig's flow-weakening traction (1 + b F dM/dx) exp(-V/v*) V (Eqs. 5-9) has a fitted v* with no counterpart
+#   in Sens's rates, so the maxima of the two biphasic laws are not compared.
+- id: rel_s5_slow_flow_scales_as_craig_eq1
+  kind: scales_as
+  a: sens2020/substrate_force_curve_s5
+  b: craig2015/viscous_traction_eq1
+  # Craig's drag per adhesion zeta and adhesion density are held fixed: in SI S5 they sit in the unit
+  # alpha_1 v_beta (alpha_1 = rho l_l k_b/k_off^0); only the log-slope in flow speed is compared.
+  mapping: {zeta: "1", Nadh: "1", V: "vr"}
+  output_map: {T: fs}
+  regime: {vr: [0.0005, 0.005], ron: [0.1, 20]}
+  provenance: proposed
+  reason: >
+    Craig's Eq. 1 traction is viscous, zeta Nadh V, which Craig says sticky-spring adhesions give at slow flow.
+    Sens's stationary linker force r_on log r/(r_on + r) with v_r/v_beta = r log r becomes, as v_r/v_beta -> 0
+    (r -> 1), r_on/(r_on + 1) v_r/v_beta: linear in the flow speed, a friction alpha_1 r_on/(1 + r_on). Regime
+    added: slow flow, v_r/v_beta below 0.005, where the linear term dominates. sens2020 does not say so.
+# ---- bell1978 (ref. 70) -------------------------------------------------------------------------------
+# Sens cites Bell (with ref. 37) for the slip-bond off rate r = e^{|f_b|/f_b^*} (p. 2), the rate of SI Eq. S2's
+#   derivation (p. 12, "koff = koff0 e^{|fb|/fb*}"). sens2020 has no model of the slip rate alone; SI Eq. S5 with
+#   beta_c = 0 (no catch pathway, k_c = 0) is that rate, so the relation runs through catch_bond_lifetime_s5.
+#   Bell's lifetime tau0 exp[(E0 - gamma f)/kT] is 1/k_off with k_off^0 = exp(-E0/kT)/tau0 and f_b^* = kT/gamma.
+# bell1978/laplace_pressure (P = 2 gamma/R, surface tension over cell radius) and sens2020/cell_stiffness
+#   (k_sigma = k/L, membrane stiffness over cell length) share only the form of a ratio; their inputs and outputs
+#   measure different quantities: no relation. Sens's membrane Laplace pressure 2h sigma_m C (p. 2) has no model.
+# Sens takes no printed value from Bell (no sens2020 datum has from_source ref-70), so there is no cited.yaml entry.
+- id: rel_s5_slip_limit_is_bell_eq16
+  kind: reduces_to
+  a: sens2020/catch_bond_lifetime_s5
+  b: bell1978/lifetime_eq16
+  # E0 = 0 and kT = 0.025852 eV are a choice of origin and unit: only exp(E0/kT) tau0 = 1/k_off^0 and
+  # kT/gamma = f_b^* matter. 1 pN = 1e-7 dyne; kT in pN nm is 0.025852 * 160.2176634.
+  mapping:
+    tau0: "1/koff0"
+    E0: "0"
+    kT: "0.025852"
+    f: "fb*1e-7"
+    gamma: "0.025852*160.2176634/fbstar"
+  output_map: {tau: tau}
+  limit: {betac: "0"}
+  regime: {fb: [0, 30], fbstar: [1, 10], koff0: [0.01, 10], betac: [0, 1]}
+  provenance: stated
+  citation: {page: 2, printed_page: "24671", quote: "generic thermodynamic arguments suggest that the off rate increases exponentially", where: "text before Eq. 3, citing (37, 70)"}
+  assumptions:
+    - "the cited slip-bond rate e^{|f_b|/f_b^*} is Bell's Eq. 16 read as an off rate 1/tau; Sens does not write Bell's barrier E0 or range gamma"
+    - "Sens's SI Eq. S5 is reduced to the slip bond by beta_c = k_c/k_s -> 0; Sens states the slip rate, not this limit"
+    - "forces taken non-negative, so |f_b| = f; regime added: forces 0-30 pN, force scales 1-10 pN"
+# ---- gardel2008 (ref. 51 / SI [5]) --------------------------------------------------------------------
+# sens2020 and gardel2008: no relation entered (checked 2026-11-29). Sens cites Gardel for the biphasic
+#   flow-traction relationship (51-54, p. 2), for the retrograde flow at the cell edges (51, 66, p. 2), and for
+#   values: the maximum friction density f_slip/l_l ~ 100 Pa and the velocity v_r ~ 10 nm/s at which it occurs
+#   are "consistent with those measured for focal adhesions (51)" (p. 3); SI Table S1 footnote c calls v_beta
+#   "consistent with the actin flow velocity for maximum traction 10 v_beta = 10 nm/s in [5]". These are
+#   statements about values, not models. gardel2008's two models (switch_speed_claim, switch_speed_by_condition)
+#   are the measured claim v(peak traction) = Vc with Vc an input; none of Sens's inputs (r_on, alpha_1bar,
+#   v_beta) can be written in terms of Vc, so no mapping exists. force_velocity_eq3's v_fmax is Sens's prediction
+#   of that speed; it meets Gardel's value through the datum vmax_traction_gardel (cmp_v_at_fmax_gardel,
+#   q_v_at_fmax), which cited.yaml links to gardel2008/v_switch_threshold. Sens's parameters are indicative
+#   estimates (Table S1 caption), not fitted to Gardel's data, so that comparison is a validation.
+#   gardel2008 predates sens2020 and states no relation to it.
+# ---- li2010 (ref. 53) ---------------------------------------------------------------------------------
+# Sens cites Li et al. only once, among refs. 51-54 for "the biphasic relationship between actin flow and
+#   traction force" (p. 2): a statement about a phenomenon, not about a model, so no stated relation. Li
+#   (2010) predates Sens and does not cite it. Neither record takes a printed value from the other (no
+#   from_source naming ref-53), so there is no cited.yaml entry.
+# Not related (checked 2026-11-29):
+#   li2010/multilayer_meanfield (N-layer traction stress from the two-layer stress-speed curve) and
+#     sens2020/cell_stiffness (k_sigma = k/L) share no quantity: one is a 14-input friction-law solver, the
+#     other a ratio. No mapping exists.
+#   li2010/traction_slip (Eqs. 3, 7, 9) and sens2020/substrate_force_curve_s5 are both biphasic slip-bond
+#     friction laws, but Li's has a tilted receptor (f = kr(sqrt(x^2+d0^2)-d0)), a Gaussian rebinding window
+#     x0 and unbound receptors relaxing at a finite speed set by lam, none of which Sens has, while Sens's
+#     force scale f_b^* and rescaled velocity v_beta have no single counterpart in Li's inputs. No stated
+#     limit takes one to the other, and a stand-in model would be needed to test one: not entered.
+- id: rel_s5_slip_limit_is_li_eq3
+  kind: reduces_to
+  a: sens2020/catch_bond_lifetime_s5
+  b: li2010/ku_slip_eq3
+  # Li's Eq. 3 ku = ku0 e^{gamma f}; Sens's S5 at beta_c = 0 is k_off^0 e^{|f_b|/f_b^*}: gamma = 1/f_b^*.
+  mapping:
+    ku0: "koff0"
+    gamma: "1/fbstar"
+    f: "fb"
+  output_map: {tau: tau}
+  limit: {betac: "0"}
+  regime: {fb: [0, 30], fbstar: [1, 10], koff0: [0.01, 10], betac: [0, 1]}
+  provenance: proposed
+  reason: >-
+    Li's Eq. 3 is the slip bond (Bell's form, p. 5) and Sens's SI Eq. S5 catch-slip off rate keeps only its
+    slip term when the catch parameter beta_c = k_c/k_s goes to 0; both papers then give the same exponential
+    off rate with Li's force sensitivity gamma the inverse of Sens's force scale f_b^*. Neither paper states
+    this; forces are taken non-negative so |f_b| = f.

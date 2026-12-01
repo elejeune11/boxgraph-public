@@ -1,0 +1,48 @@
+id: yao2016_code
+kind: software
+title: "Supplementary Data 1 of Yao et al. 2016: kinetic simulation of the talin rod (MATLAB)"
+authors: [Mingxi Yao, Benjamin T. Goult, Benjamin Klapholz, Xian Hu, Christopher P. Toseland, Yingjian Guo,
+  Peiwen Cong, Michael P. Sheetz, Jie Yan]
+year: 2016
+venue: Supplementary Data 1 of Nature Communications 7, 11966
+doi: 10.1038/ncomms11966
+file: corpus/motor_clutch/code/yao2016_code
+url: https://doi.org/10.1038/ncomms11966
+version: "sha256:571b43c57a1e07e675bff9b683aa367ec202e69d9320607a38d22acb34ba4278"
+licence: none stated
+language: matlab
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "read_code-1", date: "2026-11-28"}
+notes: >
+  What the code is. Supplementary Data 1 of yao2016: MATLAB (written on R2014a; needs the Parallel Computing and
+  Symbolic Math toolboxes, Readme.txt). Entry point kinetic_simulation_si.m: the 11 units of the talin rod
+  (R7-R8 one unit), their Bell unfolding and Arrhenius refolding parameters (lines 8-12), a Gillespie
+  simulation driven by a splined time-extension trajectory read from testdata.txt (lines 28-106), and figures
+  (lines 109-171: force, N_VBS, extension, domain heat map, the panels of the paper's Fig. 6d,e).
+  talin_domain_kf_f1.m computes the force-dependent refolding rate; force_vs_contour_states.m the force at a
+  given extension and state (worm-like chain plus rigid folded units). gendist.m (discrete sampling) and
+  samexaxis.m (plotting) are third-party File Exchange helpers under BSD. No licence is stated for the authors'
+  own files.
+
+  What the record holds. Every parameter the model uses, with citations by file and line; the per-unit arrays
+  are tables indexed by domain number as Supplementary Table 1 indexes them, with from_datum to the paper's
+  record so the build checks them cell by cell, and the same cells as scalars against Tables 1 and 2. Three
+  Python ports (MATLAB cannot run here; ours, not the authors'): kf_port (talin_domain_kf_f1.m),
+  rod_sim_port (kinetic_simulation_si.m lines 7-106, 128, 130-133 with force_vs_contour_states.m) and
+  rod_sim_port_ramp (the same on the Fig. 6b ramp-and-hold). Runs average 5 seeds where the code runs 2.
+
+  Against the paper. The unfolding and refolding parameters match Table 1, Table 2 and Supplementary Table 1,
+  except: the R7-R8 contour length is 91.6 nm in the code and 118.4 nm in Supplementary Table 1
+  (q_r7r8_contour); R2's transition-state size is 12.5 nm as in Supplementary Table 1 but 12.6 in Table 2
+  (q_dxf_R2). Hidden in the code only: kBT = 4.1 pN nm (q_kT), an extensible transition state with f_0 = 1000 pN
+  (q_f0), the construct's force model (5 nm folded units, 40 nm linker, 10 nm offset; q_hidden_force_model) and
+  the stepping rules (0.1 s / 0.1 nm steps, the 5000 /s revert rule, the 100 pN cap, start at 0.5 s;
+  q_step_rules). The code settles the paper's "0.8 pN" persistence as 0.8 nm (q_persistence_nm).
+
+  Reproduction. With testdata.txt (taken to be the Fig. 6d trajectory by eye, q_testdata_is_fig6d) the port
+  gives a mean force of about 5.0-5.2 ± 1.4-1.5 pN per seed against the printed 4.73 ± 1.69 pN (q_fig6d_sd).
+  On the Fig. 6b protocol it gives about 6.3-6.4 pN and 6.6-6.7 unfolded units over the hold against the
+  printed 5.6 ± 0.6 pN and "around five", and a whole-run mean of 6.2-6.3 pN against 5.99 ± 1.13 pN
+  (q_fig6b_hold); the build's verdicts decide which of these count as reproduced. Fig. 6e and Fig. 6c cannot
+  be rerun: their trajectory and protocol are not released (q_fig6e_fig6c_not_shipped). The port's numerical
+  differences from MATLAB (random stream, root finding, quadrature, a cap on Bell's exponent) are in
+  q_port_numerics.

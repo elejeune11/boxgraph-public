@@ -199,3 +199,301 @@
 # Not entered: optimal_stiffness -> odde_code/optimum_port (approximated_by). The relation test's 40 samples
 # of a 10-point sweep at 1e5 events each exceed the 900 s run limit, so it could not be tested; the two
 # optima are compared on the base set by odde_code's cmp_b13_opt instead.
+# Dembo et al. 1988 (record dembo1988): not cited by this paper, so proposed only. The catch term of Eq. 9 as
+# Dembo's catch-bond Eq. A2 is entered in dembo1988/relations.yaml (rel_bangasser_catch_term_to_A2); its slip
+# counterpart is here. Eq. 9 as a whole (two pathways) has no single-pathway Dembo law to reduce to, and Dembo's
+# Eq. 19 (Gaussian in force) is not of Eq. 9's exponential form, so neither is entered.
+- id: rel_catch_slip_slip_term_to_dembo_A2
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: dembo1988/rates_A1_A2
+  mapping: {Kf0: "1", Kr0: "koff", kappa: "1", lam: "1e-6", Y: "1e-6 + 1e-7*F", lam_ts: "1e-6 + 4.1e-14/(1e-7*Fb)", Bz: "4.1e-14"}
+  output_map: {Kr: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), Eq. 9 is koff exp(Fi/Fb), a reverse rate rising exponentially with force.
+    That is Dembo's Appendix 1 slip bond (Eq. A2 with lambda_ts > lambda): Kr(lambda) exp{kappa (lambda_ts - lambda)
+    (Y - lambda)/B_z} with bond force F = kappa (Y - lambda) and Fb = B_z/(lambda_ts - lambda). The mapping takes
+    kappa = 1 dyn/cm, lambda = 10^-6 cm and B_z = 4.1 x 10^-14 erg (as rel_bangasser_catch_term_to_A2); only the
+    ratio B_z/(lambda_ts - lambda) matters. Units: 1 pN = 1e-7 dyn.
+  assumptions:
+    - "Bangasser's clutch force Fi is the force on one Dembo bond, kappa (Y - lambda)"
+    - "kappa, lambda and B_z are chosen values; the relation joins the rate laws, not the quantities"
+    - "Dembo's forward rate Kf (A1) has no counterpart in Eq. 9 and is not compared"
+# Evans and Ritchie 1997 (record evans1997): not cited by this paper, so proposed only. Its stated Bell off rate
+# (bell_offrate) is the slip term of Eq. 9. Not entered: the catch term koffc exp(-Fi/Fc) as Evans's Bell rate
+# with koff -> 0, which would need a negative transition distance x_beta (Evans's x_beta is a positive distance
+# to the barrier along the force); Evans's harmonic and inverse-power-law rates (offrate_*) are other barrier
+# shapes with no counterpart in Eq. 9; and Evans's ramp-loading models (force_ramp, strength_*) describe a
+# loading rate, which Bangasser's constant-force lifetime fit does not use. Neither record takes a value from the
+# other, so cited.yaml gets no link.
+- id: rel_catch_slip_to_evans_bell
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: evans1997/bell_offrate
+  mapping: {omega0: "koff", Eb: "0", f: "F", xb: "4.1/Fb", kT: "4.1"}
+  output_map: {nu: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), Eq. 9 is koff exp(Fi/Fb), which Bangasser calls identical to the Bell
+    model. Evans and Ritchie state Bell's off rate as nu = omega0 exp[-(Eb - f x_beta)/kBT]. The two are one law
+    with omega0 exp(-Eb/kBT) = koff and kBT/x_beta = Fb. Only the product omega0 exp(-Eb/kBT) matters, so Eb is
+    mapped to 0 and omega0 carries the whole unloaded rate; kBT is taken as 4.1 pN nm and x_beta = kBT/Fb.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Evans's force f on the bond"
+    - "Bangasser's characteristic rupture force Fb is Evans's thermal force scale kBT/x_beta (kBT = 4.1 pN nm chosen; only the ratio matters)"
+    - "Bangasser's unloaded off rate koff is Evans's omega0 exp(-Eb/kBT)"
+# Evans et al. 2004 (record evans2004): not cited by this paper (its catch-slip Eq. 9 cites Pereverzev et al. 2005,
+# ref. 27), and evans2004 cannot cite it, so proposed only. Its single-pathway rate krup(f) = (1/toff) exp(f/f_beta)
+# is the slip term of Eq. 9. Not entered: Eq. 9 against evans2004's two-pathway rate (two_pathway_rate),
+# [k1 Phi_o + k2(f) exp(f/f12)]/[exp(f/f12) + Phi_o]. The two catch-slip laws differ in form: Evans's falls to a
+# constant k1 at low force (the bond switches between two states), Eq. 9 rises as koffc exp(-F/Fc) (two parallel
+# pathways, one of them a catch path), and no limit of either parameter set makes one the other; at high force
+# both reduce to the same slip exponential, which the relation below and evans2004's own reading carry. Neither
+# record takes a value from the other (Bangasser fits Eq. 9 to Kong et al.'s integrin lifetimes, Evans fits
+# P-selectin), so cited.yaml gets no link.
+- id: rel_catch_slip_to_evans2004_krup
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: evans2004/krup_exponential
+  mapping: {inv_toff: "koff", fbeta: "Fb", f: "F"}
+  output_map: {k: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), Eq. 9 is koff exp(Fi/Fb), which Bangasser calls identical to the Bell
+    model. Evans et al. write the single-pathway failure rate as krup(f) = (1/toff) exp(f/f_beta). The two are one
+    law with 1/toff = koff and f_beta = Fb, both in 1/s and pN.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Evans's force f on the bond"
+    - "Bangasser's characteristic rupture force Fb plays the role of Evans's thermal force scale f_beta; the relation joins the rate laws, not the quantities (integrin-fibronectin clutch against P-selectin)"
+# Pereverzev et al. 2005 (record pereverzev2005, ref. 27): Eq. 9 is cited to it ("the sum of two exponentials (27)"),
+# so its relation to Pereverzev's two-pathway Eq. 6 is stated here, once for the off-rate and once for the lifetime
+# (one output pair per relation). pereverzev2005/relations.yaml also proposes it (rel_eq6_same_as_bangasser_catch_slip),
+# written before this citation was found and with two output pairs. Not entered: Pereverzev's dimer lifetime (A5, Eq. 18),
+# two bonds sharing a force, which Bangasser's single-clutch Eq. 9 has no counterpart for; and the two-well rates
+# (offrate_two_well*), Evans's model, which Pereverzev only describes. Bangasser takes no value from Pereverzev (its Eq. 9
+# parameters are fitted to Kong et al.'s integrin lifetimes), so cited.yaml gets no link.
+- id: rel_catch_slip_same_as_pereverzev_eq6
+  kind: same_as
+  a: pereverzev2005/lifetime_eq6
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "f", koff: "k1s", Fb: "0.1380649*T/x1s", koffc: "k1c", Fc: "-0.1380649*T/x1c"}
+  output_map: {koff_star: inv_tau}
+  regime: {f: [0, 100], k1c: [1, 150], x1c: [-25, -1], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  provenance: stated
+  citation: {page: 3, printed_page: "583", quote: "modeled as the sum of two exponentials (27) as shown in Eq. 9", where: "text above Eq. 9"}
+  assumptions:
+    - "Bangasser's slip term koff exp(Fi/Fb) is Pereverzev's slip pathway (Fb = kT/x_1s) and its catch term koff,c exp(-Fi/Fc) is the catch pathway (Fc = -kT/x_1c, x_1c < 0)"
+    - "kT [pN nm] = 0.01380649 T [K]; x in angstrom = x/10 nm, so kT/x = 0.1380649 T/x pN"
+    - "the relation joins the rate laws, not the parameter values: Bangasser's are fitted to integrin lifetimes (kong2009), Pereverzev's to P-selectin"
+- id: rel_catch_slip_lifetime_same_as_pereverzev_eq6
+  kind: same_as
+  a: pereverzev2005/lifetime_eq6
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "f", koff: "k1s", Fb: "0.1380649*T/x1s", koffc: "k1c", Fc: "-0.1380649*T/x1c"}
+  output_map: {tau: tau}
+  regime: {f: [0, 100], k1c: [1, 150], x1c: [-25, -1], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  provenance: stated
+  citation: {page: 3, printed_page: "583", quote: "modeled as the sum of two exponentials (27) as shown in Eq. 9", where: "text above Eq. 9"}
+  assumptions:
+    - "as rel_catch_slip_same_as_pereverzev_eq6, for the mean lifetime under constant force, the inverse of the off-rate in both papers"
+# Chen et al. 2012 (record chen2012, ref. S6): cited only in the Fig. S1 legend (PDF p. 18), with Kong et al. (S5),
+# as "experimental data for the spring constant of integrins" behind the new kc = 0.8 pN/nm. No relation between
+# models is stated, and cited.yaml gets no link: kc_base names no source, and 0.8 pN/nm is not a value Chen prints
+# (Chen prints molecular stiffness means of 0.46 pN/nm in Ca2+/Mg2+ and 0.83 pN/nm in Mn2+, a 0.5 pN/nm threshold,
+# and 0.56 and 1.1 pN/nm before up and down events). Not entered: Chen's multi-state models (survival_multistate,
+# mean_lifetime_states) against Eq. 9. Chen's catch behavior comes from force-dependent fractions of states that each
+# follow a slip law (lifetimes averaged over states), while Eq. 9 adds the rates of two pathways of one bond; neither
+# form is a limit of the other. Chen's Table S1 force sensitivities are all positive, so Eq. 9's catch term has no
+# Chen state to match.
+- id: rel_catch_slip_to_chen_state_offrate
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: chen2012/bell_state_offrate
+  mapping: {k0: "koff", a_kT: "1/Fb", f: "F"}
+  output_map: {tau: tau}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), Eq. 9 gives the lifetime 1/(koff exp(Fi/Fb)), which Bangasser calls identical
+    to the Bell model. Chen fits each A-domain state with the Bell equation ki = ki0 exp(ai f/kBT) and plots 1/ki.
+    The two are one law with ki0 = koff and ai/kBT = 1/Fb, in 1/s, 1/pN and pN.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Chen's force f on the integrin bond"
+    - "Bangasser's 1/Fb is Chen's force sensitivity ai/kBT; the relation joins the rate laws, not the values (Bangasser's are fitted to Kong et al.'s lifetimes, Chen's to its own per-state lifetimes)"
+# Ghibaudo et al. 2008 (record ghibaudo2008, ref. 37): no relation entered. Bangasser cites it once (PDF p. 9),
+# among "studies [that] have reported increasing cell traction with substrate stiffness on ... micropost arrays
+# (36-38)", and argues that those cells "may have a traction maximum at a stiffness above the highest one observed".
+# That is a claim about Ghibaudo's measurements, not about a model of it. Ghibaudo's two_regime_force (traction
+# k dx, capped by a plateau, from_words) and motor_clutch_ssa both give force from stiffness, but they are not
+# related. (1) Ghibaudo's inputs dx (the constant deflection) and Fsat (the plateau) are fitted to its own data
+# and cannot be written in terms of the clutch parameters. Fsat = nm Fm (all the motors stalled) would hold only in
+# the limit where no clutch ever fails, which neither paper states. (2) The shapes differ: the motor-clutch traction
+# is biphasic and falls above the optimal stiffness, where Ghibaudo's plateau stays flat, and Bangasser offers that
+# fall as a different reading of a rising curve, not as the same law. Ghibaudo (2008) cannot cite Bangasser.
+# Bangasser takes no value from Ghibaudo, so cited.yaml gets no link.
+# Thievessen et al. 2013 (record thievessen2013): no relation entered. Neither paper cites the other (both 2013;
+# Thievessen cites only Chan and Odde 2008 for the clutch, and calls vinculin "a component of the molecular
+# clutch", p. 11, in words, with no model). Thievessen's models only process its own measurements: rescue
+# fractions, a fold change of Kd, single-site saturation binding of vinculin to F-actin, size-class sums,
+# and linear regressions of FA growth rate on local F-actin flow (Fig. 8 E). None is a form of a law in this
+# record. The regression and the force-velocity law of step 5 are both linear, but they join different
+# quantities (growth rate against flow, flow against load), and a shared straight line is too plain a form to
+# mean anything. Neither record takes a value from the other, so cited.yaml gets no link.
+# Li, Bhimalapuram and Dinner 2010 (record li2010): neither paper cites the other (Li 2010 cannot cite Bangasser 2013),
+# so proposed only. Both write the catch-slip unbinding rate as a sum of two exponentials of one bond's force, each
+# citing the two-pathway model of Pereverzev et al. 2005. Not entered: Eq. 9 against Li's two-state Eq. 1 (it reduces
+# to Li's Eq. 2, which li2010/relations.yaml states, so the chain is already there); Li's stochastic layer models
+# against motor_clutch_ssa (different mechanics: Li's layers slide under a fixed flow, with no motors or substrate
+# spring, and no parameter mapping makes one the other). Neither record takes a value from the other (Bangasser fits
+# Eq. 9 to Kong et al.'s lifetimes; Li chooses its rates so that the critical force and lifetimes are of the order
+# Kong et al. report, and prints no value Bangasser prints), so
+# cited.yaml gets no link.
+- id: rel_li_twopath_same_as_catch_slip
+  kind: same_as
+  a: li2010/ku_twopath_eq2
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "f", koff: "ku2", Fb: "1/gamma2", koffc: "ku1", Fc: "1/gamma1"}
+  output_map: {koff_star: ku}
+  regime: {ku1: [0.01, 1], gamma1: [0.01, 0.5], ku2: [1e-6, 0.5], gamma2: [0.01, 0.5], f: [0, 80]}
+  provenance: proposed
+  reason: >-
+    Li's Eq. 2, ku = ku1 e^(-gamma1 f) + ku2 e^(gamma2 f), and Bangasser's Eq. 9, koff* = koff exp(Fi/Fb) +
+    koff,c exp(-Fi/Fc), are one catch-slip law: a slip pathway and a catch pathway of one bound state, with the
+    force sensitivities as inverse force scales (Fb = 1/gamma2, Fc = 1/gamma1).
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Li's force f per bond"
+    - "gamma1, gamma2 > 0 (Fc, Fb finite and positive); the relation joins the rate laws, not the fitted values"
+- id: rel_li_twopath_lifetime_same_as_catch_slip
+  kind: same_as
+  a: li2010/ku_twopath_eq2
+  b: bangasser2013/catch_slip_eq9
+  mapping: {F: "f", koff: "ku2", Fb: "1/gamma2", koffc: "ku1", Fc: "1/gamma1"}
+  output_map: {tau: tau}
+  regime: {ku1: [0.01, 1], gamma1: [0.01, 0.5], ku2: [1e-6, 0.5], gamma2: [0.01, 0.5], f: [0, 80]}
+  provenance: proposed
+  reason: "as rel_li_twopath_same_as_catch_slip, for the mean lifetime under constant force, the inverse rate in both papers"
+  assumptions:
+    - "as rel_li_twopath_same_as_catch_slip"
+- id: rel_catch_slip_to_li_slip_eq3
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: li2010/ku_slip_eq3
+  mapping: {ku0: "koff", gamma: "1/Fb", f: "F"}
+  output_map: {ku: koff_star}
+  limit: {koffc: "0"}
+  regime: {F: [0, 20], koff: [0.01, 1], Fb: [1, 10], koffc: [0.001, 1], Fc: [1, 10]}
+  # the numeric limit stops at koffc ~ 1e-8 1/s, leaving a relative residual up to koffc/koff ~ 1e-6
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no catch pathway (koffc -> 0), Eq. 9 is koff exp(Fi/Fb), which Bangasser calls identical to the Bell model;
+    Li's Eq. 3 is Bell's slip bond ku0 e^(gamma f). The two are one law with ku0 = koff and gamma = 1/Fb.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is Li's force f per bond"
+    - "Bangasser's 1/Fb is Li's force sensitivity gamma; the relation joins the rate laws, not the values"
+# Macdonald, Horwitz and Lauffenburger 2008 (record macdonald2008): no relation entered. Neither paper cites the
+# other (Macdonald cites only Mitchison and Kirschner's clutch hypothesis and Bell 1978). Macdonald's models are a
+# deterministic mass-action scheme of actin, connector and integrin species with reinforcement (ACB -> AC*B) and a
+# myosin-force feedback F = F0/(1 + f1 L), integrated to a steady state at a fixed force per linkage. Its Bell
+# off-rates exp(gamma F/kT) sit inside the ODEs, not in a model of their own, so there is no rate law to set against
+# Eq. 9's slip term; and its outputs (AC/Ctotal, the dimensionless linkage level L, a specific turnover constant)
+# have no counterpart in this record. motor_clutch_ssa has no connector species, reinforcement or force feedback,
+# and Macdonald has no motor velocity, clutch spring or substrate stiffness, so no limit of either makes it the
+# other. Neither record takes a value from the other, so cited.yaml gets no link.
+# Sabass and Schwarz 2010 (record sabass2010): neither paper cites the other, so these are proposed. Sabass's
+# linkers are Bangasser's clutches: N linkers of stiffness kappa bind at k+, unbind at the Bell rate
+# k- exp(r x) with r x = kappa x/Fb, and are stretched by the actin flow from zero extension at binding. On a
+# rigid substrate (ksub -> oo) the SSA's traction is the sum of the clutch forces, which Sabass's mean-field
+# law gives for a set flow speed. Neither record takes a value from the other, so cited.yaml gets no link.
+- id: rel_ssa_approx_sabass_mf_friction
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: sabass2010/mf_friction_dim
+  mapping: {v: "vu", kplus: "kon", kminus: "koff", r: "kc/Fb", kappa: "kc", N: "nc"}
+  output_map: {F: F_mean}
+  regime: {nm: [1.0e5, 2.0e5], Fm: [1.6, 2.4], vu: [50, 150], nc: [40, 60], kon: [0.5, 2], koff: [0.5, 2],
+           Fb: [1.6, 2.4], kc: [0.01, 0.05], ksub: [1.0e4, 1.0e5]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >-
+    Sabass's Eqs. 11-13 are the mean-field force of independent Bell linkers dragged at a constant speed
+    <v>. With a rigid substrate and a motor stall force far above the traction, Bangasser's flow stays at
+    vu and the clutches become exactly such linkers, so the SSA's mean traction should approach N f(vu).
+    The regime spans eps- = koff Fb/(kc vu) from about 0.1 to 10, across the friction maximum.
+  assumptions:
+    - "Bangasser's clutch is Sabass's linker: kon = k+, koff = k-, kc = kappa, nc = N, and r = kc/Fb, since Sabass's rate k- e^{r x} is then koff exp(kc x/Fb)"
+    - "constant flow: nm Fm (1.6e5 pN or more) is about 1e3 times the largest traction, so v = vu to 0.1%; ksub >= 1e4 pN/nm keeps x_sub negligible"
+    - "regime added: kon and koff near 1 /s keep one SSA run under a few seconds; Sabass's intracellular relaxation (xi, Eq. 10) is not part of mf_friction_dim"
+    - "tolerance 0.05 (added): the noise of one seeded 1000 s run; the relator's spot checks agreed within 2%"
+- id: rel_ssa_approx_sabass_eq14_weak
+  kind: approximated_by
+  a: bangasser2013/motor_clutch_ssa
+  b: sabass2010/eq14_weak
+  mapping: {v: "vu*nm*Fm/(nm*Fm + vu*nc*kon*kc/((kon + koff)*koff))", kplus: "kon", kminus: "koff", kappa: "kc", N: "nc"}
+  output_map: {F: F_mean}
+  regime: {nm: [10, 20], Fm: [1.6, 2.4], vu: [50, 150], nc: [40, 60], kon: [0.5, 2], koff: [0.5, 2],
+           Fb: [200, 400], kc: [0.01, 0.02], ksub: [1.0e4, 1.0e5]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >-
+    Sabass's Eq. 14 is the linear (viscous) friction law F = N k+/(k- + k+) kappa <v>/k- for fast unbinding
+    (eps- = k-/(r<v>) large). In that limit Bangasser's clutches are barely loaded (kc v/koff << Fb), so the
+    SSA's traction is this friction, and with the SSA's linear motor law v = vu (1 - F/(nm Fm)) the mean
+    flow solves F = A v with A = nc kon kc/((kon + koff) koff), which gives the mapped v. The force balance
+    and the friction law are tested together.
+  assumptions:
+    - "mapping as in rel_ssa_approx_sabass_mf_friction (kon = k+, koff = k-, kc = kappa, nc = N), with v the mean-field flow from the SSA's linear force-velocity relation"
+    - "weak limit: Fb of 200-400 pN keeps eps- = koff Fb/(kc vu) above about 30, so the Bell factor changes the clutch force by a few percent at most; these Fb are chosen to reach the limit, not as physical values"
+    - "nm Fm of 16-48 pN is comparable to the traction, so the flow is slowed to between about 0.05 and 0.9 vu"
+    - "tolerance 0.05 (added): noise of one seeded run and the fluctuation of the flow with the engaged number, which the mean field neglects; spot checks agreed within 1.5%"
+# Harland, Walcott and Sun 2011 (record harland2011): no relation entered. Neither paper cites the other (Harland
+# predates this paper; this paper's references do not include Harland or Walcott and Sun). Harland cites Chan and Odde
+# (its ref. 7) only to contrast its own frictional sliding with stick-slip, which "can cause adhesions to slide fastest
+# on soft surfaces" (harland2011 p. 8). Not entered:
+# - force_velocity_step5 against harland2011/cell_model1_g: they share only a signature (a velocity from force, length,
+#   stiffness). Step 5 is the motors' linear force-velocity law of the actin flow; cell_model1_g is a whole-cell
+#   stochastic durotaxis simulation whose velocity is the cell's drift along a modulus gradient. Harland's stress-fibre
+#   tension F is a fixed input with no force-velocity law, and no mapping writes cell_model1_g's inputs (N_ac, kbar, R,
+#   ka, kd0, Rc, N_sf, l_min, grad E/E^2, E) in step 5's (vu, ksub, xsub, nm, Fm), or the reverse.
+# - motor_clutch_ssa against harland2011/adhesion_friction_eq5. Harland's b(E) = N_ac [kbar (CE/3)/(kbar + CE/3)]
+#   (ka/kd0)/(ka + kd0) has the form of a clutch ensemble's viscous drag in the weak-loading limit (engaged fraction
+#   ka/(ka + kd0), each bond a spring kbar in series with the substrate, held for 1/kd0), the limit that
+#   rel_ssa_approx_sabass_eq14_weak tests for Sabass's Eq. 14. Testing it against the SSA would need a helper model that
+#   turns the SSA's traction and flow into a drag coefficient, which no paper states, and the substrates differ (one
+#   shared spring ksub here, a per-adhesion series stiffness CE/3 there). Harland's frictional sliding and this paper's
+#   load-and-fail clutch are, by Harland's own account, opposite cases of stiffness-dependent sliding.
+# - cited.yaml: neither record takes a value from the other.
+# Walcott and Sun 2010 (record walcott2010): no relation entered. Neither paper cites the other (Walcott and Sun cite
+# only Chan and Odde 2008 for the clutch; this paper's references do not include Walcott and Sun). Not entered:
+# - force_velocity_step5 against walcott2010/ac_sliding_ensemble: they share only a signature (a velocity from a force
+#   and a stiffness). Step 5 is the motors' force-velocity law, falling linearly from vu to 0 as the load ksub xsub
+#   rises to nm Fm; ac_sliding_ensemble is the adhesion complex's slow-sliding friction, v = F/b, rising with load.
+#   Opposite signs of dv/dF; no mapping makes one the other.
+# - force_velocity_step5 against walcott2010/hill_eq3: Hill's Eq. 3, F = F0 (v0 - v)/(v0 + c v), becomes step 5's
+#   linear law at c -> 0 (F0 = nm Fm, v0 = vu, F = ksub xsub). It is not testable as a relation: Eq. 3 gives force
+#   from velocity and step 5 velocity from force, and the atlas maps inputs to inputs, so the reduction would need an
+#   inverted helper model, which no paper states (Walcott and Sun posit Hill's form and say only that their results
+#   hold for any force-velocity relation that "decreases monotonically with sliding rate", p. 5). The two output
+#   quantities also differ (ac_force against factin_flow_speed).
+# - motor_clutch_ssa against ac_sliding_ensemble or friction_eq1: Walcott and Sun's Eq. 1 is the mean-field drag of
+#   clutches that bind at zero strain and release at a strain-independent rate at slow sliding, the weak-loading
+#   limit of this paper's clutches (as for Harland above, and as rel_owen_clutch_no_force_sensitivity relates it to
+#   Owen's ensemble). Testing it against the SSA would need a helper that turns the SSA's traction and flow into a
+#   drag at a set force, which no paper states; the SSA also has no constant external force input.
+# - cited.yaml: neither record takes a value from the other (Walcott's from_source data cite SI refs. S6-S8).

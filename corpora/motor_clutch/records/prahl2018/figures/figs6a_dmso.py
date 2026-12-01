@@ -1,0 +1,18 @@
+"""Fig. S6A (PDF p. 34): CMS-predicted traction force, DMSO reference set (open black circles, black SEM bars)
+
+Read by `read_open_circles_anchored` in _kit2.py: _kit.py's `read_open_circles` on axes from
+`calibrate_anchored` (the markers at ksub = 0.01 sit on the y axis). CONFIG holds only what the code
+cannot find by itself: the printed tick labels.
+"""
+import importlib.util
+from pathlib import Path
+
+KIT = Path(__file__).with_name("_kit2.py")
+CONFIG = {'ylabels': [0, 200, 400, 600, 800, 1000], 'xlabels': [0.01, 0.1, 1, 10, 100], 'xscale': 'log10', 'max_width': 60, 'xmajor_len': 30, 'open': 15}
+
+
+def read(image, at):
+    spec = importlib.util.spec_from_file_location("prahl2018_kit2", KIT)
+    kit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kit)
+    return kit.read_open_circles_anchored(image, at, CONFIG)

@@ -1,0 +1,114 @@
+# kT: 1 eV = 160.2176634 pN nm; 1 dyne = 1e7 pN.
+- id: rel_bell_eq16_same_as_chen_state_offrate
+  kind: same_as
+  a: bell1978/lifetime_eq16
+  b: chen2012/bell_state_offrate
+  mapping:
+    k0: "exp(-E0/kT)/tau0"
+    a_kT: "gamma/(kT*160.2176634)"
+    f: "f*1e7"
+  output_map: {tau: tau}
+  regime: {tau0: [1.0e-13, 1.0e-12], E0: [0.3, 0.8], gamma: [0.1, 1.0], f: [0.0, 3.0e-6], kT: [0.024, 0.027]}
+  tolerance: 1.0e-9
+  provenance: stated
+  citation: {page: 15, printed_page: "511", quote: "the Bell equation (Bell, 1978) ki = ki0 exp(aif/kBT), in which f is force", where: "Methods, Lifetime analysis"}
+  assumptions:
+    - "Bell's zero-force lifetime tau0 exp(E0/kT) is Chen's 1/ki0, and Bell's gamma is Chen's ai"
+# Relation to evans2004 (Evans et al. 2004, PNAS). chen2012 does not cite evans2004 (its references list
+# Evans et al. 1995 and 2005 only), and evans2004 is the earlier paper, so neither states a relation; the one
+# below is proposed on the model forms.
+- id: rel_chen_state_offrate_same_as_evans2004_krup
+  kind: same_as
+  a: evans2004/krup_exponential
+  b: chen2012/bell_state_offrate
+  mapping:
+    k0: "inv_toff"
+    a_kT: "1/fbeta"
+    f: "f"
+  output_map: {tau: tau}
+  regime: {inv_toff: [0.01, 100.0], fbeta: [5.0, 50.0], f: [0.0, 60.0]}
+  provenance: proposed
+  reason: >-
+    Both are the exponential (Bell) off rate written with the force sensitivity as one parameter: chen2012's
+    ki = ki0 exp(ai f/kBT) with ai/kBT fitted as one number (Table S1), and evans2004's
+    krup = (1/toff) exp(f/f_beta). So ki0 = 1/toff and ai/kBT = 1/f_beta, both in pN; each model's tau is the
+    reciprocal rate. Each paper separately states its law is Bell's (bell1978 relations in both records).
+  assumptions:
+    - "the relation joins the rate laws; chen2012's ki0 for one LFA-1 A-domain state and evans2004's 1/toff for P-selectin bonds are not the same quantity"
+    - "regime added: 1/toff 0.01-100/s, f_beta 5-50 pN (positive, slip-like branch; chen2012 also fits negative ai for catch branches, which evans2004's law does not cover), forces 0-60 pN as in both papers' experiments"
+# Relation to kong2009 (Kong et al. 2009, J. Cell Biol.). chen2012 cites it once (p. 7, "resembles catch bonds of
+# receptor-ligand dissociation (... Kong et al., 2009 ...)"), as an example of catch bonds, not for a model or a
+# value: no relation is stated and no datum in data.yaml comes from kong2009, so cited.yaml has no link. The one
+# below is proposed on the model forms.
+- id: rel_chen_multistate_reduces_to_kong_first_order
+  kind: reduces_to
+  a: chen2012/survival_multistate
+  b: kong2009/survival_first_order
+  mapping:
+    lnN0: "0"
+    k: "k1"
+    t: "t"
+  output_map: {lnN: ln_sf}
+  limit: {w1: "1", w2: "0", w3: "0"}
+  regime: {w1: [0.9, 1.0], k1: [0.05, 0.5], w2: [0.0, 0.5], k2: [0.05, 5.0], w3: [0.0, 0.5], k3: [0.05, 5.0], t: [1.0, 10.0]}
+  provenance: proposed
+  reason: >-
+    chen2012's survival is a superposition of exponential decays, ln[sum_i wi exp(-ki t)] (Methods). With one
+    state only (w1 = 1, w2 = w3 = 0), it becomes ln SF = -k1 t, which is kong2009's first-order line
+    ln N = ln N0 - k t (p. 8) for events normalised to N0 = 1 (ln N0 = 0). kong2009 reads each subpopulation's
+    off rate from a line like this, and chen2012 fits a sum of such lines.
+  assumptions:
+    - "kong2009 counts events (ln N) and chen2012 uses the survival frequency (ln SF = ln N - ln N0), so ln N0 is set to 0"
+    - "the relation joins the survival forms; kong2009's off rates (alpha5beta1-fibronectin) and chen2012's ki (LFA-1-ICAM-1 states) are not the same quantity"
+    - "regime added: off rates 0.05-5/s, times 1-10 s, about the range of both papers' lifetimes; w1 from 0.9 and t from 1 s so that ln SF stays away from 0, where a relative difference means nothing"
+    - "the limit is not uniform in t: at k1 t >> 1 a vanishing weight w2 of a slower state still outweighs exp(-k1 t), so the regime keeps k1 t <= 5 (k1 0.05-0.5/s)"
+# Relation to pereverzev2005 (Pereverzev et al. 2005, Biophys. J.). chen2012 does not cite it (no Pereverzev or
+# two-pathway model in its text or references), and pereverzev2005 is the earlier paper, so neither states a
+# relation; the two below are proposed on the model forms. No chen2012 datum comes from pereverzev2005, so
+# cited.yaml has no link. Not entered: pereverzev2005/dimer_lifetime_A5 (lifetime of a two-bond dimer,
+# [tau(f/2) + 2 tau(phi f)]/2), which does not reduce to one state's 1/k at any setting of its inputs (at f = 0
+# it is 1.5 times the monomer lifetime), and chen2012 has no multi-bond model.
+# Units: kT [pN nm] = 0.01380649 T [K]; x [nm] = x [angstrom]/10, so x f/kT = f * x/(0.1380649 T) with x in angstrom.
+- id: rel_pereverzev_eq6_slip_to_chen_state_offrate
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: chen2012/bell_state_offrate
+  mapping:
+    k0: "k1s"
+    a_kT: "x1s/(0.1380649*T)"
+    f: "f"
+  output_map: {tau: tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 60], k1c: [0, 150], x1c: [-25, -2], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    pereverzev2005's Eq. 6 is a sum of two Bell rates, 1/tau = k0_1c exp(x_1c f/kT) + k0_1s exp(x_1s f/kT).
+    Without the catch pathway (k0_1c -> 0) it is one Bell rate, which is chen2012's off rate of one A-domain
+    state, ki = ki0 exp(ai f/kBT) (Methods), with ki0 = k0_1s and ai/kBT = x_1s/kT; both models output the
+    reciprocal rate. Each paper takes its exponential form from Bell (1978).
+  assumptions:
+    - "the relation joins the rate laws; pereverzev2005's parameters are fitted to selectin data and chen2012's to LFA-1-ICAM-1 states, so the values are not the same quantity"
+    - "chen2012 fits one exponential per state and mixes states in the survival (survival_multistate), while pereverzev2005 adds two rates for one state: the reduction is to a single pathway only"
+    - "regime added: Eq. 6 parameters about the ranges of pereverzev2005's Table 1; forces 0-60 pN as in chen2012's experiments"
+- id: rel_pereverzev_eq6_catch_to_chen_state_offrate
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: chen2012/bell_state_offrate
+  mapping:
+    k0: "k1c"
+    a_kT: "x1c/(0.1380649*T)"
+    f: "f"
+  output_map: {tau: tau}
+  limit: {k1s: "0"}
+  regime: {f: [0, 30], k1c: [1, 150], x1c: [-10, -2], k1s: [0, 1], x1s: [0.3, 3], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    chen2012 fits Bell's law with a negative ai for the branches whose 1/k rises with force (Table S1), and
+    pereverzev2005's catch pathway is the same exponential with a negative distance x_1c. Without the slip
+    pathway (k0_1s -> 0) Eq. 6 is k0_1c exp(x_1c f/kT), chen2012's ki = ki0 exp(ai f/kBT) with ki0 = k0_1c
+    and ai/kBT = x_1c/kT < 0.
+  assumptions:
+    - "the relation joins the rate laws, not the parameter values (selectin fits against LFA-1-ICAM-1 state fits)"
+    - "the regime keeps the catch term well above the slip term left at the numeric limit: forces to 30 pN, |x_1c| to 10 angstrom, x_1s to 3 angstrom"

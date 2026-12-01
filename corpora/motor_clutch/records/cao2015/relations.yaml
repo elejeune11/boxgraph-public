@@ -1,0 +1,81 @@
+# Relations this paper states between its own models.
+- id: rel_eq4_to_eq7
+  kind: derived_from
+  a: cao2015/displacement_eq4
+  b: cao2015/displacement_eq7
+  mapping: {fa: fa, kp: kp, ks: ks, kc: kc, dc: dc, L: L}
+  output_map: {uFA: up}
+  steps: ["subs: x = L", "simplify"]
+  provenance: stated
+  citation: {page: 3, quote: "with uFA being the displacement of the plaque at x", where: "Eq. 7"}
+- id: rel_keff_large_fa
+  kind: scales_as
+  a: cao2015/keff_eq6_7
+  b: cao2015/keff_large_fa
+  mapping: {L: L}
+  regime: {kp: [0.5, 2], ks: [1, 100], kc: [2.5, 10], dc: [80, 120], L: [2000000, 20000000]}
+  provenance: stated
+  citation: {page: 5, quote: "For large FAs, keff scales with 1/L (from Eqs. 6 and 7)", where: text}
+  assumptions:
+    - >-
+      large means L much longer than Lc (kp/ks + ks/kp), which reaches about 11 um at the top of this regime of Table 1-like
+      stiffnesses; the log-slope of Eq. 7 in L is -L/(L + Lc (kp/ks + ks/kp)) up to exponentially small terms, so the
+      regime starts at 2 mm to bring it within 1% of -1. At the paper's own sizes (1-10 um) the slope is still well above -1.
+
+# Proposed: the same 1D shear-lag stiffness as printed later by the same group.
+- id: rel_keff_cao2017
+  kind: same_as
+  a: cao2015/keff_eq6_7
+  b: cao2017/keff_1d
+  mapping: {kp: kp, ks: ks, kc: kc, L: "L/1000", phi: "1000/dc"}
+  regime: {kp: [0.5, 2], ks: [1, 100], kc: [1, 10], dc: [50, 150], L: [20, 10000]}
+  provenance: proposed
+  reason: >-
+    cao2017's SI prints keff and Lc of the 1D FA-ECM model as taken from its ref. 24, which is this paper; with
+    phi_i = 1/dc its closed form is Eq. 6 with Eq. 7 rewritten over a common denominator. Units: cao2017 takes L in um
+    and phi in 1/um, this record L and dc in nm.
+
+# Not entered:
+# - chan2008 / bangasser2013 / elosegui2016 / oria2017 clutch models. This paper cites Chan & Odde (ref. 25) and
+#   Bangasser et al. (ref. 26) only for oscillating traction and slow retrograde flow on soft substrates (p. 2) and
+#   for integrin binding "within seconds" (p. 2), which it uses to treat integrins as permanent springs. Its models
+#   are quasi-static: no motors with a force-velocity law, no binding kinetics, no retrograde flow, so no output maps
+#   onto a clutch-model output (traction, flow). No limit of keff_eq6_7 gives a substrate spring in series with the
+#   clutch ensemble: L -> 0 gives keff -> kc L/dc (the clutches in parallel, the ECM drops out), and L -> oo gives 0
+#   (the same limits cao2017 found for keff_1d). Eq. 11's actin, ECM and nucleus springs in series with a contractile
+#   element is not the motor-clutch force balance either. The paper itself sets them apart (p. 2): in most existing
+#   models "the size of the adhesion plaque is often taken as a constant (18-22) or is not included in the
+#   formulation (25,26)". Rechecked for the bangasser2013 + cao2015 job (2026-11-30): bangasser2013/motor_clutch_ssa
+#   and actin_force_eq11 share only a signature (a force from a force scale and stiffnesses); Eq. 11's f0/(1 - beta +
+#   ka/keff + ka/kN) has no motors, clutch kinetics or flow, and no mapping of its inputs gives the SSA's mean traction
+#   (which depends on kon, koff, Fb, nc, vu). No cao2015 datum is taken from ref. 26, so cited.yaml gets no link.
+#   Rechecked for the cao2015 + chan2008 job (2026-11-30): ref. 25 is cited only on p. 2, for oscillating traction
+#   with slow retrograde flow, for adhesion size "not included in the formulation", and for integrin binding "within
+#   seconds"; no model or value is taken from it, so nothing is stated and cited.yaml gets no link. actin_force_eq11
+#   and chan2008/motor_clutch share only a signature (see above). ks_from_modulus (ks ≈ E Lmesh, a fibre of the ECM
+#   mesh) and chan2008/ksub_eq13 (pi E delta/(1+nu), a point load on a half-space) are both a modulus times a length:
+#   a scales_as between them would be a plain product, not a shared model, so none is proposed.
+# - walcott2010: this paper compares itself with Walcott et al. 2011 (ref. 30, Biophys J 101:2919), a different
+#   paper from the walcott2010 record (PNAS stress-fibre model); ref. 30 is not in the corpus.
+#   Rechecked for the cao2015 + walcott2010 job (2026-11-30): the text and reference list never cite the PNAS paper,
+#   and no datum in either record names the other as its source, so nothing is stated and no cited.yaml link exists.
+#   actin_force_eq11 and walcott2010/myosin_ac_force share a shape (a contractile force reduced by its load) but not a
+#   model: Walcott and Sun balance a Hill force-velocity law against a viscous drag b_ac(E) v at steady sliding; Eq. 11
+#   balances a contractile element of stiffness ka against springs (keff, kN) at static equilibrium. With c = 0 the
+#   first gives F = F0/(1 + F0/(b_ac v0)), Eq. 11 with beta = 0, kN -> oo gives f0/(1 + ka/keff): the same algebra
+#   only if a drag coefficient times a velocity stands for a stiffness ratio (keff <-> b_ac, ka <-> F0/v0), which
+#   joins different quantities, needs b's beta and kN pinned to non-physical values (beta = 1, kN = ka) to be written
+#   as a mapping, and says nothing beyond "a load-sharing ratio". No relation is proposed. Neither does
+#   ks_from_modulus (ks ≈ E Lmesh) relate to walcott2010/surface_spring_kc beyond being a modulus times a length (a
+#   plain product, as with chan2008/ksub_eq13 above).
+# - novikova2013 and the durotaxis models: not cited, and no output (FA length, keff, fa) is shared.
+# - bangasser2013b (Bangasser and Odde 2013, Cell Mol Bioeng, master-equation clutch ODEs): checked for the
+#   bangasser2013b + cao2015 job (2026-11-30); nothing entered. This paper does not cite it: ref. 26 (p. 10) is
+#   the Biophys J paper by Bangasser, Rosenfeld and Odde (record bangasser2013), and the text never mentions master
+#   equations or that journal. The shared shape of bangasser2013b/clutch_ensemble_optimum and continuum_eq8 (a
+#   stiffness from stiffnesses and a force) is only a signature: the first is the substrate stiffness minimising the
+#   cycle-mean retrograde flow of motor-clutch ODEs (inputs nm, Fm, vu, nc, kon, koff, Fb, kc, r); the second is the
+#   effective stiffness fa/uFA of a plaque on an elastic half-space (fa, kp, kc, dc, Es, nu, L), with no motors,
+#   binding kinetics or flow, and it is not runnable (solved in COMSOL). No limit or mapping takes one output to the
+#   other, and none of bangasser2013b's other models (cycle, time course, Eq. 30, binding times) shares an output with
+#   this record. No cao2015 datum names bangasser2013b as its source, so cited.yaml gets no link.

@@ -1,0 +1,113 @@
+- id: rel_krup_same_as_bell_lifetime
+  kind: same_as
+  a: evans2004/krup_exponential
+  b: bell1978/lifetime_eq16
+  mapping:
+    tau0: "1/inv_toff"
+    E0: "0"
+    kT: "1"
+    gamma: "160.2176634/fbeta"
+    f: "f*1e-7"
+  output_map: {tau: tau}
+  regime: {inv_toff: [0.05, 100.0], fbeta: [10.0, 30.0], f: [0.0, 150.0]}
+  provenance: stated
+  citation: {page: 2, printed_page: "11282", quote: "Consistent with the model postulated by Bell", where: text}
+  assumptions:
+    - "Bell's tau0 exp(E0/kT) is the unstressed lifetime toff (E0 set to 0 and tau0 = toff, kT = 1 eV)"
+    - "Bell's gamma/kT is 1/f_beta: gamma[nm] = kT[eV] * 1.602176634e-12 erg/eV / (1e-7 * f_beta[pN] * 1e-7 dyne/pN)"
+- id: rel_krup_same_as_evans1997_bell
+  kind: same_as
+  a: evans1997/bell_offrate
+  b: evans2004/krup_exponential
+  mapping:
+    inv_toff: "omega0*exp(-Eb/kT)"
+    fbeta: "kT/xb"
+    f: "f"
+  output_map: {k: nu}
+  regime: {omega0: [1.0e+6, 1.0e+10], Eb: [40.0, 120.0], f: [0.1, 150.0], xb: [0.1, 1.0], kT: [4.0, 4.3]}
+  provenance: stated
+  citation: {page: 2, printed_page: "11282", quote: "densities for kinetically limited failure (11, 12) predicted by a", where: text}
+  assumptions:
+    - "evans2004 attributes the densities from an exponentially rising failure rate krup(f) = (1/toff) exp(f/f_beta) to ref. 12 (Evans & Ritchie 1997), whose Bell off rate is nu = omega0 exp[-(Eb - f x_beta)/kBT] with f_beta = kBT/x_beta (evans1997 p. 1)"
+    - "1/toff is Bell's zero-force rate omega0 exp(-Eb/kBT); f_beta = kBT/x_beta"
+    - "regime added: Eb/kBT about 10 to 30, x_beta 0.1 to 1 nm, forces to 150 pN as in evans2004's histograms"
+- id: rel_two_pathway_high_force_bell
+  kind: approximated_by
+  a: evans2004/two_pathway_rate
+  b: bell1978/lifetime_eq16
+  mapping:
+    tau0: "1/inv_toff"
+    E0: "0"
+    kT: "1"
+    gamma: "160.2176634/fbeta"
+    f: "f*1e-7"
+  output_map: {tau: tau}
+  regime: {k1: [5.0, 60.0], inv_toff: [0.1, 1.0], fbeta: [10.0, 30.0], f12: [3.0, 8.0], fcross: [10.0, 30.0], f: [100.0, 200.0]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    Well above the occupancy crossover (f - fcross many times f12) the bond sits in state 2 and the
+    effective two-pathway rate is the pathway-2 rate k2rup = (1/toff) exp(f/f_beta), which is Bell's
+    Eq. 16 law (the stated relation rel_krup_same_as_bell_lifetime). The relative error is about
+    (k1/k2rup) exp(-(f - fcross)/f12), so this is a truncation for high force, not an exact limit
+    over the positive parameters.
+  assumptions:
+    - "Bell's tau0 exp(E0/kT) is toff (E0 = 0, kT = 1 eV) and gamma/kT is 1/f_beta, as in rel_krup_same_as_bell_lifetime"
+    - "regime added: k1 5-60/s (PSGL-1 8-12/s, GP-1 about 50/s), 1/toff 0.1-1/s, f_beta 10-30 pN, f12 3-8 pN, crossover 10-30 pN (p. 4 fits), forces 100-200 pN"
+#
+# Relations to dembo1988 (ref. 21). The paper's only statement about Dembo et al. is on p. 5: "this type of
+# phenomenological behavior was proposed in a model proposed by Dembo et al. (21) many years ago. It was thought
+# that pulling with small force could first tighten a bond ... and then higher forces could lower a principal
+# energy barrier", followed by "we have shown that the 'catch-slip bond' behavior arises from a mechanochemical
+# switch". That attributes the catch-slip idea, not a model form: Dembo's rate laws (Eqs. 18-19, A1-A2) are each
+# monotone in force (catch or slip, never both), and evans2004 contrasts its two-pathway switch with them. No
+# stated relation is entered; the two below are proposed, on the model forms.
+- id: rel_krup_same_as_dembo_A2_slip
+  kind: same_as
+  a: dembo1988/rates_A1_A2
+  b: evans2004/krup_exponential
+  mapping:
+    inv_toff: "Kr0"
+    fbeta: "1e7*Bz/(lam_ts - lam)"
+    f: "1e7*kappa*(Y - lam)"
+  output_map: {k: Kr}
+  regime: {Kf0: [0.1, 10], Kr0: [0.01, 10], kappa: [0.01, 0.1], Y: [2.0e-6, 4.0e-6], lam: [1.0e-6, 2.0e-6],
+           lam_ts: [2.1e-6, 2.5e-6], Bz: [4.0e-14, 4.2e-14]}
+  provenance: proposed
+  reason: >-
+    evans2004's single-pathway failure rate krup = (1/toff) exp(f/f_beta) is Dembo's Appendix 1 reverse rate
+    (Eq. A2) in its slip-bond form (lambda_ts > lambda): Kr(lambda) exp{kappa (lambda_ts - lambda)(Y - lambda)/B_z},
+    with the bond force f = kappa (Y - lambda) and f_beta = B_z/(lambda_ts - lambda). Units: Dembo works in c.g.s.,
+    so 1 dyn = 1e7 pN for both f and f_beta.
+  assumptions:
+    - "evans2004's force on the bond is the force kappa (Y - lambda) on Dembo's stretched Hookean bond"
+    - "the relation joins the rate laws; 1/toff for P-selectin and Kr(lambda) are not the same quantity"
+    - "regime added: lambda_ts - lambda 1 to 15 nm, kappa 0.01-0.1 dyn/cm, B_z about kT at room to body temperature"
+- id: rel_two_pathway_no_slip_high_force_dembo_catch
+  kind: approximated_by
+  a: evans2004/two_pathway_rate
+  b: dembo1988/rates_A1_A2
+  mapping:
+    Kf0: "1"
+    Kr0: "k1*exp(fcross/f12)"
+    kappa: "1"
+    lam: "1e-6"
+    Y: "1e-6 + 1e-7*f"
+    lam_ts: "1e-6 - 4.1e-14/(1e-7*f12)"
+    Bz: "4.1e-14"
+  output_map: {Kr: k}
+  regime: {k1: [5.0, 60.0], inv_toff: [1.0e-12, 1.0e-10], fbeta: [20.0, 30.0], f12: [5.0, 6.0], fcross: [15.0, 20.0],
+           f: [55.0, 60.0]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    The catch half of the catch-slip behaviour that evans2004 (p. 5) traces back to Dembo et al. With the slip
+    pathway nearly switched off (1/toff -> 0) and the force well above the occupancy crossover, the two-pathway
+    rate k1 Phi_o/(Phi_o + exp(f/f12)) falls as k1 Phi_o exp(-f/f12): Dembo's catch-bond reverse rate (Eq. A2 with
+    lambda_ts < lambda), Kr(lambda) exp{-kappa (lambda - lambda_ts)(Y - lambda)/B_z}, with Kr(lambda) = k1 Phi_o
+    and force scale B_z/(lambda - lambda_ts) = f12. The relative error is about exp(-(f - fcross)/f12) plus
+    (toff^-1 exp(f/f_beta)/k1) exp((f - fcross)/f12), so it is a truncation, not a limit; with the measured 1/toff
+    (0.1-1/s) the slip pathway dominates there instead, which is the difference between the two models.
+  assumptions:
+    - "Dembo's bond force kappa (Y - lambda) is evans2004's force f; kappa = 1 dyn/cm, lambda = 1e-6 cm and B_z = 4.1e-14 erg are chosen values, only B_z/(lambda - lambda_ts) matters"
+    - "regime added: k1, f12 and fcross as fitted on p. 4; 1/toff 1e-12 to 1e-10/s (far below the fits) and forces 55-60 pN, chosen to switch the slip pathway off"

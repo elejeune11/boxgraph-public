@@ -1,0 +1,50 @@
+id: nanodot_clutch_sim_corrected
+name: the clutch model of nanodot_clutch_sim with the sign of the ligand-ligand coupling corrected
+role: model
+stated: {page: 8, quote: "For each ligand, its force, Fi, and displacement from rest position, xi, were then calculated as", where: "Methods p. 8, the force equation"}
+equation: "Fi = ksub xi + klink(xi - xi-1) - klink(xi+1 - xi)"
+variant_of: nanodot_clutch_sim
+corrections:
+  - equation: "Methods p. 8, Fi = ksub xi - klink(xi - xi-1) + klink(xi+1 - xi)"
+    change: "the two k_link terms with the opposite sign: Fi = ksub xi + klink(xi - xi-1) - klink(xi+1 - xi), the force needed to hold ligand i at xi against its substrate spring and both neighbour springs"
+    evidence: >-
+      Sign argument: as printed, a ligand displaced with its neighbours held at rest needs Fi = (ksub - 2 klink) xi,
+      a negative stiffness for every printed klink/ksub (10, 5, 3), so the network is unstable; run as printed the
+      model gives negative mean tractions and actin flow faster than the unloaded motor speed at high rigidity.
+      The paper's own k_net iteration on the same page (k_i = ksub + (1/klink + 1/k_(i-1))^-1) adds the
+      neighbours' springs in series to ksub, which is the stiffness of the corrected network, not of the printed
+      one; and the text says forces on one ligand 'also deform its neighbours' (p. 4), which only the corrected
+      sign does in the same direction.
+built_from: [nanodot_clutch_sim, knet_iteration]
+from_words: true
+inputs:
+  E:           {quantity: substrate_youngs_modulus, unit: kPa}
+  nl:          {quantity: n_ligands, unit: dimensionless}
+  klink_ksub:  {quantity: klink_ksub_ratio, unit: dimensionless}
+  nm:          {quantity: n_myosin, unit: dimensionless}
+  Fm:          {quantity: myosin_stall_force, unit: pN}
+  vu:          {quantity: myosin_unloaded_speed, unit: nm/s}
+  dint:        {quantity: integrin_density, unit: 1/um^2, description: initial integrin density}
+  dint_max:    {quantity: integrin_density, unit: 1/um^2, description: maximum integrin density}
+  kont:        {quantity: true_binding_rate, unit: um^2/s}
+  koff_scale:  {quantity: koff_scaling_factor, unit: dimensionless}
+  F_threshold: {quantity: reinforcement_threshold_force, unit: pN}
+  dadd:        {quantity: integrin_density_increment, unit: 1/um^2}
+  a:           {quantity: adhesion_radius, unit: nm}
+  koff_a:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_b:      {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_c:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_d:      {quantity: catch_bond_force_coefficient, unit: 1/pN}
+  koff_g:      {quantity: catch_bond_prefactor, unit: 1/s}
+  koff_fend:   {quantity: low_force_term_vanishing_force, unit: pN}
+  ksub_factor: {quantity: ksub_geometry_factor, unit: dimensionless}
+outputs:
+  traction:   {quantity: cell_traction, unit: Pa}
+  actin_flow: {quantity: actin_flow_speed, unit: nm/s}
+  adhesion:   {quantity: adhesion_size_parameter, unit: 1/um^2}
+settings:
+  dt: 0.002
+  t_total: 100.0
+  seed: 1
+  disorder: false
+stochastic: true

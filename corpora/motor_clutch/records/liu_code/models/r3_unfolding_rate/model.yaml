@@ -1,0 +1,18 @@
+# Port of talin_WT_model.m lines 300 and 304 (the same at 587 and 591): the R3 unfolding rate of a
+# folded talin clutch under its load, k_unfold = k_0_unfold exp(force / unfolding_force), capped at
+# 100 /s. A helper for the relation to yao2016/bell_unfolding_rate: the program takes k_0_unfold and
+# unfolding_force (as kT / 5.7) from the "[Yao Mingxi article]" (lines 77-79). The law is inside
+# talin_wt_port; this model exposes it alone.
+id: r3_unfolding_rate
+name: force-dependent R3 unfolding rate as the talin WT program computes it
+role: model
+stated: {file: talin_WT_model.m, lines: "300", quote: "k_unfold_step      = k_0_unfold * exp( force_step(2) / unfolding_force);"}
+equation: "k_unfold = min(k_0_unfold exp(F / Fu), 100)"
+inputs:
+  ku0: {quantity: unfolding_rate_zero_load, unit: 1/s}
+  Fu:  {quantity: unfolding_force, unit: pN}
+  F:   {quantity: folded_clutch_force, unit: pN}
+outputs:
+  ku: {quantity: unfolding_rate, unit: 1/s}
+settings: {rate_cap: 100.0}   # line 304
+stochastic: false

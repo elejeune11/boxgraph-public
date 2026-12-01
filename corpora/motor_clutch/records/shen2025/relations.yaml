@@ -197,3 +197,33 @@
 # Matilla's motor force-velocity law is used only inside its mean-field model, with no standalone model to relate
 # to motor_force_velocity. Values: no datum in either record names the other as its source, so cited.yaml has
 # nothing to link.
+
+# Relations to Dembo, Torney, Saxman and Hammer 1988 (ref. 42, record dembo1988), checked 2026-11-26. This paper
+# cites ref. 42 once, as the source of the clutch spring stiffness kc = 0.03144 pN/nm (Table I, p. 4); it states no
+# relation between its models and ref. 42's, so what is entered is proposed. Units: dembo1988 works in c.g.s.
+# (dyn/cm, cm, erg); 1 dyn = 1e7 pN.
+- id: rel_dembo_A2_slip_same_as_koff
+  kind: same_as
+  a: dembo1988/rates_A1_A2
+  b: shen2025/clutch_off_rate
+  mapping: {koff0: "Kr0", flc: "1e7*kappa*(Y - lam)", Fb: "1e7*Bz/(lam_ts - lam)"}
+  output_map: {koff: Kr}
+  regime: {Kf0: [0.1, 10], Kr0: [0.01, 10], kappa: [0.01, 0.1], Y: [1.0e-6, 8.0e-6], lam: [1.0e-6, 4.0e-6],
+           lam_ts: [4.5e-6, 6.0e-6], Bz: [4.0e-14, 4.2e-14]}
+  provenance: proposed
+  reason: >-
+    Ref. 42's Appendix 1 reverse rate (Eq. A2), Kr(Y) = Kr(lambda) exp{kappa(lambda_ts - lambda)(Y - lambda)/B_z},
+    is, for a Hookean bond carrying the force kappa (Y - lambda), the exponential koff0 exp(flc/Fb) this paper puts
+    inside Eq. 2 (p. 3) for its clutches, which it also models as linear springs (flc = kc xc) and whose stiffness it
+    takes from ref. 42. The characteristic force is Fb = B_z/(lambda_ts - lambda). This paper cites Bell, not ref. 42,
+    for the law, so the relation is proposed.
+  assumptions:
+    - "this paper's mean clutch tension flc stands for the force kappa (Y - lambda) on one of ref. 42's bonds, and its Fb for B_z/(lambda_ts - lambda) (a correspondence of quantities)"
+    - "only ref. 42's slip-bond case, lambda_ts > lambda, where Fb is positive; with lambda_ts < lambda Eq. A2 is a catch-bond, which this paper does not use"
+    - "Eq. 19 (rates_eq18_19), ref. 42's main law, differs in spring constant between bound and transition states and is Gaussian in force, not this paper's exponential; it is not related here"
+# No other relation is entered. Ref. 42's other models (the membrane-peeling PDE, its critical tension, peeling and
+# granulation velocities, the surface-energy and adhesion constants) describe a membrane detaching from a surface
+# under tension, with no motors, actin flow or substrate spring; none outputs a quantity this paper's models do.
+# Not linked in cited.yaml: Table I's kc = 0.03144 pN/nm (= 0.03144 dyn/cm), source [42]. Ref. 42 prints only the
+# range "0.01 to 10 dyn cm-1" for kappa (Table 1, p. 13; kappa_table1_low/high); 0.03144 appears nowhere in its
+# text, so the value stays unlinked.

@@ -1,0 +1,52 @@
+# Notes (the schema has no notes field for a model):
+#   Ports kinetic_simulation_si.m lines 7-106 (the parameters, the splined trajectory, the refolding
+#   rate table and the Gillespie loop), line 128 (mean ± s.d. of the force in the figure title) and
+#   lines 130-133 (number of exposed VBS), with force_vs_contour_states.m lines 1-16 and, through
+#   kf_port, talin_domain_kf_f1.m. One call is one of the code's n_run trajectories (line 14: n_run = 2);
+#   the build repeats it over seeds. Differences from the code: numpy's random numbers in place of
+#   MATLAB's exprnd and gendist's rand; vpasolve replaced by bisection on the physical branch; the
+#   refolding-rate integrals by exact spline integration and QUADPACK. Plotting (lines 109-171) is not
+#   ported.
+id: rod_sim_port
+name: kinetic simulation of the talin rod under a time-extension trajectory, as kinetic_simulation_si.m runs it (Python port)
+role: model
+stated: {file: kinetic_simulation_si.m, lines: "1-2", quote: "%Kinetic simulation of the talin rod"}
+equation: >-
+  Gillespie simulation of 11 units under extension X(t) (cubic spline of the trajectory): unfolding
+  k0u exp(F/4.1 Δxu), refolding kf(F) of talin_domain_kf_f1.m splined over force; force from
+  0.8 F/kT = 1/4 (1 - x/L)^-2 + x/L - 1/4, x = X - offset - N_folded (d coth(F d/kT) - kT/F),
+  L = sum Lc(unfolded) + linker, 100 pN if X exceeds the full contour; step dt_move = min(0.1 nm/|dX/dt|,
+  0.1 s); transitions with reverse rate > 5000 /s, or reaching the 100 pN cap, undone
+inputs:
+  X:        {quantity: talin_extension, unit: nm, curve: {quantity: time, unit: s}}
+  ku0:      {quantity: unfolding_rate_zero_force, unit: 1/s, curve: {quantity: domain_number, unit: dimensionless}}
+  dxu:      {quantity: unfolding_transition_distance, unit: nm, curve: {quantity: domain_number, unit: dimensionless}}
+  kf0:      {quantity: refolding_rate_zero_force, unit: 1/s, curve: {quantity: domain_number, unit: dimensionless}}
+  dxf:      {quantity: transition_state_size, unit: nm, curve: {quantity: domain_number, unit: dimensionless}}
+  Lc:       {quantity: domain_contour_length, unit: nm, curve: {quantity: domain_number, unit: dimensionless}}
+  Lc_force: {quantity: domain_contour_length, unit: nm, curve: {quantity: domain_number, unit: dimensionless}}
+  vbs:      {quantity: vbs_count, unit: dimensionless, curve: {quantity: domain_number, unit: dimensionless}}
+  kT_bell:  {quantity: thermal_energy, unit: pN*nm}
+  kT_kf:    {quantity: thermal_energy, unit: pN*nm}
+  A_kf:     {quantity: persistence_length, unit: nm}
+  f0:       {quantity: transition_state_stretch_force, unit: pN}
+  linker:   {quantity: linker_contour_length, unit: nm}
+  d_rigid:  {quantity: folded_domain_size, unit: nm}
+  offset:   {quantity: extension_offset, unit: nm}
+  A_force:  {quantity: persistence_length, unit: nm}
+  kT_force: {quantity: thermal_energy, unit: pN*nm}
+outputs:
+  F_mean:          {quantity: mean_talin_force, unit: pN, description: "mean of the force over the recorded steps (line 128)"}
+  F_sd:            {quantity: talin_force_sd, unit: pN, description: "sample s.d. of the force over the recorded steps (line 128)"}
+  N_unfolded_mean: {quantity: mean_number_unfolded, unit: dimensionless, description: "mean over recorded steps of the number of unfolded units"}
+  N_vbs_mean:      {quantity: mean_number_exposed_vbs, unit: dimensionless, description: "mean over recorded steps of N_VBS (lines 130-133)"}
+settings:
+  seed: 1
+  dt_min: 0.1         # line 58
+  dx_update: 0.1      # line 48
+  t_start: 0.5        # line 57
+  k_revert: 5000.0    # line 98
+  F_cap: 100.0        # force_vs_contour_states.m line 10, tested on line 94
+  n_tmp: 10000        # talin_domain_kf_f1.m line 3
+stochastic: true
+built_from: [kf_port]

@@ -1,0 +1,220 @@
+# Eq. 11 slope, against the printed 0.68 kPa um^2 s^-1 (p. 6)
+- id: run_slope_eq11
+  model: sf_slope_eq11
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  outputs: {s: slope_eq11_pred}
+- id: run_slope_eq11_corrected
+  model: sf_slope_eq11_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  outputs: {s: slope_eq11_corrected_pred}
+
+# Eq. 11 velocity at a legend condition (E = 1 kPa, grad E = 10 Pa/um), for reference by later figure comparisons
+- id: run_v_eq11_E1_g10
+  model: sf_drift_eq11
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, alpha: gradE_10, beta: E_1kPa, ell_mean: ell_mean_added}
+  outputs: {v: v_eq11_E1_g10}
+- id: run_v_eq10_E1_g10
+  model: sf_drift_eq10
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, alpha: gradE_10, beta: E_1kPa, ell: ell_mean_added}
+  outputs: {v: v_eq10_E1_g10}
+- id: run_v_eq10_corrected_E1_g10
+  model: sf_drift_eq10_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, alpha: gradE_10, beta: E_1kPa, ell: ell_mean_added}
+  outputs: {v: v_eq10_corrected_E1_g10}
+- id: run_v_eq11_corrected_E1_g10
+  model: sf_drift_eq11_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, alpha: gradE_10, beta: E_1kPa, ell_mean: ell_mean_added}
+  outputs: {v: v_eq11_corrected_E1_g10}
+
+# Eq. 5 friction and Eqs. 13-14 rates at the 6 kPa substrate the paper names (p. 5)
+- id: run_b_E6
+  model: adhesion_friction_eq5
+  inputs: {Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, E: E_6kPa}
+  outputs: {b: b_E6}
+- id: run_ksf_E6
+  model: ksf_eq13_14
+  inputs: {pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, E: E_6kPa}
+  outputs: {ksf: ksf_E6}
+- id: run_dkac_E6
+  model: dkac_dE_eq14
+  inputs: {pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, E: E_6kPa}
+  outputs: {dkdE: dkac_dE_E6}
+
+# Model 1 simulation at a legend condition of Fig. 4 (E = 1 kPa, grad E = 10 Pa/um)
+- id: run_model1_E1_g10
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           alpha: gradE_10, beta: E_1kPa}
+  outputs: {v: v_model1_E1_g10, vy: vy_model1_E1_g10}
+  note: >-
+    n_cells = 2000 per call over 5 seeds (10^4 cells) is an added choice; the paper averaged over about 2 x 10^4
+    simulations (Fig. 2B). The step size is not stated.
+
+# Model 2 simulation on the 6 kPa substrate without a gradient: <N_sf> against "≈ 30 fibers" (p. 5)
+- id: run_model2_E6_g0
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_0, beta: E_6kPa}
+  outputs: {v: v_model2_E6_g0, vy: vy_model2_E6_g0, Nsf_mean: Nsf_model2_E6}
+  note: >-
+    Starting number of fibres Nsf = 30 (Table 1) is taken as model 2's "desired number" (p. 5, step i), an added
+    reading. n_cells = 2000 per call over 5 seeds is an added choice (paper: about 2 x 10^4 simulations).
+
+# Added by the audit: model 2 below the printed threshold (E = 1 kPa, a modulus the paper uses in Fig. 4),
+# no gradient: <N_sf> against the printed "zero stress fibers at steady state" (p. 6)
+- id: run_model2_E1_g0
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_0, beta: E_1kPa}
+  outputs: {v: v_model2_E1_g0, vy: vy_model2_E1_g0, Nsf_mean: Nsf_model2_E1}
+  note: >-
+    Same protocol and added choices as run_model2_E6_g0. The 50 s measurement follows the paper's 200 s
+    equilibration, which the Fig. 3 caption names as the period in which all fibres are lost.
+
+# Added by the figure reading: sweeps over the calibrated figure readings (figures.yaml)
+# Fig. 3 (top): Eqs. 13-14 against the plotted k_sf
+- id: run_ksf_fig3
+  model: ksf_eq13_14
+  inputs: {pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition}
+  sweep: {E: ksf_fig3}
+  outputs: {ksf: ksf_fig3_pred}
+# Fig. 5 (top): the derivative of Eq. 14 against the plotted dk/dE
+- id: run_dkdE_fig5
+  model: dkac_dE_eq14
+  inputs: {pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition}
+  sweep: {E: dkdE_fig5}
+  outputs: {dkdE: dkdE_fig5_pred}
+# Fig. 3 (bottom): model 2 <N_sf> against E, no gradient
+- id: run_model2_fig3
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_0}
+  sweep: {beta: Nsf_fig3}
+  outputs: {v: v_model2_fig3, vy: vy_model2_fig3, Nsf_mean: Nsf_model2_fig3}
+  note: >-
+    Same protocol and added choices as run_model2_E6_g0. Fig. 3 does not state the gradient; the text (p. 6)
+    discusses <N_sf> of model 2 without one, so grad E = 0 is used.
+# Fig. 5 (bottom): model 2 <v> against E at the four legend gradients
+- id: run_model2_fig5_g0
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_0}
+  sweep: {beta: v_fig5_g0}
+  outputs: {v: v_model2_fig5_g0, vy: vy_model2_fig5_g0, Nsf_mean: Nsf_model2_fig5_g0}
+  note: Same protocol and added choices as run_model2_E6_g0.
+- id: run_model2_fig5_g5
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_5}
+  sweep: {beta: v_fig5_g5}
+  outputs: {v: v_model2_fig5_g5, vy: vy_model2_fig5_g5, Nsf_mean: Nsf_model2_fig5_g5}
+  note: Same protocol and added choices as run_model2_E6_g0.
+- id: run_model2_fig5_g10
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_10}
+  sweep: {beta: v_fig5_g10}
+  outputs: {v: v_model2_fig5_g10, vy: vy_model2_fig5_g10, Nsf_mean: Nsf_model2_fig5_g10}
+  note: Same protocol and added choices as run_model2_E6_g0.
+- id: run_model2_fig5_g15
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_15}
+  sweep: {beta: v_fig5_g15}
+  outputs: {v: v_model2_fig5_g15, vy: vy_model2_fig5_g15, Nsf_mean: Nsf_model2_fig5_g15}
+  note: Same protocol and added choices as run_model2_E6_g0.
+# Fig. 4 (top): model 1 <v> against grad E at the five legend moduli
+- id: run_model1_fig4_E0p1
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_0p1kPa}
+  sweep: {alpha: v_fig4_E0p1}
+  outputs: {v: v_model1_fig4_E0p1, vy: vy_model1_fig4_E0p1}
+  note: Same protocol and added choices as run_model1_E1_g10.
+- id: run_model1_fig4_E0p5
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_0p5kPa}
+  sweep: {alpha: v_fig4_E0p5}
+  outputs: {v: v_model1_fig4_E0p5, vy: vy_model1_fig4_E0p5}
+  note: Same protocol and added choices as run_model1_E1_g10.
+- id: run_model1_fig4_E1
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_1kPa}
+  sweep: {alpha: v_fig4_E1}
+  outputs: {v: v_model1_fig4_E1, vy: vy_model1_fig4_E1}
+  note: Same protocol and added choices as run_model1_E1_g10.
+- id: run_model1_fig4_E5
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_5kPa}
+  sweep: {alpha: v_fig4_E5}
+  outputs: {v: v_model1_fig4_E5, vy: vy_model1_fig4_E5}
+  note: Same protocol and added choices as run_model1_E1_g10.
+- id: run_model1_fig4_E10
+  model: cell_model1_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_10kPa}
+  sweep: {alpha: v_fig4_E10}
+  outputs: {v: v_model1_fig4_E10, vy: vy_model1_fig4_E10}
+  note: Same protocol and added choices as run_model1_E1_g10.
+# Fig. 4 (bottom): model 1 at E = 1 kPa against the Cell Model line
+- id: run_model1_g_cell_line
+  model: cell_model1_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_1kPa}
+  sweep: {g: v_fig4_cell_line}
+  outputs: {v: v_model1_g_cell_line, vy: vy_model1_g_cell_line}
+  note: >-
+    Same protocol and added choices as run_model1_E1_g10. The line is drawn through points of all five moduli;
+    E = 1 kPa (the modulus whose symbols lie along most of it, grad E = 4 to 18 Pa/um here) is an added choice.
+# Fig. 4 (bottom): Eq. 11 in grad E / E^2 against the single-fibre points and the Single SF line
+- id: run_eq11_g_sf_points
+  model: sf_drift_eq11_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_points}
+  outputs: {v: v_eq11_g_sf_points}
+- id: run_eq11_g_corrected_sf_points
+  model: sf_drift_eq11_g_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_points}
+  outputs: {v: v_eq11_g_corrected_sf_points}
+- id: run_eq11_g_sf_line
+  model: sf_drift_eq11_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_line}
+  outputs: {v: v_eq11_g_sf_line}
+- id: run_eq11_g_corrected_sf_line
+  model: sf_drift_eq11_g_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_line}
+  outputs: {v: v_eq11_g_corrected_sf_line}
+
+# Added by the second figure pass
+# Fig. 4 (bottom): Eq. 11 against the E = 0.5 kPa single-fibre points (upward triangles on the dashed line)
+- id: run_eq11_g_sf_up
+  model: sf_drift_eq11_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_points_E0p5}
+  outputs: {v: v_eq11_g_sf_up}
+- id: run_eq11_g_corrected_sf_up
+  model: sf_drift_eq11_g_corrected
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, ell_mean: ell_mean_added}
+  sweep: {g: v_fig4_sf_points_E0p5}
+  outputs: {v: v_eq11_g_corrected_sf_up}
+# Fig. 4 (bottom): model 1 against the cell-model symbols, each at its legend modulus
+- id: run_model1_g_cell_E0p5
+  model: cell_model1_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_0p5kPa}
+  sweep: {g: v_fig4_cell_E0p5}
+  outputs: {v: v_model1_g_cell_E0p5, vy: vy_model1_g_cell_E0p5}
+  note: Same protocol and added choices as run_model1_E1_g10.
+- id: run_model1_g_cell_points_E1
+  model: cell_model1_g
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min, beta: E_1kPa}
+  sweep: {g: v_fig4_cell_points_E1}
+  outputs: {v: v_model1_g_cell_points_E1, vy: vy_model1_g_cell_points_E1}
+  note: Same protocol and added choices as run_model1_E1_g10.
+# Fig. 5 (bottom): model 2 without a gradient below the printed threshold
+- id: run_model2_fig5_low_g0
+  model: cell_model2_sim
+  inputs: {F: F_sf, Nac: Nac, kbar: kbar, R: R_ecm, ka: ka0, kd0: kd0, Rc: Rc, Nsf: Nsf_table, ell_min: ell_min,
+           pmin: pmin, pmax: pmax, gamma: gamma_printed, E0: E0_transition, alpha: gradE_0}
+  sweep: {beta: v_fig5_low_g0}
+  outputs: {v: v_model2_fig5_low_g0, vy: vy_model2_fig5_low_g0, Nsf_mean: Nsf_model2_fig5_low_g0}
+  note: Same protocol and added choices as run_model2_E6_g0.

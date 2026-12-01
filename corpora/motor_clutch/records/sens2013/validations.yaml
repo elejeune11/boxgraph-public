@@ -1,0 +1,46 @@
+# Cross-record validations of sens2013's models against other records' measurements.
+# ---- gardel2008 (ref. [26]), 2026-11-29 ----------------------------------------------------------
+# Sens reads gardel2008's speed of maximal traction as his v* of Eq. 4 ("In agreement with this
+# observation, the present model predicts (eq. (4)) ... the speed v* for optimal traction", p. 5).
+# Eq. 4 run with the paper's own typical values of p. 6 gives a dimensional v* in nm/s, which is the
+# quantity gardel2008 measures. Those values are generic, not fitted to gardel2008's data (sens2013
+# prints none for PtK1 cells), so these are tests, not fits (q_xval_gardel2008_inputs).
+- id: val_vstar_gardel_peak_range
+  model: fmax_vstar_eq4
+  inputs: {N: N_p6, fstar: fstar_p6, ron: ron_p6_added, vbeta: vbeta_p6}
+  output: vstar
+  against: 'gardel2008/v_peak_stress_range'
+  purpose: validation
+  quantities: {'gardel2008/actin_speed_at_peak_traction': velocity_at_max_force}
+  conditions_ok: >-
+    gardel2008 measures the F-actin speed at the highest traction stresses at the front of PtK1 cells on
+    a polyacrylamide gel (G' = 2,800 Pa, gardel2008/G_control_carac); Eq. 4 is the rigid-substrate
+    maximum with the generic linker values of p. 6, which the paper calls "typical" and gives no
+    other values for. Sens's own reading (p. 5) is that the speed of maximal traction is v*, set by the
+    linker's molecular parameters and the substrate rigidity alone, so the comparison is the one the
+    paper invites. The substrate correction of p. 5 (v~0' = v~0 Ea/(kb + Ea)) would raise the speed of
+    maximal force on a gel softer than kb/a = 100 kPa, not lower it (q_xval_gardel2008_substrate).
+  basis: >-
+    Eq. 4 gives the sliding velocity v* at which the friction force of the linkers is maximal; the paper
+    identifies it with gardel2008's speed of maximal traction: "it was observed in [26] that the typical
+    speed of the actin retrograde flow leading to maximum traction did not depend on drug treatments
+    ... In agreement with this observation, the present model predicts (eq. (4)) that ... the speed v*
+    for optimal traction is solely determined by the linker's molecular parameters" (p. 5). With the
+    typical values of p. 6 the paper itself prints v* = 100 nm/s. gardel2008 measures the highest
+    stresses at "intermediate F-actin speeds (8-12 nm/s)" (its p. 3).
+- id: val_vstar_gardel_fa_peak
+  model: fmax_vstar_eq4
+  inputs: {N: N_p6, fstar: fstar_p6, ron: ron_p6_added, vbeta: vbeta_p6}
+  output: vstar
+  against: 'gardel2008/v_ts_mean'
+  purpose: validation
+  quantities: {'gardel2008/actin_speed_at_peak_traction': velocity_at_max_force}
+  conditions_ok: >-
+    The measurement is the F-actin speed at the time a single FA reaches 75% of its peak stress, averaged
+    over 26 FAs in four PtK1 cells on a compliant gel (gardel2008 Fig. 3 E); it is gardel2008's
+    per-adhesion measure of the speed at peak traction, which the model's v* stands for. The same generic
+    p. 6 values and the same rigid-substrate limit as val_vstar_gardel_peak_range.
+  basis: >-
+    As val_vstar_gardel_peak_range: Sens identifies v* of Eq. 4 with the speed of maximal traction
+    observed in [26] (p. 5); gardel2008 prints "Mean of v(ts) = 12.7 ± 3 nm/s" for the speed at peak
+    stress of single FAs (its p. 4).

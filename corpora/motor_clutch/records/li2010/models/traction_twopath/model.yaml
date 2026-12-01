@@ -1,0 +1,24 @@
+id: traction_twopath
+name: steady-state traction stress and bound fraction, catch bond with one bound state and two pathways (Eqs. 2, 7, 9)
+role: model
+stated: {page: 6, quote: "from which the traction stress on the ECM can be calculated as", where: "Eqs. 7-9 with ku of Eq. 2"}
+equation: "F(v0) = rho_r int f_par(x) Pb_ss(x, v0) dx;  Pb_ss = C exp[-(1/v1) int ku(f(x)) dx + int kb(x)/v2_par(x) dx];  Pu_ss = Pb_ss v1/v2_par;  ku = ku1 e^(-gamma1 f) + ku2 e^(gamma2 f);  f = kr(sqrt(x^2+d0^2) - d0);  v1 = v0 kl/(kr+kl);  v2 = kr(sqrt(x^2+d0^2) - d0)/lambda;  kb = kb0 e^(-(x/x0)^2)"
+inputs:
+  v0: {quantity: actin_flow_speed, unit: nm/s}
+  ku1: {quantity: unbinding_rate, unit: 1/s}
+  gamma1: {quantity: force_sensitivity, unit: 1/pN}
+  ku2: {quantity: unbinding_rate, unit: 1/s}
+  gamma2: {quantity: force_sensitivity, unit: 1/pN}
+  kl: {quantity: ligand_stiffness, unit: pN/nm}
+  kr: {quantity: receptor_stiffness, unit: pN/nm}
+  d0: {quantity: integrin_length, unit: nm}
+  lam: {quantity: friction_coefficient, unit: N*s/m}
+  x0: {quantity: fluctuation_range, unit: nm}
+  kb0: {quantity: binding_rate, unit: 1/s}
+  rho_r: {quantity: receptor_density, unit: 1/um^2}
+outputs:
+  F: {quantity: traction_stress, unit: pN/um^2}
+  bound: {quantity: bound_fraction, unit: dimensionless, description: "int_0^inf Pb_ss dx"}
+settings:
+  dx: 0.002     # nm, uniform grid step beyond 0.05 nm (geometric below); the paper does not say how it solved Eq. 9
+  x_max: 400    # nm, upper end of the grid

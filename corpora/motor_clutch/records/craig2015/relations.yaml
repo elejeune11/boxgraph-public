@@ -1,1 +1,69 @@
-[]
+# Relations craig2015 states about other records' models. Model ids are <record-id>/<model-id>.
+- id: rel_li2010_sticky_springs_viscous
+  kind: scales_as
+  a: li2010/traction_slip
+  b: craig2015/viscous_traction_eq1
+  # zeta is the effective drag per adhesion: a constant at slow flow, which no closed form of li2010's
+  # inputs gives, so it is held fixed; the log-slopes in flow speed and adhesion density are compared.
+  mapping: {zeta: "1", Nadh: "rho_r", V: "v0"}
+  output_map: {T: F}
+  regime:
+    v0: [0.1, 3]          # nm/s, slow flow (Craig: characteristic flow is ten nm/s; li2010 Fig. 2(B) spans 0-30)
+    ku0: [0.1, 0.2]       # around li2010's printed slip bond, ku = 0.15 e^(0.04 f)
+    gamma: [0.03, 0.05]
+    kl: [0.8, 1.2]
+    kr: [4, 6]
+    d0: [14, 16]
+    lam: [8, 12]
+    x0: [0.8, 1.2]
+    kb0: [0.08, 0.12]
+    rho_r: [10, 40]
+  provenance: stated
+  citation: {page: 6, quote: "representation of adhesions with sticky springs leads", where: "text, citing [18, 19]"}
+- id: rel_sabass2010_sticky_springs_viscous
+  kind: scales_as
+  a: sabass2010/mf_friction_dim
+  b: craig2015/viscous_traction_eq1
+  # zeta is the effective drag per adhesion, a constant at slow flow; Sabass's slow-flow drag per linker
+  # (from Eq. 14) is a combination of kappa, k+, k- that Craig never names, so zeta is held fixed and the
+  # log-slopes in flow speed and adhesion number are compared. Craig's Nadh is a density, Sabass's N a
+  # count; log-slopes do not depend on that factor.
+  mapping: {zeta: "1", Nadh: "N", V: "v"}
+  output_map: {T: F}
+  regime:
+    v: [0.0005, 0.005]    # nm/s: slow flow, v* = v r/k- below 0.005 (the regime of Sabass's own Eq. 14)
+    kplus: [0.1, 10.0]
+    kminus: [1.0, 2.0]
+    r: [0.2, 1.0]
+    kappa: [1.0, 10.0]
+    N: [1, 25]
+  provenance: stated
+  citation: {page: 6, quote: "representation of adhesions with sticky springs leads", where: "text, citing [18, 19]"}
+  assumptions:
+    - "Craig states that sticky-spring adhesions [18, 19] give a viscous traction at relevant slow flow; ref. 19 is sabass2010, whose mean-field friction law (Eqs. 11-13) stands for those adhesions"
+    - "regime added: slow flow in Sabass's units (v r/k- << 1), the asymptotic regime Sabass gives for Eq. 14"
+- id: rel_walcott2010_friction_viscous
+  kind: scales_as
+  a: walcott2010/friction_eq1
+  b: craig2015/viscous_traction_eq1
+  # Walcott's per-molecule drag coefficient kappa ka/(k0d (k0d + ka)) stands for Craig's zeta (drag per
+  # adhesion unit); Walcott's Eq. 1 is a force per molecule, Craig's a traction per area, so Nadh is held at
+  # one unit per um^2 and only log-slopes are compared (in v, kappa, ka, k0d).
+  mapping: {zeta: "kappa*ka/(k0d*(k0d + ka))", Nadh: "1", V: "v"}
+  output_map: {T: F}
+  regime:
+    kappa: [0.1, 10]      # pN/nm
+    ka: [0.1, 10]         # 1/s
+    k0d: [0.1, 10]        # 1/s
+    v: [0.1, 10]          # nm/s, slow flow (Craig: lamellar flow of a few nm/s)
+  provenance: proposed
+  reason: >-
+    Craig et al. take the adhesion-ECM traction as viscous, T = zeta Nadh V (Eq. 1), stating that sticky-spring
+    adhesions lead to it at slow flow (citing refs. 18, 19, not Walcott and Sun). Walcott and Sun's Eq. 1 is such a
+    sticky-spring (binding-site) friction at slow sliding, F = kappa ka/(k0d (k0d + ka)) v, linear in the sliding
+    rate; it gives Craig's zeta per molecule explicitly. Neither paper cites the other. The Hill-like Eq. 11 of
+    Craig and Walcott's Hill law (Eq. 3) share only a shape: Craig's flow speed rises and saturates with traction
+    force through adhesion strengthening, Walcott's myosin speed falls with load, so no relation is proposed there.
+  assumptions:
+    - "one Walcott adhesion molecule is one Craig adhesion unit; Craig's density Nadh is held fixed, which log-slopes do not depend on"
+    - "regime added: slow sliding, where Walcott's Eq. 1 holds"

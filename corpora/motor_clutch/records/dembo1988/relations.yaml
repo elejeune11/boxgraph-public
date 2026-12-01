@@ -1,0 +1,49 @@
+# Relations of this paper's bond rate laws to the off-rate laws used later in the corpus. The paper cites
+# neither Bell (1978) nor any later work, so every relation here is proposed. Units: this record works in
+# c.g.s. (cm, dyn/cm, erg); 1 pN = 1e-7 dyn, 1 nm = 1e-7 cm, 1 eV = 1.602176634e-12 erg.
+#
+# Not entered, and why:
+# - Eq. 19 (rates_eq18_19), the paper's main law, is not of Bell's form: with the bond force f = kappa (Y - lambda)
+#   it reads Kr = Kr(lambda) exp{-(kappa_ts - kappa) f^2/(2 kappa^2 B_z)}, Gaussian in force. It meets Bell's law
+#   only where both are constant (kappa_ts = kappa here, gamma = 0 there), too plain a match to test.
+# - Eq. 36 is derived from Eq. 34 in the text (p. 23: small beta, large T_fx, T_fx = V_blood/p0), but the step
+#   passes from non-dimensional to dimensional velocity through K_r(lambda)(B_z/kappa)^(1/2), which no input of
+#   either model carries; it is described in vgran_eq36 rather than tested.
+- id: rel_A2_reverse_rate_same_as_bell
+  kind: same_as
+  a: dembo1988/rates_A1_A2
+  b: bell1978/loaded_reverse_rate
+  mapping: {k_minus: "Kr0", gamma: "(lam_ts - lam)*1e7", f: "kappa*(Y - lam)", kT: "Bz/1.602176634e-12"}
+  output_map: {k_minus_F: Kr}
+  regime: {Kf0: [0.1, 10], Kr0: [0.01, 10], kappa: [0.01, 0.1], Y: [1.0e-6, 8.0e-6], lam: [1.0e-6, 4.0e-6],
+           lam_ts: [4.5e-6, 6.0e-6], Bz: [4.0e-14, 4.2e-14]}
+  provenance: proposed
+  reason: >-
+    Appendix 1's reverse rate (Eq. A2), Kr(Y) = Kr(lambda) exp{kappa(lambda_ts - lambda)(Y - lambda)/B_z}, is Bell's
+    loaded reverse rate k- exp(gamma f/kT) with the bond force f = kappa (Y - lambda) of the Hookean bond (Eq. 7),
+    the distance gamma = lambda_ts - lambda between the rest lengths of transition and bound states, and kT = B_z.
+    The regime takes lambda_ts > lambda, Dembo's slip-bond case, where gamma is positive as in Bell's paper.
+  assumptions:
+    - "Bell's force per bond is the force kappa (Y - lambda) the stretched Hookean bond carries"
+    - "with lambda_ts < lambda the same expression is Dembo's catch-bond (gamma negative), outside Bell's use"
+- id: rel_bangasser_catch_term_to_A2
+  kind: reduces_to
+  a: bangasser2013/catch_slip_eq9
+  b: dembo1988/rates_A1_A2
+  mapping: {Kf0: "1", Kr0: "koffc", kappa: "1", lam: "1e-6", Y: "1e-6 + 1e-7*F", lam_ts: "1e-6 - 4.1e-14/(1e-7*Fc)", Bz: "4.1e-14"}
+  output_map: {Kr: koff_star}
+  limit: {koff: "0"}
+  regime: {F: [0, 5], koff: [0.001, 1], Fb: [5, 10], koffc: [0.1, 1], Fc: [5, 10]}
+  # the numeric limit stops at koff ~ 1e-8 1/s; the slip term left over is below 1e-6 of the catch term here
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    With no slip pathway (koff -> 0), Bangasser's Eq. 9 is koffc exp(-F/Fc), a reverse rate falling exponentially
+    with force. That is Dembo's Appendix 1 catch-bond (Eq. A2 with lambda_ts < lambda): Kr(lambda) exp{-kappa
+    (lambda - lambda_ts)(Y - lambda)/B_z} with force F = kappa (Y - lambda) and Fc = B_z/(lambda - lambda_ts).
+    The mapping takes kappa = 1 dyn/cm, lambda = 10^-6 cm and B_z = 4.1 x 10^-14 erg (Table 1); only the ratio
+    Fc = B_z/(lambda - lambda_ts) matters.
+  assumptions:
+    - "Bangasser's clutch force Fi is the force on one Dembo bond, kappa (Y - lambda)"
+    - "kappa and lambda are chosen values; the relation joins the rate laws, not the quantities"
+    - "the slip term of Eq. 9 (koff exp(F/Fb)) is Dembo's slip-bond A2 (lambda_ts > lambda) in the same way, so Eq. 9 is a sum of a slip and a catch form of A2, two pathways where Dembo has one"

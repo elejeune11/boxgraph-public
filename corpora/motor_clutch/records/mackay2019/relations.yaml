@@ -1,0 +1,269 @@
+# Numbers in each model's port units: f in pN, x in angstrom, kT = 0.1380649 T pN angstrom.
+# Not entered: the paper says its folded elevated/unstable branches (Fig. 6) "have been previously reported in
+# studies that considered only the number of liganded bonds (28,29,47)" (p. 10): Erdmann & Schwarz's J. Chem.
+# Phys. paper (the long companion of erdmann2004), Schwarz et al. 2006, and novikova2013. That is a likeness of bifurcation shape, not a mapping: those models have a bond number under a
+# fixed load and no plaque area, and the paper's own point is that fixed stress (sigma = f Lin/A) differs from
+# fixed load. No limit of stress_critical gives their critical force, so no relation is proposed.
+- id: rel_tau_s15_same_as_two_pathway
+  kind: same_as
+  a: mackay2019/tau_s15
+  b: pereverzev2005/lifetime_eq6
+  mapping:
+    f: "f"
+    k1c: "p_dec"
+    x1c: "-c*0.1380649*310"
+    k1s: "p_grow"
+    x1s: "d*0.1380649*310"
+    T: "310"
+  output_map: {tau: tau}
+  regime: {p_dec: [0.1, 2], c: [0.01, 0.2], p_grow: [1.0e-9, 1.0e-6], d: [0.1, 0.5], f: [0, 60]}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >-
+    The paper models the integrin bond with "the two-pathway model of bond-dissociation" (p. 23, citing
+    Pereverzev et al. 2011, ref. S25, not in this review); Eq. S15 is 1/<tau> = p_dec e^{-c f} + p_grow e^{d f},
+    which is pereverzev2005's Eq. 6 with a catch pathway of negative distance x1c = -c kT and a slip pathway
+    x1s = d kT. The temperature only converts units here (the paper's c and d are per pN); any T gives the
+    same function.
+  assumptions:
+    - "the paper's ensemble-average lifetime is the mean lifetime of a bond leaving by either of two independent first-order pathways"
+# bell1978: the paper cites Bell only as the source of "the more common slip bonds (43)" (p. 2), in contrast to
+# catch bonds. That is a contrast, not a stated relation, so the relation below is proposed. bell1978/detach_time_eq17
+# (time for a whole contact of N1 bonds with rebinding to come apart, Eq. 17) is not related to tau_s15 (the mean
+# lifetime of one integrin bond): Eq. 17 with no rebinding still has the load shared among the surviving bonds,
+# which no limit of Eq. S15 gives. No value in either record is taken from the other, so there is no cited.yaml line.
+- id: rel_tau_s15_reduces_to_bell_eq16
+  kind: reduces_to
+  a: mackay2019/tau_s15
+  b: bell1978/lifetime_eq16
+  mapping:
+    tau0: "1/p_grow"
+    E0: "0"
+    gamma: "d*0.0267137*160.2176634"
+    f: "f*1e-7"
+    kT: "0.0267137"
+  limit: {p_dec: "0"}
+  output_map: {tau: tau}
+  regime: {p_dec: [0, 2], c: [0.01, 0.2], p_grow: [0.1, 1], d: [0.1, 0.5], f: [0, 60]}
+  provenance: proposed
+  reason: >-
+    The paper contrasts its catch bond with "the more common slip bonds (43)", citing Bell 1978 (p. 2). Removing the
+    catch pathway (p_dec -> 0) leaves 1/<tau> = p_grow e^{d f}, Bell's Eq. 16 tau = tau0 exp[(E0 - gamma f)/kT] with
+    tau0 exp(E0/kT) = 1/p_grow and gamma = d kT. Units: f in pN is f x 1e-7 dyne; gamma in nm is d kT(eV) x
+    1.602176634e-12 erg/eV / 1e-14 erg per (nm pN). kT = 0.0267137 eV (310 K) and E0 = 0 only fix a convention:
+    Bell's tau0 and E0 enter only as tau0 exp(E0/kT), and gamma/kT only as their ratio. The reduction is exact at
+    p_dec = 0 for any p_grow; p_grow is sampled in [0.1, 1] /s rather than near the paper's 6.6 x 10^-8 /s because
+    the numeric limit only brings p_dec down to about 10^-8 /s, which is not small against a slip rate that low.
+  assumptions:
+    - "the slip pathway of Eq. S15 is a single Bell-type barrier lowered linearly by force"
+# erdmann2004 (PRL 92, 108102): the paper cites only its J. Chem. Phys. companion (ref. 28, not in this review),
+# so no relation to erdmann2004 is stated and no value is taken from it (no cited.yaml line). Not entered:
+# stress_critical / stress_branch against erdmann2004/critical_force or deterministic_eq4 (fixed stress on a
+# three-variable plaque against a fixed load on a bond count; see the note at the top). What the two share is the
+# single loaded bond, proposed below.
+- id: rel_tau_s15_reduces_to_erdmann_single_bond
+  kind: reduces_to
+  a: mackay2019/tau_s15
+  b: erdmann2004/lifetime_adjoint
+  mapping:
+    N0: "1"
+    gamma: "0"
+    f: "d*f"
+    k0: "p_grow"
+  limit: {p_dec: "0"}
+  output_map: {T: tau}
+  regime: {p_dec: [0, 2], c: [0.01, 0.2], p_grow: [0.1, 1], d: [0.1, 0.5], f: [0, 60]}
+  provenance: proposed
+  reason: >-
+    The paper sets its integrin bonds against earlier models of "a finite number of bonds that may rupture because of
+    force and rebinding (28,29,34,47)" (p. 2), ref. 28 being Erdmann and Schwarz's companion paper. Their common
+    element is one loaded bond. Removing the catch pathway of Eq. S15 (p_dec -> 0) leaves <tau> = 1/(p_grow e^{d f}),
+    which is Erdmann's mean cluster lifetime for a cluster of one bond without rebinding (N0 = 1, gamma = 0):
+    T = 1/(k0 e^{f}) with k0 = p_grow and the dimensionless force f = F/Fb, Fb = 1/d pN. p_grow is sampled in
+    [0.1, 1] /s rather than near the paper's 6.6 x 10^-8 /s for the same reason as in rel_tau_s15_reduces_to_bell_eq16.
+  assumptions:
+    - "Erdmann's dissociation rate k0 e^{F/Fb} for one closed bond is the slip pathway of Eq. S15 with Fb = 1/d"
+    - "a cluster of N0 = 1 with gamma = 0 has the single-bond lifetime as its mean first-passage time"
+#
+# Relations to huang2017 (Huang et al., PNAS 2017, the directional two-bound-state vinculin-actin catch bond). This
+# paper does not cite Huang et al. (neither the main text nor the Supporting Material reference list names it), and
+# Huang et al. are earlier, so no relation is stated and no value in either data.yaml is taken from the other: no
+# cited.yaml line. Two are proposed below. They join the kinetic schemes, not the fitted parameters: Eq. S15 is a
+# single bound state with a catch and a slip escape route (the two-pathway form, see rel_tau_s15_same_as_two_pathway),
+# and Huang's two-bound-state network contains it when the weak state unbinds with a negative distance and the strong
+# state is a short-lived intermediate on the slip route (huang2017's rel_two_state_transient_strong_eq6 gives the same
+# limit against pereverzev2005). Huang's own fits (x10 >= 0, a long-lived strong state) are not in this regime.
+# Units: Huang's distances in nm and kT in pN*nm, so c = -x10/kT and d = x12/kT come out in 1/pN; forces in pN and
+# rates in 1/s on both sides. Not entered: huang2017's survival_two_state, weak_fraction and the other models have no
+# counterpart here, and this paper's cluster models (nullclines, plaque area) have none in huang2017.
+- id: rel_two_state_transient_strong_tau_s15
+  kind: approximated_by
+  a: huang2017/catch_bond_two_state
+  b: mackay2019/tau_s15
+  mapping:
+    f: "F"
+    p_dec: "k10_0"
+    c: "-x10_p/kT"
+    p_grow: "k12_0"
+    d: "x12_p/kT"
+  output_map: {tau: tau}
+  regime: {F: [0, 40], k10_0: [10, 20], k12_0: [0.3, 0.5], k20_0: [1.0e+7, 1.0e+8], k21_0: [1.0e+3, 1.0e+4],
+           x10_m: [-0.5, -0.4], x12_m: [0.25, 0.3], x20_m: [0, 0], x21_m: [0, 0],
+           x10_p: [-0.5, -0.4], x12_p: [0.25, 0.3], x20_p: [0, 0], x21_p: [0, 0], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Eq. S15, <tau(f)> = 1/(p_dec e^{-c f} + p_grow e^{d f}), is the mean lifetime of one bound state with a catch
+    route (rate falling with force) and a slip route. In Huang's two-bound-state scheme, kij(F) = k0ij exp(|F|
+    xij/kBT), a bond in the weak state 1 leaves either to the unbound state at k10(F) or to state 2 at k12(F). When
+    state 2 unbinds much faster than it returns (k20 >> k21) and the bond binds almost always into state 1 (initial
+    occupancy k021/(k021 + k012) -> 1), every 1 -> 2 transition ends the bond and the mean lifetime is
+    1/(k10(F) + k12(F)): Eq. S15 with p_dec = k010, c = -x10/kBT (x10 < 0, the catch route), p_grow = k012 and
+    d = x12/kBT (the slip route through the short-lived state 2). The relative error is of order k21/k20 +
+    k012/k021, a truncation at finite rates, not an exact limit.
+  assumptions:
+    - "load toward the barbed end only (F >= 0, the (+) end distances); the (-) end distances are given the same ranges only so the model can run, and Eq. S15 has no direction"
+    - "x10 < 0: a catch route by a negative unbinding distance, which Huang's fits do not have (x10 >= 0 in Table 1); the relation joins the kinetic schemes, not Huang's vinculin-actin rates and this paper's integrin-fibronectin coefficients"
+    - "regime added: as in huang2017's rel_two_state_transient_strong_eq6 (k010 10-20 /s, x10 -0.4 to -0.5 nm; k012 0.3-0.5 /s, x12 0.25-0.3 nm; k020 1e7-1e8 /s >> k021 1e3-1e4 /s >> k012; x20 = x21 = 0), giving c of 0.09-0.13 /pN and d of 0.06-0.075 /pN"
+- id: rel_peak_transient_strong_tau_s15_peak
+  kind: approximated_by
+  a: huang2017/catch_bond_peak
+  b: mackay2019/tau_s15_peak
+  mapping:
+    p_dec: "k10_0"
+    c: "-x10_m/kT"
+    p_grow: "k12_0"
+    d: "x12_m/kT"
+  output_map: {f_peak: F_peak}
+  regime: {k10_0: [10, 20], k12_0: [0.3, 0.5], k20_0: [1.0e+7, 1.0e+8], k21_0: [1.0e+3, 1.0e+4],
+           x10_m: [-0.5, -0.4], x12_m: [0.25, 0.3], x20_m: [0, 0], x21_m: [0, 0],
+           x10_p: [-0.5, -0.4], x12_p: [0.25, 0.3], x20_p: [0, 0], x21_p: [0, 0], kT: [4.0, 4.3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >-
+    Both give the force at which a catch bond lives longest and the lifetime there. This paper's f_hat =
+    ln(p_dec c/(p_grow d))/(c + d) is the maximum of Eq. S15; Huang's F_peak and tau_peak_m are the load (toward the
+    pointed end) and value of the largest mean lifetime of the two-bound-state model, found by a 0.01 pN scan to
+    40 pN. In the limit of rel_two_state_transient_strong_tau_s15 that lifetime is Eq. S15 with c = -x10/kBT and
+    d = x12/kBT, so the two maxima coincide up to the truncation error and the scan step.
+  assumptions:
+    - "Huang's F_peak is for load toward the pointed (-) end, so the (-) end distances map to c and d; the (+) end set is given ranges only so the model can run"
+    - "x10 < 0, which Huang's fits do not have; the relation joins the schemes, not the fitted parameters"
+    - "regime added: as in rel_two_state_transient_strong_tau_s15, chosen so that f_hat lies inside Huang's 0-40 pN scan"
+    - "only the peak force is tested (one output pair per relation); the peak lifetimes (tau_peak against tau_peak_m) follow from rel_two_state_transient_strong_tau_s15 at that force"
+#
+# Relations to kong2009 (Kong et al., J. Cell Biol. 2009; refs. 42 and S26). The paper cites it as the experimental
+# demonstration of the integrin catch bond (p. 2, O5 on p. 3, p. 13) and as one of two sources (with Kong et al. 2013,
+# ref. S31) of the lifetimes that fix the coefficients of Eqs. S14-S15 (p. 27). That is a use of kong2009's data, not a
+# stated relation between models: kong2009 fits no lifetime model. Its two models are stated in words: the series rule
+# (two bonds in series break at the sum of their rates, p. 3) and the first-order survival line behind its Fig. S5.
+# One relation is proposed below. Not entered: survival_first_order (its inputs are an event count and a time
+# threshold, which tau_s15 does not have; it says only that a population leaving at rate k has mean lifetime 1/k).
+# No cited.yaml line: the Table S1 values marked as from ref. S26 (tau_0pN = 1.5 s, f_opt = 37 pN, tau_60pN = 0.1 s)
+# are not printed by kong2009, which plots lifetimes only (its Fig. 3 A circles peak near 30 pN at about 3 s and its
+# reading has no point at 0 or 60 pN); the 37 pN optimum and 30 s lifetime are Kong et al. 2013's (ref. S31).
+- id: rel_tau_s15_same_as_kong_series_rule
+  kind: same_as
+  a: mackay2019/tau_s15
+  b: kong2009/series_bonds
+  mapping:
+    tau_1: "1/(p_dec*exp(-c*f))"
+    tau_2: "1/(p_grow*exp(d*f))"
+  output_map: {tau_serial: tau}
+  regime: {p_dec: [0.1, 2], c: [0.01, 0.2], p_grow: [1.0e-9, 1.0e-6], d: [0.1, 0.5], f: [0, 60]}
+  provenance: proposed
+  reason: >-
+    Eq. S15, 1/<tau> = p_dec e^{-c f} + p_grow e^{d f}, adds the rates of two independent first-order exits (the catch
+    and slip pathways), which is the rule kong2009 states for two bonds in series: the "rate of two bonds in series
+    equals to the sum of the two" (p. 3), so 1/tau_serial = 1/tau_1 + 1/tau_2. With tau_1 = 1/(p_dec e^{-c f})
+    and tau_2 = 1/(p_grow e^{d f}) the two forms are one. The relation joins the forms only: kong2009 applies the rule to
+    two physical bonds in series (FN-a5b1-Fc and Fc-GG-7), this paper to two pathways of one bond, and the paper fits its
+    coefficients to lifetimes it attributes in part to kong2009 (p. 27), not to kong2009's series rule. The same form
+    also follows from rel_tau_s15_same_as_two_pathway and kong2009's rel_pereverzev_eq6_same_as_series_rates; this
+    entry tests the pair directly. Regime as in rel_tau_s15_same_as_two_pathway.
+  assumptions:
+    - "each pathway, like each bond in series, is an independent first-order exit with a force-dependent rate"
+#
+# Relations to novikova2013 (ref. 47, Novikova & Storm 2013). The paper cites it only for cluster-level results and
+# sets itself against them: catch-bond clusters "under fixed load will catastrophically fail once the number of bound
+# integrins drops below a threshold (47)" (p. 10), its folded branches were "previously reported in studies that
+# considered only the number of liganded bonds (28,29,47)" (p. 10), and those models had no adhesion area, so stress
+# "could not be defined" (p. 14). None of these states a relation between models, and the paper's own point is that
+# fixed stress differs from fixed load, so the cluster models (stress_critical, stress_branch, nullclines) are not
+# related to novikova2013's equilibria_eq7, critical_force or lifetime_eq12 (see the note at the top). No value is
+# taken from ref. 47 (no datum has from_source ref-47), so there is no cited.yaml line. The one relation proposed is
+# between the two single-bond lifetime laws, which both papers use but neither relates to the other.
+- id: rel_novikova_eq1_same_as_tau_s15
+  kind: same_as
+  a: novikova2013/lifetime_eq1
+  b: mackay2019/tau_s15
+  mapping:
+    f: "f"
+    p_dec: "k0*exp(phi_c)"
+    c: "1/fstar"
+    p_grow: "k0*exp(-phi_s)"
+    d: "1/fstar"
+  output_map: {tau: tau}
+  regime: {f: [0, 60], fstar: [2, 10], phi_c: [0, 6], phi_s: [0, 10], k0: [0.1, 10]}
+  provenance: proposed
+  reason: >-
+    Eq. S15, <tau(f)> = 1/(p_dec e^{-c f} + p_grow e^{d f}), is a two-pathway catch-slip lifetime with separate
+    catch and slip force scales 1/c and 1/d. novikova2013's Eqs. 1-2, tau = 1/(k0 [e^{-(f/f* - phi_c)} +
+    e^{(f/f* - phi_s)}]), is the same sum with one length scale (xi_c = xi_s), so one force scale f*. With
+    p_dec = kc = k0 e^{phi_c}, p_grow = ks = k0 e^{-phi_s} and c = d = 1/f* the two lifetimes are identical; every
+    instance of novikova2013's law is an instance of Eq. S15, but not conversely (MacKay's fitted c = 0.0876 /pN and
+    d = 0.314 /pN differ, which one f* cannot represent). Both are lifetimes in s, forces in pN on both sides.
+  assumptions:
+    - "the relation joins the rate laws; both papers fit integrin-fibronectin lifetimes, but novikova2013 fits Kong et al. 2009's data with one force scale and this paper fixes its coefficients from Kong et al. 2009 and 2013 (Table S1) with two, so the fitted values are not compared as the same quantity"
+    - "novikova2013's force per bond is this paper's force per integrin"
+    - "regime added as in novikova2013's relations to pereverzev2005 and bangasser2013: f 0-60 pN, f* 2-10 pN, phi_c 0-6 and phi_s 0-10 around its Fig. 1 fit, k0 0.1-10/s"
+#
+# Relations to bangasser2013 (Bangasser, Rosenfeld and Odde, Biophys. J. 2013). This paper does not cite it (its only
+# Odde-lab reference is Chan and Odde 2008, ref. 10), and Bangasser is earlier, so the relation is proposed. No datum
+# in this record has a from_source that is Bangasser, and Bangasser cannot take values from this paper, so there is no
+# cited.yaml line. Not entered: tau_s15_peak (Bangasser has no model of the optimal force), and Bangasser's clutch
+# simulation and stiffness models against this paper's adhesion-area models (fixed substrate stiffness with motors
+# and a substrate spring there, plaque area under fixed stress here; no limit joins them).
+- id: rel_bangasser_catch_slip_same_as_tau_s15
+  kind: same_as
+  a: bangasser2013/catch_slip_eq9
+  b: mackay2019/tau_s15
+  mapping:
+    f: "F"
+    p_dec: "koffc"
+    c: "1/Fc"
+    p_grow: "koff"
+    d: "1/Fb"
+  output_map: {tau: tau}
+  regime: {F: [0, 60], koff: [1.0e-8, 0.5], Fb: [2, 10], koffc: [0.1, 2], Fc: [5, 100]}
+  provenance: proposed
+  reason: >-
+    Bangasser's Eq. 9, koff* = koff exp(Fi/Fb) + koff,c exp(-Fi/Fc), with the lifetime 1/koff*, and Eq. S15,
+    <tau(f)> = 1/(p_dec e^{-c f} + p_grow e^{d f}), are one two-pathway catch-slip lifetime (both from Pereverzev
+    et al.'s model): the slip pathway with p_grow = koff and d = 1/Fb, the catch pathway with p_dec = koff,c and
+    c = 1/Fc. Rates in 1/s, forces in pN and lifetimes in s on both sides; c and d in 1/pN.
+  assumptions:
+    - "Bangasser's force Fi on one clutch is this paper's force per integrin f"
+    - "the relation joins the lifetime laws, not the fitted values: Bangasser fits Eq. 9 to Kong et al. 2009's lifetimes, this paper fixes its coefficients from Kong et al. 2009 and 2013 (Table S1)"
+    - "regime added: f 0-60 pN as in this paper's other relations; koff down to 1e-8 /s to include this paper's p_grow (6.6e-8 /s), Fb 2-10 pN, koff,c 0.1-2 /s and Fc 5-100 pN (this paper's 1/c = 11.4 pN)"
+#
+# Relations to sabass2010 (ref. 34, Sabass & Schwarz 2010). The paper cites it only among earlier models: ones
+# "focused on certain phenomenological aspects of the system (30,32-34)" (p. 2), ones assuming a fixed
+# integrin/adaptor ratio (32-34,36; pp. 5, 13), and clustered-bond models under fixed load, where "adhesion stress
+# could not be defined" (28,29,34,47; pp. 2, 12, 14). Each is a contrast, not a stated relation. None is proposed:
+# Sabass's slider (actin flow over Hookean slip bonds under a constant driving force) has no plaque area, adaptor
+# adsorption or catch pathway, so no limit joins it to the cluster models here. Its single-bond law
+# (bell_evans_rupture) is a rupture rate, not a lifetime, and its link to tau_s15 already runs through bell1978
+# (sabass2010's rel_bell_evans_rupture_bell1978 and rel_tau_s15_reduces_to_bell_eq16 here). No datum has
+# from_source ref-34, and sabass2010 (earlier) takes nothing from this paper, so there is no cited.yaml line.
+#
+# chan2008 (ref. 10, Chan & Odde 2008). The paper cites it only in general terms: adhesions cause "a net displacement
+# of the cell along the substrate (9,10)" (p. 1), patterns of activity produce "cellular migration in response to
+# extracellular cues (10)" (p. 2), and existing models "have idealized their physical model of an adhesion
+# (10,28-31)" (p. 2). (The "(10)" on SI pp. 25 and 28 is the Supporting Material's ref. S10, Wolfenson et al., not
+# Chan.) None states a relation between models, and no datum has from_source ref-10, so there is no cited.yaml line.
+# None is proposed: chan2008's motor_clutch (stochastic slip clutches loaded through a substrate spring) has no plaque
+# area, adaptor adsorption or catch pathway, so no limit joins it to this paper's cluster models. Its Bell off-rate
+# (off_rate_eq1, a rate) is the slip pathway of Eq. S15 (a lifetime) with koff = p_grow and Fb = 1/d at p_dec -> 0,
+# but the two outputs are reciprocals, which a relation cannot map without a helper model no paper states; the link
+# already runs through bell1978 (chan2008's rel_bell_off_rate and rel_tau_s15_reduces_to_bell_eq16 here).

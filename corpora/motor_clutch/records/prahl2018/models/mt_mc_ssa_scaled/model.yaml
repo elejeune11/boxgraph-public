@@ -1,0 +1,36 @@
+id: mt_mc_ssa_scaled
+name: microtubule-motor-clutch model by the direct SSA with Eq. 7 read as URN2 times the summed rate (corrected variant)
+role: model
+stated: {page: 20, printed_page: "e5", quote: "This condition maintains proportionality between individual rates", where: "STAR Methods, Eq. 7; Simulation of Microtubule Mechanics, Eqs. 8-10"}
+equation: "As mt_mc_ssa, with event j chosen by sum_{i<j} k_i < URN2 sum_i k_i < sum_{i<=j} k_i."
+inputs:
+  nm:     {quantity: n_motors, unit: dimensionless}
+  Fm:     {quantity: motor_stall_force, unit: pN}
+  vm:     {quantity: unloaded_motor_velocity, unit: nm/s}
+  nc:     {quantity: n_clutches, unit: dimensionless}
+  kon:    {quantity: clutch_on_rate, unit: 1/s}
+  koff:   {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  Fb:     {quantity: bond_rupture_force, unit: pN}
+  kc:     {quantity: clutch_stiffness, unit: pN/nm}
+  ksub:   {quantity: substrate_stiffness, unit: pN/nm}
+  nx:     {quantity: n_crosslinkers, unit: dimensionless}
+  kMT:    {quantity: microtubule_spring_constant, unit: pN/nm}
+  kon_x:  {quantity: crosslinker_on_rate, unit: 1/s}
+  koff_x: {quantity: crosslinker_off_rate_unloaded, unit: 1/s}
+  Fb_x:   {quantity: crosslinker_bond_force, unit: pN}
+  kx:     {quantity: crosslinker_stiffness, unit: pN/nm}
+outputs:
+  F_trac: {quantity: traction_force_magnitude, unit: pN, description: "time average of ksub x_sub (Fig. 5B, 5D)"}
+  v_flow: {quantity: retrograde_flow_rate, unit: nm/s, description: "time average of vflow (Fig. 5C, 5E)"}
+settings: {n_events: 1000000, seed: 1}
+stochastic: true
+from_words: true
+built_from: [mc_ssa]
+variant_of: mt_mc_ssa
+corrections:
+  - equation: Eq. 7
+    change: "URN2 multiplied by the summed rate sum_i k_i before it is compared with the partial sums of the rates"
+    evidence: >-
+      Dimension argument, as for mc_ssa_scaled: a dimensionless URN2 cannot be compared with sums of
+      rates (1/s); read literally the first link in the list is nearly always chosen, contrary to the
+      sentence after Eq. 7 and to Gillespie's direct method, which the paper cites.

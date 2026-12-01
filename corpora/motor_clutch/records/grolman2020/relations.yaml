@@ -1,0 +1,153 @@
+# Relations to chan2008 (Chan & Odde, Science 2008): none entered.
+# - None is stated: this paper does not cite Chan & Odde (its reference list, p. 9, has no such entry); its
+#   clutch model is "a variation on the molecular clutch model previously developed ... (21)" (p. 3), i.e.
+#   gong2018, and the Methods say the KMC simulations were "adapted from prior literature (21)" (p. 9).
+#   The lineage to chan2008 runs through gong2018, related in those records' own files.
+# - None is proposed between chan2008/force_velocity_eq3 and grolman2020/kmc_plastic_clutch, although both
+#   take a velocity from forces and stiffnesses: (1) kmc_plastic_clutch is not runnable (no parameter
+#   values, no substrate update), so any relation would be unverifiable; (2) Fig. S22 prints no
+#   force-velocity law: vf(j) is used ("current vf determines the next xci", p. 26) but its update is not
+#   printed, so there is nothing to map Eqs. 3-4 onto, and the spreading speed (um/hr) is not the
+#   filament velocity (nm/s); (3) neither is the KMC a reduction of chan2008/motor_clutch (or
+#   motor_clutch_E) in a stated limit: its substrate is a Norton-Hoff element in parallel with kl, which
+#   would reduce to an elastic spring only as eta -> oo, a limit no paper states, and it adds reinforcement
+#   (alpha, Ftalin) absent from Chan's model; the shared Bell off-rate is already entered through gong2018.
+# - cited.yaml: no link. No datum here names chan2008 (the paper prints no model parameter), and chan2008
+#   predates this paper.
+# Relations to chaudhuri2015 (Chaudhuri et al., Nat. Commun. 6, 6364, 2015): none entered.
+# - Neither paper states one: this paper does not cite chaudhuri2015 (its ref. 19 is Chaudhuri et al.,
+#   Nat. Mater. 2016, a different work), and chaudhuri2015 predates it. No value is taken from one by the
+#   other, so cited.yaml has no link either.
+# - No relation is proposed between chaudhuri2015/clutch_springs_nolattice and grolman2020/kmc_plastic_clutch,
+#   although both take clutch rates, a Bell rupture force and stiffnesses to a spreading speed:
+#   (1) kmc_plastic_clutch is not runnable (no parameter values, no substrate update), so any relation
+#   would be unverifiable and rest on nothing but the shared shape;
+#   (2) the substrates differ in kind, not by a vanishing term: chaudhuri2015 gives each clutch its own
+#   elastic spring, while this model loads all bound clutches on one shared Norton-Hoff element
+#   (a1 = ks1/(ks1+ks2+kc*Ncbound), Fig. S22), and it adds force-dependent integrin reinforcement
+#   (alpha, Ftalin), which has no counterpart there; no stated limit takes one to the other;
+#   (3) this paper names its model's source as ref. 21 (gong2018), so its lineage is to gong2018 and
+#   chan2008, which other jobs relate.
+# Relations to elosegui2016 (ref-10, Elosegui-Artola et al., Nat. Cell Biol. 2016): none entered.
+# - None is stated: ref. 10 is cited only for cell spreading in 2D (p. 1, "spread in two-dimensional
+#   (10, 11)") and for YAP nuclear translocation results (p. 7, "consistent with past experimental
+#   results (10)"), never for the model; the model is "adapted from prior literature (21)" (gong2018).
+# - None is proposed between elosegui2016/clutch_no_talin_sim (or clutch_talin_sim) and
+#   grolman2020/kmc_plastic_clutch, although they share a shape and both raise integrin binding with force
+#   (Elosegui: talin unfolding recruits integrins; Grolman: ronin = roni + ron0*alpha*(Fmean-Ftalin) above
+#   Ftalin): (1) kmc_plastic_clutch is not runnable, so any relation would be unverifiable; (2) the
+#   substrates differ in kind (one linear spring ksub = c E ra against one shared viscoplastic Norton-Hoff
+#   element), with no stated limit taking one to the other; (3) the reinforcement laws differ in form
+#   (a recruitment of integrin density per talin-unfolding event against a linear on-rate increase per
+#   cycle), and the paper does not say one is taken from the other.
+# - No value is taken from elosegui2016 (no datum names ref-10), so cited.yaml has no link either.
+# Relations to gong2018 (ref-21, Gong et al., PNAS 2018): one stated relation, below.
+# - Not entered: a relation from gong2018/mean_field_elastic. The paper derives its model from Gong's
+#   standard linear solid substrate (mean_field_sls), not from the elastic case; a reduces_to (plastic
+#   term vanishing) is not stated, and kmc_plastic_clutch is not runnable, so a proposed one would be
+#   unverifiable and rest only on the shared shape.
+# - Not entered: same_as/approximated_by with mean_field_sls (mean-field ODE against this KMC). The
+#   paper names Gong's ODEs as the basis of its KMC (p. 9) but never compares the two, and with no
+#   parameter values no tolerance could be founded.
+# - cited.yaml: no link. No datum here names ref-21 as its source (the paper prints no model parameter),
+#   and gong2018 takes nothing from this later paper.
+- id: rel_kmc_plastic_from_gong_sls
+  kind: derived_from
+  a: gong2018/mean_field_sls
+  b: grolman2020/kmc_plastic_clutch
+  mapping: {ka: "ka", kl: "kl", kc: "kc", Fb: "Fb", roff: "roff0", ron0: "ron0", alpha: "alpha", Ftalin: "Fcr"}
+  steps:
+    - "take the molecular clutch model of ref. 21 developed for elastic moduli and stress relaxation (Bell off-rate roff exp(Fc/Fb), binding at ron, clutch springs kc, reinforcement of the on-rate above a threshold force)"
+    - "adapt its standard linear solid substrate (ka in series with a dashpot, in parallel with kl) by introducing a sliding frictional element: the dashpot becomes a Norton-Hoff viscoplastic element, eps_dot_p = (1 - sigma_y/|sigma|) (sigma/eta)^N (Fig. 5A)"
+    - "simulate it by kinetic Monte Carlo (Fig. S22) in place of Gong's mean-field ODE integration, and read the spreading speed against the gel plasticity"
+  provenance: stated
+  citation: {page: 3, quote: "a variation on the molecular clutch model previously", where: "text p. 26001 (ref. 21 = Gong et al. 2018); continued p. 4: 'The standard linear model for viscoelasticity was adapted by introducing a sliding frictional element'"}
+  assumptions:
+    - "the substrate step is stated on p. 4 ('The standard linear model for viscoelasticity was adapted by introducing a sliding frictional element to explicitly characterize the irreversible strain'), and the Methods (p. 9) say the KMC simulations 'based on analytical solutions to ordinary differential equations to characterize cell spreading were adapted from prior literature (21)'"
+    - "the mapping covers the clutch-side and spring parameters that correspond by name and role (Grolman's ks1/ka, ks2/kl, roff, ron0, alpha, Ftalin for Gong's ka, kl, roff0, ron0, alpha, Fcr); sigma_y, N and plasticity have no counterpart in Gong's model, and Grolman's Norton viscosity eta (Pa*s) is a material constant, not Gong's dashpot coefficient (pN*s/nm), so they are left unmapped"
+    - "Grolman's reinforcement ronin = roni + ron0*alpha*(Fmean - Ftalin) adds to the current on-rate each cycle; Gong's ron = ron0 (1 + alpha (Fa - Fcr)) matches it in the first cycle"
+    - "unverifiable: the steps are in words, kmc_plastic_clutch is not runnable (no parameter values, no substrate update, 'Code is available upon request', SI p. 27), and Gong's model has no symbolic form"
+# Relations to nam2016 (ref-23, Nam et al., Biophys. J. 2016): one proposed relation, below.
+# - The links this paper states are to a measure and to values, not to a model: ref. 23 is cited for
+#   plasticity as irreversible creep normalized by total creep (p. 2, "normalized by the total creep
+#   (Fig. 2E) (23)"), for collagen-like plasticity (pp. 2, 4) and for collagen dominating tissue
+#   properties (p. 7). The Norton-Hoff element of Fig. 5A is attributed to no reference, so nothing is
+#   entered as stated.
+# - Proposed (below): the substrate of kmc_plastic_clutch is nam2016's SLS with a Norton-Hoff plastic
+#   element. Not entered: relations from nam2016's other models (sls_bingham_plasticity, the creep fits,
+#   the fibre-network and FOI models), which share nothing with the clutch model beyond what passes
+#   through sls_norton_hoff_plasticity (itself related to sls_bingham_plasticity in nam2016's file).
+# - cited.yaml: no link. The one datum taken from ref. 23, collagen_plasticity ("0.16 to 0.4", p. 4), is
+#   not printed in nam2016: its collagen plasticity values are read from Figs. 2-4 and 6E, its Supp.
+#   Table S1 gives 0.073-0.129 for collagen, and its "0.1-0.4" (p. 8) is for heart tissue, a different
+#   material. The value stays unlinked.
+- id: rel_kmc_plastic_substrate_from_nam_norton_hoff
+  kind: derived_from
+  a: nam2016/sls_norton_hoff_plasticity
+  b: grolman2020/kmc_plastic_clutch
+  mapping: {sigma_y: "sigma_y", eta: "eta", N: "N"}
+  steps:
+    - "take the SLS substrate of nam2016 with a Norton-Hoff plastic element in series, deps_P/dt = (1 - sigma_y/|sigma|)(sigma/eta)^N above sigma_y (nam2016 Eq. 5), which Fig. 5A prints in the same form"
+    - "lump the continuum moduli into substrate spring constants ka, kl (pN/nm) and load the element with the clutch forces in place of an imposed creep stress"
+    - "couple it to the Gong et al. clutch model and simulate by kinetic Monte Carlo; the plasticity (nam2016 Eq. 1, irreversible over total creep strain) becomes the x axis of Fig. 5B"
+  regime: {mu1: [10, 1000], mu2: [10, 1000], eta1: [100, 100000], eta: [10000, 1000000], N: [1, 3], sigma_y: [0, 0.5], sigma: [1, 100], sigma_ref: [1, 10], t_c: [300, 3600]}
+  provenance: proposed
+  reason: >-
+    Fig. 5A prints the Norton-Hoff law eps_dot_p = (1 - sigma_y/|sigma|)(sigma/eta)^N, symbol for symbol
+    nam2016 Eq. 5, on the standard linear solid that nam2016 extends the same way, and this paper takes its
+    plasticity measure from nam2016 (ref. 23, p. 2). It does not cite ref. 23 for the element itself, so the
+    lineage is proposed, not stated.
+  assumptions:
+    - "only the plastic element maps: sigma_y, eta and N play the same role in both; nam2016's continuum moduli mu1, mu2 (Pa) and eta1 (Pa*s) are not Grolman's lumped ka, kl (pN/nm), and the clutch parameters have no counterpart, so they are left unmapped"
+    - "unverifiable: the steps are in words and kmc_plastic_clutch is not runnable (no parameter values, no substrate update printed)"
+# Relations to oria2017 (ref-7, Oria et al., Nature 2017): none entered.
+# - None is stated: ref. 7 is cited only twice, as background, for adhesion to the ECM "via transmembrane
+#   receptors (7, 8)" (p. 1) and for YAP as "a key player in mechano- transduction (7, 8, 11)" (p. 7); never
+#   for the clutch model, whose source is named as ref. 21 (gong2018, p. 9), with nothing taken from Oria's
+#   ligand spring network, nanodot spacing or capped integrin recruitment.
+# - None is proposed between oria2017/nanodot_clutch_sim (or its corrected variant) and
+#   grolman2020/kmc_plastic_clutch, although both are stochastic clutch simulations with reinforcement above a
+#   threshold force: (1) kmc_plastic_clutch is not runnable, so any relation would be unverifiable and rest on
+#   the shared shape alone; (2) the substrates differ in kind (a chain of ligands on elastic springs ksub, klink
+#   against one viscoplastic Norton-Hoff element shared by all clutches), and no limit of either gives the other;
+#   (3) the clutches and reinforcement differ in form (Oria: rigid clutches, catch-bond off rate, dint raised by
+#   dadd per over-threshold clutch up to dint,max; Grolman: clutch springs kc, Bell off rate roff exp(F/Fb), the
+#   on-rate raised linearly in the mean force once per cycle), and the lineages are separate (elosegui2014 for
+#   Oria, gong2018 for Grolman), related in those records' own files.
+# - cited.yaml: no link. No datum here names ref-7 (the paper prints no model parameter), and oria2017 predates
+#   this paper.
+#
+# Relations to bennett2018 (ref-8, Bennett et al., PNAS 2018): none entered.
+# - Stated: none. Ref. 8 is cited twice, neither time about a model: cells sense their surroundings "via
+#   transmembrane receptors (7, 8)" (p. 1), and YAP as a marker of mechanotransduction "(7, 8, 11)" (p. 7).
+#   The clutch model is attributed to ref. 21 (Gong et al.) alone (pp. 1, 3, 9).
+# - Proposed: none between grolman2020/kmc_plastic_clutch and bennett2018/viscous_clutch_sim, although both
+#   are stochastic clutch simulations on a dissipative substrate with a speed as output. (1) The Norton-Hoff
+#   element becomes a linear dashpot only at sigma_y = 0, N = 1, and Grolman's substrate becomes a pure
+#   dashpot only if also kl -> 0 and ka -> oo; even then it is one dashpot for the whole substrate, loaded
+#   through clutch springs kc, against Bennett's one dashpot per ligand with clutch elasticity neglected
+#   (Fsub = neng v mu); a continuum viscosity eta (Pa*s) maps to no per-ligand mu (N*s/m) without an added
+#   geometry. (2) The bond laws differ in what no limit removes: Bell slip bond roff exp(F/Fb) with the
+#   on-rate raised by alpha (Fmean - Ftalin) per cycle, against a catch bond with binding kont dint and
+#   integrin recruitment dadd above Fthreshold. (3) The outputs are different quantities: spreading speed
+#   against time-averaged actin (retrograde) flow and integrin density. (4) kmc_plastic_clutch is not
+#   runnable, so any relation would be unverifiable. The two models' lineages (gong2018 for Grolman;
+#   elosegui2014/2016 and chan2008 for Bennett) are related in those records' own files.
+#   The other models of the two records (Grolman's curve-reading processing models and indentation count;
+#   Bennett's Eq. 1 membrane viscosity and thickness Gaussian fit) share no quantity or form.
+# - cited.yaml: no link. No datum in this record names ref-8 or bennett2018 as its source.
+# Relations to bangasser2013 (Bangasser, Rosenfeld & Odde, Biophys. J. 2013): none entered.
+# - None is stated: this paper does not cite Bangasser et al. (no such entry in its reference list, p. 9),
+#   and bangasser2013 predates it. Its clutch model comes from ref. 21 (gong2018), p. 3 and p. 9.
+# - None is proposed, although bangasser2013/force_velocity_step5 and kmc_plastic_clutch both give a velocity
+#   from forces and stiffnesses: (1) kmc_plastic_clutch is not runnable (no parameter values, no substrate
+#   update, "Code is available upon request", SI p. 27), so any relation would be unverifiable; (2) Fig. S22
+#   uses vf(j) but prints no force-velocity law, so there is nothing to map step 5 onto, and the spreading
+#   speed (um/hr) is not the F-actin flow speed v_f (nm/s); (3) a reduction to bangasser2013/motor_clutch_ssa
+#   would need several limits no paper states at once (eta -> oo so the substrate becomes the elastic
+#   ka + kl, alpha -> 0 to remove reinforcement), and would still not be exact: Fig. S22 integrates a
+#   bound probability Pbi per clutch in fixed steps dt, not Gillespie events (Eq. 1 of bangasser2013).
+#   The lineage runs through gong2018, related in that record's files. The other models of the two records
+#   (Grolman's curve-reading processing models and indentation count; Bangasser's Eq. 2-10 scaling and
+#   catch-slip laws) share no quantity or form with each other.
+# - cited.yaml: no link. No datum in this record names bangasser2013 as its source.

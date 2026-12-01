@@ -180,3 +180,97 @@
     - "the third step is this record's reading of the two descriptions, not a sentence of the paper: the 2014 model reinforces when the force on a bond exceeds a threshold, the 2016 model when talin unfolds and vinculin binds"
     - "the 2014 model also has two competing integrin types (kon_fold, koff_fold); the 2016 model has one, so no mapping of inputs is given"
     - "unverifiable: elosegui2014/integrin_clutch_sim cannot be run (its equations are only in the Supplementary Information, blank in that record's PDF), and the steps are given in words"
+# Relations to Pereverzev et al. 2005 (record pereverzev2005). This paper does not cite it and takes no value from it.
+# Units: Pereverzev's x in angstrom and kT = 0.1380649 T pN angstrom, so x/kT is in 1/pN.
+- id: rel_pereverzev_eq6_to_talin_unfolding
+  kind: reduces_to
+  a: pereverzev2005/lifetime_eq6
+  b: elosegui2016/talin_unfolding_time
+  mapping: {ln_kunf0: "log(k1s)", kunf_b: "x1s/(0.1380649*T)", f: "f"}
+  output_map: {t: tau}
+  limit: {k1c: "0"}
+  regime: {f: [0, 40], k1c: [0.1, 10], x1c: [-25, -1], k1s: [0.1, 10], x1s: [0.3, 6], T: [290, 315]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >-
+    Elosegui-Artola et al. model talin unfolding "as a simple slip bond (one exponential with a positive
+    exponent)" (p. 24), so its mean unfolding time is 1/(exp(ln_kunf0) exp(kunf_b f)). Pereverzev et al.'s Eq. 6
+    lifetime of a two-pathway catch-slip bond, 1/tau = k0_1c exp(x_1c f/kT) + k0_1s exp(x_1s f/kT), loses its
+    catch pathway as k0_1c -> 0 and is then the same single slip exponential, with exp(ln_kunf0) = k0_1s and
+    kunf_b = x_1s/kT. Neither paper cites the other; the relation joins the rate laws, not the parameter values.
+  assumptions:
+    - "a form relation only: Pereverzev's law is for a receptor-ligand bond (P-selectin), Elosegui's for unfolding of a talin domain, whose coefficients are fitted to other data and not printed"
+    - "Elosegui's integrin-fibronectin off-rate inside clutch_talin_sim and clutch_no_talin_sim is also a sum of one positive and one negative exponential in force (p. 23-24), the form of Pereverzev's Eq. 6 with x_1c < 0, scaled by 0.9 and with an added low-force term; it is not a separate model in this record, so that relation of forms is stated here and not entered"
+# Relations to Ghibaudo et al. 2008 (ref-11 = sn-ref-2, record ghibaudo2008). The main text cites ref. 11 only for
+# monotonic force-rigidity trends (p. 1, p. 8); the Supplementary Note cites it (SN-2) for the conversion of the
+# clutch model's substrate spring constant to a Young's modulus. No value is taken from it, so cited.yaml is not needed.
+# Units: 1 nN/um = 1 pN/nm, so k maps to ksub without a factor; a in um, ra in nm.
+- id: rel_ghibaudo_eq6_ksub_conversion
+  kind: same_as
+  a: ghibaudo2008/eq6_equivalent_modulus
+  b: elosegui2016/modulus_from_ksub
+  mapping: {ksub: "k", ra: "1000*a", ksub_factor: "4*pi/9"}
+  output_map: {E: Eeff}
+  regime: {k: [1, 200], a: [0.3, 3]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 23, quote: "by assuming a given adhesion radius ra as described previously", where: "Supplementary Note (refs. SN-1 = Elosegui-Artola et al. 2014, SN-2 = Ghibaudo et al. 2008)"}
+  assumptions:
+    - >-
+      the paper names the method only by citation ('as described previously1,2'); it prints neither the formula nor
+      the factor c. Reading it as Ghibaudo's Eq. 6, Eeff = 9k/(4 pi a), inverted to k_sub = (4 pi/9) E r_a, is this
+      record's reading (ksub_factor_added = 1.396 = 4 pi/9); with the alternative c = pi the two differ by a factor 2.25
+    - "Ghibaudo's Eq. 6 is for an incompressible half-space loaded by a uniform shear stress over a disc of radius a (a focal point on a pillar array); Elosegui applies it to a polyacrylamide gel under an adhesion of radius r_a = 1700 nm"
+    - "the clutch simulations clutch_talin_sim and clutch_no_talin_sim apply the same conversion internally (ksub = ksub_factor E ra); modulus_from_ksub is a helper that isolates it, since neither simulation has k_sub as a port"
+# Relations to Yao et al. 2014 (ref-25 = st1-ref-6 = sn-ref-5, record yao2014). The Supplementary Note says both talin
+# rates are single exponentials fitted to Yao's data (SN-5, p. 24). Yao's fits take a whole ln k curve, so the atlas
+# cannot test them; the paper's words stand as the evidence.
+- id: rel_talin_unfolding_from_yao2014
+  kind: derived_from
+  a: yao2014/unfolding_rate_fit
+  b: elosegui2016/talin_unfolding_time
+  steps:
+    - "fit ln k_unf linear in force (a single exponential with positive exponent, a slip bond) to the unfolding rates of talin measured in ref. SN-5"
+    - "take the mean unfolding time as t_unf = 1/k_unf(f), with f the force on talin"
+  provenance: stated
+  citation: {page: 24, quote: "kunf(f) was modeled as a simple slip bond", where: "Supplementary Note ('by fitting the curve to previously measured data5', SN-5 = Yao et al. 2014)"}
+  assumptions:
+    - "Yao's ln k_u0 and b_u (outputs lnk0, b of unfolding_rate_fit) stand for Elosegui's ln_kunf0 and kunf_b; Elosegui prints neither coefficient (Supplementary Table 1 says only 'Slip bond'), and this record takes them from andreu2021_code (ln_kunf0 = -7.573, kunf_b = 1.786 1/pN; added.yaml)"
+    - "Yao's printed unfolding distance 7.3 nm at 22 degC gives b_u = 7.3/(0.0138 x 295) = 1.79 1/pN, close to the code's 1.786 1/pN, consistent with the fit being to Yao's Fig. S2b data"
+    - "Yao's rates were measured on R1-R3 fluctuating near 5 pN (about 4-6 pN, Fig. S2b); Elosegui applies the law at all forces, to FR times the integrin force"
+    - "unverifiable: yao2014/unfolding_rate_fit takes a whole curve, and the first step is a fit to data"
+- id: rel_unfold_refold_crossing_from_yao2014
+  kind: derived_from
+  a: yao2014/refolding_rate_fit
+  b: elosegui2016/unfold_refold_crossing
+  steps:
+    - "fit ln k_fold linear in force (a single exponential with negative exponent) to the refolding rates of talin measured in ref. SN-5"
+    - "with k_unf fitted to the same data (rel_talin_unfolding_from_yao2014), solve k_unf(f) = k_fold(f) for f"
+  provenance: stated
+  citation: {page: 24, quote: "kfold was also modelled as a simple exponential", where: "Supplementary Note ('fitted to measured data5', SN-5 = Yao et al. 2014); the crossing is the unfolding force of p. 5, '(ref. 25)'"}
+  assumptions:
+    - "Yao's ln k_f0 and b_f (outputs lnk0, b of refolding_rate_fit) stand for Elosegui's ln_kfold0 and kfold_b, which Elosegui does not print; this record takes them from andreu2021_code (ln_kfold0 = 13.07, kfold_b = -2.288 1/pN; added.yaml)"
+    - "Yao's printed refolding distance 9.4 nm at 22 degC gives b_f = -9.4/(0.0138 x 295) = -2.31 1/pN, close to the code's -2.288 1/pN"
+    - "unfold_refold_crossing also needs the unfolding fit (yao2014/unfolding_rate_fit); a relation has one model on each side, so that half is the relation above"
+    - "unverifiable: yao2014/refolding_rate_fit takes a whole curve, and the first step is a fit to data"
+# Relations to Chen, Lou, Evans & Zhu 2012 (record chen2012). This paper does not cite it (its ref. 56 is Chen, Lou &
+# Zhu 2010, J. Biol. Chem., a different paper) and takes no value from it. Both port sets are in 1/s, 1/pN and pN.
+- id: rel_chen_state_offrate_same_as_talin_unfolding
+  kind: same_as
+  a: chen2012/bell_state_offrate
+  b: elosegui2016/talin_unfolding_time
+  mapping: {ln_kunf0: "log(k0)", kunf_b: "a_kT", f: "f"}
+  output_map: {t: tau}
+  regime: {k0: [0.002, 3.0], a_kT: [0.03, 0.25], f: [0, 40]}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >-
+    Chen et al. fit each A-domain state's off rate with the Bell equation ki = ki0 exp(ai f/kBT) and plot its
+    reciprocal 1/ki (Methods, p. 15; Table S1); Elosegui-Artola et al. model talin unfolding "as a simple slip bond
+    (one exponential with a positive exponent)" (p. 24), whose mean time is 1/(exp(ln_kunf0) exp(kunf_b f)). Both are
+    the reciprocal of one Bell slip exponential in force, with exp(ln_kunf0) = ki0 and kunf_b = ai/kBT, so the two
+    are one function under this mapping. Neither paper cites the other for it; the relation joins the rate laws,
+    not the parameter values.
+  assumptions:
+    - "a form relation only: Chen's law is for dissociation of one integrin state (LFA-1 / ICAM-1 on cells), Elosegui's for unfolding of a talin rod domain; their k0 and force coefficients are different physical quantities"
+    - "regime around Chen's Table S1 fits (ki0 0.0026-2.62 1/s, ai/kBT 0.04-0.24 1/pN) and forces up to 40 pN, the range of Elosegui's clutch forces on talin"

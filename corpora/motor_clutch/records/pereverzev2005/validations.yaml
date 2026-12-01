@@ -1,0 +1,98 @@
+# ==== against evans2004's measured most frequent rupture forces (Fig. 3A), 2026-11-26 =============
+# The two-pathway density under a (jump-)ramp, its slip-regime approximation Eq. 19 and the two-well
+# variant give the force of the high-force peak of the rupture-force density at a loading rate. evans2004
+# Fig. 3A plots the measured most frequent forces of PSGL-1/P-selectin under steady ramps (solid
+# triangles) and after jumps to about 20-30 pN (open triangles). Table 1 line 3 and the Fig. 5 caption
+# parameters were fitted to the six steady and jump-ramp histograms of evans2004 Fig. 2 (here Fig. 5),
+# whose peaks are among these points, so each entry is fit_quality (q_xval_evans2004_fit_quality).
+- id: val_evans_fig3a_steady_two_pathway
+  model: ramp_peak_two_pathway
+  inputs: {f0: B_jump, k1c: Pvf_k1c, x1c: Pvf_x1c, k1s: Pvf_k1s, x1s: Pvf_x1s, T: T_room}
+  sweep: {r: 'evans2004/peak_force_steady_fig3a'}
+  output: fpeak
+  against: 'evans2004/peak_force_steady_fig3a'
+  purpose: fit_quality
+  quantities: {'evans2004/loading_rate': loading_rate, 'evans2004/most_probable_force': peak_rupture_force}
+  conditions_ok: >-
+    Steady ramps start from zero force, so f0 = 0 (the jump of the steady panels B and C, B_jump). The
+    triangles are the highest histogram peaks above the jump in bond strength (evans2004 Fig. 3 legend),
+    the slip-regime peak this model's output names. T is this record's added 300 K (T_room).
+  basis: >-
+    "The solid lines in Fig. 5 show the predicted behavior of the two-pathway model we present here with
+    the parameters in line 3 of Table 1" (p. 6), fitted to "the experimental data published as Fig. 2 in
+    Evans et al. (9)" (p. 6); evans2004 Fig. 3A plots the peaks of those histograms "(see Fig. 2 A-C)"
+    and of others at faster ramps.
+- id: val_evans_fig3a_jump_two_pathway
+  model: ramp_peak_two_pathway
+  inputs: {f0: jump_force_evans_fig3a_added, k1c: Pvf_k1c, x1c: Pvf_x1c, k1s: Pvf_k1s, x1s: Pvf_x1s, T: T_room}
+  sweep: {r: 'evans2004/peak_force_jump_fig3a'}
+  output: fpeak
+  against: 'evans2004/peak_force_jump_fig3a'
+  purpose: fit_quality
+  quantities: {'evans2004/loading_rate': loading_rate, 'evans2004/most_probable_force': peak_rupture_force}
+  conditions_ok: >-
+    evans2004 gives the jumps of the open triangles only as "≈20-30 pN", not per point; f0 is added at
+    25 pN (jump_force_evans_fig3a_added, alternatives 20 and 30). The paper says the jump force does not
+    affect the peak position (p. 6), so the choice should not move the verdict while the peak lies above
+    the jump (q_xval_evans2004_jump_force).
+  basis: >-
+    Table 1 line 3 was fitted to the jump-ramp histograms of evans2004 Fig. 2 D-F (here Fig. 5 D-F, jumps
+    to 28-35 pN, p. 6), whose single peaks are open triangles of evans2004 Fig. 3A; "the two-pathway model
+    predicts that a jump to ~30 pN would switch the bond from the low-impedance to the high-impedance
+    pathway" (p. 6).
+- id: val_evans_fig3a_steady_eq19
+  model: fmax_eq19
+  inputs: {k1s: Pvf_k1s, x1s: Pvf_x1s, T: T_room}
+  sweep: {r: 'evans2004/peak_force_steady_fig3a'}
+  output: fmax
+  against: 'evans2004/peak_force_steady_fig3a'
+  purpose: fit_quality
+  quantities: {'evans2004/loading_rate': loading_rate, 'evans2004/most_probable_force': peak_rupture_force}
+  conditions_ok: >-
+    Eq. 19 is stated for the slip regime, "ramp rates r > 200 pN/s" (p. 6); the solid triangles start at
+    about 210 pN/s (evans2004 q_fig3a_transition_read). T is the added 300 K.
+  basis: >-
+    "In this case, the peak force value fmax equals" Eq. 19 (p. 6), the peak of the slip regime with Table
+    1 line 3, the parameters fitted to evans2004's histograms; its form is that of evans2004's own
+    f* = f_beta ln(rf toff/f_beta).
+- id: val_evans_fig3a_steady_two_well_fb
+  model: ramp_peak_two_well_fb
+  inputs: {f0: B_jump, k1rup: ev_k1rup, k2rup: ev_k2rup, fb: ev_fb, f12: ev_f12, fbeta: ev_fbeta}
+  sweep: {r: 'evans2004/peak_force_steady_fig3a'}
+  output: fpeak
+  against: 'evans2004/peak_force_steady_fig3a'
+  purpose: fit_quality
+  quantities: {'evans2004/loading_rate': loading_rate, 'evans2004/most_probable_force': peak_rupture_force}
+  conditions_ok: >-
+    As val_evans_fig3a_steady_two_pathway. The model is this record's corrected variant of the Fig. 5
+    caption off-rate (fb in the slow rate, q_two_well_fb); the printed form has no slip peak and is not
+    entered (q_xval_evans2004_not_used).
+  basis: >-
+    The heavy dotted line of Fig. 5 is "the best fit for the two-well, two-pathway model" of Evans et al.,
+    its parameters "determined by fitting the model data using SAAM II" (p. 6) to evans2004's histograms,
+    whose peaks evans2004 Fig. 3A plots.
+
+# ==== against evans2004's flow-chamber tether lifetimes (Fig. 5B, data of ref. 8), 2026-11-26 =====
+# Eq. 18 with Table 1 line 2 gives the mean lifetime of two P-selectin/PSGL-1 bonds sharing a force.
+# evans2004 Fig. 5B plots tether lifetimes of neutrophils on P-selectin in a flow chamber (from
+# Marshall et al. 2003), which evans2004 takes as held by two bonds on average. Table 1 line 2 was
+# fitted to Marshall's AFM lifetimes (Fig. 4), not to these tethers, so this is a test.
+- id: val_evans_fig5b_neutrophils_eq18
+  model: dimer_lifetime_eq18
+  inputs: {k1c: Pcf_k1c, x1c: Pcf_x1c, k1s: Pcf_k1s, x1s: Pcf_x1s, T: T_room}
+  sweep: {f: 'evans2004/lifetime_neutrophils_fig5b'}
+  output: tau2
+  against: 'evans2004/lifetime_neutrophils_fig5b'
+  purpose: validation
+  quantities: {'evans2004/bond_force': applied_force, 'evans2004/bond_lifetime': dimer_lifetime}
+  conditions_ok: >-
+    The measurement is the mean lifetime of transient neutrophil tethers in a flow chamber at the force
+    on the tether; the model is the lifetime of two bonds sharing a force applied to the pair. That the
+    tethers are held by two bonds is evans2004's assumption ("an average of two bonds", Fig. 5B legend),
+    not a measurement (q_xval_evans2004_bond_number). T is the added 300 K; the flow chamber was presumably
+    at room or body temperature, which is not printed.
+  basis: >-
+    The paper fits Eq. 6 to Marshall et al.'s P-selectin/PSGL-1 lifetimes and says that with Eq. 18 the
+    model describes "the two-bond P-selectin-PSGL-1 system" (p. 6); evans2004 explains these flow-chamber
+    lifetimes of the same bond (its ref. 8, Marshall et al. 2003) as two-bond attachments, the case Eq. 18
+    is written for.

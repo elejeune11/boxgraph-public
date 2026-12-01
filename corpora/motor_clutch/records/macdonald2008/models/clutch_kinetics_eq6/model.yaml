@@ -1,0 +1,46 @@
+id: clutch_kinetics_eq6
+name: dimensionless actin-connector-integrin linkage kinetics with force feedback (Eqs. 2-6), state at tau_end
+role: model
+stated: {page: 10, printed_page: "33", quote: "These yield the following set of dimensionless equations", where: "Eq. 6, with the scalings above it, Eqs. 2-5 (p. 9) and the AC/Ctotal and turnover definitions (p. 11)"}
+equation: >
+  d[A']/dtau = [AC'] - Theta_AC[A'][C'] + kappa_actin[ACB'] - Theta_actin[CB'][A'] + kappa_2A[AC*B'];
+  d[B']/dtau = kappa_CB[CB'] - Theta_CB[C'][B'] + kappa_base[ACB'] - Theta_base[B'][AC'] + kappa_2B[AC*B'];
+  d[C']/dtau = [AC'] - Theta_AC[A'][C'] + kappa_CB[CB'] - Theta_CB[C'][B'];
+  d[AC']/dtau = Theta_AC[A'][C'] - [AC'] - Theta_base[AC'][B'] + kappa_base[ACB'] + kappa_2B[AC*B'];
+  d[CB']/dtau = Theta_CB[C'][B'] - kappa_CB[CB'] + kappa_actin[ACB'] - Theta_actin[CB'][A'] + kappa_2A[AC*B'];
+  d[ACB']/dtau = Theta_base[AC'][B'] - kappa_base[ACB'] + Theta_actin[CB'][A'] - kappa_actin[ACB'] - Theta_f[ACB'];
+  d[AC*B']/dtau = Theta_f[ACB'] - kappa_2A[AC*B'] - kappa_2B[AC*B'];
+  kappa_actin = k0_offactin/k_offAC exp(gamma F/kbT); kappa_base = k0_offbase/k_offAC exp(gamma F/kbT);
+  kappa_2A = sigma kappa_actin; kappa_2B = sigma kappa_base; Theta_f = sigma_Theta_f [ACB'](gamma F/kbT)^n;
+  F = F0[1 - f1([ACB]+[AC*B])/(1 + f1([ACB]+[AC*B]))];
+  AC/Ctotal = AC'/(C'+AC'+CB'+ACB'+AC*B');
+  Specific turnover rate constant = (Theta_base[AC'][B'] + Theta_actin[CB'][B'])/([ACB'] + [AC*B'])   (p. 11, as printed: [CB'][B'])
+inputs:
+  theta_AC: {quantity: theta_AC, unit: dimensionless}
+  theta_actin: {quantity: theta_actin, unit: dimensionless}
+  theta_CB: {quantity: theta_CB, unit: dimensionless}
+  theta_base: {quantity: theta_base, unit: dimensionless}
+  kappa_actin0: {quantity: kappa_actin_unloaded, unit: dimensionless}
+  kappa_CB: {quantity: kappa_CB, unit: dimensionless}
+  kappa_base0: {quantity: kappa_base_unloaded, unit: dimensionless}
+  sigma_theta_f: {quantity: sigma_theta_f, unit: dimensionless}
+  sigma: {quantity: reinforcement_off_rate_factor, unit: dimensionless}
+  F0: {quantity: constitutive_myosin_force, unit: N}
+  f1: {quantity: feedback_strength_f1, unit: dimensionless}
+  n: {quantity: strengthening_force_exponent, unit: dimensionless}
+  gamma: {quantity: binding_cleft_length, unit: nm}
+  kT: {quantity: thermal_energy, unit: J}
+  AT: {quantity: actin_total_scale, unit: dimensionless}
+  A0: {quantity: initial_actin_level, unit: dimensionless}
+  B0: {quantity: initial_bond_level, unit: dimensionless}
+  C0: {quantity: initial_connector_level, unit: dimensionless}
+outputs:
+  AC_frac: {quantity: connector_fraction_on_actin, unit: dimensionless}
+  L: {quantity: full_linkages_dimensionless, unit: dimensionless}
+  turnover: {quantity: specific_turnover_rate_dimensionless, unit: dimensionless}
+  F: {quantity: force_per_linkage, unit: N}
+settings:
+  tau_end: 90      # "tau of 80 or 90" (p. 10)
+  rtol: 1.0e-9     # the paper used explicit Runge-Kutta, then an NDF multistep solver; tolerances unstated
+  atol: 1.0e-12
+stochastic: false

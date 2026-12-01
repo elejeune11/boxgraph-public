@@ -1,0 +1,388 @@
+# ==== cross-record validation with elosegui2016 (2026-12-01): none added ====
+- id: q_xval_elosegui2016_none
+  kind: unstated_input
+  about: [mc_ssa, mc_ssa_scaled, mt_mc_ssa, force_velocity_eq8, cms, 'elosegui2016/fig3e_control_data', 'elosegui2016/fig3e_shrna_data', 'elosegui2016/fig3d_control_data', 'elosegui2016/fig3d_shrna_data']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of
+    elosegui2016, which this paper cites only for force-feedback adhesion reinforcement (p. 7). The
+    nearest measurements are elosegui2016's actin flows of control and talin 2 shRNA MEF against gel
+    modulus (its Fig. 3e; the talin shRNA cells are the case an unreinforced motor-clutch ensemble like
+    mc_ssa describes). But every elosegui2016 point is on a gel of given Young's modulus (kPa), while the
+    runnable models here take the substrate spring constant ksub (pN/nm), and this paper gives no map from
+    modulus to ksub (q_stiffness_mapping); elosegui2016's own map (its modulus_from_ksub, with an adhesion
+    radius chosen for MEF) belongs to its model, and borrowing it would test an invented map. The
+    parameter sets here are hand-chosen for U251 cells, not MEF. elosegui2016's tractions are stresses (Pa),
+    while mc_ssa's F_trac is a force (pN); its other measurements (adhesion lengths, YAP ratios, bond
+    lifetimes, pMLC, spread area) are outputs of no model here. The CMS (cms) is not runnable. In the other
+    direction, see elosegui2016/val_flow_dmso_prahl2018 and elosegui2016/q_xval_prahl2018_unused.
+  citation: {page: 7, printed_page: "2596", quote: "adhesion reinforcement (Elosegui-Artola et al., 2016)", where: text}
+- id: q_eq7_urn
+  kind: possible_error
+  about: [mc_ssa, mt_mc_ssa, mc_ssa_by_condition, mc_ssa_scaled, mt_mc_ssa_scaled, mc_ssa_by_condition_scaled]
+  text: >-
+    Eq. 7 selects event j by sum_{i<j} k_i < URN2 < sum_{i<=j} k_i with URN2 a uniform random number,
+    comparing a dimensionless number with sums of rates (1/s). Read literally, the first clutch in the
+    list is chosen whenever it is free (kon = 1 s^-1 > URN2), so only a handful of clutches ever
+    engage; the printed models (mc_ssa, mt_mc_ssa, mc_ssa_by_condition) then give near-zero traction
+    and near-unloaded flow, nothing like Figs. 3G-H, 4C or 5C. Gillespie's direct method, which the
+    paper cites, compares URN2 times the summed rate; the corrected variants (*_scaled) do that.
+  citation: {page: 20, printed_page: "e5", quote: "This condition maintains proportionality between individual rates", where: "Eq. 7"}
+- id: q_mt_moment
+  kind: possible_error
+  about: [I_mt_printed, mt_moment_axis, mt_moment_diameters_as_radii, mt_moment_bending, E_mt_printed, kMT_eq14_printed, kMT_base]
+  text: >-
+    The printed second moment I_MT,z = 5.8x10^-31 m^4 does not follow from the stated 12 and 25 nm
+    diameters: the polar moment about the axis is pi/32 (Do^4 - Di^4) = 3.6x10^-32 m^4 and the bending
+    moment pi/64 (Do^4 - Di^4) = 1.8x10^-32 m^4. It equals pi/2 (Do^4 - Di^4), the polar formula written
+    for radii with the diameters put in (mt_moment_diameters_as_radii), i.e. 16 times the polar moment.
+    Eq. 11 divides a flexural rigidity, which refers to the bending moment; with it E is about 1.2x10^9
+    N m^-2 (the usual ~GPa of microtubules) instead of 3.8x10^7, and Eq. 14 gives kMT of about 45 pN/nm
+    for a 10 um microtubule instead of 1.4. The base value kMT = 1 pN/nm used in Fig. 5 rests on the
+    printed number (Fig. 5D-E vary kMT from 0.1 to 100 pN/nm and find little effect).
+  citation: {page: 21, printed_page: "e6", quote: "the second moment along the cylinder axis (IMT,z) is 5.8x1031 m4", where: "STAR Methods"}
+- id: q_mt_source
+  kind: unexplained_difference
+  about: [kMT_base, EI_mt_avg]
+  text: >-
+    The Results (p. 2597) say the microtubule spring stiffness of 1 pN/nm was 'estimated from flexural
+    rigidity measurements of purified tubulin'; the STAR Methods say values for purified tubulin alone
+    were excluded and the average is over microtubules co-precipitated with MAPs.
+  citation: {page: 8, printed_page: "2597", quote: "from flexural rigidity measurements of purified tubulin", where: text}
+- id: q_mt_length
+  kind: choice
+  about: [L0_mt, kMT_eq14_printed]
+  text: >-
+    kMT = EA/L0 scales as 1/L0; the 10 um length is the authors' choice, and they note that loading away
+    from the tip changes the effective length. The base value 1 pN/nm is rounded down from 1.4.
+- id: q_eq10_kclutch
+  kind: reading
+  about: [mt_mc_ssa]
+  text: >-
+    Eq. 10 prints kclutch, not kx-link, in the denominator (kMT + n_engaged kclutch) while its numerator
+    uses kx-link. Both are 0.8 pN/nm (cross-linker stiffness 'the same as clutches'), so the models
+    follow the print with no numerical effect. Eq. 6 sums the rates over the nclutch clutches only; the
+    microtubule model adds the cross-linker events, as the text says, and the record's models include
+    them in the summed rate.
+- id: q_ssa_outputs
+  kind: choice
+  about: [mc_ssa, mc_ssa_scaled, mt_mc_ssa, mt_mc_ssa_scaled]
+  text: >-
+    The paper does not say how the plotted traction force and F-actin flow are summarized from a run.
+    The record takes time averages over the whole run of 10^6 events (including the start from no
+    engaged clutch), new clutches bind unstretched at the substrate position and are carried by the
+    flow in the step they bind, as in Bangasser et al. 2013's algorithm (steps 4-7), which the Methods
+    follow. The refinement over the number of events (ref_events_*) checks the averages are settled.
+- id: q_pixel_size
+  kind: unexplained_difference
+  about: [L_coarse, L_fine, L_lattice, pix_tfm]
+  text: >-
+    The TFM images have '108 nm spatial sampling', which gives 48, 24 and 12 pixels as 5.18, 2.59 and
+    1.30 um; the paper prints 5.28, 2.64 and 1.32 um, which all imply 110 nm per pixel.
+- id: q_nmc_166
+  kind: possible_error
+  about: [Nmc_vbl_text]
+  text: "VBL's nmotor/nclutch = 1500/900 = 1.667, printed as 1.66 (truncated rather than rounded)."
+- id: q_nmc_balance
+  kind: reading
+  about: [Nmc_dmso_text, nmc_eq1]
+  text: >-
+    The text says nmotor and nclutch 'need to be approximately equal (Nmc ~ 1)' for stiffness-sensitive
+    traction with non-zero flow, yet the reference set has Nmc = 1.33 and the VBL set 1.66 and both
+    keep a traction optimum (Fig. 3G); 'approximately' is not quantified.
+- id: q_stiffness_mapping
+  kind: unstated_model
+  about: [fig3d_dmso_d, fig3f_dmso_d, mc_ssa_scaled]
+  text: >-
+    The model is plotted against a substrate spring constant (pN/nm) and the measurements against gel
+    Young's modulus (kPa); no conversion is given, and the model outputs a force where TFM measures a
+    strain energy. The statements that the model 'recapitulates' the measured trends (Figs. 3, 4) are
+    therefore qualitative and are not compared here; the DMSO set was chosen 'to better match measured
+    F-actin flow speeds' by hand.
+- id: q_cms_not_run
+  kind: numerics
+  about: [cms]
+  text: >-
+    The CMS results (Figs. 6B-G, S5, S6, Table S3) are not reproduced: the simulator is not run (see the
+    model's reason). Its parameter changes (vactin,max 200 -> 120 nm/s, kcap and knuc,0 tenfold) are
+    recorded and the 'tenfold' statements checked.
+- id: q_cross_references
+  kind: reading
+  about: [knuc_fold_text, kcap_fold_text, knuc_increased, kcap_increased]
+  text: >-
+    Cross-references disagree in several places: the text puts increased knuc in Fig. S5D and increased
+    kcap in Fig. S5E, while the Fig. S5 legend and Table S3 put kcap in D and knuc in E; Table S3's row
+    'Increased knuc (Figure S5E)' prints knuc,0 = 1 s^-1 (the base value) where the legend says 10 s^-1;
+    Table S3 cites a 'Figure S7D-F' that does not exist (Fig. S6D-F); Methods S1 assigns the microtubule
+    parameters to 'Figure 5 and Figure S5' (S4); the Fig. 4B legend sends strain-energy statistics to
+    Table S3 (they are in Table S2); Table S1's last column is 193 kPa where the Methods list 195 kPa.
+- id: q_frap_eq3
+  kind: possible_error
+  about: []
+  text: >-
+    Eq. 3, Frecover(t) = 1 - exp(-lambda t), has one parameter and tends to 1, but the text fits it 'with
+    two adjustable parameters' and takes the mobile fraction as the fitted plateau (about 0.13 in
+    Fig. 1F). The fitted form must carry an amplitude the printed equation lacks. No fitted values are
+    printed, so it feeds no comparison.
+  citation: {page: 18, printed_page: "e3", quote: "were fit to a single exponential function with two adjustable parameters", where: "Eq. 3"}
+- id: q_s2_intercepts
+  kind: reading
+  about: [cmp_fit_s2c_icpt, cmp_fit_s2d_icpt, figs2c_d, figs2d_d]
+  text: >-
+    The four Fig. S2 slopes are reproduced from the read group means and the printed n (an unweighted
+    fit over all cells equals the n-weighted fit over group means), and the S2A and S2B intercepts are
+    reproduced or close; the S2C and S2D intercepts come out 4.04 and 4.15 pJ against the printed 4.01
+    and 4.13 (0.6% high). The means are read on a six-decade log axis to about 1-2%, a precision the
+    fit's outputs do not carry, so this difference is within the reading and is not taken as a
+    discrepancy in the paper.
+- id: q_fig4c_low
+  kind: reading
+  about: [cmp_mcs_fig4c, fig4c_d]
+  text: >-
+    The corrected model gives the seven Fig. 4C bars to within 0.3-2.6% (1089, 995, 499, 1283, 748, 598,
+    300 pN against the bars' 1096, 1001, 507, 1286, 747, 600, 307 pN), 'close' only because the bar tops
+    are read to a few pN. The paper's runs are single simulations of unstated seed and averaging window
+    (q_ssa_outputs).
+- id: q_cross_references_figs
+  kind: reading
+  about: [figs2a_d, figs2b_d, figs2c_d, figs2d_d]
+  text: >-
+    (Audit.) Further cross-reference slips beside q_cross_references: the text (p. 2596) sends the MTA
+    dose series to 'Figures S3A and S3B' and EPB/VCR to 'Figure S3C' and 'S3D', which are Fig. S2A-D
+    (Fig. S3 is spread area and aspect ratio); p. 2599 cites 'Figure 5D' for the co-transfected cells
+    (Fig. 5F), 'Figure 5E' for buckling (Fig. 5F') and 'Figure 5F' for the flow with and without
+    microtubules (Fig. 5G); Methods S1 assigns the CMS parameters to 'Figure S6-7' (there is no Fig. S7).
+    The record follows the panels as drawn and labelled in the legends.
+  citation: {page: 7, printed_page: "2596", quote: "values to vehicle-treated cells (Figures S3A and S3B)", where: text}
+- id: q_s4c_optimum
+  kind: reading
+  about: [mc_ssa_scaled, fig4c_d]
+  text: >-
+    (Audit.) The Fig. S4C legend says traction at nclutch = 750, ksub = 10 pN/nm decreases 'weakly as
+    motor number increases' and 'much more strongly as motor number decreases past the optimum at
+    Nmc≈1'. The optimum is approximate and the contour is not read, so it is not compared; the Fig. 4C
+    bars (DMSO 1000, CAL 3000, BBS 250 motors) are the compared points of that curve.
+  citation: {page: 31, quote: "decreases past the optimum at Nmc≈1", where: "Fig. S4C legend"}
+- id: q_fig5_relation
+  kind: reading
+  about: [mt_mc_ssa, mc_ssa]
+  text: >-
+    Fig. 5's black reference (nx-link = 0) is the plain motor-clutch model, so mt_mc_ssa reduces to
+    mc_ssa as nx-link -> 0 (relations.yaml). The kMT sweep of Fig. 5D-E and the traction curves of
+    Fig. 5B are not read (curves of nearly one colour that overlap; figures.md), so they are not
+    compared.
+- id: q_s4_nxlink
+  kind: possible_error
+  about: [nx_125, nx_250_s4k, figs4i_vbl_d, figs4j_vbl_d]
+  text: >-
+    (Figure pass.) Fig. S4 labels the VBL parameter set (nmotor = 1500, nclutch = 900) with
+    nx-link = 125 in panels I and J but nx-link = 250 in panel K, which plots the microtubule force of
+    the same simulations (its legend groups I-K as one set of simulations). One label is presumably
+    wrong. The record runs panels I-J with 125, as labelled there; the K label is recorded as
+    nx_250_s4k. Panel K is not read (no microtubule-force output in the model).
+  citation: {page: 30, quote: "nx-link = 125", where: "Fig. S4I-K, curve labels"}
+- id: q_cms_figures
+  kind: reading
+  about: [fig6b_dmso_d, fig6b_ptx_d, fig6e_vbl_d, figs6a_ptx_d, figs6d_vbl_d]
+  text: >-
+    (Figure pass.) The CMS predictions of Figs. 6B-G and S6A-F are now read (mean and SEM over runs,
+    figures.md) but not compared with a run, because the record has no runnable CMS
+    (q_cms_not_run). They are recorded for a later relation to bangasser2017's and prahl2020's
+    simulators. Only the replotting is checked: the reference runs of Fig. S6 against Fig. 6
+    (cmp_s6a_6b_dmso, cmp_s6c_6d_dmso). Points at ksub = 0.01 pN/nm sit on the y axis and are not
+    read.
+- id: q_fig5b_traction
+  kind: reading
+  about: [fig5b_nx750_d, figs4f_dmso_d, mt_mc_ssa_scaled]
+  text: >-
+    (Figure pass.) Bears on q_fig5_relation: Fig. 5B's traction is now read for nx-link = 750 (the one
+    curve clear of the others), and the nx-link = 250 traction is read from Fig. S4F, whose black
+    curve is the same condition (nmotor 1000, nclutch 750, nx-link 250). Both are compared with the
+    existing microtubule-model runs; the nx-link = 0 and 75 traction curves remain unread.
+- id: q_xval_klank2017_none
+  kind: unstated_model
+  about: [cms, mc_ssa, mc_ssa_scaled, mt_mc_ssa, force_velocity_eq8, ref-klank2017, 'klank2017/fig4e_motility_pts', 'klank2017/fig4c_wt_msd', 'klank2017/fig2b_survival_pts']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of klank2017.
+    This paper cites klank2017 (ref-klank2017) in two ways. First, as the claim that slower migration
+    goes with longer survival (p. 2591). Second, as one source for the description of the CMS
+    (pp. 2599-2600, e6-e7). It does not compare any model with klank2017's data. klank2017 measures the
+    following, all for mouse glioma cells of four CD44 cohorts:
+    - random motility coefficients and MSDs in ex vivo brain slices (Fig. 4C-E);
+    - animal survival (Fig. 2);
+    - CD44 levels (Fig. 1B).
+    The only model here that outputs a random motility coefficient is the CMS (cms), which is not
+    runnable. Its parameters are fitted to U251 cells on polyacrylamide gels, and klank2017 gives no
+    brain-slice stiffness and no mapping from CD44 level to clutch number (klank2017/q_cd44_clutch_map).
+    The runnable models (mc_ssa, its variants, mt_mc_ssa, force_velocity_eq8) give traction force and
+    F-actin flow. klank2017 measures neither, so they cannot be compared. For the other direction, see
+    klank2017/q_xval_prahl2018_none.
+  citation: {page: 2, printed_page: "2591", quote: "cell migration correlates with better survival outcomes", where: text}
+# ==== cross-record validation with oria2017 (2026-12-01): none added ====
+- id: q_xval_oria2017_none
+  kind: unstated_model
+  about: [mc_ssa, mc_ssa_scaled, mc_ssa_by_condition, mc_ssa_by_condition_scaled, mt_mc_ssa, mt_mc_ssa_scaled, cms, fig4c_d, ref-oria2017, 'oria2017/f4f_calyculin_length', 'oria2017/f4c_blebbistatin_length', 'oria2017/f2e_data100', 'oria2017/f2g_data100', 'oria2017/f3e_data_ord', 'oria2017/f3g_data_ord']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of oria2017.
+    This paper cites oria2017 once, in words (p. 2596): CAL reduced adhesion size in oria2017's cells,
+    "consistent with model-predictions" that traction falls as nmotor rises (Fig. 4C). That is a trend
+    claim. oria2017's calyculin measurement (f4f_calyculin_length; 1 nM CAL, 30 kPa, 100-nm cRGD nanodots)
+    is an adhesion length in um. No model here outputs adhesion size: mc_ssa and its variants give traction
+    force (pN) and F-actin flow, and nothing maps CAL to an nmotor for oria2017's cells. The same holds for
+    the blebbistatin lengths (f4c_blebbistatin_length). oria2017's traction and actin-flow points against
+    gel rigidity (Figs. 2e, g; 3e, g, i) do not fit either:
+    - their traction is a stress (Pa), and the models here output a force (pN);
+    - the models take a substrate spring constant (pN/nm), and this paper gives no map from Young's
+      modulus to it (q_stiffness_mapping);
+    - the parameter sets are hand-chosen for U251 glioma cells on collagen-coated gels, and nothing here
+      represents nanodot ligand spacing (50, 100, 200 nm), the variable of those measurements.
+    A run would therefore test invented inputs, not this paper's model. The CMS (cms) is not runnable, and
+    oria2017 measures no motility. For the other direction see oria2017/q_xval_prahl2018_none.
+  citation: {page: 7, printed_page: "2596", quote: "Oria et al. noted that CAL reduced", where: text}
+# ==== cross-record validation with prahl2020 (2026-12-01): none added ====
+- id: q_xval_prahl2020_none
+  kind: unstated_model
+  about: [cms, mc_ssa, mt_mc_ssa, force_velocity_eq8, eb1_velocity, histogram_mean, fig1c_d, 'prahl2020/mu_exp', 'prahl2020/v_exp', 'prahl2020/fig2g_exp', 'prahl2020/fig4c_mu_rgd', 'prahl2020/fig5c_mu_y27632', 'prahl2020/fig6a_mu_lata', 'prahl2020/fig7a_mu_mta', 'prahl2020/eb1_mean', 'prahl2020/figs5b_eb1_hist']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of prahl2020.
+    This paper (2018) is the earlier one and cannot refer to prahl2020. prahl2020 cites it only as one of
+    the 2D CMS versions its 1D CMS is modified from (prahl2020/rel_cms1d_from_prahl2018_cms), and it sets
+    none of this paper's models beside its data. prahl2020 measures U251 cells in 12 x 5 um PDMS
+    microchannels:
+    - drift velocity and motility coefficient from the 1D diffusion-drift fit (mu_exp, v_exp; Figs. 3-7
+      under RGD, Y-27632, latrunculin and MTA treatments);
+    - the mean MSD (Fig. 2G);
+    - cell length and nucleus position (Fig. S5C-D);
+    - EB1 growth speeds (eb1_mean, Fig. S5B).
+    The only model here with a migration output is the 2D CMS (cms), which is not runnable (q_cms_not_run).
+    Even if it ran, it would not predict these quantities. Its random motility coefficient comes from a 2D
+    MSD without drift (Eq. 4), not the 1D mu of <x^2> = 2 mu t + v^2 t^2. It has no polarity factor and no
+    drift output. Nothing gives the PDMS channel a substrate spring constant on this paper's terms
+    (q_stiffness_mapping). The runnable models (mc_ssa and its variants, mt_mc_ssa, force_velocity_eq8)
+    give the traction force and F-actin flow of one module, and prahl2020 measures neither.
+    eb1_velocity and histogram_mean process this paper's own EB1 track (Fig. S1D). Applying them to
+    prahl2020's 165 +- 7.5 nm/s would compare one measurement with another, not test a model; prahl2020
+    also prints growth speeds, not length increments. For the other direction see
+    prahl2020/q_xval_prahl2018_none.
+  citation: {page: 21, printed_page: "e6", quote: "Simulated cell migration in a compliant microenvironment using a motor-clutch model is described previously", where: "STAR Methods"}
+# ==== cross-record validation with bangasser2017 (2026-12-01): none added ====
+- id: q_xval_bangasser2017_none
+  kind: unstated_model
+  about: [cms, mc_ssa, mc_ssa_scaled, mc_ssa_by_condition_scaled, mt_mc_ssa, force_velocity_eq8, q_stiffness_mapping, ref-bangasser2017, 'bangasser2017/fig3c_u251_pts', 'bangasser2017/fig4a_nodrug_pts', 'bangasser2017/fig4a_bars_4kPa_pts', 'bangasser2017/figs4c_bars_pts', 'bangasser2017/fig3f_u251_pts', 'bangasser2017/fig2c_u251_pts']
+  text: >-
+    (Cross-record validation, 2026-12-01.) No model here is validated against a measurement of
+    bangasser2017. This paper builds on it: same U251 cells, gel recipes and code; the CMS is described
+    from it; the reference parameter set is its low set. The text says the CMS with that set
+    "reproduces experimental traction force, F-actin flow, and migration in U251 cells (Bangasser et al.,
+    2017)" (p. 2599). That claim cannot be tested here: the CMS (cms) is not runnable (q_cms_not_run).
+    The runnable models (mc_ssa and its corrected variants, mt_mc_ssa, force_velocity_eq8) give one
+    motor-clutch ensemble's traction force (pN) and F-actin flow (nm/s) on a substrate spring constant
+    (pN/nm). Against bangasser2017's measurements:
+    - F-actin flow of U251 cells against gel modulus (Fig. 3c, Fig. 4a with and without drugs, the
+      4.6 kPa bars of Supplementary Fig. 4C): this is the quantity, but every point is on a gel of given
+      Young's modulus (kPa). Neither paper maps modulus to ksub (q_stiffness_mapping,
+      bangasser2017/q_stiffness_mapping), so the run would test an invented map, not the model.
+      The DMSO set was also hand-chosen to match this paper's own flows (q_stiffness_mapping), measured
+      on the same gels.
+    - traction strain energy (pJ; Figs. 3e-f, 4b, S4): the models give a force, not an energy;
+    - random motility, area, aspect ratio and MSDs (Figs. 2, 4c-e, S2): only the CMS gives them;
+    - bangasser2017 measures nothing on glass, so the modulus-free case (glass, used the other way in
+      bangasser2017/q_xval_prahl2018_none) does not arise here.
+    Processing models (value_at_modulus, peak_modulus, motility_on_gels and the like) applied to
+    bangasser2017's curves would compare data with data, not test a model.
+  citation: {page: 10, printed_page: "2599", quote: "experimental traction force, F-actin flow, and migration", where: text}
+# ==== cross-record validation with bangasser2013 (2026-12-01): none added ====
+- id: q_xval_bangasser2013_none
+  kind: unstated_model
+  about: [mc_ssa, mc_ssa_scaled, mt_mc_ssa, crosslinker_off_rate, cms, ref-bangasser2013, 'bangasser2013/v_figS1b_measured', 'bangasser2013/tau_kong_fig7c', 'bangasser2013/migration_fig1a_u87', 'bangasser2013/traction_fig1b_neuron']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of
+    bangasser2013. This paper cites bangasser2013 for the simulation algorithm (mc_ssa is described from
+    it, pp. e4-e5) and for the trend that stiffness sensitivity "is especially sensitive to the ratio of
+    nmotor to nclutch" (p. 2592); it compares none of its models with bangasser2013's data.
+    bangasser2013 is a modelling paper whose measurements are redrawn from other work:
+    - chick forebrain neuron F-actin flow against gel modulus (Fig. S1B, v_figS1b_measured, from Chan and
+      Odde): mc_ssa gives that quantity, but the curve is indexed by Young's modulus (kPa) and mc_ssa
+      takes a spring constant (pN/nm), which nothing here maps (q_stiffness_mapping); and the only
+      parameter sets here are hand-chosen for U251 glioma cells, not neurons. bangasser2013 runs its own
+      neuron-fitted model on these data (bangasser2013/val_flow_chan_*).
+    - integrin-fibronectin bond lifetimes against force (Fig. 7C, tau_kong_fig7c, from Kong et al.):
+      crosslinker_off_rate has the slip-bond shape of Eq. 9's first term, but it is the unbinding of an
+      F-actin-microtubule cross-linker, a different bond whose tension and lifetime are different
+      quantities from a clutch bond's, and its parameters are this paper's guesses for that cross-linker.
+      Kong's bond is a catch bond the slip law cannot follow. The shared shape is a relation between
+      models, not a test.
+    - normalized migration (Fig. 1A: U87, smooth muscle, neutrophil, NIH/3T3) and normalized traction
+      (Fig. 1B: neurons, T24, BAEC) against gel modulus: migration is an output only of the CMS, which is
+      not runnable here (q_cms_not_run); mc_ssa gives an absolute force on one spring, not a traction
+      normalized to a cell type's maximum, the cells are not U251, and the curves are indexed by modulus.
+    So nothing of bangasser2013 is a measurement that a model here, run on its own conditions, gives.
+    For the other direction, see bangasser2013/q_xval_prahl2018_none.
+  citation: {page: 3, printed_page: "2592", quote: "(Bangasser et al., 2013) shows that stiffness sensitivity", where: text}
+# ==== cross-record validation with bangasser2013b (2026-12-01): none added ====
+- id: q_xval_bangasser2013b_none
+  kind: unstated_model
+  about: [cms, mc_ssa, mc_ssa_scaled, mt_mc_ssa, mt_mc_ssa_scaled, force_velocity_eq8, ref-bangasser2013, 'bangasser2013b/fig6b_ode_cal', 'bangasser2013b/fig6b_mc1_cal', 'bangasser2013b/fig6b_mc100_cal']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of
+    bangasser2013b. This paper does not cite bangasser2013b (the CMBE master-equation paper): its
+    "Bangasser et al., 2013" is the Biophys J paper (ref-bangasser2013, source bangasser2013).
+    bangasser2013b is a modelling paper; its only measured data are the computation times of its MC and
+    ODE software (Fig. 6b), which no model here outputs. The same input shape of cms and
+    bangasser2013b/clutch_ensemble_cycle relates two models, not a model and a measurement, and cms is
+    not runnable (q_cms_not_run). For the other direction (bangasser2013b's ODEs against this paper's
+    flows, not entered) see bangasser2013b/q_xval_prahl2018_none.
+  citation: {page: 3, printed_page: "2592", quote: "(Bangasser et al., 2013) shows that stiffness sensitivity", where: text}
+# ==== cross-record validation with chan2008 (2026-12-01): none added here ====
+- id: q_xval_chan2008_none
+  kind: unstated_model
+  about: [mc_ssa, mc_ssa_scaled, mt_mc_ssa, mt_mc_ssa_scaled, force_velocity_eq8, cms, q_stiffness_mapping, ref-chan2008, 'chan2008/v_fig3d_exp_sem', 'chan2008/v_fig3c_260', 'chan2008/v_fig3c_57k', 'chan2008/v_figS8C_control', 'chan2008/T_max_text', 'chan2008/failures_figS5D']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against a measurement of chan2008.
+    This paper cites chan2008 for the motor-clutch model (pp. 2591-2592, e4), its force-velocity law
+    (p. e5), the cross-linker unbinding law (p. e5), the eGFP-actin construct and the flow-tracking
+    script, but sets none of its models beside chan2008's data. chan2008 measures chick forebrain neuron
+    filopodia: F-actin flow against gel modulus (Fig. 3C-D, S8C), the peak filopodial force (110 ± 25 pN,
+    Fig. S10), bead-step histograms and failure frequencies (Figs. S4-S5) and a surface tension (Fig. 4E).
+    The flows are the quantity mc_ssa and its variants give, but every point is on a gel of given Young's
+    modulus and these models take a spring constant (pN/nm), which this paper never maps
+    (q_stiffness_mapping); borrowing chan2008's Eq. 13 with its fitted Δ would test chan2008's map, not
+    this paper's model, and the only parameter sets here are hand-chosen for U251 glioma cells, not
+    neurons. mc_ssa's F_trac is a time-averaged force, not the peak force of a filopodium; step
+    histograms, failure frequencies and surface tension are outputs of no model here. The CMS (cms) is
+    not runnable (q_cms_not_run). force_velocity_eq8 needs a load, which chan2008 never measures with a
+    flow; its likeness to chan2008/force_velocity_eq3 relates models. In the other direction, chan2008's
+    model is run on this paper's DMSO flows (chan2008/val_flow_prahl2018_fig3f_dmso).
+  citation: {page: 3, printed_page: "2592", quote: "A motor-clutch model (Figure 3A) (Chan and Odde, 2008)", where: text}
+# ==== cross-record validation with anderson2024 (2026-12-01): none added here ====
+- id: q_xval_anderson2024_none
+  kind: unstated_model
+  about: [mc_ssa, mc_ssa_scaled, mt_mc_ssa, mt_mc_ssa_scaled, force_velocity_eq8, cms, q_stiffness_mapping, 'anderson2024/v_def_mean_pm_sem', 'anderson2024/se_fig5a', 'anderson2024/se_fig5a_cells', 'anderson2024/rmc_fig4c', 'anderson2024/rmc_fig3e', 'anderson2024/area_fig4d', 'anderson2024/ar_fig4e']
+  text: >-
+    (Cross-record validation.) No model of this record is validated against an anderson2024
+    measurement. anderson2024 appeared six years later, so this paper cannot claim to explain its data,
+    and anderson2024 does not cite this paper either. anderson2024 measures the speed at which glioma
+    cells pull brain vasculature (2.2 ± 0.52 nm/s, Fig. 1J), the traction strain energy of U251 control
+    and CD44 KO cells on alpha-CD44 mAb-coated gels (Fig. 5A), and random motility coefficients, area and
+    aspect ratio in brain slices and on collagen-coated gels of unstated stiffness (Figs. 3E-G, 4C-I,
+    5B-D, 6A-C). mc_ssa and its variants (and mt_mc_ssa, force_velocity_eq8) output a time-averaged
+    traction force and an F-actin flow against a substrate spring constant: neither is a vascular
+    loading speed, a strain energy (q_stiffness_mapping), a motility coefficient or a shape, and
+    anderson2024 measures no F-actin flow. Brain tissue and the unstated gels also have no spring
+    constant here. cms outputs the random motility coefficient and aspect ratio that anderson2024
+    measures, but it is not runnable (q_cms_not_run), and no motor or clutch numbers are given for
+    anderson2024's knockouts and drug doses. The two records' cms models are the same simulator, which is a
+    relation between models, not a validation. For the other direction see
+    anderson2024/q_xval_prahl2018_none.
+# ==== cross-record validation with cms_code (2026-12-01): none added here ====
+- id: q_xval_cms_code_none
+  kind: unstated_model
+  about: [cms, mc_ssa, mt_mc_ssa, force_velocity_eq8]
+  text: >-
+    (Cross-record validation.) No model of this record is validated against cms_code. cms_code is the
+    released MATLAB code of the cell migration simulator, and all of its data are parameters or
+    constants of the code. None is a measurement. For the other direction, where cms_code's models
+    meet this record's measured flow, traction, motility and shape, see cms_code/q_xval_prahl2018_none.
+    Its simulator is not runnable, and its ports output nothing this record measures. This record's
+    cms is that simulator, run from that code ('Cell Migration Simulator v1.0 MATLAB code', key
+    resources table). That makes them two models, not a model and a measurement.
+  citation: {page: 17, quote: "Cell Migration Simulator v1.0 MATLAB code", where: "Key resources table"}

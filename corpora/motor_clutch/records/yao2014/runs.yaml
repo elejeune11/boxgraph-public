@@ -1,0 +1,35 @@
+# Fig. S2b: the linear fits of ln K against force, and the transition distances from their slopes
+- id: run_unfolding_fit
+  model: unfolding_rate_fit
+  inputs: {lnk: lnk_unfold_figs2b, T: temperature_added}
+  outputs: {xu: xu_fit_pred, b: bu_fit_pred, lnk0: lnku0_fit_pred}
+- id: run_refolding_fit
+  model: refolding_rate_fit
+  inputs: {lnk: lnk_refold_figs2b, T: temperature_added}
+  outputs: {xf: xf_fit_pred, b: bf_fit_pred, lnk0: lnkf0_fit_pred}
+
+# Supplementary Methods: the helix-to-coil step of one VBS
+- id: run_coil_extension
+  model: coil_extension_ms
+  inputs: {A: persistence_printed, n: vbs_residues, b: residue_length_added, T: temperature_added}
+  sweep: {F: coil_extension_si}
+  outputs: {x: coil_extension_pred}
+- id: run_step_range
+  model: helix_coil_step
+  inputs: {A: persistence_printed, n: vbs_residues, b: residue_length_added, T: temperature_added, Lh: vbs_helix_length}
+  sweep: {F: step_size_si}
+  outputs: {step: step_range_pred}
+- id: run_step_40pN
+  model: helix_coil_step
+  inputs: {F: force_jump_high, A: persistence_printed, n: vbs_residues, b: residue_length_added, T: temperature_added, Lh: vbs_helix_length}
+  outputs: {step: step_40pN_pred}
+- id: run_helix_length
+  model: helix_length
+  inputs: {turns: vbs_turns, rise: helix_rise}
+  outputs: {L: helix_length_pred}
+
+# Fig. 4a inset: the mean of the step-size histogram read bar by bar
+- id: run_inset_mean
+  model: histogram_mean
+  inputs: {H: steps_hist_fig4a_inset}
+  outputs: {mean: inset_mean_pred}

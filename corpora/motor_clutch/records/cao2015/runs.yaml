@@ -1,0 +1,101 @@
+# ---- ks = E Lmesh (SI p. 19) ----
+- {id: run_ks_soft_low, model: ks_from_modulus, inputs: {E: E_soft_ecm, Lmesh: Lmesh_low}, outputs: {ks: ks_soft_low_pred}}
+- {id: run_ks_soft_high, model: ks_from_modulus, inputs: {E: E_soft_ecm, Lmesh: Lmesh_high}, outputs: {ks: ks_soft_high_pred}}
+- {id: run_ks_stiff_low, model: ks_from_modulus, inputs: {E: E_stiff_ecm, Lmesh: Lmesh_low}, outputs: {ks: ks_stiff_low_pred}}
+- {id: run_ks_stiff_high, model: ks_from_modulus, inputs: {E: E_stiff_ecm, Lmesh: Lmesh_high}, outputs: {ks: ks_stiff_high_pred}}
+- {id: run_ks_soft_mid, model: ks_from_modulus, inputs: {E: E_soft_ecm, Lmesh: Lmesh_mid_added}, outputs: {ks: ks_soft_mid_pred}}
+- {id: run_ks_stiff_mid, model: ks_from_modulus, inputs: {E: E_stiff_ecm, Lmesh: Lmesh_mid_added}, outputs: {ks: ks_stiff_mid_pred}}
+
+# ---- stable sizes from the printed 1.8 um at ks = 25 pN/nm, all other parameters shared ----
+- id: run_Lst_soft_high
+  model: stable_size_same_threshold
+  inputs: {kp: kp_table1, kc: kc_table1, dc: dc_table1, ks_ref: ks_soft_low_pred, L_ref: Lst_soft_low, ks: ks_soft_high_pred}
+  outputs: {Lst: Lst_soft_high_pred}
+- id: run_Lst_soft_median
+  model: stable_size_same_threshold
+  inputs: {kp: kp_table1, kc: kc_table1, dc: dc_table1, ks_ref: ks_soft_low_pred, L_ref: Lst_soft_low, ks: ks_soft_mid_pred}
+  outputs: {Lst: Lst_soft_median_pred}
+- id: run_Lst_stiff_low
+  model: stable_size_same_threshold
+  inputs: {kp: kp_table1, kc: kc_table1, dc: dc_table1, ks_ref: ks_soft_low_pred, L_ref: Lst_soft_low, ks: ks_stiff_low_pred}
+  outputs: {Lst: Lst_stiff_low_pred}
+- id: run_Lst_stiff_high
+  model: stable_size_same_threshold
+  inputs: {kp: kp_table1, kc: kc_table1, dc: dc_table1, ks_ref: ks_soft_low_pred, L_ref: Lst_soft_low, ks: ks_stiff_high_pred}
+  outputs: {Lst: Lst_stiff_high_pred}
+- id: run_Lst_stiff_median
+  model: stable_size_same_threshold
+  inputs: {kp: kp_table1, kc: kc_table1, dc: dc_table1, ks_ref: ks_soft_low_pred, L_ref: Lst_soft_low, ks: ks_stiff_mid_pred}
+  outputs: {Lst: Lst_stiff_median_pred}
+
+# ---- the Delta mu0 each printed stable size implies, with Table 1's other values ----
+- id: run_dmu0_soft_low
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_soft_low_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_soft_low}
+  outputs: {dmu0: dmu0_soft_low_pred}
+- id: run_dmu0_soft_high
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_soft_high_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_soft_high}
+  outputs: {dmu0: dmu0_soft_high_pred}
+- id: run_dmu0_soft_median
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_soft_mid_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_soft_median}
+  outputs: {dmu0: dmu0_soft_median_pred}
+- id: run_dmu0_stiff_low
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_stiff_low_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_stiff_low}
+  outputs: {dmu0: dmu0_stiff_low_pred}
+- id: run_dmu0_stiff_high
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_stiff_high_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_stiff_high}
+  outputs: {dmu0: dmu0_stiff_high_pred}
+- id: run_dmu0_stiff_median
+  model: implied_barrier
+  inputs: {kp: kp_table1, ks: ks_stiff_mid_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, T: T_added, L: Lst_stiff_median}
+  outputs: {dmu0: dmu0_stiff_median_pred}
+
+# ---- stable and critical sizes at the ends of Table 1's Delta mu0 range (soft ECM, ks = 25 pN/nm) ----
+- id: run_sizes_dmu0_low
+  model: stable_critical_size
+  inputs: {kp: kp_table1, ks: ks_soft_low_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, dmu0: dmu0_table1_low, T: T_added}
+  outputs: {Lst: Lst_dmu0_low_pred, Lnu: Lnu_dmu0_low_pred}
+- id: run_sizes_dmu0_high
+  model: stable_critical_size
+  inputs: {kp: kp_table1, ks: ks_soft_low_pred, kc: kc_table1, dc: dc_table1, f0: f0_table1, ka: ka_table1, beta: beta_text, kN: kN_added, dmu0: dmu0_table1_high, T: T_added}
+  outputs: {Lst: Lst_dmu0_high_pred, Lnu: Lnu_dmu0_high_pred}
+  note: "with Delta mu0 = 250 kBT the model may give no growing FA at all; the outputs are then empty"
+
+# ---- percent increases of the Fig. 4 means ----
+- {id: run_increase_length, model: relative_increase, inputs: {a: L_soft_mean_fig4b, b: L_stiff_mean_fig4b}, outputs: {increase: increase_length_pred}}
+- {id: run_increase_ff, model: relative_increase_ff, inputs: {a: ff_soft_mean_fig4c, b: ff_stiff_mean_fig4c}, outputs: {increase: increase_ff_pred}}
+
+# ---- Eq. S1 ----
+- {id: run_buckling, model: buckling_s1, inputs: {E: E_collagen, r: r_collagen, l: l_collagen, K: K_buckling_added}, outputs: {Fcr: Fcr_pred}}
+
+# ---- Fig. 2A: keff against FA size (eye reads) ----
+- {id: run_keff_fig2a_10, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_10, kc: kc_table1, dc: dc_table1}, sweep: {L: keff_fig2a_ks10_eye}, outputs: {keff: keff_fig2a_ks10_pred}}
+- {id: run_keff_fig2a_25, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_25, kc: kc_table1, dc: dc_table1}, sweep: {L: keff_fig2a_ks25_eye}, outputs: {keff: keff_fig2a_ks25_pred}}
+- {id: run_keff_fig2a_50, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_50, kc: kc_table1, dc: dc_table1}, sweep: {L: keff_fig2a_ks50_eye}, outputs: {keff: keff_fig2a_ks50_pred}}
+
+# ---- Fig. 3B (bottom): fa/f0 against L/dc with Table 1 values (eye reads) ----
+- id: run_fa_ratio_fig3b
+  model: actin_force_vs_size
+  inputs: {ka: ka_table1, kN: kN_added, beta: beta_text, kp: kp_table1, ks: ks_fig3b_added, kc: kc_table1, dc: dc_table1}
+  sweep: {Ln: fa_ratio_fig3b_eye}
+  outputs: {fa_over_f0: fa_ratio_fig3b_pred}
+
+# ---- figure pass (calibrated readings, 2026-11-30) ----
+# keff of Eqs. 6-7 at the x positions of the calibrated readings of Fig. 2A and Fig. S2
+- {id: run_keff_fig2a_10_cal, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_10, kc: kc_table1, dc: dc_table1}, sweep: {L: fig2a_ks10_fig}, outputs: {keff: keff_fig2a_ks10_cal_pred}}
+- {id: run_keff_fig2a_25_cal, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_25, kc: kc_table1, dc: dc_table1}, sweep: {L: fig2a_ks25_fig}, outputs: {keff: keff_fig2a_ks25_cal_pred}}
+- {id: run_keff_fig2a_50_cal, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_50, kc: kc_table1, dc: dc_table1}, sweep: {L: fig2a_ks50_fig}, outputs: {keff: keff_fig2a_ks50_cal_pred}}
+- {id: run_keff_figs2_10, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_10, kc: kc_table1, dc: dc_table1}, sweep: {L: figs2_ks10_fig}, outputs: {keff: keff_figs2_ks10_pred},
+   note: "Fig. S2's legend prints the same ks values (10, 25, 50 pN/nm) as Fig. 2A; the Fig. 2A legend data are used"}
+- {id: run_keff_figs2_25, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_25, kc: kc_table1, dc: dc_table1}, sweep: {L: figs2_ks25_fig}, outputs: {keff: keff_figs2_ks25_pred}}
+- {id: run_keff_figs2_50, model: keff_eq6_7, inputs: {kp: kp_table1, ks: ks_fig2a_50, kc: kc_table1, dc: dc_table1}, sweep: {L: figs2_ks50_fig}, outputs: {keff: keff_figs2_ks50_pred}}
+# fa/f0 of Eq. 11 with keff of Eqs. 6-7 at the x positions of the calibrated reading of Fig. 3B (bottom)
+- id: run_fa_ratio_fig3b_cal
+  model: actin_force_vs_size
+  inputs: {ka: ka_table1, kN: kN_added, beta: beta_text, kp: kp_table1, ks: ks_fig3b_added, kc: kc_table1, dc: dc_table1}
+  sweep: {Ln: fig3b_force_fig}
+  outputs: {fa_over_f0: fa_ratio_fig3b_cal_pred}

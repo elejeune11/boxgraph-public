@@ -1,0 +1,38 @@
+id: cell_model2_sim
+name: model 2 - model 1 with stochastic, stiffness-dependent stress fibre formation (Gillespie simulation)
+role: model
+stated: {page: 5, quote: "In the case of model 2, the Gillespie algorithm", where: "Sections 2.4 and 2.5, Eqs. 12-17"}
+equation: "Contraction F = b+ v+ = -b- v- (Eq. 12), b(E) from Eq. 5; fibre births at the escape rate K = int_cell dx dy p_sf(E(x, y)) (Eqs. 15-16) with p_sf = k_ac/2 (Eqs. 13-14); adhesions placed with p_ac(x, y) = p_ac(E(x, y))/K (Eq. 17); a fibre shorter than l_min disappears"
+from_words: true
+built_from: [cell_model1_sim, adhesion_friction_eq5]
+inputs:
+  F: {quantity: stress_fiber_tension, unit: pN}
+  Nac: {quantity: adhesion_molecule_number, unit: dimensionless}
+  kbar: {quantity: integrin_ecm_stiffness, unit: pN/nm}
+  R: {quantity: ecm_contact_radius, unit: nm}
+  ka: {quantity: integrin_binding_rate, unit: 1/s}
+  kd0: {quantity: integrin_unbinding_rate, unit: 1/s}
+  Rc: {quantity: cell_radius, unit: um}
+  Nsf: {quantity: stress_fiber_number, unit: dimensionless, description: "number of fibres in the starting configuration"}
+  ell_min: {quantity: stress_fiber_length, unit: um}
+  pmin: {quantity: adhesion_formation_rate_density, unit: 1/s/um^2}
+  pmax: {quantity: adhesion_formation_rate_density, unit: 1/s/um^2}
+  gamma: {quantity: formation_steepness, unit: 1/Pa}
+  E0: {quantity: substrate_modulus, unit: Pa}
+  alpha: {quantity: stiffness_gradient, unit: Pa/um}
+  beta: {quantity: substrate_modulus, unit: Pa}
+outputs:
+  v: {quantity: expected_migration_velocity, unit: um/s, description: "<v_x>, along the gradient"}
+  vy: {quantity: expected_migration_velocity, unit: um/s, description: "<v_y>, across the gradient"}
+  Nsf_mean: {quantity: stress_fiber_number, unit: dimensionless, description: "<N_sf>, averaged over cells and over the measurement period"}
+settings:
+  t_eq: 200.0        # s, equilibration (p. 5, step ii)
+  t_meas: 50.0       # s, measurement (p. 5, step iii)
+  n_cells: 2000      # cells per call; the paper averages over ~2 x 10^4 simulations (Fig. 2B)
+  step_um: 0.2       # um, largest distance a fibre end moves in one step (not stated)
+  dt_max: 1.0        # s, longest step (births are drawn with K frozen over a step)
+  n_quad: 100        # strips of the disc for K (Eq. 16)
+  capacity: 16       # initial fibre slots per cell; grown as needed
+  E_floor_frac: 0.001
+  seed: 1
+stochastic: true

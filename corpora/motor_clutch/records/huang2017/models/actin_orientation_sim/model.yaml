@@ -1,0 +1,31 @@
+id: actin_orientation_sim
+name: stochastic simulation of rigid actin filaments drifting, diffusing and bound by directional catch-bond vinculin springs (Fig. 3, SI Eqs. 12-29)
+role: model
+stated: {page: 18, quote: "We use a stochastic model to investigate the dynamics of single diffusing actin", where: "SI Eqs. 12-29, Table S4"}
+equation: "dXt = v dt + sigma_x dWt; dYt = sigma_y dWt; dtheta_t = sigma_theta dWt (Eqs. 12-14); vx = vdrift (1 - Fx/Fmax) (Eq. 22); Fi = kappa [ri(t) - ri(t0)]; damped MSDs (Eqs. 23, 26); kij = k0ij exp[Fvinc xij/kBT] with the (+) or (-) end set by the sign of Fvinc . u (Eq. 27); P(dt) = 1 - exp(-kon dt) (Eq. 28)"
+inputs:
+  D:      {quantity: filament_diameter, unit: nm}
+  L:      {quantity: filament_length, unit: nm}
+  vdrift: {quantity: drift_velocity, unit: nm/s}
+  Fmax:   {quantity: stall_force, unit: pN}
+  lambda_trans: {quantity: excluded_volume_factor, unit: dimensionless}
+  lambda_rot:   {quantity: excluded_volume_factor, unit: dimensionless}
+  eta0:   {quantity: viscosity, unit: mPa*s}
+  kappa:  {quantity: clutch_spring_stiffness, unit: pN/nm}
+  kon:    {quantity: binding_rate, unit: 1/s}
+  kT:     {quantity: thermal_energy, unit: pN*nm}
+outputs:
+  fraction_forward: {quantity: fraction_forward, unit: dimensionless, curve: {quantity: position_x, unit: um}}
+settings: {dt: 0.001, t_end: 60, n_filaments: 224000, seed: 1}
+stochastic: true
+from_words: true
+runnable: false
+not_runnable_reason: >
+  The SI describes the simulation in words and equations, but its MATLAB code is not released and the
+  description leaves open what the result depends on: where along the filament each vinculin binds and
+  in which direction its spring acts (needed for the restoring torque of Eqs. 25-26 and for the sign of
+  Fvinc . u that selects the (+) or (-) end rates), whether a new vinculin starts in a state drawn from
+  S1/S2 = k21/k12 at zero or current load, how Fx enters the force-velocity law when springs act in y,
+  the initial angle distribution ("random"), and how positions are binned for Fig. 3D. Making it run
+  would mean inventing all of these, and the paper's 224,000 filaments over 60,000 steps of 1 ms are far
+  beyond a one-minute run.

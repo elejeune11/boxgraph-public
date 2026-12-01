@@ -688,3 +688,26 @@ cmake --build corpus/cardio/envs/oned/build -j8   # gives corpus/cardio/envs/one
   a dimension that does not match leaves them unverifiable.
 - **Effect on the other corpora.** Motor-clutch: none. Cardio: one relation moves from unverifiable to
   verified, Reymond's R1 (a resistance) scaling as Boileau's characteristic impedance written as a ratio.
+
+
+## A finished source may be absent
+
+- Papers, code and data are not in git, so a fresh clone holds none of them. A source whose own jobs (a
+  paper's read, audit and digitize; code's or data's read) are all in the ledger may be missing from
+  `corpus/`: its results are in its record, and the corpus check, `pipeline.add` and `run_papers` accept it.
+  Its pages are not re-ingested, so a relation or validation job with a new paper reads that record, not its
+  pages. A source with a job still to run must be present, as before.
+- A record's page text and images are not in git either. When they are absent but the file's hash and page
+  range are those in its `ingest.json`, the pages are extracted again and its finished jobs stand; only a
+  changed file or page range makes the jobs that read it run again.
+
+## An agent idle after its result is stopped
+
+- An agent may end its turn waiting on a background task it started (a validation run, say) and is then
+  woken when the task finishes, so a job can report several results. If such a task never wakes it, the
+  agent process stays alive with nothing but keep-alives and the job never ends. Once an agent has
+  reported a result and then sent only keep-alives for `idle_after_result_s` (twenty minutes by default),
+  it is stopped and its last result stands; the gate judges the record as usual.
+- Stopping an agent (when idle, timed out or cancelled) also stops every process below it, found before
+  the kill, including background shells it started in a session of their own. Left running, they would
+  keep its output pipe open, so the job could not end, and keep running models nobody reads.

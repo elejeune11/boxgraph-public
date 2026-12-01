@@ -90,12 +90,12 @@
 
 ## The motor-clutch corpus
 
-`corpora/motor_clutch/`. Twenty-five papers, six releases of code (the Odde lab's, for Chan 2008 and
+`corpora/motor_clutch/`. Fifty-eight papers, seven releases of code (the Odde lab's, for Chan 2008 and
 Bangasser 2013; Andreu 2021's; Bangasser 2017's CMS v1.0; a later C++ 1D simulator received
-with Prahl 2020; Liu 2025's MATLAB programs; and Bagchi 2025's C++ files for Chaste) and one of
-source data (Andreu 2021): thirty-two sources, read, audited and related by agents, every job validated.
+with Prahl 2020; Liu 2025's MATLAB programs; Yao 2016's MATLAB simulation of the talin rod; and Bagchi 2025's C++ files for Chaste) and two of
+source data (Andreu 2021, Barcelona-Estaje 2024): sixty-seven sources, read, audited and related by agents, every job validated.
 Everything after the first three papers was added through the pipeline end to end; nine sources as
-one unattended batch in two waves, four more as batch 3, six as batch 4, four as batch 5 and two as batch 6:
+one unattended batch in two waves, four more as batch 3, six as batch 4, four as batch 5, two as batch 6, four as batch 7, six as batch 8, seven as batch 9, six as batch 10, six as batch 11 and six as batch 12:
 
 | Paper | Models | Data | Comparisons | Figure readings | Open questions |
 |---|---|---|---|---|---|
@@ -131,6 +131,41 @@ one unattended batch in two waves, four more as batch 3, six as batch 4, four as
 | Bagchi 2025, released code (C++ for Chaste) | 5 | 83 | 25 | 0 | 18 |
 | Mekhdjian et al. 2017 | 6 | 103 | 39 | 70 | 25 |
 | Owen et al. 2017 | 19 | 133 | 37 | 64 | 40 |
+| Dembo et al. 1988 | 13 | 113 | 48 | 59 | 24 |
+| Evans & Ritchie 1997 | 24 | 63 | 30 | 34 | 23 |
+| Evans et al. 2004 | 12 | 79 | 30 | 31 | 23 |
+| Pereverzev et al. 2005 | 13 | 58 | 35 | 20 | 23 |
+| Oria et al. 2017 | 7 | 84 | 51 | 58 | 30 |
+| Bennett et al. 2018 | 3 | 50 | 9 | 25 | 27 |
+| Nam et al. 2016 | 9 | 119 | 52 | 100 | 24 |
+| Grolman et al. 2020 | 6 | 96 | 28 | 75 | 29 |
+| Barcelona-Estaje et al. 2024 | 3 | 69 | 20 | 49 | 26 |
+| Barcelona-Estaje 2024 source data | 0 | 166 | 0 | 0 | 5 |
+| Yao et al. 2014 | 6 | 36 | 8 | 7 | 20 |
+| Yao et al. 2016 | 9 | 113 | 60 | 53 | 30 |
+| Yao 2016 code (MATLAB) | 3 | 49 | 4 | 0 | 19 |
+| Huang et al. 2017 | 10 | 215 | 94 | 66 | 28 |
+| Chen et al. 2012 | 7 | 162 | 31 | 59 | 29 |
+| Ghibaudo et al. 2008 | 14 | 66 | 26 | 12 | 28 |
+| Thievessen et al. 2013 | 11 | 279 | 50 | 130 | 24 |
+| Macdonald et al. 2008 | 7 | 344 | 187 | 67 | 33 |
+| Li et al. 2010 | 19 | 81 | 41 | 29 | 29 |
+| Sabass and Schwarz 2010 | 19 | 91 | 36 | 47 | 25 |
+| Novikova and Storm 2013 | 12 | 58 | 26 | 24 | 32 |
+| Sens 2013 | 18 | 46 | 32 | 22 | 23 |
+| Sens 2020 | 36 | 111 | 59 | 27 | 34 |
+| Sunyer et al. 2016 | 6 | 89 | 13 | 52 | 23 |
+| Walcott and Sun 2010 | 22 | 72 | 34 | 18 | 29 |
+| Harland et al. 2011 | 14 | 47 | 27 | 19 | 22 |
+| Novikova et al. 2017 | 16 | 67 | 43 | 23 | 25 |
+| Cao et al. 2015 | 15 | 97 | 38 | 43 | 22 |
+| MacKay and Khadra 2019 | 36 | 108 | 76 | 36 | 32 |
+| Klank et al. 2017 | 11 | 73 | 7 | 40 | 21 |
+| Prahl et al. 2018 | 35 | 176 | 89 | 70 | 30 |
+| DuChez et al. 2019 | 7 | 93 | 15 | 65 | 19 |
+| Isomursu et al. 2022 | 18 | 168 | 29 | 56 | 26 |
+| Anderson, Kelly and Odde 2024 | 11 | 108 | 37 | 51 | 29 |
+| Adebowale et al. 2021 | 10 | 127 | 18 | 56 | 29 |
 
 Model counts include the helper models the relation job added. "Data" counts
 printed, measured and read values; earlier figure readings are kept but no
@@ -309,6 +344,233 @@ validation jobs $23.14); a usage limit paused it twice. What does not agree
   times stress times area, against the legend; Eq. 8 mixes a length with a
   rate. Its model could not be tested against Chan's or Bangasser's data:
   every parameter set is for MCF10A cells.
+
+**Batch 7** (2026-11-26: the bond theory beneath the clutch; Dembo 1988,
+Evans & Ritchie 1997, Evans 2004, Pereverzev 2005): all 58 jobs passed at
+the first attempt, $117.17 as recorded (reads $3.6-12.3, audits $1.0-1.8,
+digitize $1.4-19.8, 23 relation jobs $13.80, 23 validation jobs $18.19).
+What it shows (not yet reviewed by a person):
+
+- **Where the corpus's off-rate laws come from:** the catch-slip law of
+  Bangasser 2013 (Eq. 9) is Pereverzev 2005's two-pathway lifetime (Eq. 6)
+  to machine precision, and so is Kong 2009's series-bond form; it reduces to
+  Bell's law, Evans & Ritchie's sharp-barrier rate and Dembo's slip rate as its
+  catch term goes to zero. Dembo's reverse rate is Bell's. Evans 2004's
+  two-pathway rate matches Bell's lifetime where one pathway dominates.
+- **Pereverzev 2005:** with Table 1's parameters at 300 K the rupture-force
+  peak at 1400 pN/s is 105 pN against about 101 pN plotted in Fig. 5C and 5F;
+  the Fig. 5 two-well off rate as printed lists five parameters and uses four,
+  and with it the rupture-force peaks come out at 0-35 pN against 64-101 pN
+  plotted; with the caption corrected they agree or come close. Its stated "same as" between its
+  two-well rate and Evans 2004's two-pathway rate fails (they differ by about
+  99%). kT is never stated; the printed critical forces need 299-300.5 K.
+  Its Eq. 18 misses a lifetime read from Evans 2004's Fig. 5B (0.07-0.24 s
+  computed against 0.28 s).
+- **Evans 2004:** the Supporting Text defines the switch force as D x12/kBT
+  (a 1/force) where the main text has kBT/Δx12; the Fig. 2 legend gives
+  failure rates in pN/s; with the printed PSGL-1 midpoints its own equation
+  keeps the most frequent rupture force at zero until about 650 pN/s, where
+  the paper reports the jump at about 300 pN/s. The lifetimes it cites from
+  Marshall for sPSGL-1 and PSGL-1 are missed by 9-34%.
+- **Evans & Ritchie 1997:** the theory curves of Figs. 6-8 need the
+  intrinsic repulsion fi in the off rate, which is given only in words; with
+  the record's reading, f + fi, the Fig. 6A curve comes out close but the
+  Fig. 7A and 8A curves are shifted by 1-2.5 units of ln(loading rate). kBT is not stated; one Fig. 10 check depends on 4.1
+  rather than 4.0 pN nm.
+- **Dembo 1988** (a scanned paper): 20 of 23 reproductions agree. The energy
+  per lectin molecule is printed as 0.25-0.30 x 10^-4 erg, about ten orders
+  of magnitude above what Eq. 26 gives with K_eq ≈ 0.1 (probably a misprinted
+  exponent); the maximum-likelihood p1 is the upper end of its own 90%
+  interval; Eq. 19 as printed gives catch-bond lifetimes far short of the
+  claimed "age of the universe"; "β much less than one" fails at one corner
+  of Table 1.
+
+**Batch 8** (2026-11-26: clutches on viscous, plastic and nanopatterned
+substrates; Oria 2017, Bennett 2018, Nam 2016, Grolman 2020,
+Barcelona-Estaje 2024 and its source data): all 86 jobs passed, $179.96 as
+recorded (reads $0.6-18.0, audits $0.7-1.4, digitize $4.4-14.5, 35 relation
+jobs $25.40, 35 validation jobs $31.11); a usage limit paused it once and
+four jobs ran again. None of the four clutch papers releases its code, so
+every model was rebuilt from the text. What does not agree (not yet
+reviewed by a person):
+
+- **Reinforcement that cannot fire:** in Bennett 2018 and Barcelona-Estaje
+  2024 the force on one clutch, by the printed force balance and parameters,
+  stays below the printed 90 pN reinforcement threshold over the viscosities
+  modelled (11 pN at 10^-4 N s/m in Bennett), yet both papers put adhesion
+  growth by reinforcement at about 10^-4 N s/m. Either the threshold, the
+  force sharing or the rule differs from what is printed.
+- **Bennett 2018:** Eq. 1 at the 37 °C of the measurements gives membrane
+  viscosities 0.88 times the printed ones for both lipids (the printed values
+  match 0 °C). The rebuilt model follows the Fig. 4B line from 2 x 10^-5 to
+  10^-3 N s/m but not above (64 against 19 nm/s at 5 x 10^-3). The SI cites
+  references by numbers that do not fit the article's list.
+- **Barcelona-Estaje 2024:** the cadherin off rate, 188 in Supplementary
+  Table 1, reads as 188 times the catch-bond curve or (with the legend) 188
+  times the integrin rate; the second matches the plots better. The plotted
+  high-HAVDI flows depend on the 5 ms time step. The model's low-HAVDI
+  ligand ratio is 1:1 where the experiment's is 10:1. Two sample sizes in the
+  legends differ from the source data (Fig. 1f: 45 against 44 values;
+  Fig. 3d: 25 against 15).
+- **Oria 2017:** rebuilt from the Methods' words, its model reproduces none
+  of the plotted model curves (e.g. traction 122 against 74 Pa, flow 39
+  against 59 nm/s at 0.5 kPa). The printed ligand force equation gives a
+  ligand a negative stiffness for every printed klink/ksub; Extended Data
+  Table 1 gives no clutch stiffness and cites a review for the off rate where
+  the Methods cite Kong 2009. Chan 2008 with its own parameters gives Oria's
+  flows at 83-107 nm/s against 40-57 measured.
+- **Grolman 2020:** no parameter of its clutch model is printed; the update
+  it shows for its "kinetic Monte Carlo" model is deterministic; the
+  substrate element is described three different ways; the intermediate
+  modulus is 3.6 kPa in four places and 3.4 kPa in one.
+- **Nam 2016:** no fitted parameter is printed; Eq. 5 has the wrong units
+  unless N = 1; Supp. Fig. S3's time axes are labelled stress; for collagen,
+  agarose and alginate the plotted model curves are not fits to the plotted
+  data, and a Norton-Hoff fit to the collagen data gives N about 3.0 against
+  about 2.1 for the paper's curve.
+
+**Batch 9** (2026-11-28: single-molecule and cell measurements beneath the
+clutch parameters; Yao 2014, Yao 2016 and its MATLAB code, Huang 2017,
+Chen 2012, Ghibaudo 2008, Thievessen 2013): all 119 jobs passed, $192.86 as
+recorded (reads $0.9-12.7, audits $1.0-2.2, digitize $1.7-17.7, 50 relation
+jobs $32.75, 50 validation jobs $46.23). The disk filled once and a usage
+limit paused it once; the interrupted jobs ran again. The kinetic laws relate
+as expected: the Bell rates of Yao 2016, Huang 2017 and Chen 2012 are the same
+as Bell 1978 and Evans & Ritchie 1997, and Huang's two-state catch bond
+reduces to Bell and approximates Pereverzev's and Bangasser's. What does not
+agree (not yet reviewed by a person):
+
+- **Clutch models against pillar forces:** run on Ghibaudo 2008's pillar
+  stiffnesses (1-130 nN/um), the clutch models of Chan 2008, Bangasser 2013,
+  Alonso-Matilla 2023 and Mekhdjian 2017 give a nearly flat mean force of
+  0.01-0.26 nN per pillar, where fibroblasts pull 3-11 nN, rising with
+  stiffness. Each model is one adhesion with its own clutch number, so this
+  is as much a question of scale as of the model.
+- **Clutch models against actin flow:** Elosegui-Artola 2016's talin model
+  gives 2.4 um/min on a rigid substrate against Thievessen 2013's measured
+  0.46 (control) and 5.8 against 1.09 (vinculin knockout): the right
+  direction, about five times too fast.
+- **Yao 2016:** the refolding law is printed with no kBT in the exponent;
+  the released code divides by kBT, and only that version follows the
+  plotted Fig. 5e lines (within a factor of 1.6 for most domains, against
+  one to twenty orders of magnitude as printed). The R7-R8 contour length is
+  118.4 nm in the table and 91.6 nm in the code; the plotted line follows the
+  code. The code's hold force in Fig. 6b is 6.3-6.4 pN against 5.6 ± 0.6.
+- **Yao 2014 against Yao 2016:** the same R3 unfolding distance is 7.3 nm in
+  Yao 2014 (7.2 refitted) and 5.7 ± 0.3 nm in Yao 2016, which cites Yao 2014
+  without remarking on it.
+- **Huang 2017:** Table 1's model gives a weak-state fraction of 88% (printed
+  90%), a peak lifetime of 10.3 s (printed 12 s) and a peak ratio of 12
+  (printed 10); the Fig. S4 fits at 6 pN differ from the Table 1 model by
+  15-40%.
+- **Chen 2012:** the binomial SEMs of Fig. 2 imply 590-5,000 measurements,
+  against the caption's 70-300; three of the Fig. 6 Bell fits and two mean lifetimes do not reproduce.
+- **Ghibaudo 2008:** Eq. 6 gives 153 and 93 kPa for the printed 150 and 90
+  (rounded); the 130 nN/um force is 10.9 ± 0.4 nN on one page and ± 2.4 on
+  the next.
+- **Thievessen 2013:** the nascent-adhesion fractions of Fig. S4C sum to
+  56% and 29% against Fig. 5D's 63% and 44%.
+
+**Batch 10** (2026-11-29: independent analytical and stochastic clutch
+formulations; Macdonald 2008, Li 2010, Sabass 2010, Novikova 2013, Sens 2013
+and Sens 2020): all 136 jobs passed, $193.61 as recorded (reads $3.2-10.0,
+audits $0.9-3.7, digitize $1.5-14.6, 59 relation jobs $43.11, 59 validation
+jobs $45.44). Novikova 2013's Supporting Material was not available, so only
+the article was read; Sens 2013 was read from its arXiv version
+(1310.8165v1). The formulations relate cleanly: Sabass 2010's mean-field
+friction law, Sens 2013's Eq. 6 and Alonso-Matilla 2023's rigid,
+high-motor limit are the same function; Li 2010's two-pathway law, Novikova
+2013's Eq. 1 and Sens 2020's catch bond are Bangasser 2013's Eq. 9; every
+Bell rate here is Bell 1978's. What does not agree (not yet reviewed by a
+person):
+
+- **Li 2010:** with the printed friction coefficient (10 N s/m) unbound
+  receptors relax at about 0.001 nm/s, and every steady-state result (Figs.
+  2B-5, the 25% maximum bound fraction) is missed by two to four orders of
+  magnitude; a value near 1e-5 N s/m gives the plotted size. The substrate
+  stiffness estimate (1 kPa x 0.4 nm) is 4e-4 pN/nm, not the printed 1
+  pN/nm. Fig. 2's dashed curve matches Fig. 4(B)'s kb = 0.5 curve, not the
+  stated kb = 0.1.
+- **Sens 2013:** Eq. 4 with the printed typical values gives F_max = 289 pN
+  against the printed 200 (the exact Eq. 6 gives 212). Its optimal speed,
+  93 nm/s, is about nine times Gardel 2008's measured 8-12 nm/s.
+- **Sens 2020:** Table S1's D = k/zeta is 5-10 um^2/s from its own k and
+  zeta (printed 1), and alpha_0 k_off is 10 Pa (printed 20); the clutch
+  spring is 0.5 pN/nm, cited to Chan 2008, which prints 5. Eq. S24 has lost
+  a factor 1/2: Fig. S6c follows half of it. The SI's maximum friction force
+  uses W(r_on) where Sens 2013 and Fig. S6b have W(r_on/e).
+- **Macdonald 2008:** the binding-cleft length gamma and the total actin
+  concentration are not given; the Fig. 6 and 7 curves are missed with the
+  values the reader chose, and the verdicts change when those are changed,
+  so these are not counted against the paper.
+- **Novikova 2013:** the Fig. 5 lifetimes are 5-8% below the plotted points;
+  Fig. 9's verdicts depend on three inputs the article does not give.
+- **Sabass 2010:** one of eleven points of Fig. 2(b) is 5% off; the rest
+  reproduce.
+
+**Batch 11** (2026-11-30: durotaxis, stress fibres and adhesion size;
+Sunyer 2016, Walcott 2010, Harland 2011, Novikova 2017, Cao 2015 and MacKay
+2019): all 104 jobs passed, $174.72 as recorded (reads $4.5-6.4, audits
+$1.2-1.8, digitize $3.3-17.2, 43 relation jobs $28.86, 43 validation jobs
+$36.83). Novikova 2017 was read with its erratum (2018), which withdraws Eq.
+5; its Supplemental Material was not available. Most older papers' PDFs
+were not at hand for this batch, so relation and validation jobs read their
+records. Sunyer 2016's Eq. 12 is Novikova 2013's Eq. 1 and Bangasser 2013's
+Eq. 9; MacKay 2019's bond lifetime reduces to Bell 1978's and Erdmann 2004's.
+What does not agree (not yet reviewed by a person):
+
+- **Sunyer 2016:** Eq. 7 with the tables' own values gives an initial
+  modulus of 2.0e8 Pa, not the printed 3.05e6; the printed value follows
+  with a time step of 2 s instead of the tabled 0.03 s. The simulated time is
+  360 s in Table S2 against "10 hours" in every result. With the cited
+  parameters Eq. 12's lifetime peaks near 16 pN at about 61 s, against Kong
+  et al.'s measured 3 s near 30 pN, to which it is cited.
+- **MacKay 2019:** Table S3's phi = 0.30 does not follow from its own
+  definition and inputs (1.91); kbind = 2.58 1/s is not Kbind/tau = 5.87;
+  Eq. 3's linear term lacks a -b Kon that its derivation gives.
+- **Walcott 2010:** the SI's 1 < alpha < 0.5 has no solution (0.5 < alpha <
+  1 is meant); kappa_c = 0.66 pi R E should be 0.67 with the printed alpha;
+  the period sqrt(2 x 2.5^2 L/3) has L inside the root.
+- **Harland 2011:** Eq. 8 as printed is not a velocity (3 kbar/C should be
+  3/C); Fig. 3 saturates at p_max, not the p_max/2 that Eq. 13 gives; Eq.
+  17's placement density integrates to 2.
+- **Novikova 2017:** Fig. 4's curves, said to come from Eq. 5, are close to
+  the erratum's corrected equations and not to Eq. 5 as printed.
+- **Cao 2015:** Eq. 8's substrate displacement has the dimension of a
+  length squared; Fig. 3B's force ratio above 1 cannot come from Table 1's
+  values; the stiff-matrix length 5.177 um is quoted as 5.1.
+
+**Batch 12** (2026-12-01: glioma migration, durotaxis and viscoelastic
+substrates; Klank 2017, Prahl 2018, DuChez 2019, Isomursu 2022, Anderson
+2024 and Adebowale 2021): all 122 jobs passed, $301.68 as recorded (reads
+$6.7-16.9, audits $1.0-2.7, digitize $2.5-38.0, 52 relation jobs $50.87, 52
+validation jobs $49.97). Klank 2017 was read with its published correction;
+Anderson 2024's supplement is its figure legends only (the figures were not
+at hand). The four pairs with `cms_code` first parked because the released
+code was missing from the machine that ran them; they passed once it was
+restored and matched its digest. Isomursu
+2022's rate laws are those of Bangasser 2017, Klank 2017 and the CMS code;
+Anderson 2024's simulator is Bangasser 2017's and Klank 2017's; Adebowale
+2021's creep model is Gong 2018's. What does not agree (not yet reviewed by
+a person):
+
+- **Klank 2017:** Table S1 gives the clutch on-rate 0.3 1/s with the source
+  Chan and Odde 2008, whose Table S1 prints 1 1/s; Fig. 2D's lower axis
+  labels lack their minus signs.
+- **Prahl 2018:** the microtubule moment 5.8e-31 m^4 is 16 times the polar
+  moment of the stated 12 and 25 nm diameters (3.6e-32); it is the formula
+  for radii with the diameters put in. Eq. 7 compares a uniform random
+  number with sums of rates; Eq. 3 has one parameter but is fitted with two;
+  Fig. S4 labels the same simulations nx-link 125 and 250.
+- **DuChez 2019:** Eq. 2 gives angles from 0 to 180 degrees only, but the
+  polar histograms span 0 to 360.
+- **Anderson 2024:** 60 pN s/nm over 20 um is 3 kPa s, not the printed upper
+  bound 15; the "65% decrease" in area and "63% decrease" in aspect ratio
+  are the knockout-to-control ratios (the plotted decreases are 35-43%);
+  Table 1 gives a damping coefficient the unit pN/nm.
+- **Adebowale 2021:** Table 3's viscosities with tau = eta/k2 give 1.11 and
+  111 s, not the printed 1-100 s; the first equation of SI Step 4 has the
+  right end's clutches on both sides, which forces zero migration speed.
 
 Findings:
 

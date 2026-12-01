@@ -1,0 +1,36 @@
+id: module_pool_ssa
+name: one motor-clutch module of the CMS, with an equal share of the cell's motors and clutches, by the direct Gillespie method (Eqs. S1-S3)
+role: model
+stated: {page: 43, quote: "the CMS comprises multiple motor-clutch models (i.e. modules) that mimic cellular protrusions", where: "Supplementary Note 2, Eqs. S1-S3"}
+equation: >-
+  nm = min(n*m, Nm/n_mod), nc = min(n*c, Nc/n_mod); direct Gillespie SSA: free clutches bind at kon,
+  engaged clutch i unbinds at min(k*off exp(kc xi/Fb), 100 1/s) (Eq. S1 with the paper's cap); the
+  F-actin flows at vm = v*m (1 - Fs/(nm Fm)) (Eqs. S2-S3, clipped at 0) and carries the engaged
+  clutches; force balance kc Σ(xc,i - xs) = ks xs; outputs are time averages after t_skip
+inputs:
+  Nm:     {quantity: n_motors_total, unit: dimensionless}
+  Nc:     {quantity: n_clutches_total, unit: dimensionless}
+  n_mod:  {quantity: n_modules, unit: dimensionless, description: "modules sharing the totals (added)"}
+  nm_max: {quantity: n_motors_module_max, unit: dimensionless}
+  nc_max: {quantity: n_clutches_module_max, unit: dimensionless}
+  Fm:     {quantity: motor_stall_force, unit: pN}
+  vm:     {quantity: unloaded_motor_velocity, unit: nm/s}
+  kon:    {quantity: clutch_on_rate, unit: 1/s}
+  koff:   {quantity: clutch_off_rate_unloaded, unit: 1/s}
+  Fb:     {quantity: bond_rupture_force, unit: pN}
+  kc:     {quantity: clutch_stiffness, unit: pN/nm}
+  ks:     {quantity: substrate_stiffness, unit: pN/nm}
+outputs:
+  F_trac: {quantity: traction_per_module, unit: pN, description: "time average of ks xs"}
+  v_flow: {quantity: actin_flow_rate, unit: nm/s, description: "time average of vm"}
+settings: {t_total: 120.0, t_skip: 20.0, koff_cap: 100.0, seed: 1}
+stochastic: true
+from_words: true
+built_from: [off_rate_s1, flow_rate_s2]
+reconstructed: >-
+  The paper's whole-cell simulator (cms_hetero) is not run here: it is a C++ program not on this
+  machine that simulates hundreds of cells for hours of cell time on a cluster. One module stands in
+  for the cell, on a uniform substrate, with a fixed cell body, no polymerization or module turnover,
+  and the cell spring left out (kcell = 10,000 pN/nm is three orders stiffer than the clutches). The
+  module's motors and clutches are the cell's totals shared equally by n_mod modules (added), capped
+  at the module maxima, so that lowering Nm lowers the motors per module as in the paper's Fig. 4a-b.
