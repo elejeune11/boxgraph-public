@@ -103,3 +103,29 @@ def test_a_relation_between_curve_models_is_unverifiable_not_broken(curves):
                    reason="a test")
     res = test_relation(rel, {"curves": curves})
     assert res.status == "unverifiable" and "whole curve" in res.detail
+
+
+def test_a_fit_to_values_without_stated_uncertainty_gets_no_verdict_but_its_residuals(curves_build):
+    """A fitted curve against measured values printed without an uncertainty is not judged at their printed digits: no verdict, and the residuals are reported."""
+    c = curves_build.comparisons["fit_scatter"]
+    assert c.ok, c.error
+    assert c.verdict == "no verdict" and set(c.per_value) == {"no verdict"}
+    f = c.fit
+    assert f["n"] == 5 and f["with_uncertainty"] == 0
+    assert math.isclose(f["max_abs"], 0.03, rel_tol=1e-6)
+    assert math.isclose(f["rms"], math.sqrt((0.02**2 + 0.03**2 + 0.03**2 + 0.02**2 + 0.02**2) / 5), rel_tol=1e-6)
+    assert math.isclose(f["rms_of_range"], f["rms"] / 0.45, rel_tol=1e-6)
+
+
+def test_a_fit_to_values_with_stated_uncertainty_is_judged_against_it(curves_build):
+    """A fitted curve against measured values printed with an uncertainty is judged value by value against that uncertainty."""
+    c = curves_build.comparisons["fit_scatter_sd"]
+    assert c.ok, c.error
+    assert c.verdict == "reproduced" and c.fit["with_uncertainty"] == 5
+
+
+def test_a_reproduction_of_the_same_values_is_still_judged_at_their_digits(curves_build):
+    """Only a fit is spared the printed digits: a reproduction of the same values is judged at them as before."""
+    c = curves_build.comparisons["cmp_scatter"]
+    assert c.ok, c.error
+    assert c.verdict == "not reproduced" and c.fit is None

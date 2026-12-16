@@ -1,4 +1,4 @@
-# Adapter (software: true): Table 1 as termseg_density.xlsx holds it (guide lines 248-253), read and
+# Adapter (software: true): Table 1 as termseg_density.xlsx holds it (guide lines 247-252), read and
 # recomputed by our own code (streaming reader in ../stochastic_table2/_xlsx_stream.py).
 #   SegType  rows 2-11 per class: C distAll, D percAll, E distIE, F percIE, G distSE, H percSE; row 13 totals
 #   Region   rows 2-11 per class: A, B, C density (n/cm^3) in sub-epicardium, mid-myocardium, sub-endocardium

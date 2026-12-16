@@ -1,0 +1,34 @@
+id: hh_membrane
+name: "HH (1952d) membrane as printed in Appendix A (Eq. A1), with beta_n voltage constant V_o; HH for V_o = 80 mV, revised for 19.7 mV"
+role: model
+stated: {page: 6, printed_page: "1426", quote: "The HH (1952d ) model is given by", where: "Appendix A, Eq. A1"}
+equation: >
+  C dV/dt = -(I_K + I_Na + I_L + I_stim) (Eq. A1, as printed), I_K = gK n^4 (V - E_K), I_Na = gNa m^3 h (V - E_Na),
+  I_L = gL (V - E_L); dx/dt = -(alpha_x + beta_x) x + alpha_x for x = n, m, h with
+  alpha_n = -0.01(V+50)/(exp(-0.1(V+50)) - 1), beta_n = 0.125 exp(-(V+60)/V_o),
+  alpha_m = -0.1(V+35)/(exp(-0.1(V+35)) - 1), beta_m = 4 exp(-(V+60)/18),
+  alpha_h = 0.07 exp(-(V+60)/20), beta_h = 1/(exp(-0.1(V+30)) + 1), all in ms^-1, V in mV.
+  The membrane starts at rest and a constant I_stim of amplitude I is applied for the pulse duration.
+inputs:
+  C: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gK: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gL: {quantity: leak_conductance, unit: mS/cm^2}
+  EL: {quantity: leak_reversal_potential, unit: mV}
+  Vo: {quantity: beta_n_voltage_constant, unit: mV}
+  I: {quantity: stimulus_current_density, unit: uA/cm^2}
+  dur: {quantity: pulse_duration, unit: ms}
+  Vx: {quantity: membrane_potential, unit: mV, description: "level whose first upward crossing after the first spike gives t_cross"}
+outputs:
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+  V_rest: {quantity: resting_potential, unit: mV}
+  V_peak: {quantity: spike_peak_potential, unit: mV}
+  V_undershoot: {quantity: undershoot_potential, unit: mV}
+  V_steady: {quantity: steady_pulse_potential, unit: mV}
+  t_cross: {quantity: crossing_time, unit: ms}
+  peak_times: {quantity: peak_time_after_first, unit: ms, curve: {quantity: spike_ordinal, unit: dimensionless}}
+  V_after_peak: {quantity: membrane_potential, unit: mV, curve: {quantity: time_after_first_peak, unit: ms}}
+settings: {dt: 0.01, spike_threshold: 0.0, steady_window: 10.0, t_after: [10, 20, 30, 40, 50, 60, 70]}
+stochastic: false

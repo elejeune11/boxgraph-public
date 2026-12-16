@@ -1,0 +1,311 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+# Morris states no relation to another model of the corpus in so many words; the relations below are proposed.
+# ---- Proposed: the same index definitions as fearon2003 and debruyne2021 ----
+- id: rel_mvr_same_as_tmr
+  kind: same_as
+  a: fearon2003/tmr
+  b: morris2021/mvr
+  mapping: {Pd: "Pd", Q: "Q"}
+  regime: {Pd: [40, 140], Q: [30, 500]}
+  provenance: proposed
+  reason: >
+    Morris's MVR (distal pressure over absolute flow, "the hydraulic equivalent of Ohm's law") and Fearon's true
+    microcirculatory resistance (distal pressure over absolute hyperaemic flow) are the same definition. The
+    outputs are in different units (mmHg·s/mL as Morris prints it, mmHg·min/mL for Fearon), which the output
+    conversion handles; Morris's own numbers are in Fearon's unit (q_mvr_sr_unit).
+  assumptions:
+    - "hyperaemic state on both sides; Morris also applies the same formula at baseline, where Fearon has no counterpart"
+    - "Q is absolute flow in the vessel at the pressure sensor: computed by CFD from Pa and Pd (Morris), measured by a flow probe in pigs (Fearon); outflow pressure and collateral flow neglected in both"
+- id: rel_mvr_same_as_rm_hyper
+  kind: same_as
+  a: debruyne2021/rm_hyper_eq2
+  b: morris2021/mvr
+  mapping: {Pd: "Pd_hyper", Q: "Qmax"}
+  regime: {Pd_hyper: [40, 140], Qmax: [30, 500]}
+  provenance: proposed
+  reason: >
+    De Bruyne's hyperaemic microvascular resistance Rmu,hyper = Pd,hyper/Qmax (continuous thermodilution, Wood
+    units) is Morris's hyperaemic MVR = Pd/Q_CFD; only the unit differs.
+  assumptions:
+    - "hyperaemic Morris MVR; flows are absolute flows by different methods (CFD from angiography and pressure vs. continuous thermodilution)"
+- id: rel_cfr_same_as_debruyne
+  kind: same_as
+  a: debruyne2021/cfr_flow_ratio
+  b: morris2021/cfr
+  mapping: {Q_hyp: "Qmax", Q_bl: "Qrest"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Both define absolute CFR as hyperaemic over resting absolute flow.
+  assumptions:
+    - "Morris's baseline is the resting state without infusion; De Bruyne's 'rest' is during a 10 mL/min saline infusion"
+- id: rel_cfr_same_as_fearon
+  kind: same_as
+  a: fearon2003/cfr_flow
+  b: morris2021/cfr
+  mapping: {Q_hyp: "Q_hyp", Q_bl: "Q_rest"}
+  regime: {Q_hyp: [50, 500], Q_rest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Fearon's flow-probe CFR (hyperaemic over resting flow) is the same ratio as Morris's CFR from Q_CFD.
+  assumptions:
+    - "the same two flows (resting and hyperaemic) in the same vessel"
+- id: rel_ffr_same_as_debruyne
+  kind: same_as
+  a: debruyne2021/ffr_pressure_ratio
+  b: morris2021/ffr
+  mapping: {Pd: "Pd_hyper", Pa: "Pa_hyper"}
+  regime: {Pd_hyper: [40, 140], Pa_hyper: [60, 140]}
+  provenance: proposed
+  reason: >
+    Morris's FFR column is hyperaemic Pd/Pa; De Bruyne writes FFR = Pd,hyper/Pa,hyper.
+  assumptions:
+    - "hyperaemia by different stimuli (unstated in Morris, q_hyperaemia_agent; saline in De Bruyne)"
+- id: rel_pdpa_same_as_debruyne
+  kind: same_as
+  a: debruyne2021/pd_pa_ratio
+  b: morris2021/pd_pa
+  mapping: {Pd: "Pd", Pa: "Pa"}
+  regime: {Pd: [40, 140], Pa: [60, 140]}
+  provenance: proposed
+  reason: >
+    Both are the resting ratio of mean distal to mean proximal pressure.
+  assumptions:
+    - "Morris's baseline (no infusion) corresponds to De Bruyne's baseline condition"
+# ---- Proposed, within this record: CFR_P-D is CFR when the gradient is quadratic in flow ----
+- id: rel_cfr_pd_quadratic_gradient
+  kind: same_as
+  a: morris2021/cfr
+  b: morris2021/cfr_pd
+  mapping: {Pa_hyp: "100", Pd_hyp: "100 - Q_hyp**2/1000", Pa_bl: "100", Pd_bl: "100 - Q_bl**2/1000"}
+  output_map: {CFR_PD: CFR}
+  regime: {Q_hyp: [20, 250], Q_bl: [20, 200]}
+  provenance: proposed
+  reason: >
+    CFR_P-D = sqrt(dP_hyp/dP_bl) equals the flow ratio exactly when the stenosis gradient is purely quadratic in
+    flow (dP = k Q^2, convective and expansion losses only). Morris attributes CFR_P-D falling below CFR_QCFD to the
+    neglect of frictional (viscous, linear-in-Q) losses; the relation states the assumption under which the two
+    coincide. A gradient with a linear term (dP = f Q + s Q^2) makes CFR_P-D smaller than CFR, as Table 1 shows.
+  assumptions:
+    - "dP = k Q^2 with the same k at baseline and hyperaemia (k = 0.001 mmHg/(mL/min)^2 and Pa = 100 mmHg used; both cancel)"
+    - "no viscous (Poiseuille) term; the same stenosis geometry in both states"
+  citation: {page: 9, printed_page: "1575", quote: "neglects frictional energy losses, which our method fully captures", where: "Discussion"}
+# ---- ModelAtlas job with mynard2015 (2026-12-02) ----
+# morris2021 does not cite mynard2015 (no Mynard paper in its references), so nothing is stated and no value in
+# data.yaml comes from it (no cited.yaml line). The one relation proposed is the shared resistance form, entered the
+# same way as fearon2003/rel_vascular_resistance_to_tmr. Mynard's other runnable models (wave speed, compliance sum,
+# cardiac output and volume from EF, SIP ratio, pericardial pressure, mu_AV) give none of Morris's quantities, and
+# circulation_1d_0d, its only model with a coronary bed, does not run; Morris's CFR, FFR, Pd/Pa, SR, Reynolds and
+# statistics models have no counterpart in mynard2015.
+- id: rel_vascular_resistance_to_mvr
+  kind: reduces_to
+  a: mynard2015/vascular_resistance
+  b: morris2021/mvr
+  mapping: {Pd: "P_in", Q: "CO*1000"}
+  limit: {P_out: "0"}
+  regime:
+    P_in: [40, 140]
+    P_out: [0, 20]
+    CO: [0.03, 0.5]
+  provenance: proposed
+  reason: >
+    Morris's MVR = Pd / Q_CFD ("the hydraulic equivalent of Ohm's law") is the usual vascular resistance
+    (P_in - P_out) / flow that mynard2015 uses for SVR and PVR, applied to one coronary bed with P_in the distal
+    coronary pressure, the flow the vessel's absolute flow (L/min -> mL/min, factor 1000) and the outflow pressure
+    taken as zero. Both outputs are in mmHg s/mL, so no output conversion is needed.
+  assumptions:
+    - "coronary venous (outflow) pressure neglected, as Morris does (and as fearon2003's TMR does)"
+    - "the flow is the flow of one coronary artery (Q_CFD), not the cardiac output of the whole systemic circulation that mynard2015's port names"
+    - "Morris applies the formula at baseline and at hyperaemia; mynard2015 defines it for the resting systemic and pulmonary beds only"
+# ---- ModelAtlas job with schwarz2020 (2026-12-02): no relation ----
+# Neither paper cites the other (Morris's references name Siebes only for other works; Schwarz's references and
+# text never name Morris, which is later), so nothing is stated, and no datum in either data.yaml comes from the
+# other paper (no cited.yaml line). No proposed relation passes the test of a shared form with the same output
+# quantity:
+# - Schwarz's Eq. 4 (pressure_drop_eq4, dP = Q/G) and Eq. 5 (Poiseuille conductance) give a segment's pressure drop
+#   and conductance; Morris's SR = (Pa - Pd)/Q and MVR = Pd/Q are resistances, and Schwarz has no resistance-output
+#   model to set them against. Morris says stenosis flow is "poorly approximated by simpler fluid dynamic equations
+#   such as those of Bernoulli and Poiseuille" (p. 9), so a Poiseuille stand-in for its CFD flow would be a model
+#   neither paper uses.
+# - Schwarz's pressure_fraction (local pressure in 100 um arterioles over a prescribed 90 mmHg inlet) and Morris's
+#   pd_pa / ffr (distal epicardial over aortic pressure) share only a plain ratio of two pressures measured at
+#   different sites; the atlas would flag it as too plain, and no text sets one against the other.
+# - Morris's Reynolds number and flow-at-Re models, percent stenosis, CFR, CFR_P-D and statistics have no counterpart
+#   in Schwarz's network, viscosity, scaling-law and branching models.
+# ---- ModelAtlas job with xaplanteris2018 (2026-12-02) ----
+# Morris cites Xaplanteris et al. 2018 (ref-43) once, in the Discussion (p. 8), for the monorail continuous-
+# thermodilution method: "This method can measure absolute flow and MVR but requires dedicated hardware, reports
+# hyperaemic flow at the catheter location". That sentence names the thermodilution resistance as the same MVR, so
+# the resistance relation is entered as stated. The FFR relation is proposed. Not entered:
+# - Morris's CFR, CFR_P-D and resting Pd/Pa: the cited paper computes no resting flow, CFR or MRR (its p. 7).
+# - xaplanteris2018/qnorm_ffr (Qnorm = Q/FFR, the flow if FFR were 1) and morris2021/flow_reduction_from_ffr
+#   (% reduction = 100 (1 - FFR)) read FFR the same way, as the fraction of normal maximal flow, but give different
+#   quantities (a flow vs a percentage); a mapping of inputs cannot join them.
+# - the thermodilution flow equations (thermo_flow_*) have no counterpart: Morris's Q_CFD comes from a CFD solver,
+#   not from a model in the record.
+# - Cited values: Morris's thermodilution limits of agreement "-37 to +24 mL/min" (thermo_loa_lo_ref43,
+#   thermo_loa_hi_ref43, from_source ref-43) are not printed in xaplanteris2018, whose only flow agreement figures
+#   are the test-retest bias -3 +- 36 mL/min (limits near -74 to +68 mL/min, Fig. 4); they stay unlinked (no
+#   cited.yaml line).
+- id: rel_resistance_ohm_same_as_mvr
+  kind: same_as
+  a: xaplanteris2018/resistance_ohm
+  b: morris2021/mvr
+  mapping: {Pd: "Pd", Q: "Q"}
+  regime: {Pd: [40, 140], Q: [30, 400]}
+  provenance: stated
+  citation: {page: 8, printed_page: "1574", quote: "This method can measure absolute flow and MVR but requires dedicated", where: "Discussion"}
+  assumptions:
+    - "both are distal pressure over absolute flow at the sensor (Ohm's law analogy), with outflow pressure and collateral flow neglected"
+    - "the thermodilution R is hyperaemic only (saline infusion), as Morris notes; Morris also applies MVR at baseline, where the cited method has no counterpart"
+    - "the flows come from different methods (CFD from angiography and pressure vs continuous thermodilution); both ports are in mL/min"
+    - "the outputs differ only in unit (Wood units, mmHg min/L, vs mmHg s/mL), which the output conversion handles"
+- id: rel_ffr_same_as_xaplanteris
+  kind: same_as
+  a: xaplanteris2018/ffr_pressure_ratio
+  b: morris2021/ffr
+  mapping: {Pd: "Pd", Pa: "Pa"}
+  regime: {Pd: [40, 120], Pa: [70, 140]}
+  provenance: proposed
+  reason: >
+    Both define FFR in words as hyperaemic mean distal over aortic (proximal coronary) pressure; entered to join the
+    two definitions, as rel_ffr_same_as_debruyne does for De Bruyne's.
+  assumptions:
+    - "Morris's Pa is the proximal coronary (guide catheter) pressure, Xaplanteris's the aortic pressure: the same pressure at the coronary ostium"
+    - "hyperaemia by adenosine for Xaplanteris's FFR (Fig. 5); the agent is unstated in Morris"
+# ---- ModelAtlas job with debruyne2021 (2026-12-02) ----
+# Neither paper cites the other: Morris's references name De Bruyne only as a co-author of other works (refs 1,
+# 41-44), and debruyne2021's references never name Morris. Nothing is stated, and no datum in either data.yaml
+# comes from the other paper (no cited.yaml line). The hyperaemic resistance, CFR, FFR and resting Pd/Pa relations
+# above (rel_mvr_same_as_rm_hyper, rel_cfr_same_as_debruyne, rel_ffr_same_as_debruyne, rel_pdpa_same_as_debruyne)
+# were proposed when this record was read and are kept as they are. Added here: Morris's MVR at baseline, against
+# De Bruyne's resting resistance distal to a stenosis, and Morris's FFR from the gradient. Not entered:
+# - debruyne2021/rm_rest_eq1 (Pa,rest / Qrest) against Morris's baseline MVR: De Bruyne's Eq. 1 uses the aortic
+#   pressure (no epicardial disease), Morris's MVR the distal one; rm_rest_sten is the matching form.
+# - debruyne2021/mrr_resistance_ratio (MRR = R_rest / R_hyper) and morris2021/pct_reduction_mvr
+#   (100 (MVR_bl - MVR_hyp) / MVR_bl = 100 (1 - 1/MRR)): the same pair of resistances, but the outputs are
+#   different quantities (a reserve ratio vs a percentage), which a mapping of inputs cannot join.
+# - debruyne2021/ffr_max_flow (Qmax,sten = FFR Qmax,N) and morris2021/flow_reduction_from_ffr (100 (1 - FFR)): the
+#   same reading of FFR as a fraction of normal maximal flow, with different output quantities (a flow vs a percent).
+# - De Bruyne's thermodilution flow (Eq. 5), MRR forms, RRR and Doppler models have no counterpart in Morris, whose
+#   flow comes from a CFD solver not in the record; Morris's CFR_P-D, SR, Reynolds and statistics models have none in
+#   De Bruyne.
+- id: rel_mvr_baseline_same_as_rm_rest_sten
+  kind: same_as
+  a: debruyne2021/rm_rest_sten
+  b: morris2021/mvr
+  mapping: {Pd: "Pd_rest", Q: "Qrest"}
+  regime: {Pd_rest: [40, 140], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Morris applies MVR = Pd / Q_CFD at baseline as well as at hyperaemia (Table 1). De Bruyne's resting
+    microvascular resistance distal to epicardial disease, R_mu,rest,sten = Pd / Qrest,sten (Supplement 1c), is the
+    same definition at rest; only the output unit differs (Wood units vs mmHg s/mL), which the output conversion
+    handles.
+  assumptions:
+    - "resting state on both sides: Morris's baseline without infusion, De Bruyne's rest during a 10 mL/min saline infusion"
+    - "Pd is the mean distal coronary pressure and Q the absolute flow in the vessel, by CFD (Morris) or continuous thermodilution (De Bruyne); outflow pressure neglected in both"
+- id: rel_ffr_from_gradient_same_as_debruyne
+  kind: same_as
+  a: debruyne2021/ffr_pressure_ratio
+  b: morris2021/ffr_from_gradient
+  mapping: {Pa: "Pa_hyper", dP: "Pa_hyper - Pd_hyper"}
+  regime: {Pd_hyper: [40, 120], Pa_hyper: [125, 140]}
+  provenance: proposed
+  reason: >
+    Morris's Limitations turn a translesional gradient and a mean arterial pressure into FFR as (Pa - dP) / Pa;
+    with dP = Pa - Pd this is De Bruyne's FFR = Pd,hyper / Pa,hyper.
+  assumptions:
+    - "hyperaemic pressures; dP is the hyperaemic translesional gradient Pa - Pd measured by the same wire"
+    - "the regime keeps Pd_hyper below Pa_hyper so the gradient is positive"
+# ---- ModelAtlas job with fearon2003 (2026-12-02) ----
+# Morris does not cite Fearon et al. 2003 (its Fearon references 5, 22 and 39 are other works), and no datum in
+# either data.yaml comes from the other paper (no cited.yaml line). rel_mvr_same_as_tmr and rel_cfr_same_as_fearon
+# above were proposed when this record was read and are kept. Added here: Morris's Discussion names Fearon's index
+# by its formula, "index of myocardial resistance (Pd x mean transit time)" (p. 8), and says that such indices use
+# mean transit time as a surrogate for flow where virtuQ measures flow and resistance (p. 9). That is entered as
+# stated: IMR scales as MVR when 1/Tmn stands for flow. The thermodilution CFR (resting over hyperaemic transit time)
+# is proposed as Morris's CFR under the same central-volume assumption. Not entered: Fearon's statistics models
+# (pooled means/SDs, t tests, ratios, Fig. 1 regression) have no counterpart among Morris's models, and Morris's FFR,
+# Pd/Pa, SR, CFR_P-D and Reynolds models have none in fearon2003, which has no pressure-ratio or stenosis model.
+- id: rel_imr_scales_as_mvr
+  kind: scales_as
+  a: morris2021/mvr
+  b: fearon2003/imr
+  mapping: {Pd: "Pd", Tmn: "1/Q"}
+  regime: {Pd: [40, 140], Q: [30, 500]}
+  provenance: stated
+  citation: {page: 8, printed_page: "1574", quote: "mean transit time) are far more susceptible to error in the", where: "Discussion"}
+  assumptions:
+    - "Morris writes the index of myocardial resistance as Pd x mean transit time (p. 8) and calls mean transit time a surrogate marker of flow (p. 9: 'surrogate markers of flow (e.g. velocity or mean transit time)'); through the central volume principle Tmn = V / Q with a fixed distribution volume V, IMR is proportional to Pd / Q with an unknown constant"
+    - "hyperaemic state; the same distal pressure Pd in both indices; outflow pressure and collateral flow neglected"
+- id: rel_cfr_thermo_same_as_cfr
+  kind: same_as
+  a: morris2021/cfr
+  b: fearon2003/cfr_thermo
+  mapping: {Tmn_rest: "300/Q_bl", Tmn_hyp: "300/Q_hyp"}
+  regime: {Q_hyp: [50, 500], Q_bl: [20, 200]}
+  provenance: proposed
+  reason: >
+    Fearon's thermodilution CFR is resting over hyperaemic mean transit time; Morris's CFR is hyperaemic over
+    baseline absolute flow. With Tmn = V / Q (central volume principle) the volume cancels in the ratio and the two
+    are equal. Morris notes that CFR "is somewhat resistant to these errors if the magnitude of baseline and
+    hyperaemic error remain unchanged" (p. 8), the same cancellation, but does not set the two definitions side by side.
+  assumptions:
+    - "Tmn [s] = 60 V / Q [mL/min] with the same distribution volume V at rest and at hyperaemia (V = 5 mL used: Tmn = 300/Q; it cancels)"
+    - "the same vessel at baseline and at maximal hyperaemia"
+# Neither paper cites the other: Kellman et al. 2017 is earlier and names no Morris work; Morris's references name
+# no Kellman work. Nothing is stated, and no datum in either data.yaml comes from the other paper, so no cited.yaml
+# line. Proposed below: Kellman's myocardial flow reserve (stress over rest MBF per gram, by perfusion CMR) against
+# Morris's CFR (hyperaemic over baseline absolute vessel flow, by CFD). Not entered: Kellman's other models are
+# acquisition, reconstruction and phantom-fit models (sequence timing, saturation, PSF windows, T2* correction,
+# Renkin-Crone extraction, scatter statistics) with no counterpart among Morris's pressure/flow indices, and Morris's
+# FFR, Pd/Pa, MVR, SR, CFR_P-D, Reynolds and statistics models have none in Kellman.
+- id: rel_kellman_mfr_same_as_cfr
+  kind: same_as
+  a: kellman2017/flow_reserve
+  b: morris2021/cfr
+  mapping: {Q_hyp: "100*F_stress", Q_bl: "100*F_rest"}
+  regime: {F_stress: [1.5, 5], F_rest: [0.5, 1.5]}
+  provenance: proposed
+  reason: >
+    Kellman's myocardial flow reserve is stress over rest myocardial blood flow per gram of tissue; Morris's CFR is
+    hyperaemic over baseline absolute flow in the epicardial vessel. Absolute vessel flow is MBF times the mass of
+    myocardium the vessel supplies; with the same mass at rest and at stress the mass cancels and the two ratios are
+    equal. Kellman's stress is adenosine vasodilation (p. 10); Morris's hyperaemic agent is unstated.
+  assumptions:
+    - "Q [mL/min] = M [g] x MBF [ml/min/g] with the same perfused mass M at rest and at stress (M = 100 g used; it cancels)"
+    - "the whole territory of the vessel is perfused through it: no collateral flow, so vessel flow equals tissue flow"
+    - "maximal hyperaemia on both sides; Morris's hyperaemic agent is unstated"
+    - "Kellman measures tissue perfusion (CMR, per gram, regional or global); Morris computes flow in one epicardial artery by CFD"
+# Vogel et al. 2005 (vogel2005): neither paper cites the other (Vogel is earlier; Morris's references name no Vogel
+# work), so nothing is stated, and no datum in either data.yaml comes from the other paper: no cited.yaml line.
+# Nothing proposed either. Vogel's models are the replenishment perfusion equation MBF = rBV x beta / rho_T for one
+# state, its phantom and PET identity claims and Bland-Altman statistics; none is a ratio of hyperaemic to resting
+# flow (Vogel's myocardial perfusion reserve is data only, with no model), so Morris's CFR has no counterpart that
+# takes both states as inputs, and Morris's FFR, Pd/Pa, MVR, SR, CFR_P-D and Reynolds models have none in Vogel.
+# ---- ModelAtlas job with lortie2007 (2026-12-03) ----
+# Neither paper cites the other: Lortie et al. 2007 is earlier, and Morris's references name no Lortie work or PET
+# perfusion study. Nothing is stated, and no datum in either data.yaml comes from the other paper (no cited.yaml
+# line). Proposed below, as for kellman2017: Lortie's myocardial flow reserve (stress over rest MBF per gram, by
+# 82Rb or 13N-ammonia PET) against Morris's CFR. Not entered: Lortie's tracer-kinetic models (1- and 2-compartment
+# fits, K1 -> flow, Renkin-Crone extraction, correction factor), its rate-pressure product, dose and frame-schedule
+# models have no counterpart among Morris's pressure/flow indices; Morris's FFR, Pd/Pa, MVR, SR, CFR_P-D, Reynolds and
+# statistics models have none in Lortie.
+- id: rel_lortie_mfr_same_as_cfr
+  kind: same_as
+  a: lortie2007/flow_reserve
+  b: morris2021/cfr
+  mapping: {Q_hyp: "100*stress", Q_bl: "100*rest"}
+  regime: {stress: [1.5, 5], rest: [0.5, 1.5]}
+  provenance: proposed
+  reason: >
+    Lortie's myocardial flow reserve is the ratio of stress to rest myocardial blood flow per gram (PET); Morris's
+    CFR is hyperaemic over baseline absolute flow in the epicardial vessel (CFD). Vessel flow is MBF times the mass
+    of myocardium the vessel supplies; with the same mass at rest and at stress the mass cancels and the ratios are
+    equal. Lortie's stress is dipyridamole; Morris's hyperaemic agent is unstated.
+  assumptions:
+    - "Q [mL/min] = M [g] x MBF [mL/min/g] with the same perfused mass M at rest and at stress (M = 100 g used; it cancels)"
+    - "the whole territory of the vessel is perfused through it: no collateral flow, so vessel flow equals tissue flow"
+    - "maximal hyperaemia on both sides (dipyridamole in Lortie; agent unstated in Morris)"
+    - "Lortie measures tissue perfusion (PET, per gram, global or regional); Morris computes flow in one epicardial artery by CFD"

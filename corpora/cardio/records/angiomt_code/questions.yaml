@@ -1,0 +1,175 @@
+- id: q_parameters_blank
+  kind: unstated_input
+  about: [vessel_fem_code, Flux_entered, s1_added, C_in_added]
+  text: >
+    The mass transport parameters are blank in the release: "Flux = ;", "s1 = ;", "s2 = ;", "D1 = ;", "D2 = ;",
+    "phi = ;", "C_in = ;" (AngioMT_Main.m lines 7-13), so the script does not run as released and holds none of the
+    values of mathur2024 Table 1; the README asks the user to fill them in. The values used for the paper's figures,
+    including the inlet concentration (mathur2024 q_inlet_unstated) and the constant tissue rate of Fig 3B-ii
+    (mathur2024 q_constant_rate_unstated), are therefore not recoverable from the code either. The paper says the
+    'minimal dataset required to run the program' is on GitHub: it is one test image, without parameters.
+  citation: {file: AngioMT_Main.m, lines: "7-13", quote: "Flux = ; % flux of oxygen leaving vessels at edges (mol/s/m2)"}
+- id: q_066_answered
+  kind: reading
+  about: [gray_levels_code, segmentation_levels_code, cmp_levels_code]
+  text: >
+    Answers mathur2024 q_066_truncated. The released code writes three levels by hand (lines 50, 52, 54): 0 for the
+    background, 1 for any region touching the first or last image column, 0.5 for any other region. There is no
+    1/(N-1) rule and no N = 4 case, so neither 0.66 nor 2/3 is stored anywhere; the N = 4 images of Fig 5 (islet)
+    were made with code that is not released. Domains are recognized by Im2mesh's phase numbers (lines 85-110),
+    which follow the sorted grayscale levels: tnum 1 = tissue (0), 2 = disconnected (0.5), 3 = connected (1). When
+    only two phases exist, phase 2 is taken as the connected vessels (line 100): an image with disconnected regions
+    but no region touching a side would have its disconnected vessels treated as inlet-connected.
+  citation: {file: AngioMT_Main.m, lines: "87-100", quote: "element_inlet = element(tnum==2,:);"}
+- id: q_threshold
+  kind: unexplained_difference
+  about: [bin_threshold_code, cmp_bin_threshold]
+  text: >
+    img_bin.m binarizes at 0.1 (line 4, and its comment says 0.1); mathur2024 p. 3 says 0.2 'for all images'. The
+    released test image is 8-bit RGB, while the paper's images are 16-bit grayscale TIFFs; im2gray and imbinarize
+    scale either to [0, 1], so the threshold means the same fraction of the range, but the code's value is half the
+    paper's.
+  citation: {file: img_bin.m, lines: "3-4", quote: "binarizaing the image with 0.1 threshold value"}
+- id: q_grad_limit
+  kind: unexplained_difference
+  about: [grad_limit_code, cmp_grad_limit]
+  text: >
+    The driver passes grad_limit = 1 to Im2mesh (line 77); mathur2024 p. 6 says qualities above 0.9 were found 'when
+    a gradient limit of 0.2 was chosen'. A gradient limit of 1 lets element size grow faster away from boundaries,
+    which usually lowers element quality; Fig 1G's means (about 0.967) were then made with a setting other than the
+    released one, or the paper's value is not the one used. The other Im2mesh settings (tolerance 1, hmax 500,
+    tf_avoid_sharp_corner false, mesh_kind 'delaunay') are not in the paper.
+  citation: {file: AngioMT_Main.m, lines: "73-78", quote: "grad_limit = 1;"}
+- id: q_hidden_image_choices
+  kind: choice
+  about: [close_disk_code, min_area_code, dilate_length_code, dilate_angle_code, window_code, keep_fraction_code]
+  text: >
+    The paper describes image processing as one threshold. img_bin.m also closes with a disk of radius 1 (lines 7-8),
+    removes white regions under 100 pixels (line 11), dilates with a horizontal line of 5 pixels (lines 14-15; this
+    widens vessels in x only), keeps a pixel only where more than half of its 10 x 10 neighbourhood is white (lines
+    18-22), applies a 'majority' filter (line 24), and copies the second-to-last column onto the last one (line 29),
+    which makes regions touching that column more likely to count as inlet-connected. All of these change which
+    regions are 'connected', 'disconnected' or tissue, and so every output; none is in the paper.
+  citation: {file: img_bin.m, lines: "11-29", quote: "im_nb3 = bwareaopen(im_nb2, 100);"}
+- id: q_pixel_units
+  kind: possible_error
+  about: [vessel_fem_code, run_vessel_pixels, run_vessel_metres, pixel_added]
+  text: >
+    The mesh coordinates are pixel indices (Im2mesh on the image; plot axes [0 1001 0 1001]) and the code holds no
+    pixel size, while its comments give the flux in mol/s/m2 and the consumption in mol/s/m3. The stiffness D A B'B
+    does not depend on the length unit, but the source term s A/3 (global_matrices.m line 24) scales with the area and
+    the edge flux Flux l/2 (line 25) with the length: with Table 1 values entered in SI units and 1 um pixels, the
+    edge flux acts 10^6 times and the bulk term 10^12 times more strongly than in metres. run_vessel_pixels and
+    run_vessel_metres show the effect on one 1000 x 20 um vessel: as written, the wall flux drains a large part of the
+    inlet oxygen; with coordinates in metres it removes almost none. Unless the authors entered values pre-scaled to
+    pixel units (nothing says so), the published fields rest on mixed units. The flux reported by aux_var.m
+    (D grad C, line 39) is likewise per pixel, not per metre.
+  citation: {file: global_matrices.m, lines: "24-25", quote: "F_e_b = s*A_e*(1/3)*[1:1:1];"}
+- id: q_flux_sign
+  kind: reading
+  about: [Flux_entered, vessel_fem_code]
+  text: >
+    global_matrices.m adds +Flux l/2 to the load (line 25), i.e. Flux is D dC/dn with the outward normal: a positive
+    Flux brings oxygen into the vessel. The comment on line 7 calls Flux the 'flux of oxygen leaving vessels', and the
+    paper's Table 1 prints P as positive (2.75 x 10^-14) with 'negative sign implies outward movement' (p. 5). The
+    user must enter a negative value for oxygen to leave; entered as Table 1 prints it, the vessel concentration rises
+    above C_in and the filter of lines 243-249 sets those nodes to zero (with the alternative +2.75 x 10^-14, nearly
+    every vessel node of the test vessel is zeroed). The same holds for s1 and s2, called 'consumption' (lines 8-9)
+    but added as sources (line 24): a consumption must be entered negative (mathur2024 q_eq9_sign).
+  citation: {file: AngioMT_Main.m, lines: "7-9", quote: "s1 = ; % bulk consumption of oxygen in vessels (mol/s/m3)"}
+- id: q_no_michaelis_menten
+  kind: unstated_model
+  about: [vessel_fem_code]
+  text: >
+    The paper says Michaelis-Menten kinetics (Eq 9) were integrated in AngioMT and solved by Picard iteration (p. 6,
+    p. 10), and Fig 3B-iii, 3F (r = 0.597) and Fig 5 rest on it. The released code has only constant bulk terms s1,
+    s2 (global_matrices.m line 24) and one linear solve per domain: no Eq 9, no Picard loop, no Rmax or KM. It also
+    has no 'Connectivity' computation (Fig 4D, left inlet only; mathur2024 q_inlet_edges), no histogram matching or
+    Pearson r (Fig 3), and no per-domain kinetics for an islet (Fig 5). Those results come from code not released.
+  citation: {file: AngioMT_Main.m, lines: "267", quote: "[K_g2,F_g2] = global_matrices(nodes_tissue,element_tissue,D2,Q2,s2);"}
+- id: q_partition_phi
+  kind: unstated_model
+  about: [vessel_fem_code]
+  text: >
+    The tissue Dirichlet values are phi times the vessel edge values (line 276), with phi 'partition coefficient of
+    oxygen at vessel-tissue interface' (line 12, blank). The paper's Eq 6 sets C_tissue = C_edge^vessel, i.e. phi = 1,
+    and never mentions a partition coefficient.
+  citation: {file: AngioMT_Main.m, lines: "275-276", quote: "g2=phi*C_vessel(Edge_only);"}
+- id: q_filtering
+  kind: numerics
+  about: [vessel_fem_code, tissue_cutoff_code]
+  text: >
+    After each solve, nodal values below zero, and in the vessels above C_in (lines 243-249), are set to zero, not to
+    the bound: a node that overshoots C_in by any amount reads as fully anoxic, and the zeros then enter the area
+    averages ('Vascular Oxygen', 'Oxygen Delivery') and the tissue boundary values. The paper does not mention any
+    filtering.
+  citation: {file: AngioMT_Main.m, lines: "242-249", quote: "elseif C(i)>C_in"}
+- id: q_cutoff_86
+  kind: choice
+  about: [tissue_cutoff_code]
+  text: >
+    Tissue values above 8.6 are set to zero (line 295), a fixed number where the vessel filter uses C_in. 8.6 is close
+    to the solubility of oxygen in water near room temperature in mg/L (reader's knowledge), which would make the
+    cut-off a concentration in mg/L while the code's comments use mol/m^3; with C_in of order 0.2 mol/m^3 it never
+    acts. Neither the value nor its unit is explained in code or paper.
+  citation: {file: AngioMT_Main.m, lines: "295-296", quote: "elseif C2(i)>8.6"}
+- id: q_islands
+  kind: reading
+  about: [vessel_fem_code]
+  text: >
+    Disconnected vessels get no solve: their nodes keep C = 0 (C_vessel is zero except at nodes_inlet, lines
+    252-255), yet they are included in the 'Vascular Oxygen' average (element_vessel includes element_island, lines
+    257-258 and 313). The tissue gets its Dirichlet values only on the edges of connected vessels (Edge_only, line
+    159); the island-tissue interface is a no-flux boundary. The paper's 'Vascular Oxygen' is 'within the vessel
+    domain' (p. 10), without saying that disconnected vessels count as zero.
+  citation: {file: AngioMT_Main.m, lines: "257-258", quote: "element_vessel = [element_island;element_inlet];"}
+- id: q_outputs_normalization
+  kind: reading
+  about: [vessel_fem_code]
+  text: >
+    The table T stores Area_average_C1 as 'Vascular Oxygen', Area_average_C2 as 'Oxygen Delivery' and
+    Area_average_Flux2 as 'Flux' (lines 361-363), none divided by C_in; the paper defines the first two as normalized
+    to the inlet concentration (p. 10) and plots 'Flux' between 0 and 1 (Fig 4A) without saying how it is normalized.
+    The code's 'Flux' is the area average of |D2 grad C| in the tissue, not a 'total oxygen flux' (p. 10), and in
+    pixel units (q_pixel_units). Only the maps (lines 327, 330) are divided by C_in.
+  citation: {file: AngioMT_Main.m, lines: "361-363", quote: "T(k,3)={Area_average_Flux2};"}
+- id: q_signed_area
+  kind: numerics
+  about: [element_quality_code, vessel_fem_code]
+  text: >
+    Every element area is the signed determinant (element_quality.m line 18, global_matrices.m line 19, aux_var.m line
+    30). For a clockwise element the quality is negative, and in global_matrices.m K_e and the bulk term change sign
+    together but the edge-flux term does not, so the wall flux would act with the wrong sign in that element. The
+    code relies on Im2mesh returning counter-clockwise triangles; Fig 1G's qualities (all positive) suggest it does.
+  citation: {file: global_matrices.m, lines: "18-19", quote: "A_e = 0.5*det(M_e);"}
+- id: q_test_image
+  kind: reading
+  about: [bin_threshold_code]
+  text: >
+    The released 'Test data/TestData.MVN.tif' is a 1000 x 1000 pixel, 8-bit RGB TIFF (ImageJ, unit 'inch', 96 dpi):
+    it carries no physical pixel size, and it is not one of the paper's 16-bit images as described (p. 3). No output
+    of the code for it is released, and the code cannot be run here (MATLAB, Im2mesh), so it is not used.
+  citation: {file: README.md, lines: "16", quote: "The current version has been developed to read '.tif' images."}
+- id: q_vessel_port_geometry
+  kind: choice
+  about: [vessel_fem_code, L_added, w_added, C_in_added]
+  text: >
+    The port of the vessel solve runs on one straight 1000 x 20 um vessel meshed by us (Im2mesh and the paper's images
+    are not available), with Table 1's D and P and an added C_in. Its outputs are not results of the paper and are
+    compared with nothing printed; they show what the code's equations do (mesh convergence in ref_vessel_mesh, and
+    the unit question q_pixel_units).
+- id: q_no_validation_vs_mathur2024
+  kind: choice
+  about: [vessel_fem_code, element_quality_code, segmentation_levels_code]
+  text: >
+    No model of this record is validated against a measurement of mathur2024, because mathur2024 records none: its
+    data are Table 1 inputs (reported), AngioMT outputs (predicted: Figs 2B, 4A-D, grayscale levels), and statistics
+    the authors computed (derived: Fig 1G element qualities, Fig 3D pixel ratios, the Pearson r). The only
+    measurement the paper uses, the in vivo pO2 image of Itoh et al. 1994 (Fig 3A), is not recorded as values, only
+    the r of AngioMT against it. Fig 2B's vessel oxygenation is the quantity vessel_fem_code gives (vessel_ox), but
+    it is the paper's own model output on 500 unreleased images, not a measurement, and the port runs on a straight
+    test vessel, not on those images' geometry. The code's element_quality_code and segmentation_levels_code already
+    reproduce mathur2024's printed values (cmp_quality_equilateral_code, cmp_levels_code); those are reproductions of
+    the paper's own results by its code, not validations. For the other direction see
+    mathur2024/q_no_validation_vs_angiomt_code.
+  citation: {none: "a finding of the validation job between angiomt_code and mathur2024, not a printed statement"}

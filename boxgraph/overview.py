@@ -20,6 +20,8 @@ import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .report import _fit_text as _fit_paren
+
 PURPOSES = {
     "reproduction": "A result the source prints, recomputed from its own model and inputs.",
     "validation": "A model's prediction against measurements.",
@@ -52,7 +54,7 @@ def _fmt(v) -> str | None:
     if v is None:
         return None
     if isinstance(v, (list, tuple)):
-        vals = ["—" if x is None else _fmt(x) for x in v[:6]]
+        vals = [_fmt(x) or "—" for x in v[:6]]
         return "[" + ", ".join(vals) + (", …" if len(v) > 6 else "") + "]"
     if isinstance(v, float):
         return f"{v:.4g}"
@@ -125,11 +127,15 @@ def overview_data(syn: dict) -> dict:
         x.setdefault("verdicts", Counter())[c.get("verdict") or "no verdict"] += 1
 
     for v in sorted(syn.get("validations", []), key=lambda v: v["id"]):
-        s, t_ = v["record"], v["against_record"]
-        if v.get("status") != "checked" or t_ not in papers or s not in papers or s == t_:
+        if v.get("status") != "checked" or v.get("purpose") == "prediction":
             continue
-        x = link(s, t_, "validation")
-        x.setdefault("verdicts", Counter())[v.get("verdict") or "no verdict"] += 1
+        s = v["record"]
+        targets = v.get("against_records") or ([v["against_record"]] if v.get("against_record") else [])
+        for t_ in targets:
+            if t_ not in papers or s not in papers or s == t_:
+                continue
+            x = link(s, t_, "validation")
+            x.setdefault("verdicts", Counter())[v.get("verdict") or "no verdict"] += 1
 
     sources = []
     labels = _labels(papers)
@@ -328,6 +334,12 @@ def full_layout(g: dict, width: float = 1000, height: float = 640, margin: float
     return {i: {"x": round(float(pos[k[i], 0]), 1), "y": round(float(pos[k[i], 1]), 1), "r": rad[i]} for i in ids}
 
 
+def _fit_text(f: dict | None) -> str | None:
+    """A fit's residuals for the page, or None (DECISIONS, Fit quality)."""
+    s = _fit_paren(f).strip()
+    return s[1:-1] if s else None
+
+
 def _evidence(syn: dict, ref: str, outdir: Path, case: str) -> dict:
     kind, _, key = (part.strip() for part in ref.partition(":"))
     if kind not in EVIDENCE or not key:
@@ -342,7 +354,7 @@ def _evidence(syn: dict, ref: str, outdir: Path, case: str) -> dict:
         return {"kind": kind, "source": sid, "id": cid, "purpose": v["purpose"], "printed": v.get("printed_text"),
                 "computed": _fmt(v.get("computed_value")), "computed_2se": _fmt(2 * se) if isinstance(se, float) else None,
                 "verdict": v.get("verdict") or "no verdict", "per_value": v.get("per_value"),
-                "page": v.get("page"), "quote": v.get("quote")}
+                "fit": _fit_text(v.get("fit")), "page": v.get("page"), "quote": v.get("quote")}
     if kind == "relation":
         r = next((r for r in sorted(syn["relations"], key=lambda r: (r["status"] != "verified", r["a"], r["b"]))
                   if r.get("key") == key), None)
@@ -374,9 +386,14 @@ def _evidence(syn: dict, ref: str, outdir: Path, case: str) -> dict:
         x = next((x for x in syn.get("validations", []) if x["id"] == key), None)
         if x is None:
             raise CaseStudyError(f"case study {case}: validation {key} is not in the build")
-        return {"kind": kind, "id": key, "model": x["model"], "against": x["against"], "status": x["status"],
+        al = x.get("alignment") or {}
+        return {"kind": kind, "id": key, "model": x["model"], "against": x.get("against"), "status": x["status"],
+                "purpose": x.get("purpose"), "operator": x.get("operator"),
                 "basis": x.get("basis"), "printed": x.get("printed_text"), "computed": _fmt(x.get("computed_value")),
+                "computed_sign": x.get("computed_sign") if isinstance(x.get("computed_sign"), str) else None,
                 "verdict": x.get("verdict") or "no verdict", "per_value": x.get("per_value"),
+                "dof_badge": format_dof_badge(x.get("dof")), "envelope": x.get("envelope"),
+                "aligned_only": bool(al.get("aligned_only")), "fit": _fit_text(x.get("fit")),
                 "correspondences": x.get("correspondences") or [], "added": x.get("added") or []}
     if kind == "refinement":
         sid, _, rid = key.partition("/")
@@ -444,6 +461,243 @@ def _case_studies(syn: dict, content: dict, outdir: Path, content_dir: Path | No
     return out
 
 
+def format_dof_badge(dof: dict | None) -> str:
+    """Compact degrees-of-freedom badge string (e.g. '0 added', '2 added / 1 tuned')."""
+    if not dof:
+        return ""
+    a = int(dof.get("n_added_inputs") or 0)
+    f = int(dof.get("n_fitted_or_tuned_inputs") or 0)
+    if a == 0 and f == 0:
+        return "0 added"
+    if a > 0 and f == 0:
+        return f"{a} added"
+    if a == 0 and f > 0:
+        return f"{f} tuned"
+    return f"{a} added / {f} tuned"
+
+
+def _cell_interval(cell: dict) -> tuple[float, float] | None:
+    env = cell.get("envelope")
+    if isinstance(env, list) and len(env) == 2 and all(isinstance(x, (int, float)) for x in env):
+        return (float(env[0]), float(env[1]))
+    val = cell.get("raw_computed")
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return (float(val), float(val))
+    return None
+
+
+def _matrix_cell(v: dict | None, *, validation_id: str | None = None, note: str | None = None) -> dict:
+    if v is None:
+        return {"validation_id": validation_id, "status": "unchecked", "verdict": "unchecked",
+                "dof": None, "dof_badge": "", "note": note or "not evaluated"}
+    if v.get("status") != "checked":
+        return {"validation_id": v["id"], "status": "unchecked", "verdict": "unchecked",
+                "dof": v.get("dof"), "dof_badge": format_dof_badge(v.get("dof")),
+                "note": v.get("status")}
+    al = v.get("alignment") or {}
+    return {
+        "validation_id": v["id"],
+        "status": "checked",
+        "verdict": v.get("verdict") or "no verdict",
+        "purpose": v.get("purpose"),
+        "operator": v.get("operator"),
+        "computed": _fmt(v.get("computed_value")),
+        "raw_computed": v.get("computed_value") if isinstance(v.get("computed_value"), (int, float)) else None,
+        "printed": _fmt(v.get("printed_text")) if isinstance(v.get("printed_text"), (list, dict)) else v.get("printed_text"),
+        "computed_sign": v.get("computed_sign") if isinstance(v.get("computed_sign"), str) else None,
+        "envelope": v.get("envelope"),
+        "depends_on_added": bool(v.get("depends_on_added")),
+        "dof": v.get("dof"),
+        "dof_badge": format_dof_badge(v.get("dof")),
+        "aligned_only": bool(al.get("aligned_only")),
+        "alignment_shift": _fmt(al.get("shift")) if al else None,
+        "alignment_unit": al.get("unit") if al else None,
+        "unaligned_verdict": (al.get("unaligned") or {}).get("verdict") if al else None,
+        "upstream_findings": v.get("upstream_findings") or [],
+        "correspondences": v.get("correspondences") or [],
+        "basis": v.get("basis"),
+        "note": None,
+    }
+
+
+def _match_validation_for_cell(validations: list[dict], col_key: str, target: str) -> list[dict]:
+    """Find validations matching a matrix column (source/model or source/pipeline) and row target."""
+    hits = []
+    norm_t = " ".join(str(target or "").split())
+    for v in validations:
+        if v.get("model") != col_key and v.get("pipeline") != col_key:
+            continue
+        vid = v.get("id") or ""
+        cand_targets = set()
+        if v.get("against"):
+            cand_targets.add(" ".join(str(v["against"]).split()))
+        if v.get("baseline_against") and v.get("perturbed_against"):
+            cand_targets.add(f"{v['baseline_against']} -> {v['perturbed_against']}")
+            cand_targets.add(f"{v['baseline_against']}->{v['perturbed_against']}")
+        for tr in v.get("target_results") or []:
+            if tr.get("against"):
+                cand_targets.add(str(tr["against"]))
+        if norm_t in cand_targets or vid == norm_t or vid.endswith("/" + norm_t):
+            hits.append(v)
+    return hits
+
+
+def build_matrices(syn: dict, content: dict | None) -> list[dict]:
+    """Resolve declarative model-competition matrices against live Synthesis validations
+    and compute automatic discriminator summaries."""
+    if not content:
+        return []
+    specs = content.get("matrices") or content.get("benchmarks") or []
+    if not specs:
+        return []
+    validations = sorted(syn.get("validations") or [], key=lambda v: v["id"])
+    val_by_id = {v["id"]: v for v in validations}
+    out = []
+
+    for spec in specs:
+        cols = []
+        for idx, m in enumerate(spec.get("models") or []):
+            src = m.get("source") or ""
+            ref_name = m.get("pipeline") or m.get("model") or ""
+            key = f"{src}/{ref_name}" if src and ref_name else (ref_name or src)
+            cid = m.get("id") or key or f"m{idx + 1}"
+            cols.append({
+                "id": cid,
+                "label": m.get("label") or cid,
+                "source": src,
+                "model": m.get("model"),
+                "pipeline": m.get("pipeline"),
+                "key": key,
+            })
+
+        # Normalize explicit cell overrides (nested {test_id: {model_id: val_id}} or flat "test|model")
+        explicit: dict[tuple[str, str], str] = {}
+        raw_cells = spec.get("cells") or {}
+        if isinstance(raw_cells, dict):
+            for k, val in raw_cells.items():
+                if isinstance(val, dict):
+                    for mk, vid in val.items():
+                        explicit[(str(k), str(mk))] = str(vid)
+                elif isinstance(k, str) and "|" in k:
+                    tk, mk = (p.strip() for p in k.split("|", 1))
+                    explicit[(tk, mk)] = str(val)
+                elif isinstance(k, str) and "," in k:
+                    tk, mk = (p.strip(" ()'\"") for p in k.split(",", 1))
+                    explicit[(tk, mk)] = str(val)
+
+        rows = []
+        for idx, t in enumerate(spec.get("tests") or []):
+            tid = t.get("id") or t.get("target") or f"t{idx + 1}"
+            kind = t.get("kind") or "measured"
+            target = t.get("target") or ""
+            row_cells: dict[str, dict] = {}
+            for col in cols:
+                cid = col["id"]
+                exp_vid = explicit.get((tid, cid)) or explicit.get((tid, col["key"]))
+                if exp_vid is not None:
+                    v = val_by_id.get(exp_vid)
+                    row_cells[cid] = _matrix_cell(
+                        v, validation_id=exp_vid,
+                        note=None if v is not None else f"validation {exp_vid!r} not in build",
+                    )
+                else:
+                    hits = _match_validation_for_cell(validations, col["key"], target)
+                    if len(hits) == 1:
+                        row_cells[cid] = _matrix_cell(hits[0])
+                    elif len(hits) == 0:
+                        row_cells[cid] = _matrix_cell(None, note="no matching validation in build")
+                    else:
+                        names = ", ".join(sorted(x["id"] for x in hits))
+                        row_cells[cid] = _matrix_cell(
+                            None, note=f"ambiguous: {len(hits)} validations match ({names}); specify in cells"
+                        )
+            rows.append({
+                "id": tid,
+                "label": t.get("label") or tid,
+                "target": target,
+                "kind": kind,
+                "cells": row_cells,
+                "discriminator": False,
+                "discriminator_reason": None,
+            })
+
+        # Surviving vs eliminated models (strictly surviving = zero "not reproduced" on measured rows)
+        fail_counts = {
+            col["id"]: sum(
+                1 for r in rows if r["kind"] == "measured" and r["cells"][col["id"]]["verdict"] == "not reproduced"
+            )
+            for col in cols
+        }
+        surviving = [col["id"] for col in cols if fail_counts[col["id"]] == 0]
+        eliminated = [col["id"] for col in cols if fail_counts[col["id"]] > 0]
+        min_fails = min(fail_counts.values()) if fail_counts else 0
+        active = surviving if surviving else [col["id"] for col in cols if fail_counts[col["id"]] == min_fails]
+
+        # Automatic discriminator summary across active surviving models
+        discriminators = []
+        if len(active) >= 2:
+            for r in rows:
+                acells = {mid: r["cells"][mid] for mid in active}
+                reason = None
+                if r["kind"] == "measured":
+                    verdicts_seen = {
+                        c["verdict"] for c in acells.values()
+                        if c["verdict"] in ("reproduced", "close", "not reproduced")
+                    }
+                    if len(verdicts_seen) >= 2:
+                        reason = "surviving models disagree in verdict"
+                else:
+                    checked = {mid: c for mid, c in acells.items() if c["status"] == "checked"}
+                    signs = {c["computed_sign"] for c in checked.values() if isinstance(c.get("computed_sign"), str)}
+                    if len(signs) >= 2:
+                        reason = "surviving models predict distinct signs"
+                    elif len(checked) >= 2:
+                        ivs = {mid: _cell_interval(c) for mid, c in checked.items()}
+                        valid_ivs = [(mid, iv) for mid, iv in ivs.items() if iv is not None]
+                        separated = False
+                        for i in range(len(valid_ivs)):
+                            for j in range(i + 1, len(valid_ivs)):
+                                (lo1, hi1), (lo2, hi2) = valid_ivs[i][1], valid_ivs[j][1]
+                                gap = max(lo2 - hi1, lo1 - hi2)
+                                scale = max(abs(lo1), abs(hi1), abs(lo2), abs(hi2), 1e-12)
+                                if gap > 0.2 * scale:
+                                    separated = True
+                        if separated:
+                            reason = "surviving models predict separated magnitudes"
+                if reason:
+                    r["discriminator"] = True
+                    r["discriminator_reason"] = reason
+                    positions = {}
+                    for mid in active:
+                        c = acells[mid]
+                        if r["kind"] == "prediction" and c["status"] == "checked":
+                            sgn = c.get("computed_sign") or ""
+                            val = c.get("computed") or ""
+                            positions[mid] = f"{sgn} ({val})" if sgn and val else (sgn or val or "prediction")
+                        else:
+                            positions[mid] = c["verdict"]
+                    discriminators.append({
+                        "test_id": r["id"],
+                        "label": r["label"],
+                        "kind": r["kind"],
+                        "reason": reason,
+                        "positions": positions,
+                    })
+
+        out.append({
+            "id": spec.get("id") or f"matrix_{len(out) + 1}",
+            "title": spec.get("title") or spec.get("id") or "Model competition",
+            "summary": spec.get("summary") or "",
+            "models": cols,
+            "rows": rows,
+            "surviving_models": surviving,
+            "eliminated_models": eliminated,
+            "strict_survivors": bool(surviving),
+            "discriminators": discriminators,
+        })
+    return out
+
+
 def _notice(n: dict | None) -> str:
     """The overview text's notice as a strip above every view (empty when there is none)."""
     if not n:
@@ -470,6 +724,7 @@ def render_overview(syn: dict, outdir: str | Path, title: str = "Synthesis overv
     data["full"] = full_graph(data, syn)
     data["full"]["positions"] = full_layout(data["full"])
     data["case_studies"] = _case_studies(syn, content, outdir, Path(content_dir) if content_dir else None)
+    data["matrices"] = build_matrices(syn, content)
     data["intro"] = content.get("intro") or []
     data["links_out"] = content.get("links") or []
     data["purposes"] = PURPOSES
@@ -625,6 +880,26 @@ details > div { padding: 0 16px 16px; display: grid; gap: 10px; }
 footer { color: var(--muted); font-size: 13px; display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 18px; }
 .notice { background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; padding: 8px 16px;
   text-align: center; border-bottom: 1px solid var(--rule); }
+/* competition matrices */
+.mtx-block { display: grid; gap: 14px; }
+.mtx-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.mtx-filters { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); align-items: center; }
+.mtx-filters label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.disc-box { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 12px 16px;
+  display: grid; gap: 6px; font-size: 13.5px; }
+.disc-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.mtx-tbl td.cell { cursor: pointer; min-width: 124px; transition: background .12s; }
+.mtx-tbl td.cell:hover, .mtx-tbl td.cell.on { background: var(--accent-soft); }
+.mtx-tbl tr.is-disc td:first-child { border-left: 3px solid var(--accent); }
+.mtx-tbl th.elim, .mtx-tbl td.elim { opacity: 0.62; }
+.pill.v-unchecked { background: var(--none); }
+.pill.v-prediction { background: var(--accent); }
+.dof-badge { display: inline-block; margin-top: 4px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; background: var(--paper); white-space: nowrap; }
+.tag-mini { display: inline-block; margin-top: 3px; margin-left: 4px; font-size: 10.5px; font-weight: 600;
+  color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.mtx-detail { border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px;
+  background: var(--panel); padding: 12px 14px; font-size: 13.5px; display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 __NOTICE__
@@ -854,6 +1129,115 @@ __NOTICE__
     renderGraph();
   }
 
+  function renderMatrixCell(row, col, c) {
+    var badge = "";
+    if (row.kind === "prediction" && c.status === "checked") {
+      var lbl = (c.computed_sign ? c.computed_sign + " " : "") + (c.computed || "prediction");
+      badge = '<span class="pill v-prediction">' + esc(lbl.trim()) + "</span>";
+    } else if (c.verdict === "unchecked") {
+      badge = '<span class="pill v-unchecked">unchecked</span>';
+    } else {
+      badge = pill(c.verdict);
+    }
+    var dof = c.dof_badge ? '<br><span class="dof-badge" title="' + esc(c.dof ? "measured " + c.dof.n_measured_inputs + ", added " + c.dof.n_added_inputs + ", fitted/tuned " + c.dof.n_fitted_or_tuned_inputs + ", targets " + c.dof.n_independent_targets : "") + '">' + esc(c.dof_badge) + "</span>" : "";
+    var tags = (c.aligned_only ? '<span class="tag-mini">aligned only</span>' : "") + (c.depends_on_added ? '<span class="tag-mini">env</span>' : "");
+    return badge + dof + tags;
+  }
+
+  function renderMatrices() {
+    var ms = D.matrices || [];
+    if (!ms.length) return "";
+    return '<section aria-labelledby="m-h"><h2 id="m-h">Model competition</h2>' + ms.map(function (m, mi) {
+      var surv = {}; (m.surviving_models || []).forEach(function (id) { surv[id] = true; });
+      var colLabel = {}; m.models.forEach(function (c) { colLabel[c.id] = c.label; });
+      var discHtml = "";
+      if (m.discriminators && m.discriminators.length) {
+        discHtml = '<div class="disc-box"><div class="eyebrow">Discriminator summary (' + m.discriminators.length + " row" + (m.discriminators.length === 1 ? "" : "s") + ")</div>" +
+          "<ul>" + m.discriminators.map(function (d) {
+            var pos = Object.keys(d.positions || {}).map(function (k) { return "<b>" + esc(colLabel[k] || k) + "</b>: " + esc(d.positions[k]); }).join(" · ");
+            return "<li><b>" + esc(d.label) + "</b> (" + esc(d.kind) + ") — " + esc(d.reason) + ": " + pos + "</li>";
+          }).join("") + "</ul></div>";
+      }
+      var ths = m.models.map(function (c) {
+        var el = !surv[c.id] && m.strict_survivors;
+        return '<th data-col="' + esc(c.id) + '" class="' + (el ? "elim" : "") + '">' + esc(c.label) +
+          '<div class="mono muted" style="font-size:11px;text-transform:none">' + esc(c.key) + (el ? " · eliminated" : "") + "</div></th>";
+      }).join("");
+      var trs = m.rows.map(function (r, ri) {
+        var tds = m.models.map(function (c) {
+          var el = !surv[c.id] && m.strict_survivors;
+          var cell = r.cells[c.id] || {verdict: "unchecked"};
+          return '<td class="cell' + (el ? " elim" : "") + '" data-mi="' + mi + '" data-ri="' + ri + '" data-cid="' + esc(c.id) + '" tabindex="0">' +
+            renderMatrixCell(r, c, cell) + "</td>";
+        }).join("");
+        return '<tr class="' + (r.discriminator ? "is-disc" : "") + '" data-disc="' + (r.discriminator ? "1" : "0") + '">' +
+          "<td><b>" + esc(r.label) + "</b>" +
+          (r.discriminator ? ' <span class="tag-mini">Discriminator</span>' : "") +
+          '<div class="muted" style="font-size:12px">' + esc(r.kind) + (r.target ? ' · <span class="mono">' + esc(r.target) + "</span>" : "") + "</div></td>" +
+          tds + "</tr>";
+      }).join("");
+      return '<div class="mtx-block" data-mi="' + mi + '">' +
+        '<div class="mtx-head"><div><h3>' + esc(m.title) + "</h3>" +
+        (m.summary ? '<p class="muted" style="max-width:72ch">' + esc(m.summary) + "</p>" : "") + "</div>" +
+        '<div class="mtx-filters">' +
+        '<label><input type="checkbox" class="f-disc" data-mi="' + mi + '"> Discriminators only</label>' +
+        (m.eliminated_models && m.eliminated_models.length ? '<label><input type="checkbox" class="f-surv" data-mi="' + mi + '"> Surviving models only</label>' : "") +
+        "</div></div>" +
+        discHtml +
+        '<div class="tbl mtx-tbl"><table><thead><tr><th>Test / Prediction</th>' + ths + "</tr></thead><tbody>" + trs + "</tbody></table></div>" +
+        '<div class="mtx-detail" id="mtx-detail-' + mi + '" hidden></div></div>';
+    }).join("") + "</section>";
+  }
+
+  function wireMatrices() {
+    var ms = D.matrices || [];
+    if (!ms.length) return;
+    app.querySelectorAll(".f-disc").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var blk = app.querySelector('.mtx-block[data-mi="' + cb.dataset.mi + '"]');
+        blk.querySelectorAll("tbody tr").forEach(function (tr) {
+          tr.hidden = cb.checked && tr.dataset.disc !== "1";
+        });
+      });
+    });
+    app.querySelectorAll(".f-surv").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var blk = app.querySelector('.mtx-block[data-mi="' + cb.dataset.mi + '"]');
+        blk.querySelectorAll(".elim").forEach(function (el) { el.hidden = cb.checked; });
+      });
+    });
+    function showDetail(td) {
+      var mi = Number(td.dataset.mi), ri = Number(td.dataset.ri), cid = td.dataset.cid;
+      var m = ms[mi], r = m.rows[ri], c = r.cells[cid];
+      var col = m.models.filter(function (x) { return x.id === cid; })[0] || {label: cid};
+      var blk = app.querySelector('.mtx-block[data-mi="' + mi + '"]');
+      blk.querySelectorAll("td.cell.on").forEach(function (x) { x.classList.remove("on"); });
+      td.classList.add("on");
+      var box = app.querySelector("#mtx-detail-" + mi);
+      box.hidden = false;
+      var parts = ['<div class="eyebrow">' + esc(col.label) + " · " + esc(r.label) + "</div>"];
+      if (c.validation_id) parts.push('<div>Validation: <span class="mono">' + esc(c.validation_id) + "</span></div>");
+      if (c.status === "checked") {
+        parts.push("<div>Verdict: <b>" + esc(c.verdict) + "</b>" +
+          (c.computed != null ? " · Computed <span class=\"mono\">" + esc(c.computed) + "</span>" : "") +
+          (c.printed != null ? " · Target <span class=\"mono\">" + esc(c.printed) + "</span>" : "") +
+          (c.computed_sign ? " · Sign <span class=\"mono\">" + esc(c.computed_sign) + "</span>" : "") + "</div>");
+        if (c.envelope) parts.push('<div>Parameter envelope: <span class="mono">' + esc(JSON.stringify(c.envelope)) + "</span>" + (c.depends_on_added ? " (verdict depends on added input)" : "") + "</div>");
+        if (c.dof) parts.push("<div>DOF: measured " + c.dof.n_measured_inputs + ", added " + c.dof.n_added_inputs + ", fitted/tuned " + c.dof.n_fitted_or_tuned_inputs + ", targets " + c.dof.n_independent_targets + "</div>");
+        if (c.aligned_only) parts.push("<div>Alignment: aligned only (shift " + esc(c.alignment_shift) + " " + esc(c.alignment_unit || "") + "; unaligned: " + esc(c.unaligned_verdict || "") + ")</div>");
+        if (c.upstream_findings && c.upstream_findings.length) parts.push('<div class="muted">Upstream findings: ' + esc(c.upstream_findings.join(", ")) + "</div>");
+        if (c.basis) parts.push('<div class="muted">' + esc(c.basis) + "</div>");
+      } else {
+        parts.push('<div class="muted">' + esc(c.note || "Not checked.") + "</div>");
+      }
+      box.innerHTML = parts.join("");
+    }
+    app.querySelectorAll(".mtx-tbl td.cell").forEach(function (td) {
+      td.addEventListener("click", function () { showDetail(td); });
+      td.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showDetail(td); } });
+    });
+  }
+
   // ---------- views ----------
   function home() {
     var paras = (D.intro || []).map(function (p) { return "<p>" + esc(p) + "</p>"; });
@@ -874,6 +1258,7 @@ __NOTICE__
       '<div class="figure"><div class="canvas"></div><aside class="panel" aria-live="polite"></aside></div>' +
       '<div class="legend"></div></section>' +
       (more ? '<section aria-labelledby="a-h"><h2 id="a-h">How the review works</h2><div class="lede plain">' + more + "</div></section>" : "") +
+      renderMatrices() +
       '<section aria-labelledby="c-h"><h2 id="c-h">Case studies</h2><p class="muted" style="max-width:70ch">Each one follows a single thread from what a paper prints to what the record finds.</p><div class="cases">' + cases + "</div></section>" +
       '<section aria-labelledby="s-h"><h2 id="s-h">The sources</h2>' + KEY +
       '<div class="tbl"><table><thead><tr><th>Source</th><th>Kind</th><th class="num">Models</th><th class="num">Comparisons</th><th>Verdicts</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
@@ -882,6 +1267,7 @@ __NOTICE__
     app.querySelector("#view-full").addEventListener("click", function () { setView("full"); });
     app.querySelector("#view-sources").addEventListener("click", function () { setView("sources"); });
     renderGraph();
+    wireMatrices();
     app.querySelectorAll("tr.go").forEach(function (tr) { tr.addEventListener("click", function (ev) { if (ev.target.tagName !== "A") location.hash = tr.dataset.href; }); });
   }
 
@@ -934,6 +1320,7 @@ __NOTICE__
     var src = function (k) { var sid = k.split("/")[0]; return S[sid] ? '<a href="#source-' + esc(sid) + '">' + esc(short(S[sid])) + "</a>" : esc(sid); };
     if (e.kind === "comparison") return '<div class="ev"><div class="row"><span class="eyebrow">' + esc(e.purpose.replace("_", " ")) + "</span>" + src(e.source) + (e.page ? '<span class="muted">p. ' + esc(e.page) + "</span>" : "") + "</div>" +
       '<div class="row"><span>Printed <span class="big">' + plist(e.printed) + '</span></span><span>Computed <span class="big">' + esc(e.computed) + (e.computed_2se ? " ± " + esc(e.computed_2se) : "") + "</span></span>" + pill(e.verdict) + "</div>" +
+      (e.fit ? '<div class="detail">Fit: ' + esc(e.fit) + "</div>" : "") +
       (e.quote ? '<div class="detail">“' + esc(e.quote) + "”</div>" : "") + "</div>";
     if (e.kind === "relation") return '<div class="ev"><div class="row"><span class="eyebrow">' + esc(relName[e.relation] || e.relation) + (e.stated ? " · stated by the paper" : " · proposed by the reader") + "</span></div>" +
       '<div class="row"><span class="mono">' + esc(e.a) + "</span> → <span class=\"mono\">" + esc(e.b) + "</span><span>" + esc(statusName[e.status] || e.status) + "</span></div>" +
@@ -945,12 +1332,20 @@ __NOTICE__
       '<div class="row"><span class="mono">' + esc(e.model) + "</span> on the inputs of " + src(e.on_inputs_of + "/") + "</div>" +
       '<div class="row"><span>Printed <span class="big">' + plist(e.printed) + '</span></span><span>Computed <span class="big">' + esc(e.computed) + "</span></span>" + pill(e.verdict) + "</div>" +
       (e.added.length ? '<div class="detail">Inputs added: ' + esc(e.added.join("; ")) + "</div>" : "") + "</div>";
-    if (e.kind === "validation") return '<div class="ev"><div class="row"><span class="eyebrow">A model against another paper\'s measurement</span></div>' +
-      '<div class="row"><span class="mono">' + esc(e.model) + "</span> against " + src(e.against) + ' <span class="mono">' + esc(e.against.split("/").slice(1).join("/")) + "</span></div>" +
-      (e.status === "checked" ? '<div class="row"><span>Measured <span class="big">' + plist(e.printed) + '</span></span><span>Predicted <span class="big">' + esc(e.computed) + "</span></span>" + pill(e.verdict) + "</div>"
-        : '<div class="detail">' + esc(e.status) + "</div>") +
-      '<div class="detail">Why this model should predict it: ' + esc(e.basis) + "</div>" +
-      (e.correspondences.length ? '<div class="detail">Taken as the same quantity: ' + esc(e.correspondences.join("; ")) + "</div>" : "") + "</div>";
+    if (e.kind === "validation") {
+      var ag = e.against ? (e.against.indexOf("/") >= 0 && e.against.indexOf(" -> ") < 0 ? src(e.against) + ' <span class="mono">' + esc(e.against.split("/").slice(1).join("/")) + "</span>" : '<span class="mono">' + esc(e.against) + "</span>") : '<span class="muted">forward prediction</span>';
+      var opTag = e.operator ? " · " + esc(e.operator) + " contrast" : "";
+      var dofTag = e.dof_badge ? ' <span class="dof-badge">' + esc(e.dof_badge) + "</span>" : "";
+      var alTag = e.aligned_only ? ' <span class="tag-mini">aligned only</span>' : "";
+      return '<div class="ev"><div class="row"><span class="eyebrow">A model against another paper\'s measurement' + opTag + "</span>" + dofTag + alTag + "</div>" +
+        '<div class="row"><span class="mono">' + esc(e.model) + "</span> against " + ag + "</div>" +
+        (e.status === "checked" ? '<div class="row">' + (e.printed != null ? '<span>Measured <span class="big">' + plist(e.printed) + "</span></span>" : "") + '<span>Predicted <span class="big">' + esc(e.computed) + (e.computed_sign ? " (" + esc(e.computed_sign) + ")" : "") + "</span></span>" + pill(e.verdict) + "</div>"
+          : '<div class="detail">' + esc(e.status) + "</div>") +
+        (e.fit ? '<div class="detail">Fit: ' + esc(e.fit) + "</div>" : "") +
+        '<div class="detail">Why this model should predict it: ' + esc(e.basis) + "</div>" +
+        (e.envelope ? '<div class="detail">Parameter envelope: <span class="mono">' + esc(JSON.stringify(e.envelope)) + "</span></div>" : "") +
+        (e.correspondences.length ? '<div class="detail">Taken as the same quantity: ' + esc(e.correspondences.join("; ")) + "</div>" : "") + "</div>";
+    }
     if (e.kind === "refinement") return '<div class="ev"><div class="row"><span class="eyebrow">A numerical setting refined</span>' + src(e.source) + "</div>" +
       '<div class="tbl"><table><thead><tr><th>' + esc(e.setting) + '</th><th>' + esc(e.output) + "</th></tr></thead><tbody>" +
       e.series.map(function (x, i) { return '<tr><td class="mono">' + num(x.setting) + (i === 0 ? ' <span class="muted">(the paper\'s setting)</span>' : "") + '</td><td class="mono">' + num(x.value) + "</td></tr>"; }).join("") + "</tbody></table></div>" +

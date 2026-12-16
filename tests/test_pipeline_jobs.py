@@ -347,11 +347,11 @@ def test_a_stopped_run_says_how_to_resume(tmp_path, monkeypatch, capsys):
 
 
 def test_validate_jobs_are_per_pair_and_write_only_validations_added_inputs_and_questions():
-    """A validation job per pair may write only the two records' validations, added inputs and questions; never their data, models or comparisons."""
+    """A validation job per pair may write only the two records' validations, pipelines, added inputs and questions; never their data, models or comparisons."""
     (j,) = validate_jobs({("craig2015", "gardel2008"): ["a reason"]}, "m", 1)
     assert j.id == "validate:craig2015+gardel2008" and j.locks == ["craig2015", "gardel2008"]
     for rid in ("craig2015", "gardel2008"):
-        for f in ("validations.yaml", "added.yaml", "questions.yaml"):
+        for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml"):
             assert f"records/{rid}/{f}" in j.writable
     assert not any(w.endswith(("data.yaml", "comparisons.yaml", "runs.yaml")) or "models" in w for w in j.writable)
 

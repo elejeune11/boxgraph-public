@@ -67,3 +67,27 @@ def test_markdown_and_html(syn, tmp_path):
     assert "overflow-wrap:anywhere" in html
     # findings come in order of importance: a result that does not follow comes first
     assert html.index("does not follow from the paper") < html.index("depends on an input the paper does not state")  # long ids wrap instead of widening the page on a phone
+
+
+def test_reference_would_settle_count_traces(syn):
+    """A 'what to read next' sentence traces its open-question count even when that integer is absent from the citation text."""
+    s = {**syn, "references": [{"source": "toy", "id": "r_no_four", "text": "Author (2005) J 102:3673.",
+                                "would_settle": ["q_a", "q_b", "q_c", "q_d"]}]}
+    assert trace_check(review(s), build_index(s)) == []
+
+
+
+def test_a_fit_without_a_verdict_is_reported_with_its_residuals():
+    """A fit judged without a verdict says why and gives its residuals, so the reader sees how close it came."""
+    from boxgraph.report import _verdict_text
+    v = {"verdict": "no verdict", "purpose": "fit_quality",
+         "fit": {"n": 5, "with_uncertainty": 0, "rms": 0.0245, "max_abs": 0.03, "rms_of_range": 0.0544}}
+    t = _verdict_text(v)
+    assert t.startswith("no verdict") and "no stated uncertainty" in t and "RMS residual 0.0245" in t and "5.4%" in t
+
+
+def test_a_fits_share_of_the_range_is_traceable_as_a_percentage():
+    """A sentence giving a fit's residual as a percentage of the range traces to the fraction the build stores."""
+    from boxgraph.report import _material
+    m = _material({"fit": {"n": 5, "with_uncertainty": 0, "rms": 0.742, "max_abs": 0.966, "rms_of_range": 0.11097}})
+    assert trace_check([Sentence("residual 11.1% of the range", ["v"])], {"v": m}) == []

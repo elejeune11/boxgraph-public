@@ -1,0 +1,223 @@
+- id: q_version
+  kind: reading
+  about: [run_table1, run_plausibility, run_design]
+  text: >
+    The copy does not say whether it is Zenodo version 0.1.0 (initial submission) or 0.2.0 (revised submission,
+    the published paper); pwdb_pw_indices.csv is 19.7 MB here against 21.8 MB listed for 0.1.0. Against the
+    published paper, the tables reproduce every printed value of Table 1 that they hold (means and SDs of 31
+    rows, by age and over all ages, 434 numbers), the per-age plausible counts, the 537 implausible subjects, and
+    the design counts. The one exception is peripheral vascular compliance, a factor of 10 (q_pvc_units), and it
+    concerns the ratios, which do agree. So these tables are the ones behind the published Table 1, which points
+    to 0.2.0. No copy of 0.1.0 is at hand, so it cannot be ruled out that 0.1.0 holds the same tables.
+  citation: {file: pwdb_haemod_params.csv, lines: "1", quote: "Subject Number, age [years], HR [bpm], SV [ml]"}
+- id: q_reference_values
+  kind: unstated_input
+  about: [plausibility, run_plausibility, ref_n_male, ref_n_female, ref_SBPb_male_mean]
+  text: >
+    The release has no plausibility flag, and neither it nor the paper gives the reference values. The paper
+    says only that subjects were compared with the "reference healthy values from McEniery et al." (ref. 99) and
+    deemed implausible outside the age-specific mean +/- 2.575 SD (p. 5). The reference means, SDs and group
+    sizes are taken here as written in the released code (pwdb_code, pwdb_v0.1/export_pwdb.m lines 1305-1353),
+    with its pooling of the male and female groups into one mean and SD (calc_overall_stats, lines
+    1485-1505). The paper describes its other McEniery inputs (MAP, DBP) as male data, but the plausibility
+    reference pools both sexes; the paper does not say so. The code also ignores the
+    Tr, AIx and AP references it lists (line 1291 is overwritten by line 1292). With these values the rule gives
+    exactly 537 implausible subjects and the printed plausible counts at every age (712, 684, 654, 641, 588,
+    558). The code takes the age of loop step k as the age of subject k (line 1392). That gives the right ages
+    only because the six baselines are the first six subjects, in age order, which holds in this release.
+  citation: {none: "the reference values are not in this release; see pwdb_code export_pwdb.m"}
+- id: q_pvc_units
+  kind: possible_error
+  about: [cmp_t1_pvc_mean, cmp_t1_pvc_all, cmp_t1_pvc_sd_all, t1_pvc_mean, cmp_pvc_pct_a, cmp_pvc_pct_b]
+  text: >
+    Table 1 prints peripheral vascular compliance under the header "10^9 m3/Pa" (read as 10^-9 m^3/Pa) as 40.1 at
+    25 yr down to 17.3 at 75 yr. The release's peripheral compliance is the sum of 'peripheral_c' over the 46
+    windkessel segments of each subject's geo file. That sum is 4.0065 x 10^-9 m^3/Pa at 25 yr and 1.7301 x 10^-9
+    m^3/Pa at 75 yr, exactly one tenth of the printed numbers at every age. The age trend agrees: the
+    configuration's 'pvc [scaling factor]' follows Table A2's 128.4 - 1.136 x age percent (cmp_pvc_pct_*). The
+    printed values are therefore in units of 10^-10 m^3/Pa, or the header's power of ten is wrong. It is also
+    possible that 'peripheral_c' is not in m^3/Pa, but the geo files carry no units. Separately, charlton2019
+    records these values in mL/Pa (its note says 10^-9 m^3/Pa = mL/Pa), but 10^-9 m^3 is a microlitre. That
+    slip changes no verdict there, since only ratios are compared there, but the cross-record link is left
+    unset here.
+  citation: {file: geo/pwdb_geo_0001.csv, lines: "1", quote: "peripheral_c, peripheral_r"}
+- id: q_sv_line
+  kind: unexplained_difference
+  about: [cmp_sv_mean_a, cmp_sv_mean_b, sv_mean_a, sv_mean_b]
+  text: >
+    The baseline stroke volumes of the release (66.334 ml at 25 yr to 53.711 ml at 75 yr) lie on the line
+    72.645 - 0.25245 x age. Rounded as Table A2 rounds, that is 72.6 - 0.252 x age, not the printed
+    72.7 - 0.253 x age. The difference is 0.04 ml at 25 yr and 0.01 ml at 75 yr, so the printed equation
+    is close but is not the one the release follows. The SD line (18.1 - 0.081 x age) is reproduced. The
+    paper says the means came from "upper and lower male reference values by assuming a normal distribution"
+    (p. 4). The code may compute them from those values rather than from the rounded equation.
+  citation: {file: pwdb_model_configs.csv, lines: "2-7", quote: "25,72.916,66.334"}
+- id: q_k3_polynomial
+  kind: reading
+  about: [cmp_k3_c0, cmp_k3_c1, cmp_k3_c2, k3_c0, k3_c1, k3_c2]
+  text: >
+    The k3 polynomial printed with '≈' (p. 16) is, to its printed digits, the least-squares quadratic through
+    the six released baseline k3 values (538,490 at 25 yr to 1,664,800 at 75 yr): the fit gives 430,109,
+    -1870.9 and 244.107 against the printed 430,118, -1871.3 and 244.11. The constant and the linear
+    coefficient miss by 9 and 0.45. Rounding the released k3 to five significant figures (half a unit: ±5, and
+    ±50 at 75 yr) can move them by up to about 100 and 5 (root-mean-square about 40 and 2). The misses are
+    therefore well within the rounding, and the paper presumably fitted the unrounded optimized values. The
+    build judges against the printed digits only, so it reports these two as not reproduced. The quadratic
+    itself departs from the baseline k3 values by up to about 0.5% (535,904 against 538,490 at 25 yr), as the
+    '≈' says. The configurations give each subject its own optimized k3, not the polynomial.
+  citation: {file: pwdb_model_configs.csv, lines: "2", quote: "-13.5,5.3849e+05"}
+- id: q_lvet_spread
+  kind: reading
+  about: [cmp_lvet_sd_a2, cmp_lvet_hi_figA2, cmp_lvet_lo_figA2, lvet_sd_a2, lvet_hi_figA2]
+  text: >
+    This answers charlton2019's questions on LVET (the Fig. A2C legend of 282 +/- 7 ms against the Table A2 SD
+    of 23.3 ms, and the Table 1 LVET SD that could not be recomputed). In the release, LVET is not changed by
+    +/- 23.3 ms per subject. At every age the 729 configured LVETs have mean 282 ms and SD 23.3 ms (cmp_lvet_*),
+    so Table A2's SD is the spread across the database. The +/-1 SD LVET subjects at 25 yr have 289.36 and
+    274.64 ms, which are the Fig. A2C legend's 289 and 275. LVET is set from HR and SV and then rescaled per age
+    to that mean and SD (pwdb_code calculate_pwdb_input_parameters.m lines 1340-1377: a regression on
+    Weissler's data with a 68% prediction interval as the SD). As a result the released LVET changes do not
+    follow Eq. 1's printed coefficients. The HR -1 SD subject (subject 8: HR 61.72, LVET 295.65) gains 13.65 ms
+    for 11.2 beats/min, i.e. 1.22 ms per beat/min, not 0.926. The SV -1 SD subject (subject 12: SV 50.298,
+    LVET 259.11) loses 22.89 ms for 16.04 ml, i.e. 1.43 ms/ml, not 1.08.
+  citation: {file: pwdb_model_configs.csv, lines: "9", quote: "8,0,0,25,61.72,66.334"}
+- id: q_diameter_trend
+  kind: reading
+  about: [cmp_dia_pct_a, cmp_dia_pct_b, cmp_t1_dia_asc_mean]
+  text: >
+    This answers charlton2019's finding that the Table 1 diameters rise by about 16% from 25 to 75 yr, where
+    Table A2 prescribes 18%. Both are right about different things. The prescribed geometry (geo files, inlet
+    radius of segment 1, the ascending aorta) rises by 18.3% and follows Table A2's 90.9 + 0.365 x age percent
+    and its SD 8.18 + 0.033 x age percent (cmp_dia_*). The Table 1 diameters are the 'dia_asca', 'dia_dta' and
+    'dia_abda' columns of pwdb_haemod_params.csv, measured on the simulated area waves. These reproduce Table 1
+    and rise less (36.7 to 42.6 mm at the ascending aorta). Which point of the cycle they are taken at is not
+    stated in the release.
+  citation: {file: pwdb_haemod_params.csv, lines: "1", quote: "dia_asca [mm], dia_dta [mm], dia_abda [mm]"}
+- id: q_pft_resolution
+  kind: reading
+  about: [pft_release, cmp_t1_pft_mean, cmp_t1_pft_all]
+  text: >
+    Every configuration sets PFT to 79 ms (Table A2's 79.0), but the haemodynamic table gives 80 ms for almost
+    every subject (Table 1: 80.0 +/- 0.2). The waves are sampled at 500 Hz (p. 5), so a time measured on them
+    falls on a 2 ms grid, and 79 ms cannot be represented. This explains charlton2019's finding that Table 1 PFT
+    (80.0) differs from the prescribed 79.0.
+  citation: {file: pwdb_model_configs.csv, lines: "2", quote: "66.334,79,0.73"}
+- id: q_hidden_constants
+  kind: unstated_input
+  about: [p_out_release, alpha_release, p_drop_release]
+  text: >
+    The configurations set values the paper does not print. 'p_out' is 33.2 mmHg for every subject, the outflow
+    pressure of the windkessels, which the paper names (Pout, Eq. A2) but never gives. 'alpha' is 1.3333, the
+    momentum-flux coefficient of a parabolic profile (4/3), consistent with "parabolic flow" (p. 2) but not
+    printed. 'p_drop' is 0. Also not printed: 'pvr' (each subject's peripheral resistance, set to reach its MAP)
+    and 'dbp' (the DBP at which the diameters are prescribed: 74.9 mmHg at 25 yr to 76.072 mmHg at 75 yr,
+    the same for every subject of an age). None of them can be checked against the paper.
+  citation: {file: pwdb_model_configs.csv, lines: "1", quote: "p_drop [mmHg], pvc [scaling factor], p_out [mmHg]"}
+- id: q_implausible_share
+  kind: possible_error
+  about: [cmp_pct_of_group_25_implausible_pct_25, cmp_pct_of_group_75_implausible_pct_75, cmp_share_25_implausible_pct_25, cmp_share_75_implausible_pct_75]
+  text: >
+    This confirms charlton2019's q_implausible_denominator from the subjects themselves. The plausibility rule
+    finds 17 implausible 25-yr-olds and 171 implausible 75-yr-olds. Those are 2.3% and 23.5% of their age
+    groups, which does not reproduce the text's "3% of 25 yr olds to 32% of 75 yr olds". They are 3.2% and
+    31.8% of the 537 implausible subjects, which does reproduce it. The released code computes exactly these
+    shares (export_pwdb.m lines 1460-1461, mean(all_implaus_sims.age==25)).
+  citation: {none: "the printed percentages are in charlton2019 p. 8"}
+- id: q_not_checked
+  kind: choice
+  about: [table1_stats]
+  text: >
+    Not compared. The Table 1 row 'Time constant, s' has no column in the release, and neither SVR x PVC
+    (0.6 s at 25 yr) nor any other released product gives 1.30 s. pwdb_onset_times.csv (wave onset times per
+    site) and the pulse wave indexes at sites other than those Table 1 reports feed no printed value checked
+    here. The per-subject optimization of k3 and of the windkessel resistances (pvr) cannot be redone without
+    the 1D solver. The waveforms (PWs_*.zip, pwdb_data*.mat) are not attached, so neither are Figs. 3-10 of
+    the paper. The Table 1 statistics are recomputed from the released per-subject values, which are rounded
+    to five significant figures. This does not move any printed digit.
+  citation: {none: "a choice of this reading"}
+- id: q_pwdb_not_runnable_answer
+  kind: choice
+  about: [table1_stats, plausibility]
+  text: >
+    This answers charlton2019's q_pwdb_not_runnable as far as the release allows. The 1D model (Nektar1D) is not
+    part of the data release, so no pulse wave is recomputed. But every hemodynamic output of Table 1 that the
+    paper derives from the simulations is here per subject, and the paper's summaries follow from those values
+    to the printed digit (time constant aside, and PVC up to its factor of 10). The inputs follow Table A2 and
+    the text: SV close, the rest at the printed digits. The selection of the 3,837 plausible subjects follows
+    from the stated rule with the code's reference values.
+  citation: {none: "a summary of this record's comparisons"}
+- id: q_no_validation_vs_pwdb_code
+  kind: choice
+  about: [design_table, input_trends, plausibility, table1_stats]
+  text: >
+    (Cross-validation with pwdb_code; validation job pwdb_code+pwdb_data, 2026-12-04.) No validation is entered in
+    either direction, because neither record holds a measurement. This record's data are the released database
+    (configurations, geometry files, haemodynamic parameters, pulse wave indexes: the output of the code and of the 1D
+    solver) and the paper's printed values. Its McEniery reference values (ref_*, from_source pwdb_code) are the
+    plausibility rule's constants as written in export_pwdb.m, entered as reported. This record's models only
+    summarise the released tables (counts, age trends, Table 1 statistics, the plausibility rule), and no pwdb_code
+    datum is something they would predict. pwdb_code's data are the code's constants, its digitized literature (Yashin,
+    Hickson, Hansen, Poppe, Petersen, McEniery, Mattace-Raso, Weissler), the paper's values, and this record's
+    configuration columns (from_source pwdb_data). Its models compute the configurations, and their match with this
+    record's configuration file is already judged there as reproduction (the code's own results), not as validation.
+    The literature curves are what the code's age equations were fitted to, so an input trend of this record against
+    them would be a fit to the same data, not a test. Also, they are recorded as reported, and at ages
+    (15.5:10:85.5 for McEniery) that are not the database's.
+  citation: {none: "a finding of the cross-record validation job, not a printed statement"}
+- id: q_no_validation_vs_pulse_analyse_code
+  kind: choice
+  about: [design_table, input_trends, plausibility, table1_stats]
+  text: >
+    (Validation job pulse_analyse_code+pwdb_data, 2026-12-04.) No validation is entered in either direction, because
+    neither record holds a measurement. This record holds the released database and the paper's printed summaries of
+    it (origin predicted or reported, the k3 polynomial fitted), with no figure readings. pulse_analyse_code holds the
+    settings of PulseAnalyse, values charlton2019 prints, and one subject's database indices (all reported). The pulse
+    wave indexes of pwdb_pw_indices.csv are PulseAnalyse10's own output on the simulated waves (pwdb_pwa.m). So
+    pulse_analyse_code's comparisons with them (cmp_ai_db, cmp_ri_db, ...) are reproduction, not validation of either
+    record's models. Its index models act on one pulse or its fiducial values. Neither is a datum here, and the
+    waves are not attached (q_not_checked), so they cannot predict this record's Table 1 means and SDs over subjects.
+    This record's models (summaries of the released tables) predict nothing that pulse_analyse_code holds.
+  citation: {none: "a finding of the validation job between pulse_analyse_code and pwdb_data, not a printed statement"}
+- id: q_mceniery_dependence
+  kind: choice
+  about: [table1_stats, run_table1, plausibility]
+  text: >
+    (Validation job charlton2019+pwdb_data, 2026-12-04; validations val_*_mcEniery.) table1_stats' age means of the released database are judged
+    against the McEniery et al. in vivo means that charlton2019 plots in Fig. 7 (its ref. 99, read there as figures).
+    Choices made. (1) MAP is entered as fit_quality, because each subject's peripheral resistance was set to reach the
+    McEniery MAP (charlton2019 p. 5). (2) DBP is entered as validation: the McEniery DBP set only the pressure at which
+    the diameters were prescribed (the per-age dbp column, q_hidden_constants), not the simulated DBP. (3) SBP, PP, DBP
+    and PPamp are validations, though the plausibility rule removed the subjects outside the McEniery mean +/- 2.575 SD
+    of these same quantities (with this record's pooled reference values, q_reference_values), so the test is not wholly
+    independent; Tr, AIx and AP do not enter the rule. (4) Only the mean lines are used. The in vivo +/- 1 SD lines of
+    Fig. 7 (charlton2019 *_iv_p1_f7, *_iv_m1_f7) measure mean + SD and mean - SD, which no output here gives (the SDs
+    are separate *_sd outputs of a spread quantity); comparing them would need a new model, which this job may not
+    write. (5) The in vivo ages are those of the McEniery decades and the computed ones the virtual subjects'; both are
+    read at 25, 35, ..., 75 yr.
+  citation: {none: "a choice of the cross-record validation job"}
+- id: q_mceniery_differences
+  kind: unexplained_difference
+  about: [table1_stats, run_table1]
+  text: >
+    (Validation job charlton2019+pwdb_data, 2026-12-04; validations val_*_mcEniery.) Every mean curve is not reproduced against the in vivo
+    curve at the precision of the figure readings (about +/- 0.1 mmHg), and the differences are physiological, not
+    reading noise. Computed from the release, 25 to 75 yr: aortic SBP 100.1-115.1 against 105-118 mmHg; aortic PP
+    25.4-43.4 against 30-42; brachial SBP 112.3-120.1 against 124-127; brachial PP 40.3-50.6 against 49-51;
+    brachial DBP 72.0-76.3-69.5 against 75-79-76 (falling too early after 45 yr); PPamp 1.62-1.19 against 1.70-1.24;
+    Tr 122-80 ms against 154-136 ms; AIx 2.3-41.5% against 2.0-30.0%; AP 0.6-18.8 against 1.0-13.0 mmHg. The MAP the
+    resistances were tuned to is within 1.2 mmHg (88.9-94.0 against 89-93). These are the same gaps that
+    charlton2019 finds with its own reading of the simulated curves (charlton2019/q_fig7_differences), now from
+    the released numbers. The paper calls the trends "mostly similar"; the gaps are a record, not a judgement of
+    that claim.
+  citation: {none: "a summary of this record's validations against charlton2019"}
+- id: q_no_validation_of_charlton2019_models
+  kind: choice
+  about: [table1_stats]
+  text: >
+    (Validation job charlton2019+pwdb_data, 2026-12-04.) No validation is entered in charlton2019's
+    validations.yaml. This record holds no measurement: its data are the released database (the simulated output,
+    origin run through the adapters), the paper's printed summaries of it, and the McEniery reference values of the
+    plausibility rule, which are the code's constants entered as reported (from_source pwdb_code). charlton2019's
+    models judged against this record's released values would be the paper's own results against the data they
+    were computed from, which is reproduction (this record's comparisons), not validation.
+  citation: {none: "a finding of the cross-record validation job, not a printed statement"}

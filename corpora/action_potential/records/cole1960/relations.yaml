@@ -1,0 +1,42 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+# Relations to Hodgkin & Huxley (1952d), "HH IV" in this paper.
+- id: rel_hh_eqn11_cole_eq2
+  kind: derived_from
+  a: hodgkin1952d/gk_eqn11_fraction
+  b: cole1960/rise_power
+  mapping: {t: "t/tau_n", x: "4"}
+  steps: ["subs: gK0 = 0", "simplify"]
+  regime: {gK0: [0.05, 1], gKinf: [2, 40], tau_n: [0.2, 10], t: [0.01, 20]}
+  provenance: stated
+  citation: {page: 2, printed_page: "2", quote: "Hodgkin and Huxley (HH IV) expressed their potassium conductance data by", where: "text before Eq. 1, and Eq. 2"}
+  assumptions:
+    - "gk_eqn11_fraction is a helper model added in hodgkin1952d for this relation: HH IV eqn. (11) divided by g_Koo. At V = E_Na, I = I_K = g_K (V - E_K) (p. 2), so I/I_inf = g_K/g_Koo; Eq. 2 is the case n0 = 0 ('When no = 0', p. 2), which is g_K0 = 0 in eqn. (11)"
+    - "Eq. 2 is entered in this record as rise_power with x = 4 and time in units of tau; tau is HH's tau_n, so t/tau = t/tau_n"
+    - "regime added: final conductances of 2 to 40 mS/cm2 and tau_n of 0.2 to 10 msec (HH IV Table 1 spans about 0.1 to 25 mS/cm2 and 1 to 6 msec); the substitution step does not depend on it"
+- id: rel_hh_eqn11_cole_eq3
+  kind: same_as
+  a: hodgkin1952d/gk_eqn11_fraction
+  b: cole1960/rise_power
+  mapping: {t: "t/tau_n + log(gKinf**(1/4)/(gKinf**(1/4) - gK0**(1/4)))", x: "4"}
+  regime: {gK0: [0.05, 1], gKinf: [2, 40], tau_n: [0.2, 10], t: [0.01, 20]}
+  provenance: stated
+  citation: {page: 2, printed_page: "2", quote: "is the time in which n would have risen from zero to the initial value", where: "Eq. 3 and the definition of t0 under it"}
+  assumptions:
+    - "Eq. 3 writes the HH solution for n from n0 as n = n_inf {1 - exp[-(t + t0)/tau]} with t0 = tau ln[n_inf/(n_inf - n0)]; with HH's g_K = gbar_K n^4 the current at E_Na is I = I_inf {1 - exp[-(t + t0)/tau]}^4 (the paper compares I with Eq. 3 so raised, p. 2). That is rise_power with x = 4 evaluated at (t + t0)/tau"
+    - "n0/n_inf = (g_K0/g_Koo)^(1/4) by HH IV eqn. (6), so t0/tau_n = ln[g_Koo^(1/4)/(g_Koo^(1/4) - g_K0^(1/4))]"
+    - "gk_eqn11_fraction is the helper of rel_hh_eqn11_cole_eq2"
+    - "regime added: g_K0 of 0.05 to 1 mS/cm2 below g_Koo of 2 to 40 mS/cm2, so that n0 < n_inf as Eq. 3 requires (HH IV uses g_K0 = 0.24 mS/cm2 in Fig. 3)"
+- id: rel_hh_n4_cole_eq6_approx
+  kind: approximated_by
+  a: hodgkin1952d/gk_eqn11_fraction
+  b: cole1960/rise_power
+  mapping: {t: "(t/tau_n)/0.928 + 1.63", x: "25"}
+  regime: {gK0: [0, 0], gKinf: [1, 40], tau_n: [1, 1], t: [0.85, 6]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 1, printed_page: "1", quote: "proximate the HH functions in the regions for which they are adequate", where: Abstract}
+  assumptions:
+    - "The abstract says the power-25 form with delay, I = I_inf {1 - exp[-(t + t0)/tau]}^25 (Eq. 6), approximates the HH functions. The HH function here is the rise from n0 = 0 at E_Na (Eq. 2 = HH IV eqn. (11) with g_K0 = 0, power 4); Table I (p. 11) gives the Eq. 6 constants matched to it for x = 4: t0/tau = 1.63 and tau/tau_x = 0.928 (tau_x = HH's tau_n), as printed"
+    - "Eq. 6 is rise_power with x = 25 evaluated at (t + t0)/tau = (t/tau_n)/(tau/tau_x) + t0/tau"
+    - "regime added: tau_n fixed at 1 msec (only t/tau_n enters both sides) and t/tau_n from 0.85 to 6, where the HH rise goes from about 0.1 to 0.99 of its final value (the visible rise of Fig. 7a); g_K0 = 0 as in Eq. 2"
+    - "tolerance 0.05 relative error is added: the paper's own bound for the agreement of its repolarization forms Eqs. 8 and 9 ('within 5 per cent', p. 10); the abstract states no bound. The relative error is largest at the foot of the rise, where the delayed power 25 and the power 4 differ most"

@@ -39,7 +39,40 @@ Why this pair was chosen:
      labelled as added, with what it rests on and its alternatives.
    - A choice that is open (which of two curves, which condition a measurement belongs to) goes in
      `questions.yaml`.
-4. You may write only `validations.yaml`, `added.yaml` and `questions.yaml` of these two records. Never
+   - **A perturbation** (a blocker, an ion substitution, a temperature, a mutation, a drug): where the
+     other paper prints a control and a perturbed measurement, judge the model's *change*, not each
+     value alone. Run the model twice and name the operator:
+     ```yaml
+     - id: val_<short name>
+       model: <model>
+       baseline: {{<input>: <id>, ...}}          # every input of the control condition
+       perturbed: {{<input>: <id>}}              # only what the perturbation changes
+       operator: ratio                         # ratio | difference | relative_change | sign | invariance
+       output: <output>
+       against: '<other record>/<printed contrast>'    # a printed ratio, difference or change, or:
+       baseline_against: '<other record>/<control datum>'
+       perturbed_against: '<other record>/<perturbed datum>'
+       expected_sign: '-'                      # with operator sign: '+', '-' or '0', when only the direction is printed
+       tolerance: "5%"                         # with operator invariance and no printed spread: the declared bound, with its basis
+       basis: ...
+     ```
+     Use `operator: invariance` (or `sign` with `'0'`) for a null effect the paper reports (a current
+     unchanged by a blocker). Several outputs changed by one perturbation go in one entry as
+     `targets: [{{output: ..., operator: ..., against: ...}}, ...]`.
+   - **A prediction with no measurement yet**: `purpose: prediction`, no `against`; it is reported as
+     what the model predicts, never as a verdict.
+   - **A curve whose time or x origin is arbitrary** between the two papers (a trace aligned by eye, a
+     stimulus onset not printed): `align_x: {{max_shift: "<value with unit>", basis: <why>}}`. The
+     unshifted verdict is always reported too; give the smallest bound the papers justify.
+   - **A model of one record fed by another's model** (a fitted rate law of one paper driving the full
+     model of another): write a pipeline in the modelling record's `pipelines.yaml` (stages wired
+     `<stage>.<port>`, other records' models as `<record>/<model>`, see `boxgraph/schema.py`, Pipeline)
+     and name it with `pipeline:` instead of `model:` in the validation. Never copy the other model's
+     equations.
+   - Give every added input its `alternatives`: the build reruns the validation on them and reports
+     whether the verdict depends on the added value. Set `joint_envelope: true` where several added
+     inputs could move together.
+4. You may write only `validations.yaml`, `pipelines.yaml`, `added.yaml` and `questions.yaml` of these two records. Never
    change data, models, runs, comparisons or anything already in the files.
 5. Check your work: `{venv}/boxgraph validations {records} --only {a},{b}` must list each validation as
    checked (a verdict, of any kind, is a result; "cannot be checked" is not), and

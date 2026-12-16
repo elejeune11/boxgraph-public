@@ -1,0 +1,146 @@
+# Values written in the code and its released files, as written. Paths are relative to the code folder.
+# In vitro throughout: the code analyses confocal images of engineered microvascular networks in a chip.
+
+# ---------------------------------------------------------------- 'muVES settings.txt' (read by muVES_2D/3D)
+- id: px_x_settings
+  quantity: pixel_size
+  unit: um
+  origin: reported
+  printed: "1.612"
+  citation: {file: muVES settings.txt, lines: "1", quote: "Pixel Density in the X direction    : 1.612"}
+  note: "the settings file calls it 'pixel density' but defines it as 'The spatial resolution in micrometers per pixel' (line 14); the paper's images have 0.98 um/pixel (q_pixel_size)"
+- {id: px_y_settings, quantity: pixel_size, unit: um, origin: reported, printed: "1.612", citation: {file: muVES settings.txt, lines: "2", quote: "Pixel Density in the Y direction    : 1.612"}}
+- id: pz_settings
+  quantity: slice_spacing
+  unit: um
+  origin: reported
+  printed: "1"
+  citation: {file: muVES settings.txt, lines: "3", quote: "Pixel Density in the Z direction    : 1"}
+  note: "the paper's stacks have a 5 um step (q_pixel_size)"
+- {id: df_settings, quantity: downsampling_factor, unit: dimensionless, origin: reported, printed: "1", citation: {file: muVES settings.txt, lines: "4", quote: "Downsampling Factor                 : 1"}}
+- {id: smoothing_settings, quantity: smoothing_repetitions, unit: dimensionless, origin: reported, printed: "1", citation: {file: muVES settings.txt, lines: "5", quote: "Smoothing Repetitions               : 1"}}
+- {id: nr_settings, quantity: radius_sections, unit: dimensionless, origin: reported, printed: "1", citation: {file: muVES settings.txt, lines: "6", quote: "Radius Precision                    : 1"}}
+- {id: pts_per_branch_settings, quantity: points_per_branch, unit: dimensionless, origin: reported, printed: "3", citation: {file: muVES settings.txt, lines: "8", quote: "Points per Branch                   : 3"}}
+- {id: edge_border_settings, quantity: edge_border_fraction, unit: dimensionless, origin: reported, printed: "0.05", citation: {file: muVES settings.txt, lines: "9", quote: "Edge Border                         : 0.05"}}
+- id: length_thr_settings
+  quantity: branch_length_threshold
+  unit: dimensionless
+  origin: reported
+  printed: "5"
+  citation: {file: muVES settings.txt, lines: "10", quote: "Length Threshold                    : 5"}
+  note: "passed to Skel2Graph3D as THR (muVES_3D.m line 452), which drops only links that end at an end point and have THR voxels or fewer (Skel2graph 3D/Skel2Graph3D.m line 143)"
+
+# ---------------------------------------------------------------- muVES_3D.m: segmentation and measurement constants
+- id: dl_rescale_xy
+  quantity: dl_rescale_size
+  unit: dimensionless
+  origin: reported
+  printed: "384"
+  citation: {file: muVES_3D.m, lines: "213", quote: "rescfact = [384 384 16];"}
+  note: "the whole volume is resized to 384 x 384 x 16 (imresize3, line 214) before it is cut into 128 x 128 x 8 patches, and the result resized back (line 228); not in the paper (q_dl_rescale)"
+- {id: dl_rescale_z, quantity: dl_rescale_size, unit: dimensionless, origin: reported, printed: "16", citation: {file: muVES_3D.m, lines: "213", quote: "rescfact = [384 384 16];"}}
+- {id: dl_patch_xy, quantity: dl_patch_size, unit: dimensionless, origin: reported, printed: "128", citation: {file: muVES_3D.m, lines: "219", quote: "for i=0:128:(rescfact(1)-128)"}}
+- {id: dl_patch_z, quantity: dl_patch_size, unit: dimensionless, origin: reported, printed: "8", citation: {file: muVES_3D.m, lines: "221", quote: "for k=0:8:(rescfact(3)-8)"}}
+- {id: dl_label_threshold_code, quantity: dl_label_threshold, unit: dimensionless, origin: reported, printed: "1.5", citation: {file: muVES_3D.m, lines: "229", quote: "bw = resultres  >= 1.5;"}}
+- {id: dl_fallback_code, quantity: dl_fallback_fraction, unit: dimensionless, origin: reported, printed: "0.05", citation: {file: muVES_3D.m, lines: "239", quote: "if nnz(bw)/numel(bw) < 0.05"}, note: "below 5% white voxels the deep-learning result is discarded and the volume segmented again with active contour (lines 240-287); not in the paper"}
+- {id: seed_thicken_code, quantity: seed_thicken_pixels, unit: dimensionless, origin: reported, printed: "10", citation: {file: muVES_3D.m, lines: "317", quote: "seed_thick = bwmorph(seed, 'thicken', 10);"}}
+- {id: seed_kernel_code, quantity: seed_kernel_size, unit: dimensionless, origin: reported, printed: "3", citation: {file: muVES_3D.m, lines: "318", quote: "N = 3;"}, note: "the comment two lines above says 'a moving average 2D filter of arbitrary size of 10x10' (line 316)"}
+- {id: seed_threshold_code, quantity: seed_kernel_threshold, unit: dimensionless, origin: reported, printed: "0.3", citation: {file: muVES_3D.m, lines: "325", quote: "seed_thick = seed_thick > N/10;"}, note: "written N/10 with N = 3"}
+- {id: ac_iterations_code, quantity: ac_iterations, unit: dimensionless, origin: reported, printed: "100", citation: {file: muVES_3D.m, lines: "343", quote: "bw = activecontour(vol,mask,100);"}, note: "MATLAB's activecontour, default method 'Chan-Vese'; the seed is each slice thresholded at the mean of the whole volume (line 314)"}
+- {id: radius_floor_code, quantity: radius_floor_voxels, unit: dimensionless, origin: reported, printed: "1", citation: {file: muVES_3D.m, lines: "744-745", quote: "if r(k)==0 r(k) = 1;"}}
+- {id: mu_3d_code, quantity: viscosity, unit: Pa*s, origin: reported, printed: "1e-3", citation: {file: muVES_3D.m, lines: "767", quote: "mu = 1e-3; % Viscosity"}, note: "used for the per-branch resistance Res = 8 mu Len / (pi Rad^4) (line 768), in um-based units"}
+- {id: good_ratio_code, quantity: good_branch_ratio, unit: dimensionless, origin: reported, printed: "3", citation: {file: muVES_3D.m, lines: "771", quote: "branchdata.isGood(b) = branchdata.Len(b) > branchdata.Rad(b)*3;"}, note: "the comment calls it 'arbitrary' (line 770); not in the paper"}
+
+# ---------------------------------------------------------------- muVES_2D.m: 2D segmentation (the paper's muVES2D)
+- {id: medfilt_2d_code, quantity: median_filter_size, unit: dimensionless, origin: reported, printed: "10", citation: {file: muVES_2D.m, lines: "168", quote: "img_mf = medfilt2(img, [10 10]);"}, note: "median filter size; then gamma 0.5 (line 169), Otsu (imbinarize, line 171), spur and clean, a Gaussian of sigma 5 (line 174) and a 0.5 threshold (line 175); the paper does not describe the 2D segmentation (q_hidden_choices)"}
+
+# ---------------------------------------------------------------- muVES_Velocity.m
+- id: mu_velocity_code
+  quantity: viscosity
+  unit: Pa*s
+  origin: reported
+  printed: "1e-3"
+  citation: {file: muVES_Velocity.m, lines: "22", quote: "mu = 1e-3; %[Pa * s]"}
+  note: "the paper does not print the viscosity (rota2023 q_viscosity); rota2023 adds 1.0 mPa s (rota2023/mu_medium_added)"
+- {id: p_inlet_code, quantity: pressure_difference, unit: Pa, origin: reported, printed: "50", citation: {file: muVES_Velocity.m, lines: "34-35", quote: "zone1.type = 'p'; zone1.value = 50;"}, note: "edge zone 1 at 50 Pa, zone 3 an outlet at 0 Pa, zones 2 and 4 no-flow (lines 34-41): an example to edit by hand; the paper applies 100, 200 and 400 Pa"}
+
+# ---------------------------------------------------------------- Immagini_per_Paper.m (the paper's figures)
+- id: n_images_code
+  quantity: image_count
+  unit: dimensionless
+  origin: reported
+  printed: "30"
+  citation: {file: Immagini_per_Paper.m, lines: "320", quote: "for i=1:30"}
+  from_source: rota2023
+  from_datum: n_images_2d
+  note: "the loop over the 2D validation images (REAVER and muVES results 1-30) that Figs. 1d and 1e plot"
+- {id: n_images_dlac_code, quantity: image_count, unit: dimensionless, origin: reported, printed: "30", citation: {file: Immagini_per_Paper.m, lines: "386", quote: "for i=1:30"}, note: "the deep-learning vs active-contour comparison of Fig. 4c"}
+- id: reaver_px_code
+  quantity: pixel_size
+  unit: um
+  origin: reported
+  printed: "1.59"
+  citation: {file: Immagini_per_Paper.m, lines: "322", quote: "l_re(i) = metrics.vesselLength_CORR*1.59;"}
+  note: "REAVER's length and diameter (line 324) are converted from pixels with 1.59 um/pixel; the muVES results use the pxdensity of their own runs (q_pixel_size)"
+
+# ---------------------------------------------------------------- released results (Test Images/*.mat, *.pts): binary or generated files, cited by field
+# test3D.mat: a muVES_3D result for test3D.oib (raw 800 x 800 x 29, mvn.info as below). The .mat holds binary
+# doubles; they are written here to 10 significant digits (single-precision fields to 7).
+- {id: t3_px, quantity: pixel_size, unit: um, origin: reported, printed: "1.59", citation: {none: "Test Images/test3D.mat, mvn.info.pxdensity = [1.59 1.59 5]; a binary file has no lines"}}
+- {id: t3_pz, quantity: slice_spacing, unit: um, origin: reported, printed: "5", citation: {none: "Test Images/test3D.mat, mvn.info.pxdensity(3) = 5"}}
+- {id: t3_df, quantity: downsampling_factor, unit: dimensionless, origin: reported, printed: "2", citation: {none: "Test Images/test3D.mat, mvn.info.downfactor = 2"}}
+- {id: t3_nr, quantity: radius_sections, unit: dimensionless, origin: reported, printed: "5", citation: {none: "Test Images/test3D.mat, mvn.info.ragPrecision = 5"}}
+- {id: t3_pts_per_branch, quantity: points_per_branch, unit: dimensionless, origin: reported, printed: "12", citation: {none: "Test Images/test3D.mat, mvn.info.pts_per_branch = 12"}}
+- {id: t3_length_thr, quantity: branch_length_threshold, unit: dimensionless, origin: reported, printed: "15", citation: {none: "Test Images/test3D.mat, mvn.info.lungThr = 15"}}
+- {id: t3_raw_nx, quantity: image_size_pixels, unit: dimensionless, origin: reported, printed: "800", citation: {none: "Test Images/test3D.mat, mvn.raw is 800 x 800 x 29 (uint16)"}}
+- {id: t3_raw_nz, quantity: image_slice_count, unit: dimensionless, origin: reported, printed: "29", citation: {none: "Test Images/test3D.mat, mvn.raw is 800 x 800 x 29 (uint16)"}}
+- {id: t3_bw_maxdim, quantity: voxel_count, unit: dimensionless, origin: reported, printed: "400", citation: {none: "Test Images/test3D.mat, mvn.bw is 400 x 400 x 77: max([w,h,l]) = 400"}, note: "77 slices after alignment; the downsampled stack has 15 slices, interpolated to 44 (muVES_3D.m line 180), and the alignment pads each column (lines 370-378)"}
+- {id: t3_mrad, quantity: mean_branch_radius, unit: um, origin: run, printed: "24.38642257", citation: {none: "Test Images/test3D.mat, mvn.mRad"}}
+- {id: t3_mlen, quantity: mean_branch_length, unit: um, origin: run, printed: "117.0648475", citation: {none: "Test Images/test3D.mat, mvn.mLen"}}
+- {id: t3_mtort, quantity: mean_tortuosity, unit: dimensionless, origin: run, printed: "1.156807723", citation: {none: "Test Images/test3D.mat, mvn.mTort"}, note: "above 1: the code's tortuosity is length over end-to-end distance (q_tortuosity_definition)"}
+- {id: t3_mecc, quantity: mean_eccentricity, unit: dimensionless, origin: run, printed: "0.8665096751", citation: {none: "Test Images/test3D.mat, mvn.mEcc"}}
+- {id: t3_volfrac, quantity: vessel_volume_fraction, unit: dimensionless, origin: run, printed: "0.03633993506", citation: {none: "Test Images/test3D.mat, mvn.volFrac"}}
+- {id: t3_realalat, quantity: vessel_surface_area, unit: um^2, origin: run, printed: "1346203.1376", citation: {none: "Test Images/test3D.mat, mvn.realAlat"}}
+- {id: t3_approxalat, quantity: vessel_surface_area, unit: um^2, origin: run, printed: "396430.2277", citation: {none: "Test Images/test3D.mat, mvn.approxAlat"}, note: "the sum of the branches' cylindrical lateral areas as coded, divided by n_r = 5 (q_lateral_area_nr)"}
+- {id: t3_sv, quantity: surface_to_volume, unit: 1/um, origin: run, printed: "0.003397962101", citation: {none: "Test Images/test3D.mat, mvn.S_over_V"}}
+- {id: t3_pcr1, quantity: pca_cumulative_fraction, unit: dimensionless, origin: run, printed: "0.5277167351", citation: {none: "Test Images/test3D.mat, mvn.pcr(1)"}}
+- {id: t3_pcr2, quantity: pca_cumulative_fraction, unit: dimensionless, origin: run, printed: "0.9995491242", citation: {none: "Test Images/test3D.mat, mvn.pcr(2)"}}
+- {id: t3_reaver, quantity: network_mean_radius_dt, unit: um, origin: run, printed: "4.439614", citation: {none: "Test Images/test3D.mat, mvn.mRad_REAVER (single precision)"}}
+# Test2D.mat and muvesbug.mat: muVES_2D results (Test2D.bmp, muvesbug.bmp)
+- {id: t2_px, quantity: pixel_size, unit: um, origin: reported, printed: "1.59", citation: {none: "Test Images/Test2D.mat, mvn.info.pxdensity = [1.59 1.59]; downfactor 2"}}
+- {id: t2_reaver, quantity: network_mean_radius_dt, unit: um, origin: run, printed: "13.04020", citation: {none: "Test Images/Test2D.mat, mvn.mRad_REAVER (single precision)"}}
+- {id: mb_px, quantity: pixel_size, unit: um, origin: reported, printed: "1.612", citation: {none: "Test Images/muvesbug.mat, mvn.info.pxdensity = [1.612 1.612]; downfactor 1"}}
+- {id: mb_reaver, quantity: network_mean_radius_dt, unit: um, origin: run, printed: "29.52303", citation: {none: "Test Images/muvesbug.mat, mvn.mRad_REAVER (single precision)"}}
+
+# ---------------------------------------------------------------- what rota2023 prints, to set beside the code
+# Copies of rota2023's data (from_datum names its datum); values rota2023 prints but does not record as data
+# carry from_source only, cited by quote.
+- {id: p_px, quantity: pixel_size, unit: um, origin: reported, printed: "0.98", from_source: rota2023, citation: {none: "printed in rota2023 p. 9: 'Images have 800 x 800 pixels resolution in the x-y direction, with 0.98 um/pixel'"}}
+- {id: p_zstep, quantity: slice_spacing, unit: um, origin: reported, printed: "5", from_source: rota2023, citation: {none: "printed in rota2023 p. 9: 'and a 5 um step in the z-direction, resulting in a noncubic voxel'"}}
+- {id: p_image_nx, quantity: image_size_pixels, unit: dimensionless, origin: reported, printed: "800", from_source: rota2023, citation: {none: "printed in rota2023 p. 9: 'Images have 800 x 800 pixels resolution'"}}
+- {id: p_patch_xy, quantity: dl_patch_size, unit: dimensionless, origin: reported, printed: "128", from_source: rota2023, citation: {none: "printed in rota2023 p. 9: 'sections of the input matrix (128 x 128 x 8 pixels)'"}}
+- {id: p_patch_z, quantity: dl_patch_size, unit: dimensionless, origin: reported, printed: "8", from_source: rota2023, citation: {none: "printed in rota2023 p. 9: 'sections of the input matrix (128 x 128 x 8 pixels)'"}}
+- {id: p_df_network, quantity: downsampling_factor, unit: dimensionless, origin: reported, printed: "2", from_source: rota2023, citation: {none: "printed in rota2023 p. 7: 'a large chip image with dimensions 3.67 x 3.81 x 0.15 mm3 (Downsampling factor = 2)'"}}
+- {id: p_nr_1, quantity: radius_sections, unit: dimensionless, origin: reported, printed: "1", from_source: rota2023, citation: {none: "printed in rota2023 p. 2: 'The mean radius for a network has been computed with nr equal to 1 and 3'"}}
+- {id: p_r_nominal, quantity: vessel_radius, unit: um, origin: reported, printed: "15", from_source: rota2023, from_datum: r_nominal_s2, citation: {none: "printed in rota2023 p. 14 (Fig. S2): 'we set a nominal radius of 15 um and a radius uncertainty of 1.6 um'"}}
+- {id: p_dr, quantity: radius_uncertainty, unit: um, origin: reported, printed: "1.6", from_source: rota2023, from_datum: dr_s2, citation: {none: "printed in rota2023 p. 14 (Fig. S2): 'a radius uncertainty of 1.6 um'"}}
+- {id: p_v_target, quantity: vessel_mean_velocity, unit: um/s, origin: reported, printed: "500", from_source: rota2023, from_datum: v_target_s2, citation: {none: "printed in rota2023 p. 14 (Fig. S2): '500 um/s when choosing r = 15 um'"}}
+- {id: p_wss_avg, quantity: wall_shear_stress, unit: mPa, origin: predicted, printed: "133", from_source: rota2023, from_datum: wss_avg_s2, citation: {none: "printed in rota2023 p. 14 (Fig. S2c): 'WSSs are normally distributed (avg: 133 mPa, SD: 14 mPa)'"}, note: "WSS is linear in r at fixed dp, so its mean over r ~ N(15, 1.6) um equals its value at 15 um"}
+- {id: p_dwss, quantity: wss_uncertainty, unit: mPa, origin: predicted, printed: "≈ 14", from_source: rota2023, from_datum: dwss_printed, citation: {none: "printed in rota2023 p. 8: 'dWSS = dp/(2l) dr ≈ 14 mPa'"}}
+# the 'RMSE' printed in the titles of the agreement plots
+- {id: p_rmse_fig1d, quantity: ba_rmse, unit: mm, origin: derived, printed: "1.1596", from_source: rota2023, from_datum: rmse_fig1d, citation: {none: "printed in rota2023 p. 3, Fig. 1(d), plot title 'RMSE = 1.1596mm'"}}
+- {id: p_rmse_fig4c_r, quantity: ba_rmse, unit: um, origin: derived, printed: "3.8217", from_source: rota2023, from_datum: rmse_fig4c_radius, citation: {none: "printed in rota2023 p. 6, Fig. 4(c) left, plot title 'RMSE = 3.8217um'"}}
+- {id: p_rmse_fig4c_l, quantity: ba_rmse, unit: um, origin: derived, printed: "9.1902", from_source: rota2023, from_datum: rmse_fig4c_length, citation: {none: "printed in rota2023 p. 6, Fig. 4(c) right, plot title 'RMSE = 9.1902um'"}}
+# Bland-Altman tests of the same plots
+- {id: p_ba2d_l_bias, quantity: ba_bias, unit: mm, origin: derived, printed: "0.33", from_source: rota2023, from_datum: ba2d_length_bias, citation: {none: "printed in rota2023 p. 2: 'Bland-Altman test - Bias = 0.33 mm, biasSD = 1.43 mm, and LOA = -2.5-3.1 mm'"}}
+- {id: p_ba2d_l_sd, quantity: ba_sd, unit: mm, origin: derived, printed: "1.43", from_source: rota2023, from_datum: ba2d_length_sd, citation: {none: "printed in rota2023 p. 2, as p_ba2d_l_bias"}}
+- {id: p_ba2d_l_lo, quantity: ba_loa, unit: mm, origin: derived, printed: "-2.5", from_source: rota2023, from_datum: ba2d_length_loa_lo, citation: {none: "printed in rota2023 p. 2, as p_ba2d_l_bias (the minus sign from the page image, rota2023 audit)"}}
+- {id: p_ba2d_l_hi, quantity: ba_loa, unit: mm, origin: derived, printed: "3.1", from_source: rota2023, from_datum: ba2d_length_loa_hi, citation: {none: "printed in rota2023 p. 2, as p_ba2d_l_bias"}}
+- {id: p_badl_r_bias, quantity: ba_bias, unit: um, origin: derived, printed: "3.39", from_source: rota2023, from_datum: badl_radius_bias, citation: {none: "printed in rota2023 p. 5: 'Bland-Altman test: radius - Bias = 3.39 um, biasSD = 3.64 um, LOA = -10.5-3.8 um'"}}
+- {id: p_badl_r_sd, quantity: ba_sd, unit: um, origin: derived, printed: "3.64", from_source: rota2023, from_datum: badl_radius_sd, citation: {none: "printed in rota2023 p. 5, as p_badl_r_bias"}}
+- {id: p_badl_r_lo, quantity: ba_loa, unit: um, origin: derived, printed: "-10.5", from_source: rota2023, from_datum: badl_radius_loa_lo, citation: {none: "printed in rota2023 p. 5, as p_badl_r_bias (the minus sign from the page image)"}}
+- {id: p_badl_r_hi, quantity: ba_loa, unit: um, origin: derived, printed: "3.8", from_source: rota2023, from_datum: badl_radius_loa_hi, citation: {none: "printed in rota2023 p. 5, as p_badl_r_bias"}}
+- {id: p_badl_l_bias, quantity: ba_bias, unit: um, origin: derived, printed: "5.7", from_source: rota2023, from_datum: badl_length_bias, citation: {none: "printed in rota2023 p. 5: 'Bland-Altman test: length - Bias = 5.7 um, biasSD = 12.7 um, LOA = -30.5-19.1 um'"}}
+- {id: p_badl_l_sd, quantity: ba_sd, unit: um, origin: derived, printed: "12.7", from_source: rota2023, from_datum: badl_length_sd, citation: {none: "printed in rota2023 p. 5, as p_badl_l_bias"}}
+- {id: p_badl_l_lo, quantity: ba_loa, unit: um, origin: derived, printed: "-30.5", from_source: rota2023, from_datum: badl_length_loa_lo, citation: {none: "printed in rota2023 p. 5, as p_badl_l_bias (the minus sign from the page image)"}}
+- {id: p_badl_l_hi, quantity: ba_loa, unit: um, origin: derived, printed: "19.1", from_source: rota2023, from_datum: badl_length_loa_hi, citation: {none: "printed in rota2023 p. 5, as p_badl_l_bias"}}

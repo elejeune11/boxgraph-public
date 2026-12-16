@@ -1,0 +1,19 @@
+id: reaver_radius_aligned
+name: "the 'REAVER-like' network mean radius with the skeleton mask aligned with the segmented image"
+role: processing
+software: true
+variant_of: reaver_radius_as_coded
+corrections:
+  - equation: "muVES_2D.m line 682; muVES_3D.m lines 410 and 892"
+    change: "mask = sk' in 2D (the skeleton of bw, since the saved sk is bwskel(bw)'), instead of imrotate(sk,90); in 3D the saved sk permuted back [2 1 3]"
+    evidence: "the as-coded mask does not lie on the vessels: in the released results only part of its voxels have a positive distance-to-background (n_inside against n_skeleton of reaver_radius_as_coded), while every voxel of the aligned mask does; a skeleton computed from bw lies inside bw by construction"
+stated: {file: muVES_2D.m, lines: "191", quote: "sk = bwskel(bw)';"}
+equation: "mRad_REAVER = mean(bwdist(~bw) at skeleton voxels) * pxdens(1), skeleton aligned with bw"
+inputs:
+  px: {quantity: pixel_size, unit: um}
+outputs:
+  r_dt: {quantity: network_mean_radius_dt, unit: um}
+  n_inside: {quantity: voxel_count, unit: dimensionless}
+  n_skeleton: {quantity: voxel_count, unit: dimensionless}
+settings: {file: "Test Images/muvesbug.mat"}
+stochastic: false

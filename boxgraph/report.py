@@ -18,7 +18,7 @@ from pathlib import Path
 from .synthesis import cross_id
 
 KIND_ORDER = ["not_reproduced", "refuted_relation", "family_conflict", "cited_value", "belongs_to_numerics",
-              "depends_on_added_input", "reader_model_differs"]
+              "depends_on_added_input", "reader_model_differs", "non_identifiable"]
 
 KIND_TEXT = {
     "not_reproduced": "A printed result does not follow from the paper's own model and inputs",
@@ -28,6 +28,7 @@ KIND_TEXT = {
     "family_conflict": "A conflict inside a family",
     "cited_value": "A cited value does not match its source",
     "reader_model_differs": "The reader's model of an analysis the paper does not give misses the paper's result",
+    "non_identifiable": "Distinct single-input perturbations are non-identifiable at this target set",
 }
 
 
@@ -45,6 +46,8 @@ class Sentence:
 
 def _floats(o, out: set):
     if isinstance(o, dict):
+        if isinstance(o.get("rms_of_range"), float):  # the report gives it as a percentage (_fit_text)
+            out.add(f"{o['rms_of_range']:.1%}".rstrip("%"))
         for v in o.values():
             _floats(v, out)
     elif isinstance(o, list):
@@ -104,7 +107,7 @@ def build_index(syn: dict) -> dict[str, str]:
     for v in syn.get("validations", []):
         add(v["id"], v)
     for r in syn["references"]:
-        add(f"ref:{r['source']}/{r['id']}", r)
+        add(f"ref:{r['source']}/{r['id']}", {**r, "count": len(r.get("would_settle") or [])})
     return {k: _material(*v) for k, v in idx.items()}
 
 
@@ -163,10 +166,29 @@ def _purpose_text(v: dict) -> str:
     return f"{v['purpose']} ({', '.join(c['equation'] for c in var['corrections'])})"
 
 
+def _fit_text(f: dict | None) -> str:
+    """A fit's residuals, as the report gives them beside its verdict (DECISIONS, Fit quality)."""
+    if not f or f.get("rms") is None:
+        return ""
+    of = f" ({f['rms_of_range']:.1%} of the measured range)" if f.get("rms_of_range") is not None else ""
+    why = ("; no stated uncertainty, so no verdict" if not f.get("with_uncertainty")
+           else f"; judged on the {f['with_uncertainty']} of {f['n']} values that state an uncertainty")
+    return f" (RMS residual {f['rms']:.3g}{of}, largest {f['max_abs']:.3g}{why})"
+
+
 def _verdict_text(v: dict) -> str:
-    """A comparison's verdict, saying when the range of its inputs' rounding was used to reach it."""
+    """A comparison's verdict, saying when input rounding or bounded x-alignment was used to reach it."""
     if not v["verdict"]:
         return f"error: {v['error']}"
+    if v.get("fit"):
+        return f"{v['verdict']}{_fit_text(v['fit'])}"
+    if v.get("category"):
+        c = v["category"]
+        got = c["computed"] if c["computed"] is not None else "no label (the model's code declined)"
+        return f"{v['verdict']} (computed {got}, printed {c['printed']})"
+    al = v.get("alignment") or {}
+    if al.get("aligned_only"):
+        return f"{v['verdict']} (aligned only, shift {al['shift']:.3g} {al['unit']}; unaligned: {al['unaligned']['verdict']})"
     r = v.get("input_rounding") or {}
     if v["verdict"] in ("reproduced", "close") and r.get("band") is not None and r.get("varied"):
         return f"{v['verdict']}, with the inputs' rounding ({', '.join(r['varied'])})"
@@ -226,10 +248,24 @@ def review(syn: dict) -> list[Sentence]:
     for v in syn.get("validations", []):
         if v.get("status") != "checked":
             continue
+        corr = (", given " + "; ".join(v["correspondences"])) if v.get("correspondences") else ""
+        op_txt = f" ({v['operator']} contrast)" if v.get("operator") else ""
+        al = v.get("alignment") or {}
+        al_txt = f" (aligned only, shift {al['shift']:.3g} {al['unit']}; unaligned: {al['unaligned']['verdict']})" if al.get("aligned_only") else ""
+        if v.get("purpose") == "prediction":
+            val_txt = _fmt(v.get("computed_value"))
+            sgn_txt = f" (sign {v['computed_sign']})" if isinstance(v.get("computed_sign"), str) else ""
+            S.append(Sentence(
+                f"{v['model']} predicts{op_txt} {val_txt}{sgn_txt} ({v['id']}){corr}.",
+                [v["id"]], "cross"))
+            continue
         how = "fitted to" if v.get("purpose") == "fit_quality" else "judged against"
-        S.append(Sentence(f"{v['model']} is {how} {v['against']}, measured in {v['against_record']} "
-                          f"({v['id']}): {v['verdict']}" + (", given " + "; ".join(v["correspondences"]) if v["correspondences"] else "")
-                          + ".", [v["id"]], "cross"))
+        where_txt = f", measured in {v['against_record']}" if v.get("against_record") else ""
+        target_txt = v.get("against") or "target"
+        S.append(Sentence(
+            f"{v['model']} is {how} {target_txt}{where_txt}{op_txt} ({v['id']}): {v['verdict']}{_fit_text(v.get('fit'))}"
+            f"{al_txt}{corr}.",
+            [v["id"]], "cross"))
     for c in syn["cited_values"]:
         if c.get("status") == "checked":
             S.append(Sentence(f"{c['datum']} prints {c['printed']} and says it comes from {c.get('cited_record', c['from_source'])}, "
@@ -248,7 +284,22 @@ SECTIONS = [("overview", "Overview"), ("papers", "Papers against themselves"), (
             ("atlas", "ModelAtlas"), ("cross", "Across papers"), ("next", "What to read next")]
 
 
-def render_markdown(syn: dict, sentences: list[Sentence]) -> str:
+def _matrix_cell_text(row: dict, c: dict) -> str:
+    if row["kind"] == "prediction" and c.get("status") == "checked":
+        sgn = c.get("computed_sign") or ""
+        val = c.get("computed") or ""
+        head = f"{sgn} ({val})".strip() if sgn and val else (sgn or val or "prediction")
+    else:
+        head = c.get("verdict") or "unchecked"
+    extras = []
+    if c.get("dof_badge"):
+        extras.append(c["dof_badge"])
+    if c.get("aligned_only"):
+        extras.append("aligned only")
+    return f"{head} [{', '.join(extras)}]" if extras else head
+
+
+def render_markdown(syn: dict, sentences: list[Sentence], matrices: list[dict] | None = None) -> str:
     out = ["# Synthesis", ""]
     for key, title in SECTIONS:
         ss = [s for s in sentences if s.section == key]
@@ -258,6 +309,26 @@ def render_markdown(syn: dict, sentences: list[Sentence]) -> str:
         for s in ss:
             out.append(f"- {s.text} `[{', '.join(s.trace)}]`")
         out.append("")
+    if matrices:
+        out += ["## Model competition", ""]
+        for m in matrices:
+            out += [f"### {m['title']}", ""]
+            if m.get("summary"):
+                out += [m["summary"], ""]
+            cols = m.get("models") or []
+            out.append("| Test | Kind | " + " | ".join(c["label"] for c in cols) + " |")
+            out.append("|---|---|" + "|".join("---" for _ in cols) + "|")
+            for r in m.get("rows") or []:
+                label = f"{r['label']} (Discriminator)" if r.get("discriminator") else r["label"]
+                cells = [_matrix_cell_text(r, r["cells"][c["id"]]) for c in cols]
+                out.append(f"| {label} | {r['kind']} | " + " | ".join(cells) + " |")
+            out.append("")
+            if m.get("discriminators"):
+                out += ["Discriminator summary:", ""]
+                for d in m["discriminators"]:
+                    pos = ", ".join(f"{k}: {v}" for k, v in (d.get("positions") or {}).items())
+                    out.append(f"- **{d['label']}** ({d['kind']}): {d['reason']} ({pos})")
+                out.append("")
     out += ["## Verdicts by paper", ""]
     for sid, p in syn["papers"].items():
         out += [f"### {sid}: {p.get('title', '')}", ""]
@@ -317,7 +388,7 @@ def _img_src(figdir: Path | None, sid: str, fid: str) -> str:
 
 
 def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Synthesis",
-                figdir: Path | None = None) -> str:
+                figdir: Path | None = None, matrices: list[dict] | None = None) -> str:
     e = H.escape
     o = [f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
          f"<title>{e(title)}</title><style>{CSS}</style></head><body><main>",
@@ -341,6 +412,30 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
         o.append(f"<div class=card><div class=kind>{e(KIND_TEXT.get(f['kind'], f['kind']))}</div>"
                  f"<div><code>{e(f['subject'])}</code>{e(page)}</div>{body}{quote}"
                  f"<div class=trace>trace: {e(', '.join(f.get('trace', [])))}</div>{imp}</div>")
+    if matrices:
+        o.append("<h2>Model competition</h2>")
+        for m in matrices:
+            o.append(f"<h3>{e(m['title'])}</h3>")
+            if m.get("summary"):
+                o.append(f"<p class=muted>{e(m['summary'])}</p>")
+            if m.get("discriminators"):
+                items = "".join(
+                    f"<li><b>{e(d['label'])}</b> ({e(d['kind'])}): {e(d['reason'])} — "
+                    f"{e(', '.join(f'{k}: {v}' for k, v in (d.get('positions') or {}).items()))}</li>"
+                    for d in m["discriminators"]
+                )
+                o.append(f"<div class=card><div class=kind>Discriminator summary</div><ul>{items}</ul></div>")
+            cols = m.get("models") or []
+            ths = "".join(f"<th>{e(c['label'])}<div class=trace>{e(c['key'])}</div></th>" for c in cols)
+            o.append(f"<div class=tbl><table><tr><th>Test</th><th>Kind</th>{ths}</tr>")
+            for r in m.get("rows") or []:
+                disc_tag = " <span class=kind>Discriminator</span>" if r.get("discriminator") else ""
+                tds = []
+                for c in cols:
+                    cell = r["cells"][c["id"]]
+                    tds.append(f"<td class='{_vcls(cell.get('verdict'))}'>{e(_matrix_cell_text(r, cell))}</td>")
+                o.append(f"<tr><td><b>{e(r['label'])}</b>{disc_tag}</td><td>{e(r['kind'])}</td>{''.join(tds)}</tr>")
+            o.append("</table></div>")
     for key, title_ in SECTIONS:
         ss = [s for s in sentences if s.section == key]
         if not ss or key == "findings":

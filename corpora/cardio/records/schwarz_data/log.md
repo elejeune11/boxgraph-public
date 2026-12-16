@@ -88,6 +88,27 @@ results the paper prints were taken on all nodes (`q_outlier_rules`); the questi
 gains that paragraph. `q_gdist_law` said the imputed conductances are 'the in silico medians the paper
 describes'; the Table 2 workbook now shows it by a run (`q_stored_solution_median_g`).
 
+## 2026-12-04: fourth pass, new copies of the files (batch 21)
+
+The folder is a new copy of the same release: the digest differs, so `version` is set to the new
+one. 'Human Left Coronary graph.mat' still has SHA-1 7be3d8143761272d9d963952daf7b17bf5985185.
+MANIFEST.TXT lists the release's 12 files (13 with the manifest itself), and the byte size it gives
+for each matches the file in the folder; only the paper's PDF (line 4) is left out.
+explanation_of_data.txt is a new plain-text copy of the .docx (LibreOffice), with lines numbered
+differently from the earlier copy.
+
+Checked: all 74 `{file, lines, quote}` citations (70 in explanation_of_data.txt, 3 in
+DemonstrationCode.m, 1 in MANIFEST.TXT) have their quote on the cited lines of this copy. The line
+numbers written in prose (notes, question text, relations, validations, model comments) were checked
+by hand against this copy, and those that pointed to the old copy's lines were corrected (mostly one
+line earlier, line 32 to 30 for the introduction): added.yaml header, comparisons
+`cmp_net_n_regions`, four notes in data.yaml (among them `P_inlet_mat` and `P_IE1_mid_mat`),
+`q_density`, `q_demo_code`, the network_solution relation, `run_branch_rules`, three validations,
+and the comments of bifurcation_workbook, network_solution, skeleton_network, stochastic_table2,
+termseg_workbook, territory_density, topology_workbook, tree_branching and tree_table1. Only comments
+changed in model code. The line 120 in the second-pass entry above refers to the earlier copy (now
+line 119). The DemonstrationCode.m line numbers hold. Nothing else changed: no value, model or run.
+
 A note on the build: `skeleton_network` takes CVlim as a setting (1, the datum `CVlim`), not as an
 input. As an input, its printed '1' was given a rounding range of 0.5-1.5, which was wide enough to turn
 the skeleton-diameter comparison into a spurious 'reproduced'.

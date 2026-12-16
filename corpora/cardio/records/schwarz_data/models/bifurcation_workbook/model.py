@@ -1,5 +1,5 @@
 # Adapter (software: true): the branching statistics behind Figs. 2-4, recomputed from the individual
-# data points of 'final_tree_bifurcation_summary_all-ld.xlsx' (guide lines 234-246). Our own code
+# data points of 'final_tree_bifurcation_summary_all-ld.xlsx' (guide lines 233-245). Our own code
 # (streaming reader in ../stochastic_table2/_xlsx_stream.py). Sheets used:
 #   segsPerDiam   B nSegments, C nMothers per class (rows 2-11, Table 1's classes)
 #   furctype      A nConnect, B n (rows 2-6)

@@ -1,1 +1,91 @@
-[]
+# Relations to polacheck2019 (ModelAtlas job, 2026-12-03).
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_pd_dextran_polacheck_eqS7
+  kind: same_as
+  a: pandian2025/pd_dextran
+  b: polacheck2019/permeability_eqS7
+  mapping: {r_vessel: "r", I_vessel: "I_vessel", dIECM_dt: "dIgel_dt"}
+  output_map: {P_D: PD}
+  regime: {r: [10, 500], I_vessel: [10, 4000], dIgel_dt: [0.0001, 10]}
+  provenance: proposed
+  reason: >
+    Pandian's P_D = (2 r_vessel / I_vessel) dI_gel/dt (Sect. 4.6, p. 10) is printed in the same form as
+    Polacheck's Eq. S7 (Supplementary Methods, p. 35), with the same factor 2r. Pandian credits
+    its permeability code to ref. 26 (Polacheck et al. 2019), but cites ref. 24 for the formula
+    (q_pd_citation). The PDF of pandian2025 is not on this machine, so that sentence cannot be quoted
+    here, and the relation is proposed, not stated. Eq. S7 assumes a cylindrical vessel whose optical
+    slice is thin against the radius, and n_ECM << n_vessel at early times. The relation joins the
+    formulas only: Pandian's dextran intensities (70 kDa in a single-channel fibrin device) and
+    Polacheck's vessel and ECM intensities are separate measurements, and this does not merge them.
+- id: rel_rocker_eq2_poiseuille_tube
+  kind: same_as
+  a: polacheck2019/rocker_shear_eq2
+  b: pandian2025/poiseuille_tube
+  mapping: {p_in: "0.1*rho*g*sin(alpha*pi/180)", p_out: "0", r: "r", mu: "0.001", L: "10000"}
+  output_map: {tau_w: tau0}
+  regime: {r: [10, 500], rho: [0.99, 1.01], g: [978, 983], alpha: [1, 30]}
+  provenance: proposed
+  reason: >
+    Both are the wall shear stress of steady viscous flow in a straight cylinder, tau_w = (r/2) dp/dx.
+    Polacheck's Eq. 2 (p. 9) is that balance with the gravity-driven pressure gradient of a tilted
+    rocker, dp/dx = rho g sin(alpha): the paper says it follows "the same assumptions" as its
+    Poiseuille Eq. 1. Pandian's reader-built tube (tau_w = (p_in - p_out) r / (2 L)) takes the pressure
+    drop over a length. The mapping puts that drop over L = 1 cm (10000 um), where rho g sin(alpha) in
+    g/cm^3 * cm/s^2 is a gradient in dyne/cm^3 = 0.1 Pa/cm, so p_in = 0.1 rho g sin(alpha) Pa and
+    p_out = 0. mu only affects v_mean, which is not compared (output_map compares only tau_w).
+    Pandian's hydrostatic_head (dp = rho g h) has the same shape as Eq. 2, but its output is a pressure,
+    not a shear stress, so it has no relation of its own to Eq. 2.
+
+# Relations to rota2023 (ModelAtlas job, 2026-12-03). Pandian cites Rota et al. 2023 (ref-16) for the
+# muVES3D segmentation it compares diameters against (Fig. 2a); neither paper states a relation between
+# the flow models, and the PDF of pandian2025 is not on this machine, so all three are proposed.
+- id: rel_rota_poiseuille_vessel_tube_tau
+  kind: same_as
+  a: rota2023/poiseuille_vessel
+  b: pandian2025/poiseuille_tube
+  mapping: {p_in: "dp", p_out: "0", r: "r", mu: "mu", L: "l"}
+  output_map: {tau_w: tau}
+  regime: {dp: [0.05, 20], r: [5, 50], l: [50, 2000], mu: [0.0007, 0.004]}
+  provenance: proposed
+  reason: >
+    Both are steady Poiseuille flow in one straight rigid cylinder driven by a pressure drop over a length.
+    Rota's single branch (Sect. 3.8, p. 10: R_i = 128 mu L_i / (pi D_i^4), v_i = Q_i / (pi r_i^2),
+    tau_i = 4 mu v_i / r_i) gives tau = dp r / (2 l); Pandian's reader-built tube gives
+    tau_w = (p_in - p_out) r / (2 L). The drop dp is p_in with p_out = 0 (Pandian's outlets are 0 Pa,
+    Sect. 4.11). This relation compares the wall shear stress (mPa against dyne/cm^2, converted by the
+    build); rel_rota_poiseuille_vessel_tube_v compares the mean velocity. The regime spans Pandian's
+    boundary pressures (0.075-3.15 Pa) and vessel radii (10-20 um) and Rota's microvessels. The relation
+    joins the formulas only: Rota's and Pandian's networks, radii and pressures are different devices.
+- id: rel_rota_poiseuille_vessel_tube_v
+  kind: same_as
+  a: rota2023/poiseuille_vessel
+  b: pandian2025/poiseuille_tube
+  mapping: {p_in: "dp", p_out: "0", r: "r", mu: "mu", L: "l"}
+  output_map: {v_mean: v}
+  regime: {dp: [0.05, 20], r: [5, 50], l: [50, 2000], mu: [0.0007, 0.004]}
+  provenance: proposed
+  reason: >
+    The mean-velocity half of rel_rota_poiseuille_vessel_tube_tau: Rota's v = Q / (pi r^2) with
+    Q = dp pi D^4 / (128 mu l) is dp r^2 / (8 mu l), Pandian's tube gives v_mean = (p_in - p_out) r^2 / (8 mu L).
+    Rota's dp_for_velocity (Fig. S2 set-up, p. 14) is the same law solved for dp; it has no output in
+    common with Pandian's tube (a pressure difference against a velocity and a shear stress), so it is
+    joined to this family through Rota's own built_from, not by a relation here.
+- id: rel_rota_poiseuille_vessel_wss_from_velocity
+  kind: same_as
+  a: rota2023/poiseuille_vessel
+  b: pandian2025/wss_from_velocity
+  mapping: {v: "dp*r**2/(8*mu*l)", r: "r", mu: "mu"}
+  output_map: {tau_w: tau}
+  regime: {dp: [0.05, 20], r: [5, 50], l: [50, 2000], mu: [0.0007, 0.004]}
+  provenance: proposed
+  reason: >
+    Rota prints the wall shear stress of a branch as tau_i = 4 mu v_i / r_i (Sect. 3.8, p. 10); Pandian's
+    reader-built check is tau_w = 4 mu v_mean / r. Rota's branch takes a pressure drop, so the mapping
+    feeds Pandian's velocity with Rota's own Poiseuille mean velocity, dp r^2 / (8 mu l) in um/s for dp in
+    Pa, r and l in um, mu in Pa s (the 1e-6 factors of r^2 / l and of m/s -> um/s cancel).
+
+# Relations to mathur2024 (ModelAtlas job, 2026-12-03): none. Pandian cites the AngioMT preprint (ref-14)
+# only as a reference and takes no value from it (no datum has from_source ref-14); mathur2024 does not
+# cite Pandian. AngioMT's oxygen diffusion-reaction solver (angiomt_fem) is not runnable and has no
+# counterpart here (this paper models flow, not oxygen), and Mathur's runnable models (element quality,
+# grayscale levels, Pearson r ratio) share no equation with this paper's flow and permeability models.

@@ -1,0 +1,35 @@
+id: cell_pulse
+name: RS / FS single-compartment cell (Eq. 1 with I_Na, I_Kd, I_M) under a current pulse; rate of the first interspike interval
+role: model
+stated: {page: 2, printed_page: "428", quote: "All models described here were single-compartment neurons", where: "Eqs. 1-4 and Sect. 2.2.1-2.2.2"}
+equation: >
+  Cm dV/dt = -gleak (V - Eleak) - INa - IKd - IM + I/A;
+  INa = gNa m^3 h (V - ENa), dm/dt = am (1-m) - bm m, dh/dt = ah (1-h) - bh h,
+  am = -0.32 (V-VT-13)/(exp[-(V-VT-13)/4]-1), bm = 0.28 (V-VT-40)/(exp[(V-VT-40)/5]-1),
+  ah = 0.128 exp[-(V-VT-17)/18], bh = 4/(1+exp[-(V-VT-40)/5]);
+  IKd = gKd n^4 (V - EK), an = -0.032 (V-VT-15)/(exp[-(V-VT-15)/5]-1), bn = 0.5 exp[-(V-VT-10)/40];
+  IM = gM p (V - EK), dp/dt = (pinf - p)/taup, pinf = 1/(1+exp[-(V+35)/10]),
+  taup = tau_max/(3.3 exp[(V+35)/20] + exp[-(V+35)/20]).
+  A = pi d L. Outputs: instantaneous rates 1/(first ISI) and 1/(second ISI) during a step of amplitude I from rest
+  ("The instantaneous firing rate (inverse of the interspike interval)", Fig. 1 caption).
+  Spike times by the corpus's shared spikes.spike_times (threshold v_spike = 0 mV and hysteresis 10 mV,
+  its defaults).
+inputs:
+  L: {quantity: cell_length, unit: um}
+  d: {quantity: cell_diameter, unit: um}
+  Cm: {quantity: specific_capacitance, unit: uF/cm^2}
+  gleak: {quantity: leak_conductance_density, unit: mS/cm^2}
+  Eleak: {quantity: leak_reversal_potential, unit: mV}
+  gNa: {quantity: na_conductance_density, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gKd: {quantity: kd_conductance_density, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  VT: {quantity: threshold_shift, unit: mV}
+  gM: {quantity: m_conductance_density, unit: mS/cm^2}
+  tau_max: {quantity: adaptation_tau_max, unit: ms}
+  I: {quantity: injected_current, unit: nA}
+outputs:
+  f1: {quantity: first_isi_rate, unit: Hz}
+  f2: {quantity: second_isi_rate, unit: Hz}
+settings: {dt: 0.025, t_pulse: 500.0, v_spike: 0.0}
+stochastic: false

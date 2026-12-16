@@ -1,0 +1,40 @@
+# Percentages of the cohort tables
+- {id: run_pct_male_t1, model: percent_of_group, inputs: {n: n_male_t1, N: n_patients_t1}, outputs: {pct: pct_male_t1_pred}}
+- {id: run_pct_t1, model: percent_rows, inputs: {n: t1_counts, N: n_patients_t1}, outputs: {pct: t1_pcts_pred}}
+- {id: run_pct_t1_arteries, model: percent_rows, inputs: {n: t1_artery_counts, N: n_arteries_included}, outputs: {pct: t1_artery_pcts_pred}}
+- {id: run_pct_t2_male, model: percent_rows, inputs: {n: t2_male_counts, N: n_male_t2}, outputs: {pct: t2_male_pcts_pred}}
+- {id: run_pct_t2_female, model: percent_rows, inputs: {n: t2_female_counts, N: n_female_t2}, outputs: {pct: t2_female_pcts_pred}}
+# Consort flow (text of p. 3 and Fig. 2)
+- id: run_consort
+  model: consort_flow
+  inputs: {N0: n_arteries_potential, e1: n_excl_pressure, e2: n_excl_angio, e3: n_excl_mesh, e4: n_excl_converge}
+  outputs: {p1: pct_excl_physiological_pred, p2: pct_excl_angiographic_pred, p3: pct_excl_cfd_pred, N: n_arteries_after_exclusions}
+- {id: run_artery_total, model: column_total, inputs: {n: t1_artery_counts}, outputs: {N: n_arteries_table1_total}}
+# Men plus women against the cohort
+- {id: run_sum_sex, model: sum_rows, inputs: {a: t2_male_counts, b: t2_female_counts}, outputs: {total: t1_counts_from_t2}}
+- id: run_pooled_age
+  model: pooled_age
+  inputs: {n1: n_male_t2, m1: age_mean_male, s1: age_sd_male, n2: n_female_t2, m2: age_mean_female, s2: age_sd_female}
+  outputs: {N: n_patients_pooled, m: age_mean_pooled, s: age_sd_pooled}
+# Tests between men and women
+- id: run_ttest_age
+  model: ttest_p
+  inputs: {n1: n_male_t2, m1: age_mean_male, s1: age_sd_male, n2: n_female_t2, m2: age_mean_female, s2: age_sd_female}
+  outputs: {p: p_age_pred}
+- {id: run_chi2_t2, model: chi2_rows, inputs: {a: t2_male_counts, b: t2_female_counts, n1: n_male_t2, n2: n_female_t2}, outputs: {p: t2_categorical_p_pred}}
+# Mann-Whitney z -> p
+- {id: run_z_t3, model: z_to_p_rows, inputs: {z: t3_z}, outputs: {p: t3_p_pred}}
+- {id: run_z_txt3, model: z_to_p_rows, inputs: {z: txt3_z}, outputs: {p: txt3_p_pred}}
+- {id: run_z_txt4a, model: z_to_p_rows, inputs: {z: txt4a_z}, outputs: {p: txt4a_p_pred}}
+- {id: run_z_txt4b, model: z_to_p_rows, inputs: {z: txt4b_z}, outputs: {p: txt4b_p_pred}}
+- {id: run_z_origin_t3, model: z_to_p, inputs: {z: z_origin_t3}, outputs: {p: p_origin_t3_pred}}
+- {id: run_z_origin_txt, model: z_to_p, inputs: {z: z_origin_txt}, outputs: {p: p_origin_txt_pred}}
+- {id: run_z_sex_abstract, model: z_to_p, inputs: {z: z_sex_abstract}, outputs: {p: p_sex_abstract_pred}}
+# Kruskal-Wallis
+- {id: run_kw_artery, model: kruskal_p, inputs: {H: h_artery_t3, k: k_artery_groups}, outputs: {p: p_artery_pred}}
+# Pearson correlations
+- {id: run_r_age, model: pearson_p, inputs: {r: r_age, n: n_corr_arteries}, outputs: {p: p_r_age_pred}}
+- {id: run_r_egfr, model: pearson_p, inputs: {r: r_egfr, n: n_corr_arteries}, outputs: {p: p_r_egfr_pred}}
+- {id: run_r_hb, model: pearson_p, inputs: {r: r_hb, n: n_corr_arteries}, outputs: {p: p_r_hb_pred}}
+- {id: run_r_hct, model: pearson_p, inputs: {r: r_hct, n: n_corr_arteries}, outputs: {p: p_r_hct_pred}}
+- {id: run_r_age_female, model: pearson_p, inputs: {r: r_age_female, n: n_corr_female}, outputs: {p: p_r_age_female_pred}}

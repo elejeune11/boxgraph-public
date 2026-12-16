@@ -1,0 +1,27 @@
+id: neuron_step_shared
+name: one model neuron, Eqs. (1)-(3), under a step of dc current, spike features and firing pattern from the corpus's shared code
+role: model
+stated: {page: 2, printed_page: "1570", quote: "Each inset shows a voltage response of the model neuron to a step of dc-current", where: "Eqs. (1)-(3), Fig. 2 caption, Section III"}
+equation: "v' = 0.04v^2 + 5v + 140 - u + I (or 0.04v^2 + 4.1v + 108, p. 3); u' = a(bv - u); if v >= 30 mV then v <- c, u <- u + d"
+from_words: true
+inputs:
+  a: {quantity: recovery_rate, unit: dimensionless}
+  b: {quantity: recovery_sensitivity, unit: dimensionless}
+  c: {quantity: reset_potential, unit: mV}
+  d: {quantity: recovery_increment, unit: dimensionless}
+  I: {quantity: input_current, unit: dimensionless}
+  v_peak: {quantity: spike_peak_potential, unit: mV}
+  k1: {quantity: quadratic_linear_coefficient, unit: dimensionless}
+  k0: {quantity: quadratic_constant, unit: dimensionless}
+outputs:
+  rate_first: {quantity: firing_rate, unit: Hz, description: "spikes.first_rate: 1/(first interspike interval)"}
+  rate_steady: {quantity: firing_rate, unit: Hz, description: "spikes.steady_rate (skip=1): 1/(mean interval after the first)"}
+  adaptation: {quantity: adaptation_index, unit: dimensionless, description: "spikes.adaptation_index over the run"}
+  n_spikes: {quantity: spike_count, unit: dimensionless, description: "spikes within t_max after the step"}
+  pattern:
+    quantity: firing_pattern
+    unit: category
+    categories: [RS, IB, CH, FS, LTS]
+    description: "the cortical class of Section III by the rule in model.py, written from the paper's words; None where it cannot decide"
+settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+stochastic: false

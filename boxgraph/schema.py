@@ -83,6 +83,17 @@ class ComparisonPurpose(str, Enum):
     reproduction = "reproduction"  # of the paper's own result
     consistency = "consistency"  # two values that should agree
     approximation = "approximation"  # how good an approximation is
+    prediction = "prediction"  # forward prediction without an empirical target yet
+
+
+class ContrastOperator(str, Enum):
+    """Operator computed from a paired (perturbed, baseline) evaluation."""
+
+    ratio = "ratio"
+    difference = "difference"
+    relative_change = "relative_change"
+    sign = "sign"
+    invariance = "invariance"
 
 
 class QuestionKind(str, Enum):
@@ -197,11 +208,15 @@ class TableData(Strict):
     index_unit: str
     index: list[str]  # printed index values
     values: list[str]  # printed values, same length
+    spread: list[str] | None = None  # optional paired spread/dispersion values, same length and unit
+    spread_kind: Literal["sd", "sem", "iqr", "mad", "variance"] | None = None
 
     @model_validator(mode="after")
     def _same_length(self) -> TableData:
         if len(self.index) != len(self.values):
             raise ValueError("table index and values must have the same length")
+        if self.spread is not None and len(self.spread) != len(self.index):
+            raise ValueError("table spread must have the same length as index and values")
         return self
 
 
@@ -259,11 +274,13 @@ class Datum(Strict):
     from_source: str | None = None  # "reports, indirectly": source id it says it comes from
     from_datum: str | None = None  # optional: the datum in that source, if in the record
     note: str | None = None
+    category: str | None = None  # or a label, exactly as printed, from `categories` (unit "category")
+    categories: list[str] = []  # the closed set of labels it is one of
 
     @model_validator(mode="after")
     def _scalar_table_or_figure(self) -> Datum:
-        if sum(x is not None for x in (self.printed, self.table, self.figure)) != 1:
-            raise ValueError(f"datum {self.id}: exactly one of `printed`, `table` or `figure`")
+        if sum(x is not None for x in (self.printed, self.table, self.figure, self.category)) != 1:
+            raise ValueError(f"datum {self.id}: exactly one of `printed`, `table`, `figure` or `category`")
         return self
 
 
@@ -294,6 +311,7 @@ class Port(Strict):
     unit: str
     scale: Literal["linear", "log10", "ln"] = "linear"
     curve: CurveAxis | None = None  # the port takes or gives a whole curve, {"x": [...], "y": [...]}, indexed by this
+    categories: list[str] | None = None  # an output that is a label from this closed set (unit "category"), or None
     description: str | None = None
 
 
@@ -339,14 +357,58 @@ class Model(Strict):
         return self
 
 
-class Run(Strict):
-    """One model, run once, on recorded inputs and settings."""
+class AlignX(Strict):
+    """Explicit bounded shift along a curve's x axis, with its stated basis (principle 4)."""
+
+    max_shift: str  # value with unit (e.g. "0.5 s") matching the curve's x dimension
+    basis: str  # citation or reason why this bounded shift is justified
+
+
+class PipelineStage(Strict):
+    """One stage of a multi-stage pipeline wiring existing models without copying equations."""
 
     id: str
-    model: str
-    inputs: dict[str, str]  # model input symbol -> datum or added id
+    model: str  # local model id or '<record>/<model>'
+    inputs: dict[str, str] = {}  # input symbol -> '<stage>.<port>', '$<pipeline_input>', local id, or '<record>/<id>'
+    sweep: dict[str, str] = {}
     settings: dict[str, Any] = {}
-    outputs: dict[str, str] = {}  # model output symbol -> id for the produced datum
+    replicates: int | None = None
+    quantities: dict[str, str] = {}  # optional '<record>/<quantity>' -> local quantity id
+
+
+class FixedPoint(Strict):
+    """Explicit bounded fixed-point iteration for coupled stages containing a feedback cycle."""
+
+    stages: list[str]  # stage ids participating in the cycle
+    variables: dict[str, str]  # '<stage>.<output_port>' -> initial datum/added/external id
+    max_iter: int = 50
+    tol: str = "1e-6"  # relative ("0.1%") or absolute convergence tolerance
+    damping: float = 1.0  # relaxation factor in (0, 1]; 1.0 is plain Picard iteration
+
+
+class Pipeline(Strict):
+    """A composable multi-stage model wired across models or records by their typed Ports."""
+
+    id: str
+    name: str
+    stages: list[PipelineStage]
+    inputs: dict[str, Port] = {}  # optional exposed pipeline-level input ports
+    outputs: dict[str, str]  # exposed output symbol -> '<stage>.<output_port>'
+    quantities: dict[str, str] = {}  # '<record>/<quantity>' -> local quantity id
+    fixed_point: FixedPoint | None = None
+    basis: str | None = None
+    note: str | None = None
+
+
+class Run(Strict):
+    """One model (or local pipeline), run once, on recorded inputs and settings."""
+
+    id: str
+    model: str | None = None
+    pipeline: str | None = None
+    inputs: dict[str, str] = {}  # input symbol -> datum, added, output, or '<stage_or_run>.<port>' id
+    settings: dict[str, Any] = {}
+    outputs: dict[str, str] = {}  # output symbol -> id for the produced datum
     sweep: dict[str, str] = {}  # input symbol -> table datum id whose *index* it takes, one run per point
     replicates: int | None = None  # a model with randomness: how many seeds (default 5); 1 otherwise
     note: str | None = None
@@ -360,6 +422,7 @@ class Comparison(Strict):
     computed: str  # datum id (usually a run output)
     printed: str  # datum id (as printed)
     conditions_ok: str | None = None  # label: why differing conditions may still be compared
+    align_x: AlignX | None = None  # optional explicit bounded shift along x for curve comparisons
     note: str | None = None
 
 
@@ -431,24 +494,49 @@ class CitedLink(Strict):
     evidence: str
 
 
+class ContrastTarget(Strict):
+    """One output target in a multi-output validation or paired-contrast bundle."""
+
+    output: str
+    operator: ContrastOperator | None = None
+    against: str | None = None
+    baseline_against: str | None = None
+    perturbed_against: str | None = None
+    expected_sign: Literal["+", "-", "0"] | None = None
+    tolerance: str | None = None
+    align_x: AlignX | None = None
+
+
 class CrossValidation(Strict):
-    """A model of this record judged against a measurement printed in another record (05-building:
-    "a model in another paper may predict them"). The build runs the model, with inputs from this
-    record or the other, and compares its output with the other record's datum at that datum's
-    precision. Nothing of the other record is copied here: its values are read at build time."""
+    """A model (or pipeline) of this record judged against a measurement or paired contrast printed
+    in another record, or run as a forward prediction (04-synthesis, 05-building). Nothing of the
+    other record is copied here: its values are read at build time."""
 
     id: str
-    model: str  # a model of this record
-    inputs: dict[str, str] = {}  # model input -> datum or added id here, or '<record>/<datum>' there
-    sweep: dict[str, str] = {}  # model input -> a table (here or '<record>/<datum>') whose index it takes
+    model: str | None = None  # a model of this record
+    pipeline: str | None = None  # or a pipeline of this record
+    inputs: dict[str, str] = {}  # input -> local id, '<record>/<datum>', or '<record>/<run>.<port>'
+    baseline: dict[str, Any] | None = None  # reference condition inputs/settings for a paired contrast
+    perturbed: dict[str, Any] | None = None  # perturbed condition overrides relative to baseline
+    baseline_settings: dict[str, Any] = {}
+    perturbed_settings: dict[str, Any] = {}
+    operator: ContrastOperator | None = None  # contrast computed from (out_perturbed, out_baseline)
+    sweep: dict[str, str] = {}  # input -> a table (here or '<record>/<datum>') whose index it takes
     settings: dict[str, Any] = {}
     replicates: int | None = None
-    output: str  # the model output that predicts the measurement
-    against: str  # '<record>/<datum>': the measurement in the other record
-    purpose: ComparisonPurpose = ComparisonPurpose.validation  # fit_quality when the model was fitted to it
+    output: str | None = None  # the output symbol that predicts the measurement (omit when using targets)
+    against: str | None = None  # '<record>/<datum>': scalar, curve, or printed contrast datum
+    baseline_against: str | None = None  # '<record>/<datum>': empirical baseline datum for paired contrast
+    perturbed_against: str | None = None  # '<record>/<datum>': empirical perturbed datum for paired contrast
+    expected_sign: Literal["+", "-", "0"] | None = None  # qualitative directional or null-effect target
+    tolerance: str | None = None  # explicit invariance tolerance when no empirical interval is given
+    targets: list[ContrastTarget] = []  # optional multi-output / multi-series bundle checked jointly
+    joint_envelope: bool = False  # if True, evaluate Cartesian corners of Added.alternatives
+    align_x: AlignX | None = None  # optional explicit bounded shift along x for curve comparisons
+    purpose: ComparisonPurpose = ComparisonPurpose.validation  # validation, fit_quality, or prediction
     quantities: dict[str, str] = {}  # '<record>/<quantity>' there -> the quantity here it is the same as
     conditions_ok: str | None = None  # label: why differing conditions may still be compared
-    basis: str  # why this model is expected to predict that measurement
+    basis: str  # why this model is expected to predict that measurement or contrast
     note: str | None = None
 
 
@@ -463,6 +551,7 @@ class Record(Strict):
     data: list[Datum] = []
     added: list[Added] = []
     models: list[Model] = []
+    pipelines: list[Pipeline] = []
     runs: list[Run] = []
     comparisons: list[Comparison] = []
     refinements: list[Refinement] = []

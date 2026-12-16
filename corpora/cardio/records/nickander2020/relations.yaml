@@ -1,0 +1,74 @@
+# The perfusion and MBV maps use the method of kellman2017 (ref. 12); that record has no model yet, so the
+# relation is left for when it does (q_btex_not_stated).
+# ---- rahman2019 (ModelAtlas job, 2026-12-03) ----
+# Nothing stated: Nickander et al. do not cite Rahman et al. 2019 (no reference to it in the text or reference
+# list), and neither data.yaml takes a value from the other, so there is no cited.yaml line. The relation below is
+# proposed. Not entered: the generic summary statistics of both papers (pooled means and SDs, unpaired t tests from
+# group summaries) are the same textbook formulas applied to unrelated cohorts, not models of either paper's
+# physiology; nickander2020's rpp_change (relative change of RPP) takes RPP as input while rahman2019's rpp_hr_sbp
+# produces it from HR and SBP read off a categorical figure axis, so they do not share a form; the remaining
+# nickander2020 models (BSA, indexing, LV volumes, ECV/MBV regression) have no counterpart in rahman2019.
+- id: rel_mpr_same_as_rahman2019_mpr
+  kind: same_as
+  a: rahman2019/mpr_ratio
+  b: nickander2020/perfusion_reserve
+  mapping: {Q_stress: "MBF_stress", Q_rest: "MBF_rest"}
+  regime: {MBF_stress: [1, 6], MBF_rest: [0.4, 2]}
+  provenance: proposed
+  reason: >
+    Both papers report a myocardial perfusion reserve from quantitative adenosine stress perfusion CMR: Rahman et al.
+    define it as the ratio between stress and rest perfusion (p. 4), Nickander et al. name MPR in Table 2 without
+    printing its definition (perfusion_reserve is from words). Both take global myocardial blood flow per gram in
+    ml/min/g, so the two models are the same ratio. The cohorts and the perfusion quantification pipelines differ
+    (patients with angina vs healthy volunteers), so their printed MPR values are not expected to agree.
+  assumptions:
+    - "both MPRs are the ratio of global stress to global rest myocardial blood flow per gram, without RPP correction"
+# ---- kobayashi2015 (ModelAtlas job, 2026-12-03) ----
+# Nothing stated: Nickander et al. do not cite Kobayashi et al. 2015 (no reference to it in the text or reference
+# list), and neither data.yaml takes a value from the other (no from_source naming it), so there is no cited.yaml
+# line. The relation below is proposed. Not entered: the generic statistics of both papers (pooled means and SDs,
+# t tests from summaries, percent of group) are textbook formulas applied to unrelated cohorts; kobayashi2015's
+# FFR, IMR and stenosis geometry and nickander2020's BSA, indexing, LV volume, RPP and ECV/MBV models have no
+# counterpart in the other paper.
+- id: rel_mpr_same_as_kobayashi2015_cfr_thermo
+  kind: same_as
+  a: kobayashi2015/cfr_thermo
+  b: nickander2020/perfusion_reserve
+  mapping: {Q_stress: "1/Tmn_hyp", Q_rest: "1/Tmn_rest"}
+  regime: {Tmn_rest: [0.3, 2.5], Tmn_hyp: [0.1, 1.0]}
+  provenance: proposed
+  reason: >
+    Kobayashi's thermodilution CFR is resting over hyperemic mean transit time (p. 3); Nickander's MPR is adenosine
+    stress over rest myocardial perfusion per gram (Table 2, from words). Both stand for hyperemic over resting
+    flow: Tmn = V/Q with a fixed distribution volume V, and perfusion = Q/m with a fixed perfused mass m, so
+    Tmn = (V/m)/perfusion and V/m cancels in the ratio (1 s ml/min/g is used). The relation joins the forms only:
+    one is the epicardial transit in one artery (LAD) of patients with angina, the other global myocardial
+    perfusion by CMR in healthy volunteers, so their printed values are not expected to agree.
+  assumptions:
+    - "Tmn = V/Q with the same distribution volume V at rest and at hyperemia; V/m = 1 s ml/min/g is used and cancels"
+    - "the same perfused mass at rest and stress; LAD territory (thermodilution) vs global myocardium (CMR)"
+    - "hyperemia by i.v. adenosine 140 ug/kg/min in both papers, taken as the same maximal hyperemia"
+# ---- kellman2017 (ModelAtlas job, 2026-12-03) ----
+# Stated (p. 2): perfusion and MBV maps "computed based on the distributed tissue exchange model (BTEX)16 as
+# previously described12" (ref-12 = kellman2017). The method stated is the BTEX fit itself, and neither record has
+# it as a model (kellman2017 records only the Renkin-Crone extraction fraction as a reconstructed stand-in;
+# nickander2020 has no model producing perfusion from signal curves), so the stated use cannot be entered as a
+# relation between models. No nickander2020 datum takes a value from kellman2017 (no from_source naming ref-12), so
+# there is no cited.yaml line. Not entered: kellman2017's sequence timing, B1/saturation, T2* correction, PSF,
+# phantom fits and statistics have no counterpart among nickander2020's models (BSA, indexing, LV volumes, RPP,
+# ECV/MBV, pooled statistics). The one shared form, the reserve ratio, is proposed below.
+- id: rel_mpr_same_as_kellman2017_flow_reserve
+  kind: same_as
+  a: kellman2017/flow_reserve
+  b: nickander2020/perfusion_reserve
+  mapping: {Q_stress: "F_stress", Q_rest: "F_rest"}
+  regime: {F_stress: [1, 6], F_rest: [0.4, 2]}
+  provenance: proposed
+  reason: >
+    Kellman et al. speak of myocardial flow reserve as the stress over rest flow when comparing their stress/rest
+    perfusion estimates (p. 13, from words); Nickander et al. name MPR in Table 2 without printing its definition
+    (from words) and compute the underlying perfusion maps by Kellman's method (p. 2, "as previously described12").
+    Both take global myocardial blood flow per gram in ml/min/g at adenosine stress and at rest, so the two models
+    are the same ratio. The cohorts differ, so their printed reserves are not expected to agree.
+  assumptions:
+    - "both reserves are the ratio of stress to rest myocardial blood flow per gram, without RPP correction"

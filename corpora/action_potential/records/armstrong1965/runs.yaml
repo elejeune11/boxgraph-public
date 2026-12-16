@@ -1,0 +1,91 @@
+- id: run_na_shift_nernst
+  model: nernst_shift
+  inputs: {Na_o: asw_na, Na_o_low: low_na_43, T: temperature_na_shift}
+  outputs: {dE: na_shift_nernst_pred}
+- id: run_na_shift_observed
+  model: reversal_shift
+  inputs: {E_high: ena_early_asw, E_low: ena_early_low_na}
+  outputs: {dE: na_shift_observed}
+- id: run_ek_asw
+  model: nernst_ek
+  inputs: {K_o: asw_k, K_i: k_internal_added, T: temperature_range_all}
+  outputs: {EK: ek_asw_pred}
+- id: run_tea_injection
+  model: tea_injection
+  inputs: {V_inj: injected_volume_usual, c_inj: tea_injectate_conc, d: axon_diameter_range, L: injected_length}
+  outputs: {c: tea_axoplasm_pred}
+- id: run_ratio_B33
+  model: late_rest_ratio
+  inputs: {g_late: B33_gm_late, g_rest: B33_gm_rest}
+  outputs: {ratio: ratio_B33}
+- id: run_ratio_B35
+  model: late_rest_ratio
+  inputs: {g_late: B35_gm_late, g_rest: B35_gm_rest}
+  outputs: {ratio: ratio_B35}
+- id: run_ratio_B44
+  model: late_rest_ratio
+  inputs: {g_late: B44_gm_late, g_rest: B44_gm_rest}
+  outputs: {ratio: ratio_B44}
+- id: run_rp_B39
+  model: rest_equals_ek
+  inputs: {K_i: k_internal_added, T: temp_B39}
+  sweep: {K_o: B39_rp_vs_k}
+  outputs: {RP: rp_B39_pred}
+- id: run_rp_B41
+  model: rest_equals_ek
+  inputs: {K_i: k_internal_added, T: temp_B41}
+  sweep: {K_o: B41_rp_vs_k}
+  outputs: {RP: rp_B41_pred}
+- id: run_rp_B35
+  model: rest_equals_ek
+  inputs: {K_i: k_internal_added, T: temp_B35}
+  sweep: {K_o: B35_rp_vs_k}
+  outputs: {RP: rp_B35_pred}
+- id: run_rp_B37
+  model: rest_equals_ek
+  inputs: {K_i: k_internal_added, T: temp_B37}
+  sweep: {K_o: B37_rp_vs_k}
+  outputs: {RP: rp_B37_pred}
+- {id: run_rp_B32, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B32}, sweep: {K_o: B32_rp_vs_k}, outputs: {RP: rp_B32_pred}}
+- {id: run_rp_B47, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B47}, sweep: {K_o: B47_rp_vs_k}, outputs: {RP: rp_B47_pred}}
+- {id: run_rp_B33, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B33}, sweep: {K_o: B33_rp_vs_k}, outputs: {RP: rp_B33_pred}}
+- {id: run_rp_B34, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B34}, sweep: {K_o: B34_rp_vs_k}, outputs: {RP: rp_B34_pred}}
+- {id: run_rp_B40, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B40}, sweep: {K_o: B40_rp_vs_k}, outputs: {RP: rp_B40_pred}}
+- {id: run_rp_B44, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B44}, sweep: {K_o: B44_rp_vs_k}, outputs: {RP: rp_B44_pred}}
+- {id: run_rp_B45_100K, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B45}, sweep: {K_o: B45_rp_100K_choline}, outputs: {RP: rp_B45_100K_pred}}
+- {id: run_rp_B45_440K, model: rest_equals_ek, inputs: {K_i: k_internal_added, T: temp_B45}, sweep: {K_o: B45_rp_440K}, outputs: {RP: rp_B45_440K_pred}}
+
+# Fig. 5 read off the page -> chord conductance at the Table III steps (100 mV, or 80 mV where
+# Table III marks it), for the same axon and K+ concentration. The TEA+ axon's Table III values
+# are taken from the points before leak subtraction ('+' and 'x'), the caption's membrane current.
+- id: run_chord_B37_100K
+  model: chord_from_iv
+  inputs: {I: fig5_B37_100K_raw, RP: B37_rp_100K}
+  sweep: {dV: t3_g_B37_100K}
+  outputs: {g: chord_B37_100K_fig5}
+- id: run_chord_B37_440K
+  model: chord_from_iv
+  inputs: {I: fig5_B37_440K_raw, RP: B37_rp_440K}
+  sweep: {dV: t3_g_B37_440K}
+  outputs: {g: chord_B37_440K_fig5}
+- id: run_chord_B39_440K
+  model: chord_from_iv
+  inputs: {I: fig5_B39_440K, RP: B39_rp_440K}
+  sweep: {dV: t3_g_B39_440K}
+  outputs: {g: chord_B39_440K_fig5}
+
+# Fig. 8a shifted by EK = the Table III resting potential of B35, resampled at the Fig. 8b abscissae.
+- id: run_fig8_shift_100K
+  model: shift_to_ek
+  inputs: {g: fig8a_B35_100K, EK: B35_rp_100K, at: fig8b_B35_100K}
+  outputs: {g_shifted: fig8_shift_100K_pred}
+- id: run_fig8_shift_440K
+  model: shift_to_ek
+  inputs: {g: fig8a_B35_440K, EK: B35_rp_440K, at: fig8b_B35_440K}
+  outputs: {g_shifted: fig8_shift_440K_pred}
+
+# Fig. 2a leak points of B33 -> leakage conductance, against Table II.
+- id: run_leak_slope_B33
+  model: leak_slope
+  inputs: {I: fig2a_B33_leak}
+  outputs: {g: g_leak_B33_fig2a}

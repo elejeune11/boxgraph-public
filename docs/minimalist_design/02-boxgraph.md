@@ -225,6 +225,51 @@ settle and the value at the paper's own setting is within the tolerance of
 where they settle. A result that keeps moving, or settles somewhere else,
 belongs to the numerics.
 
+## Composable pipelines and port wiring
+
+A model may be composed from existing models across stages or records without
+copying equations. A **pipeline** wires the output port of one stage to the
+input port of another (`<stage>.<port>`, or `<record>/<run>.<port>` for a
+recorded run's output), checking quantity correspondence and converting units
+and scales at every wire. Stages run in topological order through the same
+isolated runner as any model.
+
+Unintended cycles between stages or runs are errors of the record. Feedback
+between coupled stages is allowed only through an explicit **fixed-point**
+block declaring the participating stages, initial values, maximum iterations
+(`max_iter`) and convergence tolerance (`tol`). If iteration fails to converge,
+the build records an unchecked / problem status and never crashes.
+
+## Provenance and degrees of freedom
+
+Every comparison and cross-record validation automatically carries an immutable
+provenance summary derived strictly from the graph:
+
+- how many unique measured or reported inputs it rests on;
+- how many added or assumed inputs it rests on;
+- how many fitted or hand-tuned inputs (`fitted` or `tuned_to`) it rests on;
+- how many independent targets (scalars, constrained outputs, or curve series)
+  it matches.
+
+These counts are computed at build time from the full upstream lineage
+(including wired pipeline stages) and never authored in a record.
+
+## Alignment-aware and distributional curve comparisons
+
+By default, two curves are compared point by point at identical x values. When
+independent measurements carry a bounded origin or clock offset, a comparison
+or validation may declare an explicit bounded shift (`align_x`) giving its
+maximum shift (with unit) and its stated basis. The build always computes and
+reports **both** the unshifted comparison (`unaligned`) and the optimal
+bounded-shift comparison (`aligned`, with the inferred shift and whether it hit
+the bound). An unshifted mismatch is never hidden: a curve that reproduces only
+after shifting is explicitly flagged as `aligned_only`.
+
+Curves may also carry paired summary series (such as a mean curve together with
+a spread curve) or be passed through processing models (`role: processing`) to
+compare declared summary observables (such as peak positions or mode ratios) at
+their printed precision.
+
 ## What BoxGraph guarantees
 
 | Guarantee | Meaning |

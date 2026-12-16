@@ -1,0 +1,25 @@
+# Cross-record validation, rota2023 with pandian2025 (2026-12-03). Rota's single-branch Poiseuille law
+# (poiseuille_vessel), run on Pandian's bead-perfusion conditions (the 4 mm media head, as converted by
+# pandian2025/run_head, over the 1 mm between Pandian's parent channels, Pandian's vessel radius and medium
+# viscosity), against Pandian's measured bead average (about 100 um/s, p. 5). Neither paper states this.
+# See q_validation_pandian2025.
+- id: val_vessel_vs_pandian_vavg
+  model: poiseuille_vessel
+  inputs: {dp: pandian2025/dp_head, r: pandian2025/r_vessel_added, l: l_pandian_added, mu: pandian2025/mu_media}
+  output: v
+  against: pandian2025/v_avg_network
+  purpose: validation
+  quantities: {pandian2025/device_pressure_drop: pressure_difference, pandian2025/vessel_radius: vessel_radius,
+               pandian2025/fluid_viscosity: fluid_viscosity, pandian2025/vessel_mean_velocity: vessel_mean_velocity}
+  conditions_ok: >
+    Pandian's two-channel device (HUVEC + lung fibroblasts in fibrin, culture medium, in vitro, control) is not
+    Rota's chip, but the same kind of network and perfusate. The pressure difference is the hydrostatic value of
+    the 4 mm media head that drove Pandian's bead perfusion (p. 5), not the 3.15 Pa inlet pressure Pandian chose
+    for its CFD (p. 11), because the measurement was made under the head. Pandian's bead average is over the
+    tracked vessels of three control networks, which a single branch of the network's typical radius stands for.
+  basis: >
+    Rota's velocity estimate is Poiseuille flow per branch with the applied pressure difference across the
+    network (Sect. 3.8, p. 10: 'we defined constant pressure at the two sides, mimicking the pressure drop
+    applied in the experimental setups'); one branch spanning the gap between Pandian's parent channels is the
+    simplest form of that estimate. Not fitted. Pandian's target is printed as approximate ('about 100'), so the
+    build gives no verdict on agreement; the computed value is reported against it.

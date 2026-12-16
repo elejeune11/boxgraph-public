@@ -1,0 +1,22 @@
+"""Fig. 4E (PDF p. 6), in vitro model 5: the black experimental points (mean of three, with max-min bars),
+pressure drop at the nominal flows of `at`.
+
+Read by the shared code in _fig4.py; tick labels matched: x [50, 100, 150, 200], y [10, 20, 30, 40] (bottom to top).
+"""
+import importlib.util
+from pathlib import Path
+
+
+def _mod():
+    spec = importlib.util.spec_from_file_location("morris2021_fig4", Path(__file__).with_name("_fig4.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+X_LABELS = [50, 100, 150, 200]
+Y_LABELS = [10, 20, 30, 40]
+
+
+def read(image, at):
+    return _mod().read_exp(image, at, X_LABELS, Y_LABELS)

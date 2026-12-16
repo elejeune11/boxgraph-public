@@ -1,0 +1,178 @@
+# Taylor et al. use the virtuQ method of Morris et al. (ref. 13 = morris2021) and say so: "A full description of the
+# virtuQ workflow, including arterial reconstruction, has previously been published (13, 15)" (p. 2). The CFD flow
+# itself is not re-recorded; the two indices computed from it are the same definitions as Morris's.
+# ModelAtlas job with morris2021 (2026-12-03): the two relations below were checked and kept. Taylor cites ref. 13
+# three times (p. 2: the virtuQ workflow, the need for an epicardial gradient, the virtuQ package; p. 5: among the
+# techniques for quantifying CMVR), always for the method, never for a value: no datum names ref-13, so there is no
+# cited.yaml line (the blood density and viscosity on p. 2 are cited to refs. 17-19). Taylor's statistics models
+# (p values, percentages, sums, pooled age) and Morris's FFR, Pd/Pa, SR, CFR_P-D, Reynolds and agreement models have
+# no counterpart in the other paper.
+- id: rel_cmvr_same_as_morris_mvr
+  kind: same_as
+  a: morris2021/mvr
+  b: taylor2023/cmvr
+  mapping: {Pd: "Pd", Q: "Q"}
+  output_map: {CMVR: MVR}
+  regime: {Pd: [40, 140], Q: [30, 500]}
+  provenance: stated
+  citation: {page: 2, printed_page: "02", quote: "A full description of the virtuQ workﬂow, including arterial", where: "2.3"}
+  assumptions:
+    - "both are distal pressure over the CFD-computed absolute flow (hydraulic Ohm's law); Taylor's factor 1,000 turns mmHg min/mL into Wood units (mmHg min/L), Morris prints mmHg s/mL, so the outputs differ only in unit"
+    - "applied at hyperaemia and at baseline in both papers"
+- id: rel_cfr_same_as_morris_cfr
+  kind: same_as
+  a: morris2021/cfr
+  b: taylor2023/cfr
+  mapping: {Q_hyp: "Q_hyp", Q_bl: "Q_bl"}
+  regime: {Q_hyp: [50, 500], Q_bl: [20, 200]}
+  provenance: stated
+  citation: {page: 2, printed_page: "02", quote: "A full description of the virtuQ workﬂow, including arterial", where: "2.3"}
+  assumptions:
+    - "both are hyperaemic over baseline Q_CFD from the same virtuQ method"
+# ---- debruyne2021 (ref. 22) ----
+# Taylor cites De Bruyne once, among "the numerous techniques for quantifying CMVR (13, 20-23)" (p. 5, Discussion
+# 4.1): De Bruyne's continuous-thermodilution hyperemic microvascular resistance is named as a way of quantifying the
+# CMVR that Taylor computes. Both are distal pressure over absolute flow in Wood units, so the relation is entered as
+# stated. Taylor gives no other relation and takes no value from De Bruyne (no datum names ref-22, so no cited.yaml).
+- id: rel_cmvr_same_as_debruyne_rm_hyper
+  kind: same_as
+  a: debruyne2021/rm_hyper_eq2
+  b: taylor2023/cmvr
+  mapping: {Pd: "Pd_hyper", Q: "Qmax"}
+  output_map: {CMVR: R}
+  regime: {Pd_hyper: [40, 140], Qmax: [30, 500]}
+  provenance: stated
+  citation: {page: 5, printed_page: "05", quote: "CMVR (13, 20–23), no previous study has demonstrated a", where: "4.1, the techniques for quantifying CMVR"}
+  assumptions:
+    - "Taylor's hyperaemic CMVR_CFD = 1,000 Pd/Q_CFD and De Bruyne's Eq. 2 Rµ,hyper = Pd,hyper/Qmax: distal pressure over absolute hyperaemic flow, mL/min to Wood units by the factor 1,000 in both"
+    - "the flows differ in origin (CFD-computed from angiography and the pressures, adenosine hyperaemia; measured by continuous saline thermodilution, saline hyperaemia): the relation joins the definitions, not the values"
+    - "outflow pressure and collateral flow neglected in both"
+- id: rel_cmvr_baseline_same_as_debruyne_rm_rest_sten
+  kind: same_as
+  a: debruyne2021/rm_rest_sten
+  b: taylor2023/cmvr
+  mapping: {Pd: "Pd_rest", Q: "Qrest"}
+  output_map: {CMVR: R}
+  regime: {Pd_rest: [50, 140], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Taylor applies the same CMVR = 1,000 Pd/Q at baseline (Table 2, baseline CMVR_CFD) with the distal pressure, which
+    is De Bruyne's actual resting microvascular resistance distal to epicardial disease, Rµ,rest,sten = Pd/Qrest,sten
+    (Suppl. 1c), not his Eq. 1 (aortic pressure over resting flow, the resistance of the bed as if the artery were
+    normal). Taylor's citation of ref. 22 is about CMVR in general, not about the baseline index, so this is proposed.
+  assumptions:
+    - "baseline (no hyperaemic agent) distal pressure and absolute flow in the same vessel in both"
+    - "Taylor's baseline Q_CFD is computed by CFD; De Bruyne's Qrest by continuous thermodilution at 10 mL/min: forms only"
+- id: rel_cfr_same_as_debruyne_cfr
+  kind: same_as
+  a: debruyne2021/cfr_flow_ratio
+  b: taylor2023/cfr
+  mapping: {Q_hyp: "Qmax", Q_bl: "Qrest"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Both define absolute CFR as hyperaemic over resting (baseline) absolute flow, Taylor from CFD-computed flow and De
+    Bruyne from continuous thermodilution; Taylor does not cite De Bruyne for CFR. A plain ratio, entered to record the
+    shared definition.
+  assumptions:
+    - "the same two flows (baseline and maximal hyperaemic) in the same vessel"
+# Not entered: De Bruyne's MRR (Eq. 3, 4) has no counterpart in Taylor, who reports hyperaemic and baseline CMVR but
+# not their ratio; MRR in Eq. 3 also uses aortic, not distal, resting pressure. FFR is not modelled in taylor2023.
+# ---- fearon2003 (ref. 20) ----
+# Taylor cites Fearon once, among "the numerous techniques for quantifying CMVR (13, 20-23)" (p. 5, Discussion 4.1).
+# Fearon's TMR (distal pressure over absolute hyperaemic flow from a flow probe, mmHg min/mL) is the reference
+# resistance that Taylor's CMVR_CFD = 1,000 Pd/Q computes in Wood units, so it is entered as stated, like ref. 22.
+# Fearon's IMR (Pd x Tmn) is mentioned by Taylor only through refs. 24 and 25, and taylor2023 has no IMR model.
+# Taylor takes no value from Fearon (no datum names ref-20), so there is no cited.yaml line.
+- id: rel_cmvr_same_as_fearon_tmr
+  kind: same_as
+  a: fearon2003/tmr
+  b: taylor2023/cmvr
+  mapping: {Pd: "Pd", Q: "Q"}
+  output_map: {CMVR: TMR}
+  regime: {Pd: [40, 140], Q: [10, 500]}
+  provenance: stated
+  citation: {page: 5, printed_page: "05", quote: "CMVR (13, 20–23), no previous study has demonstrated a", where: "4.1, the techniques for quantifying CMVR"}
+  assumptions:
+    - "both are distal coronary pressure over absolute hyperaemic flow in mL/min; Fearon prints mmHg min/mL, Taylor's factor 1,000 gives mmHg min/L (Wood units), so the outputs differ only in unit"
+    - "the flows differ in origin (Fearon: ultrasonic flow probe in an open-chest swine model; Taylor: CFD-computed from angiography and pressures in patients): the relation joins the definitions, not the values"
+    - "Taylor also applies CMVR at baseline; Fearon's TMR is defined at maximal hyperaemia only, so the relation holds for the hyperaemic use"
+- id: rel_cfr_same_as_fearon_cfr_flow
+  kind: same_as
+  a: fearon2003/cfr_flow
+  b: taylor2023/cfr
+  mapping: {Q_hyp: "Q_hyp", Q_bl: "Q_rest"}
+  regime: {Q_hyp: [20, 500], Q_rest: [10, 200]}
+  provenance: proposed
+  reason: >
+    Both define CFR as hyperaemic over resting (baseline) absolute flow, Fearon from the flow probe and Taylor from
+    CFD-computed flow; Taylor cites Fearon about CMVR, not about CFR, so this is proposed. A plain ratio, entered to
+    record the shared definition.
+  assumptions:
+    - "the same two flows (resting and maximal hyperaemic) in the same vessel"
+# Not entered: Fearon's thermodilution CFR (Tmn ratio) and IMR have no counterpart model in taylor2023.
+# ---- xaplanteris2018 (ModelAtlas job, 2026-12-03) ----
+# Taylor does not cite Xaplanteris et al. 2018. The continuous-thermodilution passage (p. 6, "absolute coronary blood
+# flow and microvascular resistance that delivers better reproducibility (35)") cites ref. 35 (Gallinoro 2022), and
+# the normal values are ref. 27 (Fournier 2020); neither is xaplanteris2018. Xaplanteris (2018) cannot cite Taylor.
+# So nothing is stated, and no datum in either record takes a value from the other (no cited.yaml line). One relation
+# is proposed: the shared Ohm's-law definition of absolute microvascular resistance. Xaplanteris has no CFR (it states
+# resting flow cannot be had by its method), so taylor2023/cfr has no counterpart; Taylor's statistics models
+# (p values, percentages, sums) and Xaplanteris's thermodilution, FFR and agreement models have none either.
+- id: rel_cmvr_same_as_xaplanteris_resistance
+  kind: same_as
+  a: xaplanteris2018/resistance_ohm
+  b: taylor2023/cmvr
+  mapping: {Pd: "Pd", Q: "Q"}
+  output_map: {CMVR: R}
+  regime: {Pd: [40, 140], Q: [30, 400]}
+  provenance: proposed
+  reason: >
+    Both define absolute microvascular resistance by the hydraulic analogue of Ohm's law: distal coronary pressure
+    over absolute coronary flow in mL/min, with a factor 1000 to give Wood units (mmHg min/L). Xaplanteris measure the
+    flow by continuous saline thermodilution, and Taylor compute it by CFD (virtuQ). Taylor names continuous-infusion
+    thermodilution as an alternative way to get the same absolute flow and resistance (p. 6), but cites another paper
+    for it, so this relation is proposed.
+  assumptions:
+    - "Xaplanteris's R is at saline-induced hyperaemia; Taylor applies CMVR at hyperaemia (adenosine) and at baseline, so the relation holds for Taylor's hyperaemic use"
+    - "outflow (venous) pressure and collateral flow neglected in both"
+    - "the flows differ in origin (measured vs CFD-computed): the relation joins the definitions, not the values"
+# ---- kobayashi2015 (ref. 24; ModelAtlas job, 2026-12-03) ----
+# Taylor cites Kobayashi twice, both on p. 5 (Discussion 4.1) and both together with ref. 25: prior studies found no
+# sex difference in IMR, and "used the mean transit time (MTT) of an intracoronary saline bolus as a surrogate for
+# coronary flow (IMR = distal pressure x MTT)". That second sentence states how Kobayashi's IMR relates to Taylor's
+# CMVR: distal pressure over flow, with 1/MTT standing for flow. Entered as stated, as scales_as, since the
+# distribution volume that turns 1/MTT into flow is unknown and varies. Kobayashi's thermodilution CFR (Tmn ratio)
+# against Taylor's CFR (Q ratio) follows from the same surrogate but Taylor says it only about IMR: proposed.
+# Kobayashi (2015) cannot cite Taylor. Taylor takes no value from Kobayashi (no datum names ref-24), so there is no
+# cited.yaml line. Kobayashi's FFR, stenosis geometry and statistics models, and Taylor's statistics models, have no
+# counterpart in the other paper.
+- id: rel_imr_scales_as_cmvr
+  kind: scales_as
+  a: taylor2023/cmvr
+  b: kobayashi2015/imr
+  mapping: {Pd: "Pd", Tmn: "60/Q"}
+  output_map: {IMR: CMVR}
+  regime: {Pd: [40, 140], Q: [30, 500]}
+  provenance: stated
+  citation: {page: 5, printed_page: "05", quote: "an intracoronary saline bolus as a surrogate for coronary ﬂow", where: "4.1, IMR = distal pressure x MTT (24, 25)"}
+  assumptions:
+    - "Tmn = V/Q with a fixed distribution volume V; V = 1 mL is used (Tmn [s] = 60 V[mL] / Q[mL/min]), so IMR = 0.06 CMVR; V is unknown and differs between vessels and patients, so only the scaling is related"
+    - "both at hyperaemia (i.v. adenosine 140 ug/kg/min in kobayashi2015; adenosine in taylor2023); Taylor also applies CMVR at baseline, IMR is hyperaemic only"
+    - "Taylor's Q is CFD-computed, Kobayashi's 1/Tmn is from bolus thermodilution, which Taylor calls subject to significant error: the relation joins the forms, not the values"
+- id: rel_cfr_same_as_kobayashi_cfr_thermo
+  kind: same_as
+  a: taylor2023/cfr
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "60/Q_bl", Tmn_hyp: "60/Q_hyp"}
+  regime: {Q_hyp: [50, 500], Q_bl: [20, 200]}
+  provenance: proposed
+  reason: >
+    Taylor's CFR is hyperaemic over baseline CFD flow (p. 2); Kobayashi's is resting over hyperaemic thermodilution
+    mean transit time (p. 3). With MTT as a surrogate for flow, as Taylor says of refs. 24 and 25 for IMR (p. 5),
+    Tmn = V/Q with the same distribution volume at rest and hyperaemia, and V cancels in the ratio (V = 1 mL used).
+    Taylor does not say this of CFR, so the relation is proposed.
+  assumptions:
+    - "Tmn = V/Q with the same distribution volume V at rest and at hyperaemia; V = 1 mL is used and cancels"
+    - "the same vessel and the same hyperaemic state (adenosine in both)"
+    - "the flows differ in origin (CFD-computed vs bolus thermodilution): the relation joins the definitions, not the values"

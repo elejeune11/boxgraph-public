@@ -1,0 +1,84 @@
+# ---------------- The neglected infusion term (p. 2) ----------------
+- {id: run_corr_low, model: infusion_correction, inputs: {Qi: Qi_practice_low}, outputs: {dQ: corr_low_pred}}
+- {id: run_corr_high, model: infusion_correction, inputs: {Qi: Qi_practice_high}, outputs: {dQ: corr_high_pred}}
+
+# ---------------- Fig. 1 example through every printed form ----------------
+- {id: run_f1_Q_full, model: thermo_flow_full, inputs: {cp: cp_printed, Tb: Tb_reference_zero, Ti: f1_Ti, T: f1_T, Qi: f1_Qi}, outputs: {Q: f1_Q_full_pred}}
+- {id: run_f1_Q_relative, model: thermo_flow_relative, inputs: {Ti: f1_Ti, T: f1_T, Qi: f1_Qi}, outputs: {Q: f1_Q_relative_pred}}
+- {id: run_f1_Q_simplified, model: thermo_flow_simplified, inputs: {c: cp_printed, Ti: f1_Ti, T: f1_T, Qi: f1_Qi}, outputs: {Q: f1_Q_simplified_pred},
+   note: "the final simplified equation (Q = 1.08 Ti/T Qi)"}
+- {id: run_f1_Q_inset, model: thermo_flow_fig1_inset, inputs: {c: cp_printed, Ti: f1_Ti, T: f1_T, Qi: f1_Qi}, outputs: {Q: f1_Q_inset_pred}}
+- {id: run_f1_Q_inset_corrected, model: thermo_flow_fig1_inset_corrected, inputs: {c: cp_printed, Ti: f1_Ti, T: f1_T, Qi: f1_Qi}, outputs: {Q: f1_Q_inset_corrected_pred}}
+- {id: run_f1_R, model: resistance_ohm, inputs: {Pd: f1_Pd, Q: f1_Q}, outputs: {R: f1_R_pred},
+   note: "from the displayed (rounded) Q"}
+- {id: run_f1_R_from_temps, model: resistance_ohm, inputs: {Pd: f1_Pd, Q: f1_Q_simplified_pred}, outputs: {R: f1_R_from_temps_pred},
+   note: "from the Q computed from the displayed temperatures"}
+- {id: run_f1_ffr, model: ffr_pressure_ratio, inputs: {Pd: f1_Pd, Pa: f1_Pa}, outputs: {FFR: f1_ffr_pred},
+   note: "Pd/Pa during saline-induced hyperemia, which the display labels FFR"}
+- {id: run_f1_qnorm, model: qnorm_ffr, inputs: {Q: f1_Q, FFR: f1_ffr}, outputs: {Qnorm: f1_Qnorm_pred}}
+
+# ---------------- Approximations on group statistics ----------------
+- {id: run_t3_Q_lad, model: thermo_flow_simplified, inputs: {c: cp_printed, Ti: t3_Ti_lad, T: t3_T_lad, Qi: Qi_protocol_left}, outputs: {Q: t3_Q_lad_from_medians},
+   note: "medians of Ti and T with the protocol infusion rate; a median of a ratio is not the ratio of medians"}
+- {id: run_t3_Q_lcx, model: thermo_flow_simplified, inputs: {c: cp_printed, Ti: t3_Ti_lcx, T: t3_T_lcx, Qi: Qi_protocol_left}, outputs: {Q: t3_Q_lcx_from_medians},
+   note: "as run_t3_Q_lad"}
+- {id: run_t3_Q_rca, model: thermo_flow_simplified, inputs: {c: cp_printed, Ti: t3_Ti_rca, T: t3_T_rca, Qi: Qi_protocol_rca}, outputs: {Q: t3_Q_rca_from_medians},
+   note: "as run_t3_Q_lad, with the RCA protocol rate 15 mL/min; the Results (p. 3) also report 20 mL/min infusions in RCAs"}
+- {id: run_t2_R_from_means, model: resistance_ohm, inputs: {Pd: t2_Pd, Q: t2_Q}, outputs: {R: t2_R_from_means},
+   note: "mean Pd over mean Q, against the median R"}
+- {id: run_cv_Q, model: cv_within_subject, inputs: {sd_diff: sd_diff_Q, mean: t2_Q}, outputs: {cv: cv_Q_from_bland_altman}}
+
+# ---------------- Percentages: safety results (135 patients) ----------------
+- {id: run_pct_brady, model: percent_of_total, inputs: {n: n_brady, N: n_patients_total}, outputs: {pct: pct_brady_pred}}
+- {id: run_pct_pvc, model: percent_of_total, inputs: {n: n_pvc, N: n_patients_total}, outputs: {pct: pct_pvc_pred}}
+- {id: run_pct_pd_drop, model: percent_of_total, inputs: {n: n_pd_drop, N: n_patients_total}, outputs: {pct: pct_pd_drop_pred}}
+- {id: run_pct_chest, model: percent_of_total, inputs: {n: n_chest, N: n_patients_total}, outputs: {pct: pct_chest_pred}}
+- {id: run_sum_brady, model: count_sum_3, inputs: {n1: n_brady_rca, n2: n_brady_lcx, n3: n_brady_svg}, outputs: {N: n_brady_sum}}
+- {id: run_sum_pvc, model: count_sum_3, inputs: {n1: n_pvc_lad, n2: n_pvc_lcx, n3: n_pvc_rca}, outputs: {N: n_pvc_sum}}
+
+# ---------------- Table 1 ----------------
+- {id: run_t1_male_pct, model: percent_of_total, inputs: {n: t1_male, N: t1_n_patients}, outputs: {pct: t1_male_pct_pred}}
+- {id: run_t1_female_pct, model: percent_of_total, inputs: {n: t1_female, N: t1_n_patients}, outputs: {pct: t1_female_pct_pred}}
+- {id: run_t1_smoking_pct, model: percent_of_total, inputs: {n: t1_smoking, N: t1_n_patients}, outputs: {pct: t1_smoking_pct_pred}}
+- {id: run_t1_dm_pct, model: percent_of_total, inputs: {n: t1_dm, N: t1_n_patients}, outputs: {pct: t1_dm_pct_pred}}
+- {id: run_t1_htn_pct, model: percent_of_total, inputs: {n: t1_htn, N: t1_n_patients}, outputs: {pct: t1_htn_pct_pred}}
+- {id: run_t1_dyslip_pct, model: percent_of_total, inputs: {n: t1_dyslip, N: t1_n_patients}, outputs: {pct: t1_dyslip_pct_pred}}
+- {id: run_t1_stable_pct, model: percent_of_total, inputs: {n: t1_stable, N: t1_n_patients}, outputs: {pct: t1_stable_pct_pred}}
+- {id: run_t1_acs_pct, model: percent_of_total, inputs: {n: t1_acs, N: t1_n_patients}, outputs: {pct: t1_acs_pct_pred}}
+- {id: run_t1_control_pct, model: percent_of_total, inputs: {n: t1_control, N: t1_n_patients}, outputs: {pct: t1_control_pct_pred}}
+- {id: run_t1_sum_sex, model: count_sum_2, inputs: {n1: t1_male, n2: t1_female}, outputs: {N: t1_n_patients_by_sex}}
+- {id: run_t1_sum_indication, model: count_sum_3, inputs: {n1: t1_stable, n2: t1_acs, n3: t1_control}, outputs: {N: t1_n_patients_by_indication}}
+- {id: run_t1_sum_arteries, model: count_sum_arteries, inputs: {lad: t1_lad, lcx: t1_lcx, ramus: t1_ramus, rca: t1_rca, svg: t1_svg}, outputs: {N: t1_n_arteries_by_vessel}}
+
+# ---------------- Table 2 ----------------
+- {id: run_t2_male_pct, model: percent_of_total, inputs: {n: t2_male, N: t2_n_patients}, outputs: {pct: t2_male_pct_pred}}
+- {id: run_t2_female_pct, model: percent_of_total, inputs: {n: t2_female, N: t2_n_patients}, outputs: {pct: t2_female_pct_pred}}
+- {id: run_t2_smoking_pct, model: percent_of_total, inputs: {n: t2_smoking, N: t2_n_patients}, outputs: {pct: t2_smoking_pct_pred}}
+- {id: run_t2_dm_pct, model: percent_of_total, inputs: {n: t2_dm, N: t2_n_patients}, outputs: {pct: t2_dm_pct_pred}}
+- {id: run_t2_htn_pct, model: percent_of_total, inputs: {n: t2_htn, N: t2_n_patients}, outputs: {pct: t2_htn_pct_pred}}
+- {id: run_t2_dyslip_pct, model: percent_of_total, inputs: {n: t2_dyslip, N: t2_n_patients}, outputs: {pct: t2_dyslip_pct_pred}}
+- {id: run_t2_stable_pct, model: percent_of_total, inputs: {n: t2_stable, N: t2_n_patients}, outputs: {pct: t2_stable_pct_pred}}
+- {id: run_t2_acs_pct, model: percent_of_total, inputs: {n: t2_acs, N: t2_n_patients}, outputs: {pct: t2_acs_pct_pred}}
+- {id: run_t2_control_pct, model: percent_of_total, inputs: {n: t2_control, N: t2_n_patients}, outputs: {pct: t2_control_pct_pred}}
+- {id: run_t2_sum_sex, model: count_sum_2, inputs: {n1: t2_male, n2: t2_female}, outputs: {N: t2_n_patients_by_sex}}
+- {id: run_t2_sum_indication, model: count_sum_3, inputs: {n1: t2_stable, n2: t2_acs, n3: t2_control}, outputs: {N: t2_n_patients_by_indication}}
+- {id: run_t2_sum_arteries, model: count_sum_arteries, inputs: {lad: t2_lad, lcx: t2_lcx, ramus: t2_ramus, rca: t2_rca, svg: t2_svg}, outputs: {N: t2_n_arteries_by_vessel}}
+
+# ---------------- figure pass: statistics of the read Fig. 4 points, printed limits, Fig. 5 medians ----------------
+- {id: run_ba_points_T, model: ba_points_T, inputs: {D: f4_T_points, k: k_loa_added}, outputs: {bias: f4pts_T_bias, sd: f4pts_T_sd, ULA: f4pts_T_ula, LLA: f4pts_T_lla, rho: f4pts_T_rho, icc: f4pts_T_icc}}
+- {id: run_loa_T_ula, model: loa_line_T, inputs: {bias: bias_T, sd: sd_diff_T, k: k_loa_added}, settings: {side: 1}, sweep: {avg: f4_T_ula_line}, outputs: {L: loa_printed_T_ula}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_loa_T_lla, model: loa_line_T, inputs: {bias: bias_T, sd: sd_diff_T, k: k_loa_added}, settings: {side: -1}, sweep: {avg: f4_T_lla_line}, outputs: {L: loa_printed_T_lla}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_ba_points_Ti, model: ba_points_Ti, inputs: {D: f4_Ti_points, k: k_loa_added}, outputs: {bias: f4pts_Ti_bias, sd: f4pts_Ti_sd, ULA: f4pts_Ti_ula, LLA: f4pts_Ti_lla, rho: f4pts_Ti_rho, icc: f4pts_Ti_icc}}
+- {id: run_loa_Ti_ula, model: loa_line_Ti, inputs: {bias: bias_Ti, sd: sd_diff_Ti, k: k_loa_added}, settings: {side: 1}, sweep: {avg: f4_Ti_ula_line}, outputs: {L: loa_printed_Ti_ula}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_loa_Ti_lla, model: loa_line_Ti, inputs: {bias: bias_Ti, sd: sd_diff_Ti, k: k_loa_added}, settings: {side: -1}, sweep: {avg: f4_Ti_lla_line}, outputs: {L: loa_printed_Ti_lla}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_ba_points_Q, model: ba_points_Q, inputs: {D: f4_Q_points, k: k_loa_added}, outputs: {bias: f4pts_Q_bias, sd: f4pts_Q_sd, ULA: f4pts_Q_ula, LLA: f4pts_Q_lla, rho: f4pts_Q_rho, icc: f4pts_Q_icc}}
+- {id: run_loa_Q_ula, model: loa_line_Q, inputs: {bias: bias_Q, sd: sd_diff_Q, k: k_loa_added}, settings: {side: 1}, sweep: {avg: f4_Q_ula_line}, outputs: {L: loa_printed_Q_ula}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_loa_Q_lla, model: loa_line_Q, inputs: {bias: bias_Q, sd: sd_diff_Q, k: k_loa_added}, settings: {side: -1}, sweep: {avg: f4_Q_lla_line}, outputs: {L: loa_printed_Q_lla}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_ba_points_R, model: ba_points_R, inputs: {D: f4_R_points, k: k_loa_added}, outputs: {bias: f4pts_R_bias, sd: f4pts_R_sd, ULA: f4pts_R_ula, LLA: f4pts_R_lla, rho: f4pts_R_rho, icc: f4pts_R_icc}}
+- {id: run_loa_R_ula, model: loa_line_R, inputs: {bias: bias_R, sd: sd_diff_R, k: k_loa_added}, settings: {side: 1}, sweep: {avg: f4_R_ula_line}, outputs: {L: loa_printed_R_ula}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_loa_R_lla, model: loa_line_R, inputs: {bias: bias_R, sd: sd_diff_R, k: k_loa_added}, settings: {side: -1}, sweep: {avg: f4_R_lla_line}, outputs: {L: loa_printed_R_lla}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_ba_points_pdpa, model: ba_points_pdpa, inputs: {D: f4_pdpa_points, k: k_loa_added}, outputs: {bias: f4pts_pdpa_bias, sd: f4pts_pdpa_sd, ULA: f4pts_pdpa_ula, LLA: f4pts_pdpa_lla, rho: f4pts_pdpa_rho, icc: f4pts_pdpa_icc}}
+- {id: run_loa_pdpa_ula, model: loa_line_pdpa, inputs: {bias: bias_pdpa, sd: sd_diff_pdpa, k: k_loa_added}, settings: {side: 1}, sweep: {avg: f4_pdpa_ula_line}, outputs: {L: loa_printed_pdpa_ula}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_loa_pdpa_lla, model: loa_line_pdpa, inputs: {bias: bias_pdpa, sd: sd_diff_pdpa, k: k_loa_added}, settings: {side: -1}, sweep: {avg: f4_pdpa_lla_line}, outputs: {L: loa_printed_pdpa_lla}, note: "the limit from the text's printed bias and SD, at the averages where the drawn line was read"}
+- {id: run_fig5_medians_rest, model: fig5_medians_rest, inputs: {P: f5_rest_pairs}, outputs: {without: f5_rest_med_without, with: f5_rest_med_with}}
+- {id: run_fig5_medians_hyper, model: fig5_medians_hyper, inputs: {P: f5_hyper_pairs}, outputs: {without: f5_hyper_med_without, with: f5_hyper_med_with}}

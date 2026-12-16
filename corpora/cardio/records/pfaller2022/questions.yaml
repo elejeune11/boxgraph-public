@@ -1,0 +1,411 @@
+- id: q_eq14_sign
+  kind: possible_error
+  about: [stenosis_N_eq14, poiseuille_N_eq10, rel_eq14_reduces_to_eq10]
+  text: >
+    Eq. 14 prints N with a leading minus sign, while Eq. 8 writes the friction term as - N Q/S and Eq. 10 gives the
+    positive N = 8 pi mu/rho. With the printed sign, Ss = S0 gives N = -8 pi mu/rho, the negative of Eq. 10, not
+    "the Poiseuille solution (10)", and the "lower bound of N" of Eq. 10 would always win. The minus belongs to the
+    convention of wan2002 and the svOneDSolver code (N = -8 pi nu with a + N Q/S friction term). The variant
+    stenosis_N_eq14_corrected drops the minus.
+  citation: {page: 5, printed_page: "5", quote: "recovers the Poiseuille solution (10), which we also use as a lower bound", where: "Eqs. 8, 10, 14"}
+- id: q_eq14_square
+  kind: possible_error
+  about: [stenosis_N_eq14, stenosis_dp_1d, stenosis_dp_0d, rel_dp_1d_same_as_0d]
+  text: >
+    Eq. 14 prints the expansion term as Kt/2 (S0/Ss - 1), not squared, while Eq. 17 (which the paper says gives the
+    same pressure drop) and the released svOneDSolver (svoned_code/stenosis_code) use (S0/Ss - 1)^2. As printed, the
+    1D and 0D stenosis drops differ for any S0/Ss other than 1 or 2, besides the sign of q_eq14_sign. The variant
+    stenosis_N_eq14_corrected squares the term.
+  citation: {page: 6, printed_page: "6", quote: "Note that the 1D pressure drop modeled by (14) is equivalent to the 0D pressure drop in (17)", where: "Eqs. 14 and 17"}
+- id: q_eq14_re
+  kind: unstated_input
+  about: [stenosis_N_eq14, stenosis_N_eq14_corrected, stenosis_dp_1d, stenosis_dp_1d_corrected]
+  text: >
+    Eq. 14 uses "the Reynolds number" Re without saying on which velocity and diameter it is based. We take the
+    proximal segment's Re = rho (Q0/S0) D0/mu with S0 = pi D0^2/4, the definition that makes the Kv/Re term the
+    Poiseuille friction (and that svoned_code/stenosis_code uses); another definition would break the paper's own
+    statement that Ss = S0 recovers Eq. 10. Eq. 14 also prints the stenosis length L in Kv, where the released
+    svOneDSolver uses an effective length 0.83 L + 1.64 D1 (svoned_code).
+- id: q_stenosis_1d_reduction
+  kind: unstated_model
+  about: [stenosis_dp_1d, stenosis_dp_1d_corrected]
+  text: >
+    The paper states that the 1D pressure drop of Eq. 14 equals the 0D drop of Eq. 17 but does not show how N becomes
+    a drop. The record reduces Eq. 8 to steady flow through a uniform segment of area Ss (p_in - p_out = rho N Q L/Ss^2);
+    in the solver the stenosed segment's area is interpolated linearly between its ends (p. 8), so the drop over a
+    real segment differs from this reduction.
+- id: q_coarctation_0d
+  kind: overstated_claim
+  about: [cmp_coarct_0d_vs_3d, dp_coarct_0d, dp_coarct_3d]
+  text: >
+    For model 0069_0001 the paper prints a coarctation pressure drop of 37 mmHg in 3D, 32 mmHg in 1D and 27 mmHg in 0D
+    and calls the drop "well represented by 1D and 0D model". The 0D value is 27% below the 3D value (1D: 14%). These
+    are ROM-to-3D verification comparisons; no measurement is involved.
+  citation: {page: 13, printed_page: "13", quote: "This pressure drop is well represented by 1D and 0D model", where: text}
+- id: q_coarctation_1d_vs_0d
+  kind: unexplained_difference
+  about: [cmp_coarct_0d_vs_1d, dp_coarct_1d, dp_coarct_0d, rel_dp_1d_same_as_0d]
+  text: >
+    The paper states that the 1D stenosis pressure drop of Eq. 14 equals the 0D drop of Eq. 17 (p. 6). For the
+    coarctation of model 0069_0001 it prints 32 mmHg in 1D and 27 mmHg in 0D (p. 13), a difference of 5 mmHg (16% of
+    the 1D value), and does not say where the difference comes from. Possible sources are the different segment
+    discretizations (1D linear area interpolation, 0D averaged radius; p. 9), wave and inertial effects at peak
+    systole, the effective length of the released 1D stenosis model, or the sign and square of Eq. 14 as printed
+    (q_eq14_sign, q_eq14_square). The record cannot tell which: the geometry is not printed.
+  citation: {page: 13, printed_page: "13", quote: "32 mmHg and 27 mmHg in 1D and 0D, respectively", where: text}
+- id: q_area_change
+  kind: unstated_input
+  about: []
+  text: >
+    The claims that the rigid-wall 1D models (Olufsen law, k1 = k3 = 1000 kPa, k2 = -20/cm) keep the maximum area
+    change below 2% and that the deformable case (linear law, k0 = 30 kPa) reaches 30% (pp. 9, 13) cannot be checked:
+    they depend on the cap pressures, the reference pressure P0 and the radii of each model, none of which is printed.
+  citation: {page: 13, printed_page: "13", quote: "The maximum change in 1D cross-sectional area is now 30%", where: text}
+- id: q_rigid_k1
+  kind: unexplained_difference
+  about: [q_area_change]
+  text: >
+    Section 2.2 says rigid-wall 1D behaviour is obtained "by setting k1 to zero and k3 to an arbitrarily large
+    value" (p. 5), but Section 3 says the rigid-wall 1D models use the Olufsen law with k1 = k3 = 1000 kPa and
+    k2 = -20/cm (p. 9). The two statements give different Olufsen parameters for the same runs; the paper does
+    not say which was used. (Added by the audit.)
+  citation: {page: 5, printed_page: "5", quote: "by setting k1 to zero and k3 to an arbitrarily large value", where: text}
+- id: q_model_0075_label
+  kind: possible_error
+  about: []
+  text: >
+    The text calls model 0075_1001 of Fig. 8 a "normal aorta geometry" (p. 13), while the Fig. 8 caption labels
+    0075_1001 "tricuspid atresia" (p. 15), as Fig. 3 labels model 0075_0001 (p. 9). One of the labels is likely
+    wrong; this affects no number in the record. (Added by the audit.)
+  citation: {page: 13, printed_page: "13", quote: "In this normal aorta geometry, flow and pressure are approximated well", where: text}
+- id: q_figures_not_read
+  kind: choice
+  about: []
+  text: >
+    Figures 7-12 plot outputs of the paper's 3D, 1D and 0D simulations of VMR models whose geometries and boundary
+    conditions are not printed, so no model in the record can produce them, and they contain no measurement. They are
+    not read (figures.md).
+- id: q_drop_definition
+  kind: choice
+  about: [coarct_drop_from_curve, marfan_drop_from_curve]
+  text: >
+    The paper prints pressure drops over the coarctation of model 0069_0001 (37, 32 and 27 mmHg) and along the
+    dilated descending aorta of model 0129_0000 (10 mmHg in 3D) but does not say how a drop is taken from the
+    pressure along the vessel path. The record takes the largest minus the smallest pressure on the descending
+    aorta path of Fig. 9 and Fig. 10 (bottom), read at 21 positions. Taking the first minus the last position
+    instead changes the 3D drops (Fig. 9: about 36 instead of 38 mmHg; Fig. 10: about 9.1 instead of 9.4 mmHg,
+    because the 3D curves rise again distal to their minimum) but not the 1D and 0D drops. (Added by the figure
+    reading.)
+- id: q_coarct_0d_figure
+  kind: unexplained_difference
+  about: [cmp_dp_coarct_0d_fig_vs_text, dp_coarct_0d, f9_p_desc_0d_fig, q_coarctation_0d, q_coarctation_1d_vs_0d]
+  text: >
+    Read from Fig. 9 (descending aorta), the 3D and 1D curves drop by about 38 and 32 mmHg, as the text prints
+    (37 and 32 mmHg, p. 13), but the 0D curve drops by about 29.5 mmHg (from about 95.7 to 66.2 mmHg), not the
+    27 mmHg the text prints. If the figure is right, the 0D drop is 20% below the 3D drop rather than 27%
+    (q_coarctation_0d), and the 1D-0D difference that q_coarctation_1d_vs_0d asks about is about 3 mmHg rather than
+    5 mmHg. The paper does not say whether the text's 27 mmHg comes from another time point or another
+    definition of the drop. (Added by the figure reading.)
+  citation: {page: 13, printed_page: "13", quote: "32 mmHg and 27 mmHg in 1D and 0D, respectively", where: text}
+- id: q_marfan_1d
+  kind: overstated_claim
+  about: [cmp_dp_marfan_1d_vs_3d, cmp_dp_marfan_0d_vs_3d, dp_marfan_3d]
+  text: >
+    The text says only the 1D model "accurately" represents the 3D pressure drop of 10 mmHg in the dilated
+    descending aorta of model 0129_0000 (p. 13). Read from Fig. 10 (bottom), the 3D curve drops by about 9.4 mmHg,
+    the 1D curve by about 7.7 mmHg (about 20% less) and the 0D curve by about 2.2 mmHg. The 1D model is much
+    closer than the 0D model, but it too falls short of the 3D drop, and both ROMs lie below the 3D pressure over
+    most of the other branches of that model (by about 2 mmHg in 1D and 5-8 mmHg in 0D). These are ROM-to-3D
+    verification comparisons; no measurement is involved. (Added by the figure reading.)
+  citation: {page: 13, printed_page: "13", quote: "only the 1D model accurately", where: text}
+- id: q_no_validation_vs_boileau_data
+  kind: choice
+  about: [stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, olufsen_law_eq11, poiseuille_N_eq10, wall_stiffness_k0, runtime_1d_table1, runtime_0d_table1]
+  text: >
+    (Cross-validation with boileau_data; cross-validation job 2026-12-03.) No validation is entered between this
+    record and boileau_data, in either direction. This paper cites Boileau 2015 (ref. 44) only in a list of studies
+    comparing 1D solutions with 3D ones (p. 3); it neither runs the benchmarks nor compares its models with their
+    data. boileau_data holds no measured datum: its data.yaml values are reported or derived (mesh, timings, the
+    paper's error tables), and the in vitro ExpData of Benchmark 5 (from alastruey2011) is read from the released
+    files by its waveform adapters, not entered as data. None of this record's models could predict those in vitro
+    waveforms anyway: its stenosis pressure drops, Eq. 10 and Eq. 14 friction coefficients and Olufsen law
+    (constants for human arteries) are not a model of the 37-tube silicone network, and the paper's own 0D/1D
+    networks are built from Vascular Model Repository geometries, not from it. In the other direction, this
+    record's only measured values are runtimes and centerline-generation times (Table 1, p. 10), which
+    boileau_data's adapters (column readers, error norms, the B1 peak loss) do not predict. See
+    boileau_data/q_no_validation_vs_pfaller2022.
+  citation: {page: 3, printed_page: "3", quote: "Several studies compared 1D solutions to a 3D whole arterial tree model", where: text}
+- id: q_no_validation_vs_kim2010
+  kind: choice
+  about: [stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, stenosis_N_eq14, stenosis_N_eq14_corrected, poiseuille_N_eq10, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with kim2010; validation job kim2010+pfaller2022, 2026-12-03.) No validation is entered in
+    either direction. This paper cites Kim et al. 2010 (ref. 19) only in a list of works that use 0D models of the
+    systemic, pulmonary and coronary circulations and the heart as boundary conditions of 3D models (p. 2); it
+    neither runs Kim's coronary model nor compares its own models with Kim's data. Direction 1, this record's
+    models against kim2010's measurements: kim2010's only measurements are the Gould et al. (its ref. 7) canine
+    mean flows against percent diameter reduction plotted in its Fig. 6 (kim2010/gould_rest_fig6,
+    kim2010/gould_hyperemia_fig6), on a cc/s axis whose scaling from the dogs is not stated
+    (kim2010/q_fig6_gould_scaling). The models here that take a stenosis (stenosis_dp_0d, stenosis_dp_1d and its
+    corrected variant, through Eqs. 14 and 17) give a pressure drop from a flow, the stenosis and proximal areas,
+    a stenosis length, viscosity and density; they do not give a flow. Turning them into a flow would need the
+    pressure across the stenosis and the downstream bed resistance of the dogs, the vessel diameter and stenosis
+    length, none of which either paper prints for Gould's experiments (kim2010's Table 4 pressures are its own 3D
+    results for a human patient). A verdict would then test those added inputs and the unstated scaling, not the
+    stenosis law. The other models (Eq. 10, the Olufsen law, the wall stiffness, the runtime and centerline
+    arithmetic) give no flow. Direction 2, kim2010's models against this record's measurements: this record's
+    only measured values are the ROM runtimes and centerline-generation times (Table 1 and p. 10); kim2010's models
+    give coronary mean flows, cardiac output and percentage rules, none a computing time. The ROM-vs-3D waveform
+    comparisons here are verification, not measurement. See kim2010/q_no_validation_vs_pfaller2022.
+  citation: {page: 2, printed_page: "2", quote: "pulmonary, and coronary circulations, as well as the heart", where: text}
+- id: q_no_validation_vs_alastruey2011
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with alastruey2011; validation job alastruey2011+pfaller2022, 2026-12-03.) No validation is
+    entered in either direction. This paper cites Alastruey et al. 2011 (ref. 49) only as prior work: the 37-branch
+    in vitro network compared with visco-elastic 1D simulations, quoting its RMS errors of 2.5% and 10.8% (p. 3).
+    It neither builds that network nor compares its own models with its waveforms. Direction 1, this record's models
+    against alastruey2011's measurements (the silicone tensile test of its Fig. 2, the midpoint pressure and flow
+    waveforms of Fig. 3, the flow harmonics of Fig. 4, and the Table 1 segment properties): olufsen_law_eq11 shares
+    a signature with alastruey2011/network_1d (a pressure from lengths and pressures) by coincidence. It gives a
+    pressure from a cross-sectional area, and alastruey2011 measures no area; its constants here (k1 = k3 = 1000 kPa,
+    k2 = -20/cm, p. 9) are chosen to mimic a rigid wall, not the silicone tubes. wall_stiffness_k0 gives E h / r,
+    which alastruey2011 does not measure (it measures E, h and r0 separately; its wave speeds follow from them
+    through its own Eq. 5). The Poiseuille and stenosis laws give friction coefficients and stenosis pressure drops;
+    the phantom has no stenosis, and none of its measurements is a pressure drop across one segment. This paper's
+    own 0D and 1D networks are built from Vascular Model Repository geometries, not from the phantom, and its
+    solver's code is not attached. Direction 2, alastruey2011's models against this record's measurements: the only
+    measured values here are ROM runtimes and centerline-generation times (Table 1, p. 10); no model of
+    alastruey2011 gives a computing time. This record's ROM-vs-3D comparisons are verification against simulation,
+    not measurement. See alastruey2011/q_no_validation_vs_pfaller2022.
+  citation: {page: 3, printed_page: "3", quote: "The updated version 49 achieved root-mean-square errors", where: text}
+- id: q_no_validation_vs_boileau2015
+  kind: choice
+  about: [olufsen_law_eq11, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, poiseuille_N_eq10, wall_stiffness_k0, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with boileau2015; cross-validation job 2026-12-03.) No validation is entered between this
+    record and boileau2015, in either direction. This paper cites Boileau et al. 2015 (ref. 44) only in a list of
+    studies comparing 1D solutions with 3D ones (p. 3); it neither runs the benchmarks nor compares its models with
+    their data. Direction 1, this record's models against boileau2015's measurements: those are the in vitro pressure
+    and flow waveforms over time in the 37-artery silicone network of its ref. 45 (Figs. 6-9, fig6a_P_exp_curve to
+    fig9b_Q_exp_curve). olufsen_law_eq11 has the shape of boileau2015/tube_law_eq3
+    (rel_boileau_eq3_approximated_by_olufsen_eq11), but it gives pressure from a cross-sectional area, and no area of
+    that network over time is measured or printed, so it cannot be run on those measurements' conditions; its k1, k2,
+    k3 are constants for human arteries, not for the silicone tubes. The stenosis pressure drops, the Eq. 10 and
+    Eq. 14 friction coefficients, the k0 stiffness and the runtime models are not models of that network, and this
+    paper's 0D/1D networks are built from Vascular Model Repository geometries. Direction 2, boileau2015's models
+    against this record's measurements: the only measured values here are ROM runtimes and centerline-generation
+    times (Table 1 and text, p. 10), which no boileau2015 model (tube law, wave speed, CFL, Gaussian inflow,
+    Windkessel mean pressure, impedance, wavelength) gives. This record's ROM-against-3D comparisons are verification
+    against simulation (origin run), not measurement. See boileau2015/q_no_validation_vs_pfaller2022.
+  citation: {page: 3, printed_page: "3", quote: "Several studies compared 1D solutions to a 3D whole", where: text}
+- id: q_no_validation_vs_menon2025
+  kind: choice
+  about: [stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with menon2025; validation job menon2025+pfaller2022, 2026-12-03.) No validation is entered
+    in either direction. menon2025 is the later software paper for svZeroDSolver, the solver this paper uses for
+    its 0D models (p. 6, Appendix A); it cites this paper only for the solver's verification against 3D
+    simulations. Direction 1, this record's models against menon2025's measurements: menon2025 prints no data at
+    all (no data.yaml; its one figure is a class diagram of block types), so there is nothing to validate against.
+    Direction 2, menon2025's models against this record's measurements: the only measured values here are the ROM
+    runtimes, their ratio and the centerline-generation times (Table 1 and text, pp. 10 and 15). None of
+    menon2025's five models (the block assembly and the Windkessel, coronary, tanh valve and chamber blocks) gives
+    a computing time, and none can be run from that paper (menon2025/q_equations_in_docs). The ROM-against-3D
+    waveforms and cap errors here are verification against simulation (origin run), not measurement. See
+    menon2025/q_no_validation_vs_pfaller2022.
+  citation: {page: 6, quote: "svZeroDSolver incorporates the building-block-like nature of 0D models", where: text}
+- id: q_no_validation_vs_mynard2015_data
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with mynard2015_data; validation job mynard2015_data+pfaller2022, 2026-12-03.) No validation
+    is entered in either direction. The pair was chosen because this paper cites "Mynard 2015" (ref. 32), but ref. 32
+    is Mynard and Valen-Sendstad 2015, a junction pressure-loss method (IJNMBE 31(7)), and not Mynard and Smolich
+    2015, the whole-circulation model whose supplemental files mynard2015_data holds. This paper cites ref. 32 only
+    as prior work on junction losses (pp. 2, 16), and it uses neither that model nor its parameters. Direction 1, this
+    record's models against mynard2015_data's measurements: mynard2015_data holds no measured datum. Its data.yaml
+    values are reported coefficients, derived wave-speed ranges, network counts and Table 3 compliance targets,
+    and the model's predicted coronary sinus diameter and SVR/PVR. It has no figures.yaml. Its in vivo reference
+    values (the 0.81 cm coronary sinus and the Table 6 ranges) are held in mynard2015, not in mynard2015_data.
+    Direction 2, mynard2015_data's models against this record's measurements: the only measured values here are ROM
+    runtimes, their ratio and centerline-generation times (Table 1, pp. 10 and 15). None of mynard2015_data's models
+    (network counts, Eq. 3 wave speed, pulmonary and coronary venous tree rules, compliance distribution, bed
+    resistance) gives a computing time. The ROM-against-3D results here are verification against simulation (origin
+    run), not measurement. See mynard2015_data/q_no_validation_vs_pfaller2022.
+  citation: {page: 16, printed_page: "16", quote: "Furthermore, models exist to predict the pressure losses over junctions", where: text}
+- id: q_no_validation_vs_olufsen1999
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, poiseuille_N_eq10, stenosis_N_eq14, stenosis_N_eq14_corrected, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total, E_deformable, Ehr_printed]
+  text: >
+    (Cross-validation with olufsen1999; validation job olufsen1999+pfaller2022, 2026-12-03.) No validation is
+    entered in either direction. This paper cites olufsen1999 (ref. 23) only as the source of the nonlinear
+    constitutive law of Eq. 11 (p. 5); it compares none of its results with olufsen1999's measurements.
+    Direction 1, this record's models against olufsen1999's measurements (the input impedance curves md 0 and
+    md 1 of Fig. 9, the Remington-Wood pressures of Fig. 12, the MR inflow of Fig. 4, the cardiac output of its
+    ref. 20): none of these models gives an impedance, a pressure waveform or a flow. olufsen_law_eq11 gives
+    pressure from a cross-sectional area, and olufsen1999 measures no area to go with its pressures; its
+    constants here (k1 = k3 = 1000 kPa, k2 = -20/cm, p. 9) are chosen to make the wall rigid, not human arterial
+    values. wall_stiffness_k0 gives a constant E h / r from an assumed E = 300 kPa and h = 0.1 r (p. 13), a
+    modelling choice for the deformable-wall test, not a prediction of Eh/r0 against r0; olufsen1999's Fig. 3
+    points are in any case estimates from literature compliances (origin estimated), not measurements. The
+    stenosis and friction models need the 3D-derived geometries of the Vascular Model Repository. The ROM
+    pressure and flow curves (Figs. 8-10) are verification against the 3D simulation (origin run), not
+    validation against measurement. Direction 2, olufsen1999's models against this record's measurements: the
+    only measured values here are ROM runtimes, their ratio and centerline-generation times (Table 1, pp. 10 and
+    15), which no model of olufsen1999 gives. See olufsen1999/q_no_validation_vs_pfaller2022.
+  citation: {page: 9, printed_page: "9", quote: "we use the Olufsen material model with parameters", where: text}
+- id: q_no_validation_vs_reymond2009
+  kind: choice
+  about: [ref-42, olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, stenosis_N_eq14, stenosis_N_eq14_corrected, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with reymond2009; validation job pfaller2022+reymond2009, 2026-12-03.) No validation is
+    entered in either direction. This paper cites reymond2009 (ref. 42) only as prior work: among 1D-versus-3D
+    whole-tree comparisons and 1D-versus-PC-MRI comparisons (p. 3), and for conserving static pressure at
+    junctions (p. 16). It compares none of its results with reymond2009's measurements and uses none of its
+    parameters. Direction 1, this record's models against reymond2009's measurements (the Table 4-5 in vivo
+    flows and pressures, the in vivo waves of Figs. 4-5, the literature PWV points of Fig. 3, the measured
+    elastance of Fig. 1B): no model here gives a flow, a pressure waveform, a systolic, diastolic or mean
+    pressure, a wave speed or an elastance at those sites. The 1D and 0D ROMs that could simulate an arterial
+    tree are run only on Vascular Model Repository geometries with boundary conditions that are not printed,
+    and no model here is that solver. olufsen_law_eq11 gives pressure from a cross-sectional area, and
+    reymond2009 measures no area-pressure pairs; wall_stiffness_k0 gives a constant E h / r from an assumed
+    E and h/r, not a wave speed against diameter, so it cannot be swept over Fig. 3 without a model change
+    this job may not make. The stenosis and friction models give a loss coefficient or a stenosis pressure
+    drop, and reymond2009 measures no stenosis. Direction 2, reymond2009's models against this record's
+    measurements: the only measured values here are ROM runtimes, their ratio and centerline-generation
+    times (Table 1, pp. 10 and 15), which no model of reymond2009 gives. The ROM curves of Figs. 8-12 are
+    simulation outputs (origin run), and comparing them with the 3D solution is verification, not
+    validation. See reymond2009/q_no_validation_vs_pfaller2022.
+  citation: {page: 3, printed_page: "3", quote: "Further studies compared the whole human arterial tree", where: text}
+- id: q_no_validation_vs_stergiopulos1992
+  kind: choice
+  about: [ref-84, olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, stenosis_N_eq14, stenosis_N_eq14_corrected, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with stergiopulos1992; validation job pfaller2022+stergiopulos1992, 2026-12-03.) No
+    validation is entered in either direction. This paper cites stergiopulos1992 (ref. 84) only for conserving
+    static pressure at 1D and 0D junctions (p. 16); it compares none of its results with that paper's
+    measurements and uses none of its parameters. Direction 1, this record's models against stergiopulos1992's
+    measurements (the Gosling et al. pulsatility indices of Fig. 7 at the aortic bifurcation, groin, knee and
+    ankle of a patient with a femoral stenosis, and the Fronek et al. segmental systolic pressure indices at
+    thigh, knee and ankle of normal subjects and two patient groups): no model here gives a pulsatility index or
+    a leg-to-brachial systolic pressure ratio; those need a whole arterial tree with arms and legs, and the ROMs
+    are run only on Vascular Model Repository geometries whose boundary conditions are not printed.
+    olufsen_law_eq11 has the same port shape as stergiopulos1992/arterial_tree_1d (a pressure from geometry and
+    a pressure), but it gives the pressure in one segment from its cross-sectional area, and stergiopulos1992
+    measures no area-pressure pair. The stenosis models give a steady pressure drop across one stenosis from its
+    areas, length and flow; the Gosling and Fronek patients' stenosis geometry and flow are not given, and
+    neither paper measures a stenosis pressure drop. Direction 2, stergiopulos1992's models against this
+    record's measurements: the only measured values here are ROM runtimes, their ratio and centerline-generation
+    times (Table 1, pp. 10 and 15), which no model of stergiopulos1992 gives. The ROM curves of Figs. 8-12 are
+    simulation outputs (origin run), and comparing them with the 3D solution is verification, not validation.
+    See stergiopulos1992/q_no_validation_vs_pfaller2022.
+  citation: {page: 16, printed_page: "16", quote: "static pressure is conserved in 1D and 0D junctions", where: text}
+- id: q_no_validation_vs_mynard2015
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, coarct_drop_from_curve, marfan_drop_from_curve, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Cross-validation with mynard2015; validation job mynard2015+pfaller2022, 2026-12-03.) No validation is
+    entered in either direction. The pair was chosen because this paper cites "Mynard 2015" (ref. 32), but ref. 32
+    is Mynard and Valen-Sendstad 2015, a junction pressure-loss method (IJNMBE 31(7)), not Mynard and Smolich 2015,
+    the whole-circulation model of the mynard2015 record; it is cited only as prior work on junction losses (pp. 2,
+    16), and this paper uses neither mynard2015's model nor its data. Direction 1, this record's models against
+    mynard2015's measurements (the 0.81 cm human coronary sinus diameter, the Table 6 in vivo reference ranges of
+    heart rate, cardiac output, SVR, PVR, chamber volumes, EF, mean and pulse pressures, E/A ratios and dP/dt, and
+    the Fig. 4 in vivo pressure and flow waveforms): no model here gives any of these. olufsen_law_eq11 gives a
+    segment pressure from its cross-sectional area, and mynard2015 measures no area-pressure pair; the stenosis and
+    curve-drop models give pressure drops over a stenosis, a coarctation or an aneurysm, which mynard2015 does not
+    measure; poiseuille_N_eq10 and wall_stiffness_k0 give model coefficients, not measured quantities. The ROMs
+    that would give pressure and flow waveforms are run only on Vascular Model Repository geometries with
+    unprinted boundary conditions and are not runnable models of this record, and the Fig. 4 waveforms belong to
+    the vessels of mynard2015's adult network, not to these geometries. Direction 2, mynard2015's models against
+    this record's measurements: the only measured values here are ROM runtimes, their ratio and centerline-
+    generation times (Table 1, pp. 10 and 15); none of mynard2015's models (cardiac output, resistance, wave speed,
+    pericardial pressure, pSIP ratio, compliance sum, the non-runnable circulation model) gives a computing time.
+    The ROM-against-3D results here are verification against simulation (origin run), not measurement. See
+    mynard2015/q_no_validation_vs_pfaller2022.
+  citation: {page: 16, printed_page: "16", quote: "Furthermore, models exist to predict the pressure losses over junctions", where: text}
+- id: q_no_validation_vs_svoned_code
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_N_eq14, stenosis_N_eq14_corrected, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, coarct_drop_from_curve, marfan_drop_from_curve, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Validation job pfaller2022+svoned_code, 2026-12-04.) No validation is entered in either direction, and no
+    fit. This paper's 1D models are run with svOneDSolver, the code of the svoned_code record ("Our open-source
+    implementation of the 1D solver", p. 5), so the two records describe the same solver; relating them is model
+    to model, not model to measurement. Direction 1, this record's models against svoned_code's measurements:
+    svoned_code holds none. Its data are the release's settings, its system tests' expected values and benchmark
+    inputs (origins reported, predicted, derived), and it has no figure readings. Direction 2, svoned_code's
+    models against this record's measurements: the only measured values here are the ROM runtimes, their ratio
+    and the centerline-generation times (Table 1, pp. 10 and 15). No model of svoned_code gives a computing time.
+    The 3D, 1D and 0D curves of Figs. 8-12 are simulation outputs (origin run). The geometries and boundary
+    conditions behind them are not printed, so svoned_code's solver cannot be run on them. Comparing the ROMs with
+    the 3D results is verification, not validation. The pair was proposed because poiseuille_N_eq10 and
+    svoned_code/profile_terms_code share a signature. Both give the 1D viscous loss coefficient N from viscosity
+    and density, one for the Poiseuille profile (N = 8 pi mu/rho) and the other for the release's power-law
+    profile (N = -2 pi nu (n + 2)). That is a relation between two models, with no measurement on either side, so
+    it belongs to a relations job. See svoned_code/q_no_validation_vs_pfaller2022.
+  citation: {page: 5, printed_page: "5", quote: "Our open-source implementation of the 1D solver can be found at", where: text}
+- id: q_no_validation_vs_wan2002
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_N_eq14, stenosis_N_eq14_corrected, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, coarct_drop_from_curve, marfan_drop_from_curve, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, centerline_mean, centerline_total]
+  text: >
+    (Validation job pfaller2022+wan2002, 2026-12-04.) No validation is entered in either direction, and no fit.
+    This paper cites Wan et al. (ref. 36) for the 1D formulation, the stenosis loss formula of Eq. 14 and the
+    1D-versus-3D agreement of Wan's examples ("a porcine thoraco-thoraco aortic bypass. 36", p. 3; "the heuristic
+    formula 36", p. 5). It never cites Wan for measured data, and wan2002 holds none. Its data are reported inputs,
+    derived values and its own computed results, every figure reading is a computed 1D or 3D curve
+    (wan2002/figures.md), and Wan writes that "comparisons with experiment are needed" (p. 10). Direction 1, this
+    record's models against wan2002's measurements: there are none to predict. stenosis_N_eq14 restates wan2002's
+    Eqs. 15-16, and olufsen_law_eq11 and wan2002/bifurcation_svoned only share a port shape; both are relations
+    between models, for a relations job. Direction 2, wan2002's models against this record's measurements: the
+    only measured values here are the ROM runtimes, their ratio and the centerline-generation times (Table 1,
+    pp. 10 and 15). wan2002/speedup_ratio gives Wan's own 1D-vs-3D speed-up of its examples, not the runtime of
+    these 72 automated models on this hardware, so it does not predict them. The ROM-against-3D curves of
+    Figs. 8-12 are simulation outputs (origin run): comparing them is verification, not validation. See
+    wan2002/q_val_pfaller2022_none.
+  citation: {page: 3, printed_page: "3", quote: "a porcine thoraco-thoraco aortic bypass", where: text}
+- id: q_no_validation_vs_svzerod_code
+  kind: choice
+  about: [stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, stenosis_N_eq14, stenosis_N_eq14_corrected, poiseuille_N_eq10, olufsen_law_eq11, wall_stiffness_k0, coarct_drop_from_curve, marfan_drop_from_curve, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, runtime_ratio_text, runtime_ratio_discussion, centerline_mean, centerline_total]
+  text: >
+    (Validation job pfaller2022+svzerod_code, 2026-12-04.) No validation is entered in either direction, and no
+    fit. This paper's 0D models are run with svZeroDSolver ("implemented as an open-source Python package", p. 6;
+    Appendix A), an earlier version of the solver whose C++ release is the svzerod_code record. The two records
+    describe the same solver, so relating them is model to model, not model to measurement. Direction 1, this
+    record's models against svzerod_code's measurements: there are none. svzerod_code's data are the release's
+    settings, its test cases' expected values and stored results, and values printed in other papers (kim2010,
+    yong2025, olufsen2000). None has origin measured, and it has no figure readings. Direction 2, svzerod_code's
+    models against this record's measurements: the only measured values here are the ROM runtimes and their
+    ratio (Table 1, pp. 10, 13, 15) and the centerline-generation times (p. 10). No block of the release gives a
+    computing time, and these times depend on the 72 models and the hardware, neither of which is in either record.
+    The 3D, 1D and 0D curves of Figs. 8-12 and the pressure drops of the text are simulation outputs (origin run
+    or derived from them), not measurements. Their geometries and boundary conditions are not printed, so
+    svzerod_code/vessel_stenosis_released, the 0D stenosis element this record restates as stenosis_dp_0d
+    (Eq. 17), cannot be run on them. Comparing that block with Eq. 17 would compare two models, with no
+    measurement on either side, so it belongs to a relations job. See svzerod_code/q_no_validation_vs_pfaller2022.
+  citation: {page: 6, printed_page: "6", quote: "have been implemented as an open-source Python package available at", where: text}
+- id: q_no_validation_vs_sexton2025
+  kind: choice
+  about: [olufsen_law_eq11, wall_stiffness_k0, poiseuille_N_eq10, stenosis_N_eq14, stenosis_N_eq14_corrected, stenosis_dp_0d, stenosis_dp_1d, stenosis_dp_1d_corrected, coarct_drop_from_curve, marfan_drop_from_curve, runtime_ratio, centerline_total_time, runtime_1d_table1, runtime_0d_table1, runtime_ratio_text, runtime_ratio_discussion, centerline_mean, centerline_total, sexton2025/q_ratio_piv_fig5f, sexton2025/olufsen_material_s26]
+  citation: {none: "a finding of the validation job pfaller2022+sexton2025 (batch 22); this paper predates sexton2025 and does not cite it"}
+  text: >
+    (Validation job pfaller2022+sexton2025, batch 22, 2026-12-05, on sexton2025 as read again in batch 20.) No
+    validation is entered in either direction, and no fit. sexton2025 cites this paper (its ref. 40) once, for low-Re
+    vessels being "well described by simplified, low-fidelity simulations" (sexton2025 p. 4), and says it automated
+    0D and 1D setup the same way; it compares none of its measurements with this paper's models. Direction 1, this
+    record's models against sexton2025's measurements (tree build times of Tables S5-S6, Fig. S8 and the text;
+    operation times and memory of Figs. 2F, 2H, S2-S4; optimizer volume and position errors of Fig. S3; the PIV
+    branch flow fractions of Fig. 5F; cell areas, counts, viability and radial profiles of Figs. 5P and S15; the
+    NMR shift of Fig. S13): none is a quantity these models give. The PIV fractions q/qin are the nearest, but no
+    model here solves a flow split: stenosis_dp_0d gives a pressure drop for a given flow through one element, and
+    the printed scaffold's channel radii and lengths are not printed in either record, so a Poiseuille network of
+    it would be a new model, not one of this record's. olufsen_law_eq11 has the same shape as
+    sexton2025/olufsen_material_s26 (both Olufsen's law), but sexton2025 measures no area-pressure pair; its
+    Fig. S12 pressures and wall displacements are FSI simulation outputs (origin predicted). That shared law is a
+    model-to-model relation, for a relations job. Direction 2, sexton2025's models against this record's
+    measurements: the only measured values here are the ROM runtimes and their ratio (Table 1, pp. 10, 13, 15) and
+    the centerline-generation times (p. 10) for 72 Vascular Model Repository models. sexton2025's timing models
+    (speedup, curve_time_ratio, balanced_tree_n2) give tree-building times and their ratios for svVascularize,
+    not 0D/1D solver runtimes on patient geometries, and svv_tree grows synthetic trees in a cube. See
+    sexton2025/q_validation_pfaller2022.

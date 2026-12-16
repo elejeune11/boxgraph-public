@@ -1,0 +1,324 @@
+- id: q_units
+  kind: reading
+  about: [rest_range, c_typical, a_typical, b_typical, d_typical, I_fig2]
+  text: >
+    The paper calls v, u, a, b, c and d dimensionless, yet prints c, the spike apex, the resting
+    and threshold ranges in mV and says v has an mV scale and t an ms scale. The record keeps
+    potentials in mV and a, b, d and I dimensionless, as numbers on that mV/ms scale.
+  citation: {page: 1, quote: "Here, v and u are dimensionless variables, and a, b, c, and d are dimen-"}
+- id: q_tc_label
+  kind: unexplained_difference
+  about: [tc_label_63, cmp_rest_tc_label, rest_tc_pred]
+  text: >
+    The left TC panel of Fig. 2 labels the baseline of v -63 mV. With TC's b = 0.25 (Fig. 2) and no
+    current, the rest of Eqs. (1)-(2) is -64.4 mV. The label may mark the simulation's initial value
+    of v (not printed) rather than the rest it settles to, or the baseline may carry a small current;
+    the paper does not say which.
+- id: q_threshold_analysis
+  kind: unstated_model
+  about: [threshold_range, saddle_threshold]
+  text: >
+    The threshold range -55 to -40 mV "depending on the history of the membrane potential" is stated
+    without the analysis or protocol behind it (the analysis is deferred to the monograph [8]). The
+    record checks only the saddle of Eqs. (1)-(2) for the typical b, the threshold for slow input,
+    which is one point of the range.
+- id: q_network_dt_v
+  kind: numerics
+  about: [network_pcnn, run_network, net_rate_pred]
+  text: >
+    The printed program detects spikes only once per 1 ms loop step and integrates v past the apex
+    in between; the after-spike u then grows with how far v overshoots, which depends on the step.
+    Halving the v step to 0.25 ms (keeping the 1 ms check) makes v diverge to infinity within a loop
+    step in every seed tried, so the v step cannot be refined in the printed scheme; only the u step
+    is refined (ref_network_dt_u). The network rate therefore rests on the printed numerical scheme
+    as much as on Eqs. (1)-(3).
+- id: q_network_rng
+  kind: choice
+  about: [run_network]
+  text: >
+    The program draws its parameters, weights and thalamic input from MATLAB's rand and randn; the
+    translation uses numpy's seeded generator, so the network is a different random draw of the same
+    construction and its rate is an average over five seeds.
+- id: q_rhythms
+  kind: unstated_model
+  about: [network_pcnn]
+  text: >
+    The alpha (10 Hz) and gamma (40 Hz) episodes are read by eye off the Fig. 3 raster ("dark vertical
+    lines"); no method for detecting them or for measuring their frequency is given, so they are not
+    compared.
+  citation: {page: 3, quote: "Dark vertical lines indicate that there are oc-"}
+- id: q_fig2_protocol
+  kind: unstated_input
+  about: [neuron_dc_step, run_rs_step, run_fs_step]
+  text: >
+    Fig. 2 gives the current step (I = 10) and the time resolution (0.1 ms) but not the duration of
+    the runs, the time of the step, the initial state, nor the currents of the TC and RZ protocols;
+    its traces have no axes. The single-neuron runs here start at rest and use 500 ms (added), and
+    nothing from Fig. 2 is compared.
+- id: q_fig2_reset_rule
+  kind: reading
+  about: [v_peak]
+  text: >
+    The box of Fig. 2 writes the reset rule as "if v = 30 mV", Eq. (3) as "if v >= 30 mV". The record
+    uses Eq. (3), which is also what the printed program does (v>=30).
+- id: q_tc_hyper_current
+  kind: unstated_input
+  about: [tc_hyper_approx, tc_label_87, rest_eq1_2]
+  text: >
+    The TC rebound regime is printed with its hyperpolarized potential (v "around -90 mV" in the
+    text, a -87 mV label in the right TC panel of Fig. 2) but not the negative current that holds v
+    there. rest_eq1_2 with TC's b = 0.25 gives such values for some negative I, but choosing that I
+    would only fit them, so they are recorded and not compared.
+  citation: {page: 3, quote: "hyperpolarized (v is around 090 mV), the neurons fire a rebound"}
+- id: q_fig2_tc_bar_shared
+  kind: reading
+  about: [fig2_tc_left_peaks, fig2_tc_left_times]
+  text: >
+    The 20 mV and 40 ms scale bars are drawn only in the right TC panel of Fig. 2. The left TC panel
+    is read with the same bars, on the assumption that the two panels, side by side in one row and
+    with spikes reaching the same height, are drawn at one scale; the caption does not say so.
+- id: q_fig2_tc_87_label
+  kind: unexplained_difference
+  about: [tc_label_87, fig2_tc_right_peaks, fig2_tc_right_tail, cmp_tc_right_apex, cmp_tc_right_tail, tc_hyper_approx]
+  text: >
+    Read with its own "-87 mV" label and the 20 mV bar, the right TC panel puts the spike apexes at
+    about +34.6 mV (interval 30.8 to 38.6) rather than the +30 mV of Eq. (3), and v after the burst
+    at about -57 to -54 mV, where Eqs. (1)-(2) with I = 0 settle at -64.4 mV. Read with the "-63 mV"
+    label and the same bar, the left panel's apexes are at +28.9 mV (25.9 to 32.1), consistent with
+    +30 mV. Both panels' apexes are drawn at the same height and the right panel's post-burst level
+    near the left panel's -63 mV baseline, so the figure's own scale places the right baseline about
+    6-7 mV below the -87 mV label (near -93 to -94 mV). Either the label, the bar, or the drawing of
+    the right panel is off; the text's "around -90 mV" does not decide which.
+- id: q_fig2_tc_left_current
+  kind: possible_error
+  about: [I_fig2, fig2_tc_left_times, cmp_tc_left_spike_times, run_tc_left_times]
+  text: >
+    The caption says every inset is the response to a step of I = 10. For TC (a = 0.02, b = 0.25,
+    c = -65, d = 0.05) starting at -63 mV, Eqs. (1)-(3) with I = 10 fire tonically every ~3 ms
+    (first spikes at 2.6, 5.4, 8.3, 11.2 ms), while the left TC panel shows four spikes over about
+    155 ms (read at 12.7, 44, 101, 155 ms after the step). The step used for the TC panel must be much
+    smaller than 10 and is not printed; the caption's I = 10 does not hold for this panel.
+- id: q_fig2_tc_right_burst
+  kind: unexplained_difference
+  about: [fig2_tc_right_times, cmp_tc_right_spike_times, run_tc_right_times, run_tc_right_tail]
+  text: >
+    Started at the labelled -87 mV with u = b v (a flat baseline) and released to I = 0, Eqs.
+    (1)-(3) give a rebound burst of seven spikes (first five at about 5.8, 10.1, 14.9, 20.4, 27.0 ms),
+    while the right TC panel shows five, read at 8.7, 14.8, 22.0, 31.6 and 47.1 ms. The holding
+    potential (see q_fig2_tc_87_label), how long it was held and the current after the step are not
+    printed; any of them changes the burst.
+
+# --- cross-validation job with narahashi1964 ---
+- id: q_no_crossval_narahashi1964
+  kind: choice
+  about: [rest_eq1_2, saddle_threshold, neuron_dc_step, step_trace, step_spike_times, spike_apex_drawn, network_pcnn]
+  text: >
+    (Cross-validation job with narahashi1964.) No validation was entered: no model of this record, run
+    on that paper's conditions, gives a quantity it measured, and neither paper cites the other.
+    narahashi1964 measures, in voltage-clamped lobster giant axons at about 10 degC, the peak sodium
+    conductance, the steady potassium slope conductance and the leakage conductance before, in and
+    after tetrodotoxin (Table I, Fig. 2), raw clamp currents and action-potential heights (Fig. 1), a
+    transient-current reversal near +35 mV, and resting potentials of -90 to -140 mV under the sucrose
+    gap. Eqs. (1)-(3) have no ionic conductances, no sodium pathway and no reversal potential, and
+    their current I is dimensionless, so a TTX block (the paper's perturbation) cannot be expressed as
+    a change of any input, and no output is a conductance or a clamp current. The resting potential
+    of rest_eq1_2 depends on b and I, whose values here are fitted to cortical firing patterns
+    (RS, FS, LTS, TC, RZ), not to a lobster axon, and the lobster rest is set by the sucrose
+    hyperpolarization; choosing b or I to match it would be a fit, not a test. The spike height of
+    the model is fixed by the reset rule (v >= 30 mV, Eq. 3), not predicted, so the Fig. 1 action
+    potential heights (121-144 mv above baseline) are not a test of it either. The paper claims
+    the model is "as biologically plausible as the Hodgkin-Huxley model" (p. 1) in its firing
+    patterns, but its variables are dimensionless (p. 1), so that plausibility does not reach the
+    channel-level quantities this pair would have to cross.
+
+# --- cross-validation job with pospischil2008 ---
+- id: q_no_crossval_pospischil2008
+  kind: choice
+  about: [neuron_dc_step, step_trace, step_spike_times, rest_eq1_2, I_fig2, pospischil2008/fig1b_isi1_rate, pospischil2008/fig1b_isi2_rate, pospischil2008/fig3b_isi1_rate, pospischil2008/f_exp_fig4_low, pospischil2008/Vheld_fig9_dc, pospischil2008/Vheld_fig9_pre, pospischil2008/Rin_lts_cell]
+  text: >
+    (Cross-validation job with pospischil2008.) No validation is entered in either direction. This paper
+    does not cite pospischil2008 (which is later), and pospischil2008 cites only Izhikevich (2004), not this
+    paper, and only as a kind of two-variable model that "can capture some of the diversity of firing
+    patterns" (p. 12), with no comparison to its data. pospischil2008 measures first- and second-ISI rates
+    of a recorded RS cell (Fig. 1b) and an FS cell (Fig. 3b) against injected current in nA, steady
+    frequencies at three unprinted pulse amplitudes (Fig. 4), the held potentials of an LTS cell at -0.11
+    and -0.056 nA (Fig. 9) and its input resistance (210 MOhm). Eqs. (1)-(3) take a dimensionless I with no
+    printed conversion to nA (q_units) and have no membrane area or resistance, so running neuron_dc_step
+    with the RS (a = 0.02, b = 0.2, c = -65, d = 8) or FS (a = 0.1) values on the measured currents would
+    need an added nA-to-I scale; choosing it to match the F/I curves would be a fit of that scale, not a
+    test of the model, and it fixes no input resistance. The held potentials of the LTS cell come from
+    currents in nA through the same missing scale. The Fig. 4 currents are not printed at all. The shape
+    match proposed for this pair (step_trace vs pospischil2008/table1_row) is a coincidence of dimension:
+    table1_row returns a fitted threshold shift V_T indexed by cell number, not a membrane potential in
+    time, so the two quantities are not mapped. In the other direction, this paper prints no measurement:
+    the recorded traces of Fig. 1 have no axes or scale bars and are not read (figures.md), so no model of
+    pospischil2008 has anything here to predict.
+  citation: {none: "neither paper compares with the other; the job's finding"}
+
+# --- cross-validation job with teeter2018 ---
+- id: q_crossval_teeter2018_left_out
+  kind: choice
+  about: [rest_eq1_2, saddle_threshold, neuron_dc_step, b_typical, b_lts, a_fs, teeter2018/EL_inh, teeter2018/EL_groups, teeter2018/thinf_exc, teeter2018/thinf_inh, teeter2018/thinf_groups, teeter2018/ev_table3_all, teeter2018/cut_text_excitatory]
+  text: >
+    (Cross-validation job with teeter2018.) One validation is entered: the RS rest (b = 0.2, I = 0) against
+    the median E_L of the 362 excitatory cells (val_rest_rs_vs_teeter_excitatory). Left out: (1) the
+    inhibitory E_L median (-72.2 mV) pools Pvalb, Sst, Vip, Htr3a, Ndnf, Chat and other lines, which this
+    paper would model with different b (FS with b = 0.2, rest -70 mV; LTS with b = 0.25, rest -64.4 mV),
+    so which b stands for the pool is an open choice, not a test. The per-line rows of SI Table 2
+    (Pvalb -75.2 mV, Sst -71.5 mV, rows 12 and 11 of teeter2018/EL_groups) would map onto FS and LTS, but
+    a validation can only be judged against a whole datum, and these rows sit in one table indexed by row
+    number; they are noted here, not compared. (2) Theta_inf (teeter2018/thinf_*) is the potential at
+    spike initiation for a 3 ms suprathreshold short square pulse; the saddle of Eqs. (1)-(2)
+    (saddle_threshold, itself reconstructed) is the threshold for slowly applied input, and the paper says
+    its threshold depends on the history of v (-55 to -40 mV, p. 1). They are different quantities and
+    are not mapped; no model here simulates the short-pulse protocol. (3) Explained variances, ARI/AVOI
+    scores and spike cut lengths are properties of the GLIF fits and the clustering, not quantities
+    Eqs. (1)-(3) produce. (4) teeter2018 prints no firing rate or f-I measurement for
+    neuron_dc_step to predict, and the model's dimensionless I has no conversion to pA (q_units).
+  citation: {page: 3, printed_page: "1571", quote: "In principle, one can use RS cells to model all excitatory neurons"}
+
+# --- cross-validation job with fitzhugh1961 ---
+- id: q_no_crossval_fitzhugh1961
+  kind: choice
+  about: [rest_eq1_2, saddle_threshold, neuron_dc_step, step_trace, step_spike_times, spike_apex_drawn, network_pcnn]
+  text: >
+    (Cross-validation job with fitzhugh1961.) No validation is entered in either direction, because
+    neither record holds a measurement. fitzhugh1961 is a theoretical paper: every figure is a computed
+    BVP or HH (1952) solution (fitzhugh1961/figures.md), and its printed values are model outputs or HH's
+    constants, so no model here has a measurement of that paper to predict; comparing Eqs. (1)-(3) with
+    the BVP or HH outputs would compare two models, not test one. This paper's only recordings (Fig. 1)
+    have no axes or scale bars and are not read (figures.md), and its other printed values (rest -70 to
+    -60 mV, threshold -55 to -40 mV, ~8 Hz, the TC baselines) are its own model's results, so no
+    fitzhugh1961 model is judged against them. Neither paper cites the other. Both reduce HH-type
+    dynamics to two variables, but the BVP variables are dimensionless and the HH models of fitzhugh1961
+    run on squid axon at 6.3 degC in HH's sign convention (V the displacement from rest, depolarization
+    negative), while Eqs. (1)-(3) describe rat cortical cells with a dimensionless I (q_units); the
+    excitability classes the two papers discuss are qualitative and are not given a number.
+  citation: {none: "neither paper compares with the other; the job's finding"}
+
+# --- cross-validation job with armstrong1965 ---
+- id: q_no_crossval_armstrong1965
+  kind: choice
+  about: [rest_eq1_2, saddle_threshold, neuron_dc_step, step_trace, step_spike_times, spike_apex_drawn, network_pcnn, armstrong1965/rp_normal_magnitude, armstrong1965/B37_rp_vs_k, armstrong1965/fig5_B37_100K_sub, armstrong1965/fig7_B41_gm, armstrong1965/fig8a_B35_100K]
+  text: >
+    (Cross-validation job with armstrong1965.) No validation is entered in either direction, and
+    neither paper cites the other. armstrong1965 measures, in squid giant axons injected with TEA+ at
+    3-6 degC, resting potentials in 100-440 mM external K+ (Tables II, III), resting, late and leak
+    conductances (Table II), instantaneous chord conductances (Table III), 200 us and peak/late
+    current-voltage curves (Figs. 2, 3b, 5), steady and instantaneous conductances (Figs. 7, 8a), the
+    shift of the early-current reversal with external Na+, and a normal resting potential of 55 to 59
+    mV in 10 mM K+. Eqs. (1)-(3) have no ionic conductance, no K+ or Na+ pathway, no reversal potential
+    and no ion concentration, and their I is dimensionless (q_units): the TEA+ block, the K+
+    substitutions and the Na+ reduction (the paper's perturbations) cannot be expressed as a change of
+    any input, and no output is a conductance or a clamp current. The only shared quantity is the
+    resting potential. The normal squid rest is printed as a magnitude (55-59 mV, a quantity distinct
+    from the signed resting potential here) and lies outside the model's stated -70 to -60 mV, but the
+    model offers those values for rat cortical cells, not for a squid axon at 3-6 degC, and choosing
+    b or I to match the squid rest would be a fit, not a test. The high-K+ resting potentials depend
+    on external K+, for which the model has no input. That the model cannot represent a channel block
+    (its role in this corpus as a phenomenological negative control) is a statement about its inputs,
+    not a verdict.
+  citation: {none: "neither paper compares with the other; the job's finding"}
+
+# --- Revision, batch 2 ---
+- id: q_shared_spike_rule
+  kind: choice
+  about: [neuron_dc_step, step_spike_times, step_trace, network_pcnn, neuron_step_shared, fi_class_shared]
+  text: >
+    The earlier models count a spike where Eq. (3) resets v (v >= 30 mV), the paper's own definition,
+    and neuron_dc_step takes its rates from the first and the last interval; they are kept as they
+    are. The shared-code models (neuron_step_shared, fi_class_shared) draw each spike up to +30 mV
+    before the reset, as the Fig. 3 caption says the paper's plots do, and take spike times as the
+    0 mV upward crossings of spikes.spike_times and rates from spikes.first_rate and steady_rate
+    (mean interval after the first, not the last interval), all with their defaults. The spike
+    times of the two differ by about one 0.1 ms step (the rise from 0 to +30 mV is that fast), so
+    first rates agree to that precision; steady_rate and the old rate_final differ by
+    definition where the train is still adapting at 500 ms. network_pcnn keeps the printed
+    program's own v>=30 check: the program is the paper's.
+- id: q_pattern_rule
+  kind: choice
+  about: [neuron_step_shared, cmp_pattern_rs, cmp_pattern_ib, cmp_pattern_ch, cmp_pattern_fs, cmp_pattern_lts]
+  text: >
+    The paper names the cortical patterns of Fig. 2 by their words (Section III) and gives no
+    numerical criterion; the rule in neuron_step_shared turns the words into three thresholds of the
+    reader's: a gap (end of a burst) is an interval at least 3 times the one before it; a tonic train
+    adapts if its last interval is at least 2 times its first; an adapting train is "high-frequency"
+    (LTS) at a steady rate of 50 Hz or more. At the Fig. 2 parameters and I = 10 the deciding
+    numbers are: RS largest interval ratio 2.5 (45.2 / 17.8 ms; a gap ratio of 2.5 or less would call
+    it IB), last/first interval 2.5 and steady rate 22 Hz; FS last/first 1.8 (an adapt ratio of 1.8
+    or less would call it LTS), 131 Hz; LTS last/first 4.4, 78 Hz; IB one gap of ratio 10; CH gaps of
+    ratio 8.4. The RS and FS labels therefore rest on the reader's thresholds within a factor of
+    about 1.2; the FS model does slow down (intervals 4.2 to 7.6 ms) though the paper says
+    "practically without any adaptation".
+- id: q_class_sweep
+  kind: choice
+  about: [fi_class_shared, run_class_rs_alt, run_class_rs_printed, cmp_class_rs_alt]
+  text: >
+    The paper states Class 1 excitability for the alternative quadratic 0.04v^2 + 4.1v + 108 with
+    b = -0.1 (p. 3) by its bifurcation (saddle-node on invariant circle), without an f-I sweep or a
+    range of currents. The class here is computed with spikes.excitability_class on a sweep of the
+    reader's (I = 0 to 20, t_max = 2000 ms, RS a, c, d), which reaches repetitive firing at about
+    1.8 Hz against a top rate of about 46 Hz. The paper states no class for the printed quadratic;
+    its sweep (run_class_rs_printed) is a contrast and is not compared; it begins repetitive firing
+    at about 7 Hz against about 44 Hz, a fraction (0.16) the shared rule leaves undecided.
+- id: q_ch_interburst
+  kind: unstated_input
+  about: [ch_interburst_max, pattern_ch]
+  text: >
+    "The inter-burst frequency can be as high as 40 Hz" is an upper bound over currents the paper does
+    not give; at the Fig. 2 step I = 10 the CH parameters burst about every 60 ms (about 16 Hz). No run is compared with
+    the bound, since its current and the definition of the inter-burst frequency are not printed.
+  citation: {page: 2, quote: "The inter-burst frequency can be as high as 40 Hz."}
+
+# --- cross-validation job with narahashi1964 (second pass, after the batch 2 revision) ---
+- id: q_no_crossval_narahashi1964_shared
+  kind: choice
+  about: [fi_class_shared, neuron_step_shared, q_no_crossval_narahashi1964]
+  text: >
+    (Cross-validation job with narahashi1964, repeated after the batch 2 revision.) The conclusion of
+    q_no_crossval_narahashi1964 still holds, and no validation is entered. The models added since
+    (neuron_step_shared: firing rates, adaptation, spike count and firing pattern under a step;
+    fi_class_shared: Hodgkin's class of excitability from an f-I sweep) give firing features, and
+    narahashi1964 reports none: no firing rate, no repetitive firing, no class of excitability and
+    no firing pattern. Its lobster axons are stimulated for single action potentials and
+    voltage-clamped (Figs. 1-2, Table I). The model's current I is dimensionless, so a measured
+    stimulus could not be mapped onto it anyway. Neither paper cites the other.
+
+# --- cross-validation job with pospischil2008, second pass (after the batch 2 revision) ---
+- id: q_no_crossval_pospischil2008_recheck
+  kind: choice
+  about: [neuron_step_shared, fi_class_shared, pattern_rs, pattern_fs, q_units, q_no_crossval_pospischil2008, 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/class_fig1c_model', 'pospischil2008/class_fig3c_model', 'pospischil2008/cell_class']
+  text: >
+    (Second cross-validation pass with pospischil2008.) q_no_crossval_pospischil2008 still holds, and again
+    no validation is entered in either direction. The models added since (neuron_step_shared, giving rates,
+    adaptation index, spike count and an RS/IB/CH/FS/LTS pattern under a step; fi_class_shared, giving
+    Hodgkin's class) would need a measurement of pospischil2008 to predict. Its RS and FS labels
+    (class_fig1c_model, class_fig3c_model) are what its own models give (origin predicted), not measured
+    classes, so comparing them with pattern_rs or the output of neuron_step_shared would compare two models.
+    Its label set (FS, RS, IB, LTS by adaptation, bursts and rebound bursts) is also not this paper's
+    (LTS here means high-frequency adapting trains; CH has no counterpart there), so the two quantities
+    are not mapped. Its measured first- and second-ISI rates (Figs. 1b, 3b) are against current in nA, and
+    Eq. (1) takes a dimensionless I with no printed conversion (q_units). An nA-to-I scale chosen to match
+    those curves would be a fit, so the RS (a = 0.02, b = 0.2, c = -65, d = 8) and FS (a = 0.1) values are
+    not run on them. pospischil2008 prints no Hodgkin class for any cell, so fi_class_shared has nothing
+    there to predict. step_trace and pospischil2008/table1_row still share only a dimension.
+  citation: {none: "neither paper compares with the other; the job's finding"}
+
+# --- cross-validation job with teeter2018, second pass (after the batch 2 revision) ---
+- id: q_crossval_teeter2018_recheck
+  kind: choice
+  about: [rest_eq1_2, q_crossval_teeter2018_left_out, neuron_step_shared, fi_class_shared, pattern_rs, pattern_fs, pattern_lts, q_units, 'teeter2018/Ithreshold_clusters', 'teeter2018/glif_rheobase', 'teeter2018/q_no_class_labels', 'teeter2018/q_table7_features_not_run']
+  text: >
+    (Second cross-validation pass with teeter2018.) val_rest_rs_vs_teeter_excitatory is kept and still
+    checks (not reproduced: the RS rest at b = 0.2, I = 0 is about -70 mV against the excitatory E_L
+    median of -75.5 mV), and q_crossval_teeter2018_left_out still holds. No validation is added. The
+    models added since (neuron_step_shared: rates, adaptation, spike count and an RS/IB/CH/FS/LTS
+    pattern under a step; fi_class_shared: Hodgkin's class from an f-I sweep) would need a firing
+    measurement of teeter2018. Its only new one, Ithreshold_clusters, is a rheobase in pA per
+    GLIF4-parameter cluster, which mixes excitatory and inhibitory lines; Eq. (1) takes a dimensionless I
+    with no printed conversion to pA (q_units), so a scale chosen to match would be a fit, not a test.
+    teeter2018 prints no class of excitability and no firing-pattern label (teeter2018/q_no_class_labels),
+    and its f-I slope, ISI and adaptation of SI Table 7 are not entered there (q_table7_features_not_run).
+    In the other direction this paper has no measured data (every datum is reported, predicted or
+    derived), so teeter2018's GLIF models, glif_rheobase included, have nothing here to predict.
+  citation: {none: "neither paper compares with the other; the job's finding"}

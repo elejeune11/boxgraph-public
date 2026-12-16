@@ -1,0 +1,57 @@
+id: pwdb_code
+kind: software
+title: "Pulse Wave DataBase algorithms (pwdb), release v.0.1.1: the MATLAB scripts that set the age-dependent inputs of the 4,374 virtual subjects of charlton2019 and analyse the simulated pulse waves"
+authors: [Peter H. Charlton]
+year: 2019
+url: https://github.com/peterhcharlton/pwdb
+language: matlab
+licence: MIT
+version: "sha256:0d7b2623f59850dca35528fa65e1a976591e622e4cbddecd1323b1a883a342b2"
+file: corpus/cardio/code/pwdb_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-04"}
+notes: >
+  What the code is. Release v.0.1.1 (commit 570dc65) of Peter H. Charlton's pwdb toolbox, MIT licence (LICENSE;
+  PulseAnalyse10.m GPL-3, TTAlgorithm its own licence, 116_artery_model.txt adapted from Mynard and Smolich 2015).
+  The README of pwdb_v0.1 says it holds the algorithms of the paper's revised submission (charlton2019). Entry
+  points, in order: calculate_pwdb_input_parameters.m (age-dependent inputs of every subject; 2,593 lines, five
+  configurations of which 'pwdb' is the database), create_pwdb_input_files.m and create_input_files_for_a_simulation.m
+  (Nektar1D input files), extract_pwdb_simulation_data.m (reads the solver's history files, downsampling by 2),
+  export_pwdb.m (the released files and the plausibility check), pwdb_pwa.m, analyse_pwdb.m (tables and figures),
+  three case studies (asi, co, ppamp), Input Data/116_artery_model.txt (the 25-yr network), Literature Review/ (the
+  review's age-change notes) and Additional Functions/ (AorticFlowWave, PulseAnalyse10, ConvertHistoryFiles and
+  third-party TTAlgorithm). pwdb_v1.0 holds one later plotting script. The solver (Nektar1D) is not included and
+  MATLAB is not installed, so nothing was run (q_not_run). Nothing of the code is copied here.
+
+  What is entered. Every value calculate_pwdb_input_parameters.m uses for the database inputs, cited by file and
+  line (data.yaml), the geometry file's five columns, and, for the checks, the paper's printed values (copied from
+  charlton2019 with from_datum) and the baseline and one-at-a-time rows of pwdb_data/pwdb_model_configs.csv (a separate
+  source). Our Python port (models/pwdb_inputs/_port.py and the model.py files, each naming the lines it ports):
+  pwdb_inputs (the Table A2 coefficients and Eq. 1 from the code's literature data), cardiac_inputs (HR, SV and the
+  LVET design of one age), pressure_inputs, geometry_inputs, pvr_inputs, stiffness_k3 (network scaling, the
+  Mattace-Raso target and the k3 search), k3_quadratic (our stand-in for the paper's k3 polynomial, reconstructed),
+  wall_viscosity and sampling_rate.
+
+  What the code reproduces. Against the paper: all Table A2 coefficients (SV SD, HR SD 11.2, MAP SD, length, diameter
+  and PVC means and SDs, LVET SD 23.3), Eq. 1 (244, 1.08; -0.9255 against -0.926, q_eq1_rounding), k2 = -13.5, b0 =
+  600 and b1 = 150, the 500 Hz sampling, the k3 polynomial (all three coefficients, as a quadratic through the six
+  baseline k3, q_k3_polynomial), the Fig. A2 legends (HR 62/73/84, SV 50/66/82, LVET 275/282/289), the Table 1
+  proximal aortic lengths and LVET SD, and all 19 Fig. 2 trend lines read in charlton2019 (HR, SV, MAP and DBP with
+  +/- 1 SD, length, the four diameter sites, PVC, PWV target; validations.yaml, fit_quality by the build's rule).
+  Against the released configs: HR, SV, MAP, DBP, PVC, LVET, PVR and k3 of the baseline subject of every age and
+  the LVET, HR and SV of the one-at-a-time subjects, to the file's last digit, so the released database was built by
+  this input code (q_configs_version).
+
+  Answers to charlton2019's questions. The Fig. A2C LVET step of 7 ms is the LVET level after the code normalises
+  LVET at each age to SD 23.3 ms over all 729 subjects, most of whose spread comes from HR and SV through Eq. 1
+  (q_lvet_legend_answer; also q_lvet_sd_database, q_eq1_reading). Fig. 2 draws the four per-site diameter fits;
+  Table A2 and the model use their mean, an 18.3% rise applied to every large segment (q_fig2_diameter_answer; the
+  Table 1 16% remains unexplained). The PWV target is carotid-femoral and Table 1's simulated PWV exceeds it
+  (q_pwv_target_answer).
+
+  Differences from the paper. SV mean 72.645 - 0.25245 age, exactly on rounding halves (72.7, -0.253 printed;
+  q_sv_half_rounding). k3 is fitted to the carotid-femoral PWV only, not to three paths as the paper says first
+  (q_k3_paths). Table 1 SV and HR means differ from the symmetric prescription by up to 0.5 ml and 0.7 beats/min,
+  from selecting the plausible subjects (q_selection_t1). The plausibility check uses McEniery's men and women pooled,
+  while the inputs use men only (q_plausibility_reference), and indexes ages by subject order
+  (q_plausibility_age_index). Hidden choices (digitizing constants, extrapolations, overwritten values, the 1.5
+  factors, solver settings) are listed in q_hidden_choices.

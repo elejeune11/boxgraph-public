@@ -553,3 +553,69 @@
   assumptions:
     - "both strains are the nominal 1 - lambda_1 under plane strain (lambda_3 = 1)"
     - "cao2011's half-space is jin2015's slab of thickness Hf + Hs with Gf/Gs = 1, the wrinkling mode decaying within a few wavelengths of the surface"
+# Against hutchinson2013 (ref-45). jin2015 cites it once, on p. 3, on its boundary of equal critical strain (Fig. 3(a)):
+# "when Gf/Gs < 1.65, creases always form under a strain lower than wrinkles, no matter how large the thickness ratio
+# Hs/Hf is. ... this condition is close to the critical condition when wrinkles in a bilayer structure become unstable
+# [45]". In hutchinson2013 that condition is the boundary b = 0 between stable and unstable wrinkling (Fig. 7(b)),
+# the record's stability_boundary_b0, which without substrate pre-stretch (r0S = 1) is at 1/mu_R = muF/muS of about 1.73
+# (p. 10). The two boundaries are different criteria (equal bifurcation strains of wrinkles and creases; the sign of the
+# initial post-bifurcation coefficient), so the stated relation is an approximation, "close". jin2015 takes no value
+# from hutchinson2013 (no datum has from_source ref-45), so cited.yaml gains nothing.
+- id: rel_jin_equal_strain_boundary_approx_hutchinson_b0
+  kind: approximated_by
+  a: jin2015/equal_strain_boundary_plane_strain
+  b: hutchinson2013/stability_boundary_b0
+  mapping: {r0S: "1"}
+  output_map: {inv_muR_b0: Gf_Gs}
+  regime: {Hs_Hf: [10, 100], e_crease: [0.35, 0.35]}
+  tolerance: 0.1
+  provenance: stated
+  citation: {page: 3, printed_page: "061008-3", quote: "to the critical condition when wrinkles in a bilayer structure", where: "Sec. 2, text on Fig. 3(a), citing [45]"}
+  assumptions:
+    - "jin2015 compresses film and substrate together from a common stress-free state: hutchinson2013's r0S = 1 (no substrate pre-stretch) and 1/mu_R = lambda3 muF/muS = Gf/Gs in plane strain (lambda3 = 1)"
+    - "hutchinson2013's substrate is deep; jin2015's boundary 'keeps flat' for Hs/Hf above about ten (p. 3), so the regime samples Hs/Hf from 10 to 100"
+    - "the crease strain is held at the plane-strain 0.35 jin2015 uses (from hong2009)"
+    - "'close' is not quantified; the tolerance 0.1 is ours, wide enough for the printed 1.65 against about 1.73"
+# Proposed: the wrinkling bifurcation itself. hutchinson2013's bilayer (Sec. 4, Appendix A.2) without substrate pre-stretch
+# is jin2015's plane-strain eigenvalue problem (Eqs. B7-B15) with a deep substrate: both take film and substrate as
+# incompressible neo-Hookean, compressed together in plane strain, both define the strain as the film's nominal
+# 1 - lambda1, and both minimize over the wavenumber. hutchinson2013's l_F/h is the period in the film's Lagrangian
+# coordinates (p. 9), jin2015's Lm/Hf the nominal wavelength: the same quantity. Neither paper states this relation
+# (jin2015 cites hutchinson2013 only for the stability boundary above); both models also relate to cao2012's.
+- id: rel_jin_plane_strain_em_to_hutchinson_bilayer
+  kind: reduces_to
+  a: jin2015/wrinkle_eigen_plane_strain
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1", inv_muR: "Gf_Gs"}
+  output_map: {eps_C: em}
+  limit: {Hs_Hf: "oo"}
+  regime: {Gf_Gs: [10, 1000], Hs_Hf: [10, 100]}
+  tolerance: 0.001
+  provenance: proposed
+  reason: >
+    With Hs/Hf -> oo jin2015's plane-strain bilayer is hutchinson2013's neo-Hookean film on a deep neo-Hookean
+    substrate with r0S = 1: the same materials, loading, strain measure and minimum over the wavenumber. The tolerance
+    0.001 is ours, for the two numerical root searches. Gf/Gs >= 10 keeps the critical k_F h below hutchinson2013's
+    search bound (kh_max = 10).
+  assumptions:
+    - "r0S = 1: film and substrate compressed together from a common stress-free state, as in jin2015"
+    - "jin2015's Gf/Gs is hutchinson2013's 1/mu_R = lambda3 muF/muS in plane strain (lambda3 = 1)"
+    - "a substrate of Hs/Hf -> oo is hutchinson2013's deep substrate, whatever the condition at its bottom"
+- id: rel_jin_plane_strain_Lm_to_hutchinson_bilayer
+  kind: reduces_to
+  a: jin2015/wrinkle_eigen_plane_strain
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1", inv_muR: "Gf_Gs"}
+  output_map: {lF_over_h: Lm}
+  limit: {Hs_Hf: "oo"}
+  regime: {Gf_Gs: [10, 1000], Hs_Hf: [10, 100]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    The wavelength counterpart of rel_jin_plane_strain_em_to_hutchinson_bilayer. Both wavelengths are referred to the
+    unstretched film (hutchinson2013 p. 9: l_F in the film's Lagrangian coordinates; jin2015: nominal wavelength). The
+    tolerance 0.01 is ours: the critical wavenumber sits at a flat minimum, so both searches locate it less precisely
+    than the strain.
+  assumptions:
+    - "r0S = 1 and 1/mu_R = Gf/Gs, as in rel_jin_plane_strain_em_to_hutchinson_bilayer"
+    - "hutchinson2013's l_F/h and jin2015's Lm/Hf are both referred to the undeformed film thickness and length"

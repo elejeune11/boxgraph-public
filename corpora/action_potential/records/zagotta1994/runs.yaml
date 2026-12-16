@@ -1,0 +1,337 @@
+# Fig. 2 A: n of the power-of-Boltzmann fits to Scheme II for each L
+- id: run_fig2a_n
+  model: fig2a_boltzmann_power_fit
+  inputs: {L_ref: L_ref_fig2a, K0_ref: K0_ref_fig2a, zs: zs_fig2, Ztot: Ztot_fig2a, VT: VT_fig2}
+  sweep: {L: n_fig2a}
+  outputs: {n: n_fig2a_pred}
+
+# equivalent charges from e-fold voltages (pp. 12, 14, 19), with RT/F = 25.5 mV of the Fig. 2 legend
+- id: run_z_slow_fig5
+  model: charge_from_efold
+  inputs: {VT: VT_fig2, s: efold_slow_fig5}
+  outputs: {z: z_slow_pred}
+- id: run_z_fast_fig5
+  model: charge_from_efold
+  inputs: {VT: VT_fig2, s: efold_fast_fig5}
+  outputs: {z: z_fast_pred}
+- id: run_z_close_p14
+  model: charge_from_efold
+  inputs: {VT: VT_fig2, s: efold_close_p14}
+  outputs: {z: z_close_pred}
+- id: run_z_CfO_p19
+  model: charge_from_efold
+  inputs: {VT: VT_fig2, s: efold_CfO_p19}
+  outputs: {z: z_CfO_pred}
+
+# p. 14: charge per subunit and in total for the class A model of Scheme VII
+- id: run_subunit_charge_p14
+  model: subunit_charge_A5
+  inputs: {zf: z_fwd_p14, zb: z_close_p14}
+  outputs: {z: z_subunit_pred}
+- id: run_total_charge_p14
+  model: total_charge_subunits
+  inputs: {N: n_subunits, z: z_subunit_p14}
+  outputs: {Z: Ztot_p14_pred}
+
+# Discussion: total charge of the Fig. 7 model from Table I
+- id: run_total_charge_t1
+  model: total_charge_classD
+  inputs: {N: n_subunits, za: z_alpha_t1, zb: z_beta_t1, zg: z_gamma_t1, zd: z_delta_t1}
+  outputs: {Z: Ztot_t1_pred}
+
+# Fig. 3 legend class D constants from the Table I rates
+- id: run_classD_first
+  model: classD_equilibrium_params
+  inputs: {kf0: alpha0_t1, kb0: beta0_t1, zf: z_alpha_t1, zb: z_beta_t1, VT: VT_fig2}
+  outputs: {K0: K1_t1_pred, s: s1_t1_pred}
+- id: run_classD_second
+  model: classD_equilibrium_params
+  inputs: {kf0: gamma0_t1, kb0: delta0_t1, zf: z_gamma_t1, zb: z_delta_t1, VT: VT_fig2}
+  outputs: {K0: K2_t1_pred, s: s2_t1_pred}
+
+# p. 17: Eq. 4 extrapolation to -100 mV for the class A model
+- id: run_alpha_m100
+  model: rate_efold_extrapolation
+  inputs: {k0: alpha0_p17, s: efold_alpha_p17, V: V_m100}
+  outputs: {k: alpha_m100_pred}
+- id: run_beta_m100
+  model: eq4_reverse_rate
+  inputs: {alpha: alpha_m100, K: K_m100}
+  outputs: {beta: beta_m100_pred}
+
+# audit: K_-100 = 0.0011 of p. 17 from the class A constants of the Fig. 3 legend (K = 420 exp(V/7.8))
+- id: run_K_m100_classA
+  model: equilibrium_efold_extrapolation
+  inputs: {K0: K0_classA_fig3, s: s_classA_fig3, V: V_m100}
+  outputs: {K: K_m100_pred}
+
+# audit: e-fold voltage of the class D closing rate 4 delta/theta from z_delta of Table I
+- id: run_efold_delta_t1
+  model: efold_from_charge
+  inputs: {VT: VT_fig2, z: z_delta_t1}
+  outputs: {s: efold_delta_pred}
+
+# class D model at -100 mV: reverse rate of the second transition and closing rate of the open state
+- id: run_delta_m100
+  model: reverse_rate_A4
+  inputs: {k0: delta0_t1, z: z_delta_t1, V: V_m100, VT: VT_fig2}
+  outputs: {k: delta_m100_pred}
+- id: run_close_m100
+  model: open_closing_rate_fig7
+  inputs: {delta0: delta0_t1, zd: z_delta_t1, theta: theta_t1, N: n_subunits, V: V_m100, VT: VT_fig2}
+  outputs: {kc: close_m100_pred}
+
+# Discussion: free energies at 0 mV from the Table I rates (Eq. 5)
+- id: run_eq5_A_R2
+  model: eq5_free_energy
+  inputs: {k1: gamma0_t1, km1: delta0_t1, VT: VT_fig2}
+  outputs: {dG: dG_A_R2_pred, stab: stab_A_R2_pred}
+- id: run_eq5_A_R1
+  model: eq5_two_step
+  inputs: {k1: alpha0_t1, km1: beta0_t1, k2: gamma0_t1, km2: delta0_t1, VT: VT_fig2}
+  outputs: {dG: dG_A_R1_pred, stab: stab_A_R1_pred}
+- id: run_eq5_open
+  model: eq5_slowing_factor
+  inputs: {theta: theta_t1, VT: VT_fig2}
+  outputs: {dG: dG_open_pred, stab: stab_open_pred}
+
+# Fig. 2 B: the independent (phi = 1) curve, Eq. 3 with n = 4, at -40 mV (plotted only; no printed value)
+- id: run_eq3_phi1_m40
+  model: po_eq3_power_boltzmann
+  inputs: {n: n_scheme1, K0: K0_phi1_fig2b, z: zs_fig2, VT: VT_fig2, V: V_m40}
+  outputs: {Po: po_eq3_phi1_m40_pred}
+  note: kept for a later reading of Fig. 2 B; nothing printed to compare it with
+
+# Fig. 3 A: steady-state Po of one model of each class at -40 mV
+- id: run_po_classA_m40
+  model: po_scheme3_classA
+  inputs: {K0: K0_classA_fig3, s: s_classA_fig3, phi: phi_classA_fig3, V: V_m40}
+  outputs: {Po: po_classA_m40_pred}
+- id: run_po_classB_m40
+  model: po_scheme2_classB
+  inputs: {K0: K0_classB_fig3, s: s_classB_fig3, L: L_classB_fig3, V: V_m40}
+  outputs: {Po: po_classB_m40_pred}
+- id: run_po_classC_m40
+  model: po_scheme4_classC
+  inputs: {K0: K0_classC_fig3, s: s_classC_fig3, L: L_classC_fig3, f: f_classC_fig3, V: V_m40}
+  outputs: {Po: po_classC_m40_pred}
+- id: run_po_classD_m40
+  model: po_fig7_classD
+  inputs: {K10: K1_classD_fig3, s1: s1_classD_fig3, K20: K2_classD_fig3, s2: s2_classD_fig3, theta: theta_classD_fig3, V: V_m40}
+  outputs: {Po: po_classD_m40_pred}
+
+# ===== figure pass: model runs over the voltages read from the figures =====
+# Fig. 2 A: Scheme II curves with the legend's K0 rule
+- id: run_fig2a_right_L01
+  model: po_scheme2_fig2a
+  inputs: {L: L_ref_fig2a, L_ref: L_ref_fig2a, K0_ref: K0_ref_fig2a, zs: zs_fig2, VT: VT_fig2}
+  sweep: {V: po_fig2a_right}
+  outputs: {Po: po_fig2a_right_L01_pred}
+- id: run_fig2a_right_L001
+  model: po_scheme2_fig2a
+  inputs: {L: L_label_fig2a, L_ref: L_ref_fig2a, K0_ref: K0_ref_fig2a, zs: zs_fig2, VT: VT_fig2}
+  sweep: {V: po_fig2a_right}
+  outputs: {Po: po_fig2a_right_L001_pred}
+  note: the rightmost curve with L = 0.01 as labelled in the figure, K0 still 1,700 as the legend gives for that trace
+- id: run_fig2a_left
+  model: po_scheme2_fig2a
+  inputs: {L: L_1000_fig2a, L_ref: L_ref_fig2a, K0_ref: K0_ref_fig2a, zs: zs_fig2, VT: VT_fig2}
+  sweep: {V: po_fig2a_left}
+  outputs: {Po: po_fig2a_left_pred}
+# Fig. 2 B: the independent (phi = 1) curve, Eq. 3 with n = 4 and K0 = 1,200
+- id: run_fig2b_phi1
+  model: po_eq3_power_boltzmann
+  inputs: {n: n_scheme1, K0: K0_phi1_fig2b, z: zs_fig2, VT: VT_fig2}
+  sweep: {V: po_fig2b_phi1}
+  outputs: {Po: po_fig2b_phi1_pred}
+
+# Fig. 3 A: the four class models (Fig. 3 legend constants) over the data voltages and the curve voltages
+- id: run_fig3a_data_classA
+  model: po_scheme3_classA
+  inputs: {K0: K0_classA_fig3, s: s_classA_fig3, phi: phi_classA_fig3}
+  sweep: {V: po_fig3a_data}
+  outputs: {Po: po_fig3a_data_classA_pred}
+- id: run_fig3a_data_classB
+  model: po_scheme2_classB
+  inputs: {K0: K0_classB_fig3, s: s_classB_fig3, L: L_classB_fig3}
+  sweep: {V: po_fig3a_data}
+  outputs: {Po: po_fig3a_data_classB_pred}
+- id: run_fig3a_data_classC
+  model: po_scheme4_classC
+  inputs: {K0: K0_classC_fig3, s: s_classC_fig3, L: L_classC_fig3, f: f_classC_fig3}
+  sweep: {V: po_fig3a_data}
+  outputs: {Po: po_fig3a_data_classC_pred}
+- id: run_fig3a_data_classD
+  model: po_fig7_classD
+  inputs: {K10: K1_classD_fig3, s1: s1_classD_fig3, K20: K2_classD_fig3, s2: s2_classD_fig3, theta: theta_classD_fig3}
+  sweep: {V: po_fig3a_data}
+  outputs: {Po: po_fig3a_data_classD_pred}
+- id: run_fig3a_models_classA
+  model: po_scheme3_classA
+  inputs: {K0: K0_classA_fig3, s: s_classA_fig3, phi: phi_classA_fig3}
+  sweep: {V: po_fig3a_models}
+  outputs: {Po: po_fig3a_models_classA_pred}
+- id: run_fig3a_models_classB
+  model: po_scheme2_classB
+  inputs: {K0: K0_classB_fig3, s: s_classB_fig3, L: L_classB_fig3}
+  sweep: {V: po_fig3a_models}
+  outputs: {Po: po_fig3a_models_classB_pred}
+- id: run_fig3a_models_classC
+  model: po_scheme4_classC
+  inputs: {K0: K0_classC_fig3, s: s_classC_fig3, L: L_classC_fig3, f: f_classC_fig3}
+  sweep: {V: po_fig3a_models}
+  outputs: {Po: po_fig3a_models_classC_pred}
+- id: run_fig3a_models_classD
+  model: po_fig7_classD
+  inputs: {K10: K1_classD_fig3, s1: s1_classD_fig3, K20: K2_classD_fig3, s2: s2_classD_fig3, theta: theta_classD_fig3}
+  sweep: {V: po_fig3a_models}
+  outputs: {Po: po_fig3a_models_classD_pred}
+# Fig. 3 B: low Po
+- id: run_fig3b_data_classC
+  model: po_scheme4_classC
+  inputs: {K0: K0_classC_fig3, s: s_classC_fig3, L: L_classC_fig3, f: f_classC_fig3}
+  sweep: {V: po_fig3b_data}
+  outputs: {Po: po_fig3b_data_classC_pred}
+- id: run_fig3b_data_classD
+  model: po_fig7_classD
+  inputs: {K10: K1_classD_fig3, s1: s1_classD_fig3, K20: K2_classD_fig3, s2: s2_classD_fig3, theta: theta_classD_fig3}
+  sweep: {V: po_fig3b_data}
+  outputs: {Po: po_fig3b_data_classD_pred}
+- id: run_fig3b_data_classB
+  model: po_scheme2_classB
+  inputs: {K0: K0_classB_fig3, s: s_classB_fig3, L: L_classB_fig3}
+  sweep: {V: po_fig3b_data}
+  outputs: {Po: po_fig3b_data_classB_pred}
+- id: run_fig3b_classC
+  model: po_scheme4_classC
+  inputs: {K0: K0_classC_fig3, s: s_classC_fig3, L: L_classC_fig3, f: f_classC_fig3}
+  sweep: {V: po_fig3b_classC}
+  outputs: {Po: po_fig3b_classC_pred}
+- id: run_fig3b_models_classA
+  model: po_scheme3_classA
+  inputs: {K0: K0_classA_fig3, s: s_classA_fig3, phi: phi_classA_fig3}
+  sweep: {V: po_fig3b_models}
+  outputs: {Po: po_fig3b_models_classA_pred}
+- id: run_fig3b_models_classB
+  model: po_scheme2_classB
+  inputs: {K0: K0_classB_fig3, s: s_classB_fig3, L: L_classB_fig3}
+  sweep: {V: po_fig3b_models}
+  outputs: {Po: po_fig3b_models_classB_pred}
+- id: run_fig3b_models_classD
+  model: po_fig7_classD
+  inputs: {K10: K1_classD_fig3, s1: s1_classD_fig3, K20: K2_classD_fig3, s2: s2_classD_fig3, theta: theta_classD_fig3}
+  sweep: {V: po_fig3b_models}
+  outputs: {Po: po_fig3b_models_classD_pred}
+
+# Fig. 5 B: the exponential fits from their printed parameters
+- id: run_fig5b_fast
+  model: rate_efold_extrapolation
+  inputs: {k0: k_fast0_fig5, s: efold_fast_fig5}
+  sweep: {V: rate_fig5b_fast}
+  outputs: {k: rate_fig5b_fast_pred}
+- id: run_fig5b_slow
+  model: rate_efold_extrapolation
+  inputs: {k0: k_slow0_fig5, s: efold_slow_fig5}
+  sweep: {V: rate_fig5b_slow}
+  outputs: {k: rate_fig5b_slow_pred}
+- id: run_fig5b_slow_p24
+  model: rate_efold_extrapolation
+  inputs: {k0: k_slow0_p24, s: efold_slow_fig5}
+  sweep: {V: rate_fig5b_slow}
+  outputs: {k: rate_fig5b_slow_p24_pred}
+  note: the same line from the restatement on p. 24 (1,000 at 0 mV, e-fold per 100 mV), for q_alpha0_two_values
+
+# Fig. 8 B: Po during the pulse, Fig. 7 model with Cf at equilibrium (reconstructed)
+- id: run_fig8b_pulse
+  model: po_fig7_cf_equilibrium
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_norm: V_norm_fig8}
+  sweep: {V: po_fig8b_pulse}
+  outputs: {Po: po_fig8b_pulse_pred}
+
+# Fig. 12 B: relative ON charge, Fig. 7 model at equilibrium (reconstructed), theta of Table I and of the Fig. 12 legend
+- id: run_fig12b_data
+  model: q_fig7_equilibrium
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_hold: V_hold_fig12, V_norm: V_norm_fig12_added}
+  sweep: {V: q_fig12b_data}
+  outputs: {Q: q_fig12b_data_pred}
+- id: run_fig12b_model
+  model: q_fig7_equilibrium
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_hold: V_hold_fig12, V_norm: V_norm_fig12_added}
+  sweep: {V: q_fig12b_model}
+  outputs: {Q: q_fig12b_model_pred}
+- id: run_fig12b_model_theta43
+  model: q_fig7_equilibrium
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_fig12,
+           VT: VT_fig2, V_hold: V_hold_fig12, V_norm: V_norm_fig12_added}
+  sweep: {V: q_fig12b_model}
+  outputs: {Q: q_fig12b_model_theta43_pred}
+  note: theta = 43 of the Fig. 12 legend instead of Table I's 9.4
+
+# ===== second figure pass: the kinetic Fig. 7 and Fig. 17 schemes =====
+# Fig. 16 C: relative Cole-Moore delay
+- id: run_fig16c_fig7_line
+  model: colemoore_fig7
+  inputs: &t1 {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+               delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+               VT: VT_fig2, V_ref: V_ref_fig16, V_test: V_test_fig16}
+  sweep: {V: delay_fig16c_fig7}
+  outputs: {D: delay_fig16c_fig7_pred}
+- id: run_fig16c_fig17_line
+  model: colemoore_fig17
+  inputs: &t2 {alpha0: alpha0_t2, za: z_alpha_t2, beta0: beta0_t2, zb: z_beta_t2, gamma0: gamma0_t2, zg: z_gamma_t2,
+               delta0: delta0_t2, zd: z_delta_t2, kOCf: kOCf0_t2, kCfO0: kCfO0_t2, zCfO: z_CfO_t2, theta: theta_t2,
+               eta: eta_t2, VT: VT_fig2, V_ref: V_ref_fig16, V_test: V_test_fig16}
+  sweep: {V: delay_fig16c_fig17}
+  outputs: {D: delay_fig16c_fig17_pred}
+- id: run_fig16c_data_fig7
+  model: colemoore_fig7
+  inputs: *t1
+  sweep: {V: delay_fig16c_data}
+  outputs: {D: delay_fig16c_data_fig7_pred}
+- id: run_fig16c_data_fig17
+  model: colemoore_fig17
+  inputs: *t2
+  sweep: {V: delay_fig16c_data}
+  outputs: {D: delay_fig16c_data_fig17_pred}
+
+# Fig. 5 B: the exponential fits (printed parameters) at the voltages of the per-patch rates
+- id: run_fig5b_slow_pts
+  model: rate_efold_extrapolation
+  inputs: {k0: k_slow0_fig5, s: efold_slow_fig5}
+  sweep: {V: rate_fig5b_slow_pts}
+  outputs: {k: rate_fig5b_slow_pts_pred}
+- id: run_fig5b_fast_pts
+  model: rate_efold_extrapolation
+  inputs: {k0: k_fast0_fig5, s: efold_fast_fig5}
+  sweep: {V: rate_fig5b_fast_pts}
+  outputs: {k: rate_fig5b_fast_pts_pred}
+
+# Fig. 9 C: cumulative first latency of the Fig. 7 model
+- id: run_fig9c_m40
+  model: first_latency_fig7
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_hold: V_hold_fig9c_added, V: V_m40}
+  sweep: {t: lat_fig9c_m40}
+  outputs: {F: lat_fig9c_m40_pred}
+- id: run_fig9c_0
+  model: first_latency_fig7
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_hold: V_hold_fig9c_added, V: V_fig9c_0}
+  sweep: {t: lat_fig9c_0}
+  outputs: {F: lat_fig9c_0_pred}
+- id: run_fig9c_p50
+  model: first_latency_fig7
+  inputs: {alpha0: alpha0_t1, za: z_alpha_t1, beta0: beta0_t1, zb: z_beta_t1, gamma0: gamma0_t1, zg: z_gamma_t1,
+           delta0: delta0_t1, zd: z_delta_t1, kOCf: kOCf0_t1, kCfO0: kCfO0_t1, zCfO: z_CfO_t1, theta: theta_t1,
+           VT: VT_fig2, V_hold: V_hold_fig9c_added, V: V_fig9c_p50}
+  sweep: {t: lat_fig9c_p50}
+  outputs: {F: lat_fig9c_p50_pred}

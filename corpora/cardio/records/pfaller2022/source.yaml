@@ -1,0 +1,61 @@
+id: pfaller2022
+kind: article
+title: Automated generation of 0D and 1D reduced-order models of patient-specific blood flow
+authors: [Martin R. Pfaller, Jonathan Pham, Aekaansh Verma, Luca Pegolotti, Nathan M. Wilson, David W. Parker, Weiguang Yang, Alison L. Marsden]
+year: 2022
+venue: International Journal for Numerical Methods in Biomedical Engineering 38(10), e3639 (read from the arXiv preprint 2111.04878v2, 19 May 2022)
+doi: 10.1002/cnm.3639
+file: corpus/cardio/2022_Pfaller.pdf
+page_range: [1, 25]
+pages: {2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "11", 12: "12", 13: "13", 14: "14", 15: "15", 16: "16", 17: "17", 18: "18", 19: "19", 20: "20", 21: "21", 22: "22", 23: "23", 24: "24", 25: "25"}
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-03"}
+notes: >
+  The paper's results are comparisons of 1D (svOneDSolver) and 0D (svZeroDSolver) reduced-order models
+  with rigid-wall 3D solutions of N = 72 Vascular Model Repository geometries. None of these simulations
+  can be rerun here: the geometries, boundary conditions and 3D solutions are not printed. What the record
+  can check is the printed equations and the arithmetic among printed numbers.
+
+  Recorded and checked: (1) the stenosis loss of the 1D model (Eq. 14) against the two things the paper
+  says of it: that Ss = S0 recovers the Poiseuille coefficient of Eq. 10, and that the 1D pressure drop of
+  Eq. 14 equals the 0D pressure drop of Eq. 17. Both are entered as stated relations. As printed, Eq. 14
+  carries a minus sign that Eq. 8 and Eq. 10 do not (the sign convention of wan2002 and the svOneDSolver
+  code, where N is negative), and its expansion term (S0/Ss - 1) is not squared, as Eq. 17 and the released
+  code (svoned_code/stenosis_code) square it. A corrected variant (sign and square) is entered beside the
+  printed model, with proposed relations, and the questions q_eq14_sign and q_eq14_square say what differs.
+  Turning Eq. 14's coefficient N into a pressure drop needs the steady, uniform-segment reduction of Eq. 8,
+  which the paper does not write: those two models are marked reconstructed. (2) The deformable-wall stiffness
+  E h / r = 30 kPa from E = 300 kPa and h = 10% of r (reproduction). (3) The centerline time: 72 models at a
+  mean of 3.0 min against the printed total of 3.6 h (consistency). (4) The runtime ratio of Table 1 (4.9 / 1.6)
+  against the text's "about three times" (approximate, so no verdict). (5) The coarctation pressure drops of
+  model 0069_0001, 32 mmHg (1D) and 27 mmHg (0D) against 37 mmHg (3D): these are model-to-model verification
+  comparisons (purpose approximation), not validation against a measurement; the 0D figure is 27% below the
+  3D figure although the text calls the drop well represented (q_coarctation_0d). (6) The same 0D drop against
+  the 1D drop (consistency): the paper says Eqs. 14 and 17 give the same drop, but it prints 32 and 27 mmHg
+  without explaining the difference (q_coarctation_1d_vs_0d).
+
+  The stenosis models (Eqs. 10, 14, 16-17 and their reductions) have no run: the paper prints no stenosis
+  geometry or flow to run them on. They are tested only through the relations the paper states (p. 5 and
+  p. 6), which a later job evaluates over the regimes in relations.yaml.
+
+  Table 1 (mean errors and runtimes over the 72 models) is recorded as printed with its standard deviations
+  in notes. Only the runtimes enter a comparison. The error columns (origin derived: the paper applies
+  Eqs. 19-22 to simulation outputs it does not print) cannot be recomputed here, and the validator's
+  "never compared" warnings for them are expected. The text's qualitative readings of Table 1 (0D only
+  slightly worse than 1D, pressure better than flow, diastole better than systole) hold for every column
+  as printed. Left out: the numbers cited from other works in the
+  introduction (11%, 2.5%, 10.8% errors), the 1D settings that feed no model here (Olufsen k1 = k3 = 1000 kPa,
+  k2 = -20/cm, 100 elements per cm and at least 5 per segment, 0D k0 = 100 kPa), the claims "maximum area
+  change below 2%" and "now 30%" (they need the cap pressures and the reference pressure, which are not
+  printed; q_area_change), the "about 2 mmHg" linear drop without stenosis modelling and the 10 mmHg Marfan
+  drop (no ROM value printed for comparison), the refinement runtime factors 11 and 16 (no absolute
+  runtimes), and the generalized-alpha scheme of Appendix A (Eqs. A1-A19), which prints no number.
+
+  Figures (second pass, figures.md): Fig. 1 and all 72 waveform panels of Figs. 8-12 are read by calibrated
+  code (218 readings; q_figures_not_read describes the first pass). Figs. 8-12 are simulation outputs (origin
+  run), so their 144 ROM-vs-3D comparisons are verification (purpose approximation), not validation; no
+  measurement appears in the paper. From the descending aorta curves of Fig. 9 and Fig. 10 (bottom), processing
+  models take the pressure drop (max - min on the path, q_drop_definition) and compare it with the text: the 3D
+  and 1D coarctation drops agree with the printed 37 and 32 mmHg, the 0D curve gives about 29.5 mmHg against the
+  printed 27 (q_coarct_0d_figure), and the Marfan 3D drop (about 9.4 against the printed 10 mmHg) is matched by
+  the 1D model only in part (about 7.7 mmHg; q_marfan_1d). Fig. 7 (geometry thumbnails as markers) and the pie
+  charts of Fig. 6 are not read.

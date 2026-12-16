@@ -1,0 +1,52 @@
+# Notes: a line-by-line Python port of the single-pulse analysis of the code, in two versions (setting
+# `version`):
+#  "0.10" archive/PulseAnalyse10.m (used for the database by pwdb_pwa.m): align_pulse (lines 1870-1881)
+#         on the input; calc_derivs2 single branch (lines 758-780) with savitzky_golay (793-891);
+#         identify_fiducial_pts (987-1158) and identify_s/a/e/f/b/d/c/dic/dia/ms/p1/p2 (1162-1400);
+#         find_pks_trs (1679-1693); indices of calc_stiffness_inds (1742-1806). The low-pass and
+#         linear-trend removal of the single-pulse branch (lines 110-118) feed only the length of the
+#         pulse (generate_pulses_for_single_beat, 1883-1892), so they are not ported (q_filter_unused).
+#  "1.0"  PulseAnalyse.m as its pressure example runs it (line 73: do_filter = 0, normalise_pw = 0):
+#         calculate_derivs (790-823), identify_fiducial_point_indices (844-1047) with
+#         eliminate_low_freq_from_single_beat (1653-1662) and the identify_* functions (1358-1651),
+#         calculate_pw_inds (1056-1231).
+# Outputs that need every fiducial point are NaN when the code would drop the pulse (lines 1146-1158).
+id: pulse_analyse_port
+name: "fiducial points and pulse wave indices of a single pressure pulse (PulseAnalyse10.m / PulseAnalyse.m, Python port)"
+role: processing
+stated: {file: archive/PulseAnalyse10.m, lines: "956", quote: "function pts = identify_fiducial_pts(sigs, onsets, up, no_of_pulses, options)"}
+equation: "fiducial points by the criteria of identify_*; AI = 100 (P(p2pk) - P(p1in))/(P(s) - P(f1)); AP = P(p2pk) - P(p1in); RI = (P(dia) - P(f1))/(P(s) - P(f1)); SI = ht/(t(dia) - t(s)); AGImod = (b - c - d)/a"
+inputs:
+  P:         {quantity: blood_pressure, unit: mmHg, curve: {quantity: signal_time, unit: s}}
+  ht:        {quantity: subject_height, unit: m}
+  win:       {quantity: sg_window_length, unit: dimensionless, description: "S-G window of the 1st-3rd derivatives"}
+  win4:      {quantity: sg_window_length, unit: dimensionless, description: "S-G window of the 4th derivative (p1 search)"}
+  n_repeat:  {quantity: repeat_count, unit: dimensionless, description: "copies of the pulse joined before differentiating"}
+  buf_a:     {quantity: search_time_bound, unit: s, description: "initial buffer for a"}
+  buf_end:   {quantity: search_duration_fraction, unit: dimensionless, description: "end buffer (dia, f)"}
+  buf_p1_lo: {quantity: search_time_bound, unit: s}
+  buf_p1_hi: {quantity: search_time_bound, unit: s}
+  b_up:      {quantity: search_duration_fraction, unit: dimensionless}
+  e_up:      {quantity: search_duration_fraction, unit: dimensionless}
+outputs:
+  t_s:     {quantity: fiducial_time, unit: s}
+  P_s:     {quantity: blood_pressure, unit: mmHg}
+  P_f1:    {quantity: blood_pressure, unit: mmHg}
+  t_ms:    {quantity: fiducial_time, unit: s}
+  dPdt_ms: {quantity: pressure_max_slope, unit: mmHg/s}
+  t_p1in:  {quantity: fiducial_time, unit: s}
+  P_p1in:  {quantity: blood_pressure, unit: mmHg}
+  t_p2in:  {quantity: fiducial_time, unit: s}
+  P_p2in:  {quantity: blood_pressure, unit: mmHg}
+  t_p1pk:  {quantity: fiducial_time, unit: s}
+  P_p1pk:  {quantity: blood_pressure, unit: mmHg}
+  t_p2pk:  {quantity: fiducial_time, unit: s}
+  P_p2pk:  {quantity: blood_pressure, unit: mmHg}
+  t_dic:   {quantity: fiducial_time, unit: s}
+  t_dia:   {quantity: fiducial_time, unit: s}
+  AI:      {quantity: augmentation_index, unit: percent}
+  AP:      {quantity: augmentation_pressure, unit: mmHg}
+  RI:      {quantity: reflection_index, unit: dimensionless}
+  SI:      {quantity: stiffness_index, unit: m/s}
+  AGI_mod: {quantity: modified_aging_index, unit: dimensionless}
+settings: {version: "0.10"}

@@ -40,7 +40,7 @@ def _build(args) -> int:
     import yaml
 
     from .explore import render_explorer
-    from .overview import render_overview
+    from .overview import build_matrices, render_overview
     from .report import build_index, render_figure_check, render_html, render_markdown, review, trace_check
     from .synthesis import build_synthesis, to_json
 
@@ -48,23 +48,25 @@ def _build(args) -> int:
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(args.cache) if args.cache else out / "cache"  # a shared cache reuses runs made elsewhere
     syn = build_synthesis(Path(args.records), cache_dir=cache, save_readings=args.save_readings)
+    syn_plain = to_json(syn)
     (out / "records").mkdir(exist_ok=True)
     for sid, b in syn["builds"].items():
         (out / "records" / f"{sid}.json").write_text(json.dumps(b, indent=1, default=str))
-    (out / "synthesis.json").write_text(json.dumps(to_json(syn), indent=1, sort_keys=True, default=str))
+    (out / "synthesis.json").write_text(json.dumps(syn_plain, indent=1, sort_keys=True, default=str))
+    content = yaml.safe_load(Path(args.overview).read_text()) if args.overview else None
+    matrices = build_matrices(syn_plain, content) if content else None
     sents = review(syn)
     problems = trace_check(sents, build_index(syn))
     (out / "review.json").write_text(json.dumps([vars(s) for s in sents], indent=1))
-    (out / "report.md").write_text(render_markdown(syn, sents))
-    (out / "report.html").write_text(render_html(syn, sents, title=args.title, figdir=out / "figures"))
+    (out / "report.md").write_text(render_markdown(syn, sents, matrices=matrices))
+    (out / "report.html").write_text(render_html(syn, sents, title=args.title, figdir=out / "figures", matrices=matrices))
     (out / "figures.html").write_text(render_figure_check(syn, figdir=out / "figures", title=f"{args.title}: figure readings"))
     # the overlays go beside the page (explorer_files/), so it stays small however large the corpus;
     # --standalone embeds them in one file instead
     images = None if args.standalone else out / "explorer_files"
-    (out / "explorer.html").write_text(render_explorer(to_json(syn), title=f"{args.title}: explorer", figdir=out / "figures",
+    (out / "explorer.html").write_text(render_explorer(syn_plain, title=f"{args.title}: explorer", figdir=out / "figures",
                                                        image_dir=images, image_prefix="explorer_files/"))
-    content = yaml.safe_load(Path(args.overview).read_text()) if args.overview else None
-    render_overview(to_json(syn), out / "overview", title=args.title, content=content,
+    render_overview(syn_plain, out / "overview", title=args.title, content=content,
                     content_dir=Path(args.overview).parent if args.overview else None)
     for sid, p in syn["papers"].items():
         state = "sound" if p.get("sound") else "NOT SOUND"
@@ -132,7 +134,9 @@ def _validations(args) -> int:
             bad += 1
             print(f"{v['id']:44} {v['status']}")
             continue
-        print(f"{v['id']:44} {v['verdict']:15} {v['model']} against {v['against']}"
+        verd = str(v.get("verdict") or v.get("purpose") or "")
+        tgt = str(v.get("against") or v.get("purpose") or "")
+        print(f"{v['id']:44} {verd:15} {v['model']} against {tgt}"
               + (f"  ({'; '.join(v['correspondences'])})" if v["correspondences"] else ""))
     if not res:
         print("no validations between these records")

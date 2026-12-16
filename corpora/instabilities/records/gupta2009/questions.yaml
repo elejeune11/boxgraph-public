@@ -1,0 +1,188 @@
+- id: q_tol_kind
+  kind: numerics
+  about: [fe_slender, fe_iteration]
+  text: >
+    Step (v) stops the iteration at "a prescribed relative accuracy, say 1E-4", and the runs use
+    that. The printed iteration counts (Tables 3-6) and the iterates of Tables 7-8, which go on to
+    iterations 7 and 8 for H-H and H-G1, match instead a test on the absolute change of lambda_NL
+    between iterations, |change| <= 1e-4. With the relative test the iteration stops one or two
+    iterations earlier (e.g. H-H, 32 elements: 12.3372 after 6 iterations instead of 12.3370 after 8).
+    Runs with the suffix _abs use the absolute test so both readings are compared.
+  citation: {page: 3, printed_page: "206", where: "Section 2.1, step (v)", quote: "convergence of the post-buckling load parameter is achieved"}
+- id: q_iter_numbering
+  kind: choice
+  about: [fe_iteration]
+  text: >
+    Tables 7 and 8 start at iteration 2 and skip iteration 3. The record counts step (i), the linear
+    eigenvalue lambda_L, as iteration 1, so iteration k > 1 is the (k-1)-th pass of steps (ii)-(iv);
+    with that numbering the printed iterates are reproduced. The paper does not state its numbering.
+  citation: {page: 8, printed_page: "211", where: "Table 7", quote: "Iteration number"}
+- id: q_cg1_oscillation
+  kind: numerics
+  about: [fe_slender, fe_slender_b, fe_shear, fe_shear_cg1, run_fe_CG1_cubic, run_fe32_CG1]
+  text: >
+    For the C-G1 (clamped-free) column the iteration as printed (the new eigenvector replacing the
+    old, step v) does not converge in this implementation: the eigenvalue alternates between two
+    values (about 6.5 and 12.6 at a/r = 1, 32 elements), while the paper reports convergence to
+    9.6579 in 13 iterations. The C-G1 runs therefore use an under-relaxed update (half the new
+    eigenvector plus half the old, setting relax 0.5) with tolerance 1e-8, an added choice; it
+    converges to the same fixed point but takes more iterations, so the printed C-G1 iteration
+    counts are not expected to be reproduced. How the authors reached convergence is not stated.
+  citation: {page: 7, printed_page: "210", where: "Table 4", quote: "Convergence of buckling load parameter for nonclassical boundary conditions"}
+- id: q_a_r_fit
+  kind: choice
+  about: [fe_slender_b, fe_shear, fe_shear_cg1]
+  text: >
+    bR and cR (Eq. 26) are fitted "for the various central deflection ratios (a/r) of interest",
+    which are not listed. The record fits a/r = 0.25, 0.5, 1 (added). Fig. 2 shows solutions at
+    a/r = 5, but in this implementation the printed iteration diverges for the C-H column at
+    a/r >= 3 (the eigenvalue grows without bound); for the slender C-G1 column the under-relaxed
+    iteration at a/r = 2 settles on another solution (ratio 12.09, b = 2.77 instead of 2.914 at
+    a/r <= 1.5), and for the shear flexible C-G1 column (beta = 25) it oscillates at a/r = 1.5. So
+    larger a/r are not used. With cR close to zero at small a/r, as the paper finds, bR hardly
+    depends on this choice there; a slender C-G1 fit reaching a/r = 2 gives instead bR about 3.04
+    with cR about -0.07.
+  citation: {page: 5, printed_page: "208", where: "Eq. 26", quote: "the various central deflection ratios"}
+- id: q_table9_cg1
+  kind: possible_error
+  about: [fe_shear, intuitive_shear, fe_shear_cg1, intuitive_shear_cg1]
+  text: >
+    Table 9 gives the shear flexible C-G1 column w(0) = w'(0) = 0, with no condition on theta,
+    although every other clamped end in Table 9 also has theta = 0. Taken as printed, the
+    formulation gives a much lower lambda_L for C-G1 than Table 10 prints (2.4374 at beta = 25, the
+    same as H-G2). The variants fe_shear_cg1 and intuitive_shear_cg1 add theta(0) = 0.
+  citation: {page: 8, printed_page: "211", where: "Table 9", quote: "Boundary conditions considered for the shear"}
+- id: q_eq10_vector
+  kind: possible_error
+  about: [fe_slender]
+  text: >
+    Eq. 10 lists the vector (du/dx, dw/dx, d2u/dx2), but Eq. 6 is written "with respect to du/dx,
+    dw/dx and d2w/dx2" and the curvature of Eq. 3 is d2w/dx2. The model uses d2w/dx2.
+  citation: {page: 3, printed_page: "206", where: "Eq. 10", quote: "tion matrices"}
+- id: q_ref5_values
+  kind: unexplained_difference
+  about: [lamL_ref5_inf_CH, lamL_ref5_inf_CC, lamL_sh_ref5_CH, timoshenko_shear]
+  text: >
+    The Ref. [5] (Timoshenko and Gere) lambda_L in Table 10 for beta -> infinity are 20.306 for C-H
+    and 39.459 for C-C, whereas the slender-column values of the paper (and the exact Euler loads)
+    are 20.1907 and 39.4785. The Ref. [5] C-H entries at beta = 25, 50, 100 follow from 20.306
+    through the shear-corrected Euler formula, so the shear-flexible Ref. [5] C-H column inherits a
+    larger Euler load than the present formulation's, and differs from it by about 1.4% at beta = 25.
+    The source of 20.306 is not stated.
+  citation: {page: 8, printed_page: "211", where: "Table 10", quote: "Variation of b and lL with various b values"}
+- id: q_ansys_claim
+  kind: overstated_claim
+  about: [b_ansys_CH, ratio_ansys_25_CH, ratio_ansys_inf_CH, lamL_sh_ansys_CC]
+  text: >
+    The paper says an excellent match is obtained between the present work and ANSYS "for all the
+    boundary conditions considered", but Table 2 prints ANSYS b = 0.1278 for C-H against 0.1481 from
+    both present formulations (14% lower), and Table 11 prints 1.1367 against 1.1627 (C-H, beta = 25)
+    and 1.1278 against 1.1481 (C-H, slender). The paper itself notes the ANSYS solution is sensitive to
+    the initial imperfection and number of load steps.
+  citation: {page: 6, printed_page: "209", where: "text", quote: "present work and ANSYS for all the boundary conditions"}
+- id: q_linear_u_b
+  kind: unexplained_difference
+  about: [bR_linear_CC, bR_linear_CH, bR_linear_CG1, lamNL_CC_linear, lamNL_CH_linear, lamNL_CG1_linear]
+  text: >
+    Table 2 gives bR for the linear u variation as 0.0625 (C-C), 0.1482 (C-H) and 2.9162 (C-G1), but the
+    paper's own 32-element, a/r = 1 values of Tables 5 and 6 imply lambda_NL/lambda_L - 1 = 41.9616/39.4785 - 1
+    = 0.0629, 23.1914/20.1907 - 1 = 0.1486 and 9.6598/2.4674 - 1 = 2.9150. The record's fits (which
+    reproduce Tables 5-6) give 0.0629, 0.1486 and 2.9154. Which a/r values or mesh Table 2's linear
+    column comes from is not stated.
+  citation: {page: 6, printed_page: "209", where: "Table 2", quote: "Variation of b and lL with different boundary conditions"}
+- id: q_center_vs_max
+  kind: reading
+  about: [fe_slender, intuitive_slender, bR_cubic_HG2, bR_cubic_CG1]
+  text: >
+    Step (ii) normalises the mode so that the deflection at the column's centre is a, and the printed
+    b values follow that: H-G2 b = 0.5 and C-G1 b = 2.9142 are 0.25 divided by the squared ratio of
+    centre to end deflection of the quarter-wave modes (1/2 and (1 - 1/sqrt 2)^2). Fig. 2, however,
+    is captioned with "a maximum deflection of a/r = 5", and its guided-end curves reach 5 at the
+    guided end, not at the centre. The record uses the centre, as step (ii) says.
+  citation: {page: 3, printed_page: "206", where: "Section 2.1, step (ii)", quote: "deflection at the center of the column becomes"}
+- id: q_eq15_dimension
+  kind: possible_error
+  about: [intuitive_slender, intuitive_shear]
+  text: >
+    (Audit.) Eq. 15 is printed as lambda_Ta = T_a L^2/EI = (1/r^2)[du/dx + (1/2)(dw/dx)^2]. With
+    T_a = EA[...] (Eq. 14) and EA/EI = 1/r^2, T_a L^2/EI is (L^2/r^2)[...]: the printed right-hand side
+    lacks the factor L^2 and is not dimensionless unless L = 1. Eq. 16 carries the matching L/(2 r^2).
+    The record's intuitive models use Eq. 16 with L = 1, so no verdict depends on this. The paper's
+    statement that Eqs. 15 and 16 give "identical" results is not tested by the record.
+  citation: {page: 4, printed_page: "207", where: "Eq. 15", quote: "Axial tension load parameter"}
+- id: q_iter_critical_claim
+  kind: overstated_claim
+  about: [iter_CG1_cubic, iter_CH_cubic, hist_HH_cubic, hist_HG1_cubic]
+  text: >
+    (Audit.) The text says "from Tables 7 and 8 that the boundary conditions H-G1 and H-H are the most
+    critical ones with respect to the number of iterations", but Tables 7-8 hold only H-G2, H-H and
+    H-G1, while the paper's own Tables 3-4 print 13 iterations for C-G1 and 10 for C-H against 8 for
+    H-H and H-G1. The claim holds only among the three boundary conditions of Tables 7-8.
+  citation: {page: 7, printed_page: "210", where: "text", quote: "H-G1 and H-H are the most critical ones"}
+- id: q_fig2_shape
+  kind: choice
+  about: [fe_mode_shape, a_max_five, run_shape_HH, run_shape_CC, run_shape_CH, run_shape_HG1, run_shape_HG2, run_shape_CG1, run_shape_CG2]
+  text: >
+    (Figures.) Fig. 2 shows "deflected shapes corresponding to present FE formulation" at "a maximum
+    deflection of a/r = 5", without saying whether the plotted Present shape is the linear eigenvector of
+    step (i) or the converged eigenvector of the Section 2.1 iteration at a/r = 5, nor the element count.
+    The record's fe_mode_shape takes the linear eigenvector with the paper's general 32 elements, scaled so
+    that the largest w/r is 5 (the plotted shapes all peak at 5, C-H off-centre near xi = 0.6, so the
+    scaling is to the maximum, not to the central deflection of step (ii)).
+  citation: {page: 6, printed_page: "209", where: "text", quote: "shapes corresponding to a maximum deflection of"}
+- id: q_fig2_overlap
+  kind: reading
+  about: [shape_HH_fig2, shape_CC_fig2, shape_CH_fig2, shape_HG1_fig2, shape_HG2_fig2, shape_CG1_fig2, shape_CG2_fig2]
+  text: >
+    (Figures.) In Fig. 2 each boundary condition's Present and ANSYS curves lie on each other within the
+    drawn line and marker width, so each reading is of the pair, not of one curve; the comparisons are
+    with the Present (FE) shape, and the paper's "excellent match" with ANSYS can be confirmed only to
+    that width (about 0.05 in a/r). Where two boundary conditions' curves meet (C-C and C-H below
+    xi = 0.1, H-H and C-H above xi = 0.9, the three left-panel curves near a/r = 5, C-G1 and C-G2 below
+    xi = 0.1, H-G2 and C-G2 above xi = 0.85), the reading takes the merged run and its interval spans it.
+  citation: {page: 6, printed_page: "209", where: "Fig. 2", quote: "there is an excellent match of the deflected"}
+- id: q_cross_li2000
+  kind: choice
+  about: [fe_slender, intuitive_slender, fe_mode_shape]
+  text: >
+    (Cross-paper validation with li2000.) No validation of this record's models against li2000, or
+    the reverse, was added: neither record holds a measurement. Every li2000 datum is a numerical
+    solution of its own elastica (Tables 1-2, Figs. 2-6, origin predicted or reported), and every
+    gupta2009 datum is the paper's own FE/intuitive result or a computed reference value (ANSYS,
+    Refs. 5 and 9), not an experiment. This paper does not cite Li and Cheng 2000, nor does it say its
+    models explain their results. The two papers do solve related problems (H-H and C-C columns with
+    immovable ends), so lambda_NL/lambda_L against a/r here could be set beside tau/tau_cr against
+    f*lambda in li2000 (a/r = f lambda), but that is a model-to-model comparison, left to the job that
+    relates models across papers.
+- id: q_cross_solano2006
+  kind: choice
+  about: [fe_slender, fe_slender_b, intuitive_slender, fe_mode_shape, solano2006/bipinned_postbuckling, solano2006/biclamped_shooting, solano2006/spring_postbuckling]
+  text: >
+    (Cross-paper validation with solano2006, job 2026-12-16.) No validation of this record's models
+    against solano2006, or the reverse, was added: neither record holds a measurement. Every
+    solano2006 datum is a result of its own elastica or shooting solution (Fig. 7 labels, Figs. 3-7
+    readings; origin predicted, reported or derived), and every gupta2009 datum is the paper's own
+    FE/intuitive result or a computed reference value (ANSYS, earlier analytical solutions), not an
+    experiment. This paper does not cite Solano and Vaz 2006, and solano2006 (earlier) cannot cite this
+    one, so neither says its models explain the other's results. Both solve the post-buckling of a
+    heated slender rod with immovable ends (H-H/bi-pinned and C-C/bi-clamped; solano2006 also an end
+    spring), so the temperature ratio against a/r here could be set beside solano2006's nondimensional
+    Delta t against maximum deflection, once the nondimensionalizations (lambda = alpha dT L^2/r^2
+    here; Delta t and slenderness lambda = L/r there) and the amplitude definitions are matched. That
+    is a model-to-model comparison, left to the job that relates models across papers.
+- id: q_cross_rao2002
+  kind: choice
+  about: [intuitive_slender, fe_slender, fe_slender_b, rao2002/intuitive_pp, rao2002/intuitive_cc, rao2002/intuitive_pc]
+  text: >
+    (Cross-paper validation with rao2002, job 2026-12-16.) No validation of this record's models
+    against rao2002, or the reverse, was added: neither record holds a measurement. Every rao2002
+    datum is its own intuitive-method result (lambda_L, lambda_Ta, gamma; origin predicted) or a
+    finite-element value of its Ref. 3 (origin reported), and every gupta2009 datum is this paper's
+    own FE/intuitive result or a computed reference value (ANSYS, Refs. 5 and 9), not an experiment.
+    This paper cites rao2002 as Ref. [10], the earlier work on the intuitive formulation, not as
+    data its models explain. Both give the coefficient of (a/r)^2 in lambda_NL/lambda_L for H-H,
+    C-C and C-H columns with immovable ends (b here, gamma there), so the two sets of values could
+    be set side by side, but that is a model-to-model comparison, left to the job that relates
+    models across papers. For C-H the amplitude definitions must be matched first (rao2002,
+    q_pc_amplitude_definition).
+  citation: {page: 5, printed_page: "208", where: text, quote: "earlier work on this intuitive formulation"}

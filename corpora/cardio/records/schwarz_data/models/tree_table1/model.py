@@ -1,9 +1,9 @@
 # Our code (software: true only to read the released network from $BOXGRAPH_SOURCE): Table 1 of
 # schwarz2020 per diameter class, recomputed from 'Human Left Coronary graph.mat'.
 #   All       every element, TreeQ.IE and TreeQ.SE (202,184), by its diameter .d
-#   Terminal  the source/sink elements TreeQ.SE (guide line 250: the two >= 400 um are the inlets)
+#   Terminal  the source/sink elements TreeQ.SE (guide line 249: the two >= 400 um are the inlets)
 #   LV density  terminal elements of a region (TreeQ.SE.regionID 1 LV epi, 2 LV mid, 3 LV endo; guide
-#             lines 151-162) per cm^3 of that region, the region's volume taken as the sum of the
+#             lines 151-161) per cm^3 of that region, the region's volume taken as the sum of the
 #             Voronoi volumes TreeQ.SE.VVoronoi of its terminal elements (our reading: the guide does not
 #             say which volume the densities of termseg_density.xlsx 'Region' divide by)
 #   Shares    percent of the column total

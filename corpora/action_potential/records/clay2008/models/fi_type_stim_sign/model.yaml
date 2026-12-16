@@ -1,0 +1,32 @@
+id: fi_type_stim_sign
+name: "Hodgkin's type of excitability of the Appendix A membrane with the stimulus current depolarizing, from its own sweep of sustained current pulses"
+role: model
+stated: {page: 4, printed_page: "1424", quote: "over a broad range of pulse amplitudes, i.e. type 2", where: "text §3.3, Fig. 6; Appendix A (Eq. A1); type definitions p. 1"}
+equation: >
+  As fi_type, with the membrane of hh_membrane_stim_sign: C dV/dt = -(I_K + I_Na + I_L) + I_stim.
+inputs:
+  C: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gK: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gL: {quantity: leak_conductance, unit: mS/cm^2}
+  EL: {quantity: leak_reversal_potential, unit: mV}
+  Vo: {quantity: beta_n_voltage_constant, unit: mV}
+  dur: {quantity: pulse_duration, unit: ms}
+outputs:
+  excitability:
+    quantity: excitability_type
+    unit: category
+    categories: ["type 1", "type 2", "type 3"]
+    description: "spikes.excitability_class on the sweep, in the paper's word 'type'; None where the rule cannot decide"
+settings:
+  dt: 0.01
+  currents: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50]
+built_from: [fi_type, hh_membrane_stim_sign]
+variant_of: fi_type
+corrections:
+  - equation: "Eq. A1"
+    change: "I_stim enters with the opposite sign, depolarizing for a positive amplitude: C dV/dt = -(I_K + I_Na + I_L) + I_stim instead of the printed -(I_K + I_Na + I_L + I_stim)"
+    evidence: "As hh_membrane_stim_sign: the paper applies sustained pulses of positive amplitude (10 uA cm^-2, Fig. 6; up to 50 uA cm^-2) that depolarize and fire spikes; with the printed sign a positive I_stim hyperpolarizes and no spike can fire."
+stochastic: false

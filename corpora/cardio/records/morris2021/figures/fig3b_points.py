@@ -1,0 +1,21 @@
+"""Fig. 3B (PDF p. 5), Q_CFD - Q_Exp, Re <= 500: every dot (Bland-Altman point), difference against the average.
+
+Read by the shared code in _fig3.py; tick labels matched: x [50, 100, 150, 200], y [-10, -5, 0, 5, 10, 15] (bottom to top).
+"""
+import importlib.util
+from pathlib import Path
+
+
+def _mod():
+    spec = importlib.util.spec_from_file_location("morris2021_fig3", Path(__file__).with_name("_fig3.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+X_LABELS = [50, 100, 150, 200]
+Y_LABELS = [-10, -5, 0, 5, 10, 15]
+
+
+def read(image, at):
+    return _mod().read_dots(image, X_LABELS, Y_LABELS)

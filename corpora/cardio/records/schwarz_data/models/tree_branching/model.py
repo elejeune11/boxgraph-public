@@ -11,7 +11,7 @@
 #   group sizes printed in Fig. 4 put S = 0.5 exactly in the lower group)
 #   p. 9: median S for dM > d_S_large; p. 5: median A for dM > d_A_large; p. 5: least-squares fit
 #   A = c_d dM + c_S S + c_0 over d_fit_lo <= dM <= d_fit_hi, dM in m (c_d) and in mm (c_d_mm)
-# Settings ratio_limit and require_l_gt_d apply the guide's outlier rules (line 235): drop nodes whose
+# Settings ratio_limit and require_l_gt_d apply the guide's outlier rules (line 234): drop nodes whose
 # larger daughter exceeds ratio_limit times the mother, and nodes with any element shorter than its
 # diameter. null / false keep every node.
 import importlib.util

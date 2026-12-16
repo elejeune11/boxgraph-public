@@ -1,0 +1,26 @@
+id: vessel_fem_code
+name: AngioMT's vessel-domain finite element solve (fixed inlet concentration, fixed wall flux) on one straight vessel, and its 'Vascular Oxygen'
+role: model
+stated: {file: global_matrices.m, lines: "23-27", quote: "F_e_t = Q(k,1)*l1*(1/2)*[1;1;0] + Q(k,2)*l2*(1/2)*[0;1;1] + Q(k,3)*l3*(1/2)*[1;0;1];"}
+equation: >
+  K_e = D A B'B, F_e = s A/3 + sum over edge sides of Flux l/2 (global_matrices.m); C = C_in at nodes of the
+  first and last mesh columns; C = K\F; C < 0 or C > C_in set to 0; Vascular Oxygen = sum(A_e C_centroid)/sum(A_e)
+  (aux_var.m), here divided by C_in as the paper normalizes it
+reconstructed: >
+  The code acts on Im2mesh meshes of segmented images; Im2mesh is not in the release and no image's mesh or parameter
+  set is released (the parameters are blank), so the port is run on a straight rectangular vessel meshed by us.
+inputs:
+  D1: {quantity: o2_diffusivity_vessel, unit: m^2/s}
+  Flux: {quantity: o2_wall_flux, unit: mol/(m^2*s)}
+  s1: {quantity: o2_bulk_source_vessel, unit: mol/(m^3*s)}
+  C_in: {quantity: o2_inlet_concentration, unit: mol/m^3}
+  L: {quantity: vessel_length, unit: um}
+  w: {quantity: vessel_width, unit: um}
+  pixel: {quantity: pixel_size, unit: um}
+outputs:
+  C_avg: {quantity: o2_concentration, unit: mol/m^3, description: "Area_average_C1, what the code stores as 'Vascular Oxygen' (not normalized)"}
+  vessel_ox: {quantity: vessel_oxygenation, unit: dimensionless, description: "C_avg / C_in, 'Vascular Oxygen' as the paper defines it"}
+  C_min_norm: {quantity: o2_normalized_concentration, unit: dimensionless, description: "smallest nodal concentration after the filtering, over C_in"}
+  filtered_fraction: {quantity: filtered_node_fraction, unit: dimensionless, description: "fraction of the vessel nodes set to zero by the filter of lines 243-249"}
+settings: {elem_px: 10, coordinates: pixels}
+stochastic: false

@@ -1,0 +1,28 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's own port units.
+# a's inputs: mu (Pa s), v (um/s), r and dr (um). The pressure difference that gives v at r in a Poiseuille
+# vessel of length l (um) is dp = 8 mu (l 1e-6)(v 1e-6)/(r 1e-6)^2 Pa = 8 mu l v / r^2 Pa; l cancels
+# from both outputs, so it is set to the Fig. S2 length of 100 um (rota2023/l_s2).
+- id: rel_wss_code_poiseuille
+  kind: same_as
+  a: muves_code/wss_code_viscosity
+  b: rota2023/poiseuille_vessel
+  mapping: {dp: "8*mu*100*v/r**2", r: "r", l: "100", mu: "mu"}
+  output_map: {tau: tau}
+  regime: {mu: [0.0007, 0.004], v: [10, 2000], r: [2, 50], dr: [0.1, 5]}
+  provenance: proposed
+  reason: >
+    wss_code_viscosity evaluates rota2023's tau = 4 mu v / r (p. 10) at the mean velocity v; rota2023's
+    poiseuille_vessel computes the same tau from the pressure difference through R = 128 mu L / (pi D^4) and
+    v = Q / (pi r^2). Driven by the dp that gives v (rota2023's Fig. S2 set-up, dp_for_velocity), the two
+    are one wall shear stress law; the length cancels.
+- id: rel_dwss_code_uncertainty
+  kind: same_as
+  a: muves_code/wss_code_viscosity
+  b: rota2023/dwss_uncertainty
+  mapping: {dp: "8*mu*100*v/r**2", l: "100", dr: "dr"}
+  output_map: {dwss: dtau}
+  regime: {mu: [0.0007, 0.004], v: [10, 2000], r: [2, 50], dr: [0.1, 5]}
+  provenance: proposed
+  reason: >
+    wss_code_viscosity's dtau = 4 mu v dr / r^2 is rota2023's dWSS = dp/(2 l) dr (p. 8) with the Poiseuille
+    pressure difference dp = 8 mu l v / r^2 that gives v at r (rota2023/dp_for_velocity); the length cancels.

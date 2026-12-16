@@ -1,0 +1,45 @@
+# Index definitions applied to the Table's group means (ratio of means; the paper's values are means of
+# per-lesion ratios), the 2 x 2 lesion counts, and t tests from the printed mean ± SD and n.
+- {id: run_ffr_A, model: ffr_pressure_ratio, inputs: {Pd_hyper: mdp_hyp_A, Pa_hyper: map_hyp_A}, outputs: {FFR: ffr_A_from_means}}
+- {id: run_ffr_B, model: ffr_pressure_ratio, inputs: {Pd_hyper: mdp_hyp_B, Pa_hyper: map_hyp_B}, outputs: {FFR: ffr_B_from_means}}
+- {id: run_cfr_t_A, model: cfvr_velocity_ratio, inputs: {APV_hyper: apv_hyp_t_A, APV_base: apv_base_t_A}, outputs: {CFR: cfr_t_A_from_means}}
+- {id: run_cfr_t_B, model: cfvr_velocity_ratio, inputs: {APV_hyper: apv_hyp_t_B, APV_base: apv_base_t_B}, outputs: {CFR: cfr_t_B_from_means}}
+- {id: run_cfr_r_A, model: cfvr_velocity_ratio, inputs: {APV_hyper: apv_hyp_r_A, APV_base: apv_base_r_A}, outputs: {CFR: cfr_r_A_from_means}}
+- {id: run_cfr_r_B, model: cfvr_velocity_ratio, inputs: {APV_hyper: apv_hyp_r_B, APV_base: apv_base_r_B}, outputs: {CFR: cfr_r_B_from_means}}
+- {id: run_hmrv_t_A, model: hmrv, inputs: {Pd_hyper: mdp_hyp_A, APV_hyper: apv_hyp_t_A}, outputs: {hMRv: hmrv_t_A_from_means}}
+- {id: run_hmrv_t_B, model: hmrv, inputs: {Pd_hyper: mdp_hyp_B, APV_hyper: apv_hyp_t_B}, outputs: {hMRv: hmrv_t_B_from_means}}
+- {id: run_rcfr_A, model: rcfr, inputs: {CFR_target: cfr_t_A, CFR_ref: cfr_r_A}, outputs: {rCFR: rcfr_A_from_means}}
+- {id: run_rcfr_B, model: rcfr, inputs: {CFR_target: cfr_t_B, CFR_ref: cfr_r_B}, outputs: {rCFR: rcfr_B_from_means}}
+# Counts
+- {id: run_concordant_sum, model: count_sum, inputs: {n1: n_both_below, n2: n_both_above}, outputs: {n: n_concordant_from_cells}}
+- {id: run_discordant_sum, model: count_sum, inputs: {n1: n_group_A, n2: n_group_B}, outputs: {n: n_discordant_from_cells}}
+- {id: run_total_sum, model: count_sum, inputs: {n1: n_concordant, n2: n_discordant}, outputs: {n: n_lesions_from_parts}}
+- {id: run_pct_concordant, model: percent_of_lesions, inputs: {n: n_concordant, N: n_lesions}, outputs: {pct: pct_concordant_computed}}
+- {id: run_pct_discordant, model: percent_of_lesions, inputs: {n: n_discordant, N: n_lesions}, outputs: {pct: pct_discordant_computed}}
+- {id: run_kappa, model: cohen_kappa_2x2, inputs: {a: n_both_below, b: n_group_A, c: n_group_B, d: n_both_above}, outputs: {kappa: kappa_computed}}
+# t tests, group A (1) vs group B (2)
+- {id: run_p_hmrv, model: ttest_p_hmrv, inputs: {m1: hmrv_t_A, s1: hmrv_t_A_sd, n1: n_group_A, m2: hmrv_t_B, s2: hmrv_t_B_sd, n2: n_group_B}, outputs: {P: p_hmrv_computed}}
+- {id: run_p_refd, model: ttest_p_refd, inputs: {m1: refd_A, s1: refd_A_sd, n1: n_group_A, m2: refd_B, s2: refd_B_sd, n2: n_group_B}, outputs: {P: p_refd_computed}}
+- {id: run_p_mld, model: ttest_p_mld, inputs: {m1: mld_A, s1: mld_A_sd, n1: n_group_A, m2: mld_B, s2: mld_B_sd, n2: n_group_B}, outputs: {P: p_mld_computed}}
+- {id: run_p_ds, model: ttest_p_ds, inputs: {m1: ds_A, s1: ds_A_sd, n1: n_group_A, m2: ds_B, s2: ds_B_sd, n2: n_group_B}, outputs: {P: p_ds_computed}}
+# ---- Figure readings ----
+# Fig. 1A: quadrant counts and r from the read points
+- {id: run_fig1a_scatter, model: scatter_ffr_cfr, inputs: {P: fig1a_ffr_cfr_points, ffr_cut: ffr_cutoff_value, cfr_cut: cfr_cutoff_value},
+   outputs: {n: fig1a_n_pred, n_A: fig1a_nA_pred, n_B: fig1a_nB_pred, n_below: fig1a_nbelow_pred, n_above: fig1a_nabove_pred, r: fig1a_r_pred},
+   note: "the read dots are a lower bound on the 150 (coincident dots are found once); a dot within its interval of a cut-off line may fall on either side"}
+# Fig. 1B: the Table's hyperemic gradient (h-MAP - h-MDP) and APVs at the group A and B markers
+- {id: run_fig1b_grad_A, model: pressure_gradient, inputs: {Pa: map_hyp_A, Pd: mdp_hyp_A}, sweep: {APV: fig1b_A_hyp_pt}, outputs: {dP: grad_hyp_A_table},
+   note: "the mean of a difference equals the difference of the means, so this is the group's mean gradient exactly"}
+- {id: run_fig1b_grad_B, model: pressure_gradient, inputs: {Pa: map_hyp_B, Pd: mdp_hyp_B}, sweep: {APV: fig1b_B_hyp_pt}, outputs: {dP: grad_hyp_B_table}}
+- {id: run_fig1b_apv_A_base, model: apv_at_gradient, inputs: {APV: apv_base_t_A}, sweep: {dP: fig1b_A_base_apv_pt}, outputs: {v: apv_A_base_table}}
+- {id: run_fig1b_apv_A_hyp, model: apv_at_gradient, inputs: {APV: apv_hyp_t_A}, sweep: {dP: fig1b_A_hyp_apv_pt}, outputs: {v: apv_A_hyp_table}}
+- {id: run_fig1b_apv_B_base, model: apv_at_gradient, inputs: {APV: apv_base_t_B}, sweep: {dP: fig1b_B_base_apv_pt}, outputs: {v: apv_B_base_table}}
+- {id: run_fig1b_apv_B_hyp, model: apv_at_gradient, inputs: {APV: apv_hyp_t_B}, sweep: {dP: fig1b_B_hyp_apv_pt}, outputs: {v: apv_B_hyp_table}}
+# Fig. 2A: total count, moments, and a normal curve with the histogram's moments
+- {id: run_fig2a_stats, model: histogram_stats, inputs: {H: fig2a_hmrv_hist}, outputs: {n: fig2a_n_pred, mean: fig2a_mean_pred, sd: fig2a_sd_pred}}
+- {id: run_fig2a_normal, model: normal_counts, inputs: {H: fig2a_hmrv_hist, X: fig2a_normal_curve}, outputs: {y: fig2a_normal_pred}}
+# Fig. 2B: group n, mean, SD and median from the relative frequencies
+- {id: run_fig2b_A_stats, model: relfreq_stats, inputs: {H: fig2b_A_relfreq, N: n_group_A}, outputs: {n: fig2b_nA_pred, mean: fig2b_meanA_pred, sd: fig2b_sdA_pred, median: fig2b_medA_pred}}
+- {id: run_fig2b_B_stats, model: relfreq_stats, inputs: {H: fig2b_B_relfreq, N: n_group_B}, outputs: {n: fig2b_nB_pred, mean: fig2b_meanB_pred, sd: fig2b_sdB_pred, median: fig2b_medB_pred}}
+- {id: run_fig2b_medians, model: two_group_value, inputs: {vA: fig2b_medA_pred, vB: fig2b_medB_pred}, sweep: {g: fig2b_medians_read}, outputs: {v: fig2b_medians_pred},
+   note: "the grouped medians of the bars placed at the group positions of the median-line reading"}

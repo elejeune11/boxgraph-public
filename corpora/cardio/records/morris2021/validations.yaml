@@ -1,0 +1,27 @@
+# Validation job morris2021+xaplanteris2018 (2026-12-02). Morris's MVR = Pd/Q run on the one artery for which
+# xaplanteris2018 prints the distal pressure, the thermodilution flow and the resistance together (Fig. 1).
+- id: val_mvr_xaplanteris_fig1
+  model: mvr
+  inputs: {Pd: xaplanteris2018/f1_Pd, Q: xaplanteris2018/f1_Q}
+  output: MVR
+  against: xaplanteris2018/f1_R
+  purpose: validation
+  quantities:
+    xaplanteris2018/mean_distal_coronary_pressure: distal_coronary_pressure
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+    xaplanteris2018/microvascular_resistance: microvascular_resistance
+  conditions_ok: >
+    Fig. 1 of xaplanteris2018 is one LAD during saline-induced hyperemia (continuous thermodilution), and morris2021's
+    MVR is defined for any state, hyperemia included; both define the resistance as mean distal pressure over the
+    absolute flow of the same artery, so only the way the flow was obtained (thermodilution there, CFD here) differs.
+  basis: >
+    Morris defines MVR = Pd / Q_CFD (p. 3) and says the monorail-catheter thermodilution method of refs. 41-43 (ref. 43
+    is xaplanteris2018) "can measure absolute flow and MVR" (p. 8, "This method can measure absolute flow and MVR but
+    requires dedicated"), i.e. the same resistance that Xaplanteris computes "in analogy to Ohm's law" as R = Pd/Q.
+    Run with Morris's printed unit (mmHg·s/mL) on Xaplanteris's Pd and thermodilution Q, the model must give
+    Xaplanteris's R in mm Hg/L/min after unit conversion. This tests the unit convention of Morris's MVR against an
+    independent paper (see q_mvr_sr_unit and q_validation_xaplanteris2018), not the CFD flow.
+  note: >
+    f1_R and f1_Q are the console's displayed values for a measured patient (origin predicted in xaplanteris2018,
+    which reproduces them from its own temperatures and pressure); f1_Pd is measured. No other artery in
+    xaplanteris2018 has Pd, Q and R printed together.

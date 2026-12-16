@@ -86,7 +86,17 @@
 - **The overview** (v0.9): one page per corpus, linked to each other; a
   source with a corrected variant shows its corrections and their evidence;
   sources sharing an author-year label are told apart (2013a, 2013b).
-- **About 400 tests** (catalogue in `docs/TESTS.md`), lint and CI.
+- **Contrasts, predictions and competing models** (v0.12, from the lepidoptera
+  fork of BoxGraph): validations may compare a baseline with a perturbed
+  condition (ratio, difference, sign or no effect), state a forward prediction
+  with no measurement yet, report the range an added input's alternatives
+  allow, and mark parameters the same measurements cannot tell apart; curves
+  may be aligned by a declared, bounded shift (the unshifted verdict is kept);
+  models may be chained as pipelines; the overview may set competing models
+  side by side in a matrix of live verdicts. The job runner takes a job's
+  record locks all at once, so jobs sharing a busy record do not queue
+  behind it (DECISIONS).
+- **About 490 tests** (catalogue in `docs/TESTS.md`), lint and CI.
 
 ## The motor-clutch corpus
 
@@ -713,30 +723,179 @@ Three more batches followed (v0.10):
   sample network has a median diameter of 28 um, inside the printed 20-40 um,
   and two of the code's choices differ from the paper's text. The printed
   fibrin permeability does not follow from the paper's own formula.
+- **Batch 12, invasive indices of coronary microvascular function:**
+  Fearon 2003 (the index of microcirculatory resistance, IMR, from a
+  pressure wire and thermodilution, tested in pigs) and De Bruyne 2021
+  (microvascular resistance reserve, MRR, from continuous thermodilution,
+  with its supplement). Both indices are related to Spaan 1981, Chilian
+  1986, Kassab 1993 and the coronary models of Mynard 2014 and 2015. 26
+  jobs passed, $39.72 recorded; the pair with Yong 2025 is parked because
+  the released svZeroDSolver, which Yong's results are computed with, was
+  not on the machine that ran it. What does not agree (not yet reviewed by
+  a person): De Bruyne 2021's Central Illustration prints MRR 2.62 where all
+  four printed forms of MRR give 2.77-2.78 (2.62 is CFR x Pa,rest/Pa,hyper
+  without the division by FFR); its text gives r = 0.88 with the 95% CI of
+  r = 0.86 and, for MRR against CFR, r = 0.68 with the CI of r = 0.88.
+  Fearon 2003's subgroup means and SDs do not pool to its printed group
+  values (an SD of 3.8 U where about 13.8 would be needed), and its
+  resistance unit is printed inverted.
+- **Batch 13, coronary microvascular function in patients:** Meuwissen
+  2001 (FFR, flow velocity reserve and hyperemic stenosis and microvascular
+  resistance in intermediate lesions), Xaplanteris 2018 (absolute flow and
+  microvascular resistance by continuous thermodilution), Morris 2021
+  (absolute flow and resistance from angiography-based CFD with a pressure
+  wire, with its supplement), Kobayashi 2015 (IMR, CFR and FFR in women and
+  men with angina and no obstructive disease) and Rahman 2019 (CFR and
+  resistance at rest, under adenosine and during exercise, with wave
+  intensity and its supplement). Their indices are written as models and
+  related to Fearon 2003 and De Bruyne 2021. All 65 jobs passed, $109.86
+  recorded. What does not agree (not yet reviewed by a person):
+  Xaplanteris 2018's Fig. 1 inset inverts the temperature ratio (as printed
+  it gives about 3 mL/min, not the displayed 146), Table 2's 11 (18%) and 12
+  (20%) of 80 are 14% and 15%, and the Bland-Altman SD of Pd/Pa, 0.67, is
+  ten times what Fig. 4 draws; Morris 2021's resistances are printed in
+  mmHg s/mL but are mmHg min/mL (60 times smaller), and several Table 1 cases
+  share identical pressure sets; Rahman 2019's resting resistance of
+  structural disease (6.9) less its hyperemic value (3.1) is 3.8, not the
+  printed mean reduction 3.2, and two Table 1 counts stand in each other's
+  columns; Meuwissen 2001's aortic pressures in the Results and the Table
+  look swapped between groups; units of resistance printed with the wrong
+  exponent recur in three of the papers.
+- **Batch 14, microvascular and coronary structure and regulation**
+  (2026-12-02): Dodge 1992 (normal human coronary lumen diameters by
+  angiography), Kassab 1994 (pig coronary capillary network; a scan read from
+  its page images), Pries 2001 (structural adaptation of microvascular
+  networks), Cornelissen 2002 (myogenic, flow-dependent and metabolic control
+  in a coronary arterial tree), Secomb 2004 (Green's function oxygen
+  transport), Carlson 2008 (autoregulation) and Fry 2013 (capillary
+  recruitment). Related to Pries 1990/1992/2005, Chilian 1986, Kassab 1993,
+  Spaan 1981, Rakusan 1992, Schwarz 2020 and Mynard 2014. All 88 jobs passed,
+  $136.23 recorded (read $35.90, audit $9.55, digitize $45.78, relate $18.45,
+  validate $26.55). What does not agree (checked against the PDFs, not yet
+  reviewed by a person): Dodge 1992 prints the LM middle segment of
+  small-RCA-dominant men as 4.6±0.7 mm in Table 2 and 4.6±0.5 mm in Table 6;
+  Kassab 1994's text gives 0.40 capillaries where Table 3 has 0.040±0.028;
+  Cornelissen 2002 says a 10% smaller diameter raises resistance by 40%, where
+  the inverse fourth power it invokes gives 52%, and its Eq. 2 prints the
+  plasma viscosity 1.6e-3 inside the bracket, which makes the viscosity
+  negative (corrected variants follow Pries et al.). The agents also flag
+  Cornelissen's Eq. A3 sign and Eq. A4 offset against its Fig. 12, Carlson
+  2008's C'tone sign and units, Pries 2001's PO2,ref and Fry 2013's Eq. 8
+  (not checked here).
+- **Batch 15, measuring myocardial perfusion and microvascular resistance**
+  (2026-12-03): Vogel 2005 (absolute perfusion by contrast echocardiography,
+  with its online appendix), Lortie 2007 (82Rb PET), Kellman 2017 (perfusion
+  CMR), Nickander 2020 (sex differences in perfusion and blood volume by CMR)
+  and Taylor 2023 (sex differences in CFD microvascular resistance, with its
+  supplementary figure). Related to Vink 2024, Xaplanteris 2018, Morris 2021,
+  Rahman 2019 and Kobayashi 2015. All 61 jobs passed, $104.70 recorded (read
+  $34.10, audit $6.94, digitize $33.65, relate $11.56, validate $18.45). What
+  does not agree (checked, not yet reviewed by a person): Taylor 2023's Table
+  2 gives LVSD as 24 (37%) of 109 men and 5 (31%) of 35 women (22% and 14%),
+  its Table 3 prints p = 0.920 for z = -0.11 (0.912) and z = 1.78 with p =
+  0.0724 (the p of z = 1.80, which the text prints); Nickander 2020's stress
+  blood volume of all 41 volunteers, 11.8%, is not the pooled 12.6% (n = 21)
+  and 11.5% (n = 20), which give 12.0-12.1% at any rounding; Kellman 2017's
+  abstract gives the stress SNR as 17.7 ± 6.6 where the Results give 21.8 ±
+  7.6, and prints TE2 = 1.76 us for 1.76 ms; Vogel 2005's abstract gives
+  stenoses up to 89%, its Table 2 up to 86%.
+- **Batch 16, simulation tools, in silico data and in vitro vessels**
+  (2026-12-03): Charlton 2019 (a database of simulated pulse waves over
+  virtual subjects aged 25-75), Pfaller 2022 (automated 0D and 1D models
+  from 3D models; the arXiv version), Polacheck 2019 (microfabricated vessels
+  for permeability, a protocol, with its Supplementary Methods), Rota 2023
+  (3D morphology and flow in microvasculature on a chip, with its figures)
+  and Mathur 2024 (AngioMT, oxygen transport from 2D images). The released
+  code and data of Charlton (pwdb), Polacheck and Mathur are not attached.
+  59 jobs passed, $141.83 recorded (read $11.64, audit $5.88, digitize
+  $91.00, relate $15.78, validate $17.53; the reads were cut short by
+  container restarts and their first attempts are not counted). Six relation
+  pairs are parked because the code they need was not on the machine that
+  ran them (GitHub downloads were blocked there): Pfaller 2022 with
+  svzerod_code, svoned_code, wan2002 and sexton2025, and Polacheck 2019 and
+  Rota 2023 with sexton2025. What does not agree (checked, not yet reviewed
+  by a person): Charlton 2019's "3% of 25 yr olds to 32% of 75 yr olds" are
+  the shares of the 537 implausible subjects (17/537, 171/537), not of each
+  age group (2.3% and 23.5%); Mathur 2024 prints the level 2/3 as 0.66, and
+  its Rmax with its own D and domain depletes about 3e-11 mol/m3 against a
+  KM of 1e-3 mol/m3; Rota 2023's deep-learning bias limits are centred on
+  -3.35 and -5.7 um where the biases are printed positive. The agents also
+  flag Pfaller 2022's Eq. 14 (sign and an unsquared term, against Eq. 17 and
+  svOneDSolver), Polacheck 2019's Eq. S7 factor and device counts in Figs. 9
+  and 11, and Mathur 2024's Eq. 9 sign (not checked here).
+- **Batch 17, released code and data of Charlton, Mathur and Rota**
+  (2026-12-04): the Pulse Wave Database's tables and geometry (pwdb_data;
+  from Zenodo, the version not recorded on the copy), the pwdb scripts at
+  release v.0.1.1 (pwdb_code), PulseAnalyse v.0.1.1 with the v0.10 the
+  database used (pulse_analyse_code), AngioMT (angiomt_code) and muVES
+  (muves_code). MATLAB is not installed, so the formulas were ported to
+  Python and checked on the released files. 25 jobs passed, $53.54 by the
+  run's summary. Reproduced: every mean and SD of Charlton 2019's Table 1,
+  at every age, from the released tables, and the 537 implausible subjects
+  (so the files are those of the published paper); the Table A2
+  coefficients, Eq. 1, the Fig. A2 legends and the 19 Fig. 2 trend lines
+  from the input code, which also rebuilds the released configurations to
+  their last digit; the three "RMSE" plot titles of Rota 2023, which the
+  script computes as mean absolute differences. What does not agree
+  (checked, not yet reviewed by a person): the released windkessel
+  compliances sum to a tenth of Table 1's PVC; PulseAnalyse v0.10 takes its
+  fiducial points from the unfiltered wave, so the filtering the paper
+  describes has no effect, and the database's PPG RI is that of the squared
+  wave; AngioMT binarizes at 0.1 (paper 0.2), meshes in pixels with SI
+  parameters, and has no Michaelis-Menten kinetics; muVES's eccentricity is
+  0 for a circle, its tortuosity is the inverse of the paper's definition,
+  and its pixel size is 1.6 um against the paper's 0.98 um.
+- **Batches 18 and 19, Pfaller 2022 with the SimVascular solvers**
+  (2026-12-04): svZeroDSolver and svOneDSolver were restored at their
+  recorded commits and built (dependencies cloned with git at the versions
+  their CMakeLists pin), and the parked pairs of Pfaller 2022 with
+  svzerod_code, svoned_code and wan2002 passed (6 jobs). Two jobs stay
+  parked: Pfaller 2022 with sexton2025, whose 81-page PDF (article and
+  supplement) cannot be rebuilt byte for byte from its parts (its 94 quotes
+  are all on their pages in a rebuilt copy, but a changed file re-reads the
+  paper), and the validation of Boileau 2015 with svoned_code, whose gate
+  cannot check svoned_code's benchmark validations against boileau_data, a
+  third record.
+- **Batches 20-22, Sexton 2025 and the data of Schwarz and Mynard read
+  again** (2026-12-04/05): the Sexton PDF was rebuilt by joining the article
+  and its Supplementary Materials (81 pages; its bytes differ from the first
+  copy, its content does not), so the paper was read, audited and digitized
+  again and its eight pairs related and validated, including the four that
+  had parked. The released data of Schwarz 2020 was restored from the
+  complete DataverseNL release (now with 'Topology data.xlsx' and
+  termseg_density.xlsx) and Table S1 of Mynard 2014 from the journal's .xls;
+  our derived copies (the plain-text copy of the Schwarz data guide, the .xlsx
+  of Table S1) cannot be rebuilt byte for byte, so both records were read
+  again against new copies (all 49 line citations of the guide corrected) and
+  their 26 pairs related and validated again. Every job passed; about $50.
 
-The corpus now has 54 sources and its ledger 515 passed jobs: 54 read,
-41 audit, 41 digitize, 190 relate and 189 validate. Recorded cost: $907.31
-(read $268.46, audit $62.72, digitize $288.11, relate $138.62, validate
-$149.40).
+The corpus now has 83 sources and its ledger 858 passed jobs: 83 read,
+65 audit, 65 digitize, 323 relate and 322 validate. Recorded cost: $1,468.88
+(read $398.97, audit $96.87, digitize $520.04, relate $202.59, validate
+$250.41); a job run again replaces its earlier cost in the ledger. With the
+released data of Schwarz 2020 restored, the build and `site/cardio/` were run
+again after batch 22.
 
 The build (`build/cardio/synthesis.json`):
 
-- 177 relations (116 verified, 21 not verified, 4 refuted, 2 ambiguous,
-  34 unverifiable) and 23 families;
-- 264 cross-paper runs checked;
-- 2410 cited values, 709 of them with a verdict (660 reproduced, 5 close,
-  24 not reproduced, 20 without a verdict);
-- 335 validations of one paper's models against another paper's
-  measurements: 312 tests (38 reproduced, 20 close, 253 not reproduced,
-  one without a verdict) and 23 fits (one reproduced). Most measured
+- 316 relations (237 verified, 25 not verified, 9 refuted, 2 ambiguous,
+  43 unverifiable) and 30 families;
+- 192 cross-paper runs checked (226 more could not be: 127 mappings that
+  cannot be inverted for the inputs, 88 curves not yet carried across
+  papers, 11 inversions over 30 s);
+- 3040 cited values, 877 of them checked (827 reproduced, 5 close,
+  24 not reproduced, 21 without a verdict);
+- 397 validations of one paper's models against another paper's
+  measurements: 348 tests (48 reproduced, 25 close, 273 not reproduced,
+  two without a verdict) and 49 fits (17 reproduced, 4 close). Most measured
   curves are judged point by point at the precision of a figure reading;
-- 850 findings: 660 not reproduced, 100 that depend on an added input,
-  52 family conflicts, 24 cited values, three refuted relations, 11 that
-  belong to the numerics;
-- 17 corrected variants of misprinted models.
+- 1016 findings: 769 not reproduced, 145 that depend on an added input,
+  56 family conflicts, 24 cited values, six refuted relations, 11 that
+  belong to the numerics, five where the reader's model differs;
+- 27 corrected variants of misprinted models.
 
-Reproduction across the corpus: 2269 comparisons reproduced, 94 close,
-798 not reproduced, 77 without a verdict, with the rounding of printed inputs
+Reproduction across the corpus: 2835 comparisons reproduced, 134 close,
+923 not reproduced, 105 without a verdict, with the rounding of printed inputs
 taken into account (DECISIONS, Rounded inputs in verdicts).
 
 Corrected variants: Korakianitis and Shi 2006 as printed reproduces 2 of 117
@@ -867,6 +1026,165 @@ Savin's scaling laws hold against its measurements (37 consistency checks reprod
 Hohn's shell model is not runnable (the minimization is not given), so its shapes do not yet test the
 Haas models. 59 findings, 137 relations.
 
+The eighth batch (2026-12-16) adds ten papers in three groups. Thermal post-buckling of rods and
+columns: Li & Cheng 2000 (shooting solutions for heated rods), Rao & Raju 2002 (an intuitive
+Rayleigh-Ritz method), Solano & Vaz 2006 (elliptic-integral solutions with end springs) and Gupta et
+al. 2009 (finite elements against the intuitive method, with shear). Film/substrate wrinkling:
+Hutchinson 2013 (nonlinear substrate elasticity and post-bifurcation), Javili & Bakiler 2019 (a
+displacement-based derivation) and Shen et al. 2024 (growing bilayers of similar moduli). Viscous
+dynamics: Gosselin et al. 2014 (a beam extruded into viscous fluid), Wang et al. 2023 (wrinkling and
+coarsening of floating sheets) and Draux et al. 2026 (an arXiv preprint on the same). Rao's first page
+begins with the end of an unrelated note, which the reader skipped; Gosselin, Wang 2023, Shen and Draux
+have no supplement. All 132 jobs passed, for $187.28 recorded (read $52.49, audit $11.58, figure pass
+$54.50, relate $37.80, validate $30.91; one interrupted call never reported its cost; $625.37 for the
+corpus). The run went through three container restarts and resumed after each.
+
+The build was run with every source of the corpus present, so it also applies the batch 2 fit rule
+here (8 of 13 fits now report residuals only). 96 relations touch the new papers: 81 verified, 9 not
+verified, 4 ambiguous, 1 refuted, 1 unverifiable. The four rod papers reduce to the same Euler loads
+(pi^2 and 4 pi^2) and approximate one another's post-buckling curves. Hutchinson's post-bifurcation analysis is the same
+wrinkling onset as Cao 2012, Wang & Zhao 2014 and Jin 2015 (ambiguous only at a few of 40 points), and
+Javili's and Shen's wrinkling conditions reduce to Huang's, Cao's and Tallinen's. Draux's static
+wavelength scales as Cerda & Mahadevan's law and Wang 2023's; its scaling in muV differs from Wang
+2023's by a log-slope of up to 0.17 (not verified). 156 findings, 233 relations, 59 cross-paper checks
+for the corpus.
+
+What does not agree (not yet reviewed by a person; the 24 possible errors were recomputed
+independently: 17 hold, 6 are wording, 1 does not hold):
+
+- li2000: the legends of Figs. 3 and 4 swap the simply supported and clamped curves (the dashed curves
+  leave the axis at pi^2, the solid at 4 pi^2), so twelve figure curves are not reproduced as labelled;
+  Tables 1 and 2 agree to the third digit. Its Fig. 2(b) labels, flagged by the reader, are correct
+  values at m = 0.5, 1.0, 1.5 (does not hold).
+- rao2002: gamma for the pinned-clamped column is printed 0.1504; its own Eqs. 18-19 give 0.150454.
+- solano2006: one Fig. 7 label (k_s = 500, lambda = 50) reads 59.76 where Eq. 19 gives 59.66; every
+  other label pair differs by exactly 750. The text's c = sin(beta) is a slip for sin(beta/2) (wording).
+- gupta2009: Table 9 leaves theta(0) = 0 out of the C-G1 clamped end, and as printed the formulation
+  gives a much lower load than Table 10; Eq. 15 lacks a factor L^2 (harmless only with L = 1). Its
+  iteration counts are not reproduced (the convergence test is not given).
+- hutchinson2013: eps_Biot = 0.458 does not follow from r_Biot = 3.383 (0.456); the printed K of
+  Eq. 2.17 has the wrong sign for case 1 and, for case 2, a sign slip and D12/D22 for D12/D11 (Fig. 3
+  plots the slipped forms); the closing formula for b is twice what its own expansion gives (a halved
+  variant reproduces Fig. 6); Fig. 8 draws the Biot and crease marks 1-2% low. Two notational slips in
+  the appendix (wording).
+- gosselin2014: the trichocyst Reynolds number Re_d uses the radius where Re_d is defined with the
+  diameter (2.6e-3 printed, 5.2e-3 with the diameter); the simulated force peaks are not reproduced, and
+  the force does not converge in time step.
+- javili2019: the Airy shear stress carries a factor 2 (Eqs. 6, 9, 54, 57, 58), Note 1's plane-stress
+  substitution loses a factor 2 (it gives the limit 3/2, not Eq. 39's 8/5), and Eq. 58's shear strain
+  has the wrong sign. Its closed forms all reproduce; the factor-2 relation and the refuted
+  plane-strain/plane-stress relation record the slips.
+- wang2023: the Laplace-method prefactor of Eq. 25 is half the value the two maxima give
+  (w0^2/(16B) printed, w0^2/(8B) computed, checked by quadrature); the Airy profile's sign differs from
+  Fig. 3 (wording).
+- shen2024: the -2 log(J) term of Eq. 6 has no modulus, so the grown state is not stress free; Eq. 24
+  prints +3/20 where Eqs. 20 and 27 give -27/20 at nu = 0.5; the kink ratios are g_s/g_f, not the
+  printed g_f/g_s (wording). The printed local minima at r_g = 2 and 2.2 are not found.
+- draux2026: nothing disagrees; its eight scaling and figure checks reproduce.
+
+## The action potential corpus (v0.12)
+
+A fourth review, in `corpora/action_potential/`: models of the action potential, from Hodgkin's
+three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952) through FitzHugh
+(1961), Nagumo (1962), Morris–Lecar (1981), Connor and Stevens (1971, 1977) and Izhikevich (2003);
+pharmacology and gating (tetrodotoxin, TEA, gating currents, sodium inactivation, Shaker kinetic
+models, subunit stoichiometry and the structure of KcsA); and fitted models of cell types and their
+inference (Prinz 2003, Pospischil 2008, Drion 2015, Gouwens 2018, Teeter 2018, Gonçalves 2020, Wahl
+2026). Thirty-one papers, read as one batch.
+
+**Batch 1** (2026-12-09 to 12-10). All 375 jobs passed: 31 read, 31 audit, 31 figure, 141 relate and
+141 validate. $702.09 recorded: read $143.71, audit $41.61, figures $310.61, relate $78.36, validate
+$127.80; two calls stopped before reporting their cost. The pre-1980 papers are scans: their
+equations were checked against the page images. Gouwens's and Teeter's supplements are read with
+their articles; the Allen Cell Types data and code they rest on are not attached, so their fits are
+checked only against what the papers print. Excitability classes and other categorical results are
+recorded as text, since verdicts are numerical only (Next).
+
+The build: 1636 comparisons (627 reproductions reproduced, 108 close, 154 not reproduced; 257
+consistency checks reproduced), 57 relations (42 verified, 2 not verified, 13 unverifiable), 10
+families, 37 cross-paper checks, 117 validations against other papers' measurements and 183
+findings. Within the series of 1952 the parts agree where they meet: the final model's e-fold of
+charge per conductance gives 4.17 against the sodium paper's 4 mV, and Nagumo's leak at rest gives
+Hodgkin and Huxley's mean leak potential. Run on the rise in resting potential in low-sodium
+solutions, Hodgkin and Huxley's final rates, their inactivation curve and Connor and Stevens'
+shifted gates all give a peak-current factor of 1.15 to 1.16 against the printed 1.20 (30% sodium)
+and 1.22 against 1.33 (10%); the time constant of inactivation at rest separates the models
+(Vandenberg and Bezanilla 11.4 ms, close; Connor and Stevens 10.4 ms, not reproduced; printed 12).
+The Nernst and Goldman-Hodgkin-Katz equations both predict a sodium reversal shift of about 55 mV
+in Armstrong and Binstock's solutions, against the 51 mV they print. Fitted models (fit quality)
+mostly missed the curves they were fitted to at the precision those curves can be read (19
+reproduced, 14 close, 77 not reproduced); batch 2 found that the bar, not the fits, was wrong.
+
+**Batch 2** (2026-12-11), a revision. Three changes to BoxGraph came first (DECISIONS: Fit quality,
+Shared code of a corpus, Categorical results): a fit is judged only on values that print an
+uncertainty, and otherwise reports its residuals without a verdict; a corpus may keep shared code in
+`shared/` that its models import (here `spikes.py`: spike times, rates, adaptation, threshold, width,
+rheobase, f–I slope and Hodgkin's three classes, defined once); and a printed label (a class, a
+firing pattern, an oscillation regime) is compared with a label the model's code computes, with no
+"close". Then 12 audits revised the records that detect spikes or print a class (hodgkin1948,
+hodgkin1952d, connor1971c, connor1977, morris1981, clay2008, drion2015, izhikevich2003,
+pospischil2008, prinz2003, gouwens2018, teeter2018), and the 82 validate jobs of their pairs ran
+again. All 94 passed; $89.39 recorded (audits $28.06, validate $61.33). Where a record's own spike
+count agreed with the shared definition it now calls the shared code (checked to give the same
+numbers); where the paper defines its own (Hodgkin and Huxley's Table 4 features, Izhikevich's spike
+at reset, Prinz's voltage maxima) the paper's stays and a shared-code variant sits beside it.
+
+The build now: 1736 comparisons (1006 reproduced, 184 close, 366 not reproduced, 180 no verdict),
+of which 94 compare labels (61 reproduced, 29 not reproduced, 4 no verdict) and 115 are fits (95
+print no uncertainty and so give residuals only; of the 20 that do, 12 reproduced, 6 close, 2 not
+reproduced); 76 validation results. The labels that disagree are findings, consistent with the
+records' numbers:
+
+- morris1981: the Fig. 9 and 10 parameter sets, run as printed or per ms, do not oscillate by the
+  paper's own eigenvalue rule; with the per-ms rate and V2 = +15 every Fig. 10 set is a limit cycle
+  except 10b, a stable focus whose trace still oscillates (q_f10b_focus). The traces say the same.
+- connor1977: gbar_K = 10 and τ_B × 3 (Fig. 11) still give class I, printed class II; at 7.4 and
+  8.16 µA/cm² the membrane fires repetitively where the paper prints one spike and a subthreshold
+  response, as its spike counts already showed.
+- prinz2003: 7 of the 22 activity labels differ, mostly "irregular burster" against "bursting".
+- clay2008: the Hodgkin–Huxley model is type 2 against the axon's type 3, the paper's own point;
+  hodgkin1952d: the model fires at the 98 mV depolarization that Fig. 12 shows as subthreshold.
+
+The fit rule holds in every corpus. The cardio site was rebuilt with it, and only fits moved: its
+129 fits went from 44 reproduced, 13 close, 69 not reproduced and 3 no verdict to 9, 2, 2 and 116
+(residuals only), and 49 of its 397 validation results moved to no verdict for the same reason
+(65/29/301/2 to 48/25/273/51). The motor_clutch and instabilities sites were not rebuilt: their
+papers, code and data are not on the machine that ran batch 2, and a build without them leaves out
+their code and data records (nine in motor_clutch, fierling_code in instabilities). Their sites
+show the earlier rule until they are built where `corpus/` holds their sources. (The instabilities
+site was rebuilt with every source present on 2026-12-16, with batch 8.)
+
+What does not agree (not yet reviewed by a person; 73 possible errors were recomputed independently,
+62 confirmed, 3 cannot be checked, 2 are matters of wording):
+
+- hodgkin1948: the safety factor 52.9/7.4 is 7.15, the text says 7.4 (Table 2, not Table 1).
+- hodgkin1952_hhk: axon 29's series resistance follows as 4.99 Ω cm² from its own row, printed 6.4.
+- hodgkin1952_components: the Table 3 average is 11.0, the text says 13.
+- hodgkin1952_inact: Fig. 3's −8 mV curve ends near 0.61, Table 1 implies 0.74.
+- hodgkin1952d: φ = 3^1.22 is 3.82, printed 3.84 (0.5%).
+- narahashi1964: one group mean of the conductance ratio is printed 0.224, the rows give 0.49, and
+  the overall mean carries it; two other ratios do not follow from their conductances.
+- connor1971c: Table 1 prints C = 14 pF where the text and the cell's time constant need 14 nF;
+  Fig. 4's axes and a Fig. 7 tick label are misplaced.
+- morris1981: Fig. 6's caption has the oscillating and the damped parameter sets swapped
+  (simulated); Eq. 6's sign makes the calcium current outward everywhere; leak terms misprinted in
+  Eqs. 1 and 11; Fig. 9's V2 = −15 where the other figures print 15; a rate constant's units.
+- vandenberg1991: a χ² test with 5 degrees of freedom where its rule and additivity give 10; the
+  Fig. 13 voltages differ between text and legend.
+- zagotta1994: class A's printed constants put the midpoint at −68 mV, where Fig. 3 and the other
+  classes put it near −44 mV (class A does not reproduce Fig. 3, classes B to D do).
+- izhikevich2003: the thalamo-cortical cell of Fig. 2 run with I = 10 fires 58 spikes in 200 ms,
+  not the 4 drawn.
+- pospischil2008: a resting potential of −85 mV that the stated leak reversal (−70) cannot give;
+  10 RS-inh cells in the table, 11 in the text; gT 0.8 or 0.4 mS/cm².
+- teeter2018: the sign of the voltage reset differs between the main text and the supplement; the
+  Table 3 brackets are the 5% and 95% quantiles, not the quartiles named.
+- gouwens2018: the explained-variance formula as printed is identically 1; Sst and Htr3a
+  accuracies swapped between text and Fig. 7a; 11 features listed for "12".
+- goncalves2020, clay2008, armstrong1973, armstrong1977, connor1977, drion2015, fitzhugh1961,
+  hoshi1990, wahl2026: smaller slips of sign, subscript, label or count, each in the record's
+  questions.
+
 ## Known limits
 
 - One reading per paper (plus an audit). Two independent readings compared
@@ -909,3 +1227,7 @@ Haas models. 59 findings, 137 relations.
 3. A processing step for sample tables, so source data measures figure readings.
 4. More synthetic evaluation papers, one per finding kind.
 5. Second independent readings, and a comparison of the two.
+6. A person reviews the action potential labels that disagree (Morris–Lecar's
+   Fig. 10, Connor and Stevens' Fig. 11, Prinz's irregular bursters).
+7. Rebuild the motor_clutch site where its sources are in `corpus/`, so it shows
+   the batch 2 fit rule (instabilities was rebuilt with batch 8).

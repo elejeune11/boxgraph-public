@@ -1,0 +1,271 @@
+# ---- what the code settles about rota2023's questions
+- id: q_rmse_is_mae
+  kind: possible_error
+  about: [svg_scatter_stats, cmp_title_fig1d, cmp_title_fig4c_r, cmp_title_fig4c_l, cmp_rms_fig1d, p_rmse_fig1d, p_rmse_fig4c_r, p_rmse_fig4c_l, rota2023/q_fig_rmse_titles]
+  text: >
+    The 'RMSE' in the titles of Figs. 1d, 1e and 4c is computed as mean(sqrt((a - b).^2)), the mean absolute
+    difference, not the root mean square (Immagini_per_Paper.m lines 353, 373, 411, 432). From the released SVG
+    exports of Figs. 1d and 4c (exact marker positions) this expression gives the printed titles to every printed
+    digit (1.1596 mm, 3.8217 um, 9.1902 um), while the root mean square difference does not. This answers
+    rota2023/q_fig_rmse_titles: the titles mislabel a mean absolute error as an RMSE. For Fig. 1e the title uses
+    the n_r = 1 series (r_mu1, line 353), which settles which series rota2023/rmse_fig1e is of.
+  citation: {file: Immagini_per_Paper.m, lines: "353", quote: 'title(strcat("RMSE = ",string(mean(sqrt((r_mu1-r_re).^2))), "\mum"));'}
+- id: q_fig4c_length_axes
+  kind: possible_error
+  about: [run_svg_fig4c_length, cmp_fig4c_l_bias, cmp_fig4c_l_lo, cmp_fig4c_l_hi, p_badl_l_bias, rota2023/q_badl_bias_sign, rota2023/q_badl_bias_sign_figure]
+  text: >
+    The length panel of Fig. 4c plots scatter((l_dl),(l_ac)) (Immagini_per_Paper.m line 418), deep learning on x,
+    under the labels 'Length after AC' on x and 'after DL' on y (lines 423-424); the radius panel plots
+    scatter((r_ac),(r_dl)) (line 396), matching its labels. Read as the code draws them, both panels give deep
+    learning - active contour biases of about -3.39 um (radius) and -5.70 um (length), with limits that reproduce
+    the printed -10.5 to 3.8 and -30.5 to 19.1 um. So both printed tests are DL - AC, and both biases are printed
+    without their minus sign (3.39, 5.7). This revises rota2023/q_badl_bias_sign_figure, which, reading the length
+    panel by its labels, found the length test mixing the two orders: the labels of that panel are swapped.
+  citation: {file: Immagini_per_Paper.m, lines: "418", quote: "scatter((l_dl),(l_ac),'filled','MarkerFaceColor',blue,'MarkerFaceAlpha',0.8);"}
+- id: q_ba_orders
+  kind: reading
+  about: [run_svg_fig1d, cmp_fig1d_bias, cmp_fig1d_lo, cmp_fig1d_hi, rota2023/q_fig1d_bias_order]
+  text: >
+    The release contains no Bland-Altman code, so the order of the differences is not stated anywhere. Fig. 1d
+    plots REAVER on x and muVES2D on y (line 362); the printed bias 0.33 mm and limits -2.5 to 3.1 mm follow from
+    REAVER - muVES2D, as rota2023/q_fig1d_bias_order found from the figure; the run takes that order. The two
+    deep-learning tests are DL - AC (q_fig4c_length_axes). The limits multiplier 1.96 is added (loa_k_added).
+    Two printed SDs look truncated rather than rounded: the exact points give 1.4367 mm (printed 1.43) and
+    3.6461 um (printed 3.64), while 12.664 um is printed 12.7; the build calls the first two close.
+- id: q_viscosity_code
+  kind: unstated_input
+  about: [mu_velocity_code, mu_3d_code, wss_code_viscosity, cmp_wss_code_mu, cmp_dwss_code_mu, rota2023/q_viscosity]
+  text: >
+    The code's viscosity is 1e-3 Pa s (muVES_Velocity.m line 22, muVES_3D.m line 767), water near 20 degC rather
+    than medium at 37 degC. With it the paper's single-vessel WSS (Fig. S2: r = 15 um at 500 um/s) is 133 mPa as
+    printed, and dWSS about 14 mPa as printed. This answers rota2023/q_viscosity: the value rota2023 added
+    (1.0 mPa s) is the code's.
+  citation: {file: muVES_Velocity.m, lines: "22", quote: "mu = 1e-3; %[Pa * s]"}
+- id: q_eccentricity_code
+  kind: possible_error
+  about: [t3_mecc, rota2023/q_eccentricity_definition]
+  text: >
+    The code computes each section's eccentricity as sqrt(1 - Minor^2/Major^2) of the ellipse with the section's
+    second moments (regionprops, muVES_3D.m lines 754-756) and averages over the n_r sections (line 763): the
+    printed formula (rota2023 p. 9). It is 0 for a circle and tends to 1 for a flat section. So the formula and the
+    reported 0.833 +/- 0.125 ('a noncircular shape') agree with the code, and it is the sentence 'eccentricity
+    close to 1 (perfect circle)' (rota2023 p. 7) that is reversed. This settles rota2023/q_eccentricity_definition.
+    The ellipse is fitted to the section's region, not to its 'edge pixels' as the paper says.
+  citation: {file: muVES_3D.m, lines: "756", quote: "e(k) = sqrt(1-currecc.MinorAxisLength^2/currecc.MajorAxisLength^2);"}
+- id: q_no_wss_in_code
+  kind: unstated_model
+  about: [wss_code_viscosity, p_inlet_code, rota2023/q_network_not_runnable, rota2023/poiseuille_network]
+  text: >
+    muVES_Velocity.m builds the paper's system (Poiseuille resistance 8 mu L/(pi r^4) per branch, line 84, i.e.
+    128 mu L/(pi D^4); mass conservation at each node; pressure on 'DIR' end nodes, lines 115-160), solves it with
+    A\B and gives flow, node pressure and v = Q/(pi r^2) (line 175). It does not compute the wall shear stress the
+    paper reports (tau = 4 mu v / r), does not exclude the boundary vessels outside the central 1.78 x 2.35 mm2,
+    and its boundary pressures are an example to edit (zone 1 at 50 Pa, zone 3 at 0, zones 2 and 4 no-flow), not
+    the paper's 100, 200 and 400 Pa. The network of Fig. 5 is not released, so the printed medians still cannot be
+    recomputed; the solver is not ported here for that reason. Zero or NaN radii are replaced by 1 um (lines 77-82,
+    170-174). The paper's 3D-1D input (.pts) is written by muVES_3D (q_pts_radius_units).
+  citation: {file: muVES_Velocity.m, lines: "175", quote: "velocities = flowrate./(pi.*radius.^2); %um/s"}
+
+# ---- differences between the code and the paper
+- id: q_pixel_size
+  kind: unexplained_difference
+  about: [px_x_settings, pz_settings, t3_px, reaver_px_code, p_px, p_zstep, cmp_px_settings, cmp_px_test3d, cmp_px_reaver, cmp_pz_settings]
+  text: >
+    The paper's images have 0.98 um/pixel and a 5 um z step (p. 9). The settings file holds 1.612 um/pixel and a
+    1 um z step; the released 800 x 800 test stack was analysed with 1.59 um/pixel and 5 um; the figure script
+    converts REAVER's pixel results with 1.59 um/pixel for the 2D validation (Figs. 1b-1e), while the muVES results
+    it plots carry the pixel size of their own runs (the released 2D example muvesbug.mat used 1.612). Either the
+    paper's 0.98 is not the pixel size of the analysed images, or the code's values belong to other images; if
+    muVES2D and REAVER results were scaled with 1.612 and 1.59, they differ by 1.4% from that alone.
+  citation: {file: muVES settings.txt, lines: "14", quote: "The spatial resolution in micrometers per pixel."}
+- id: q_tortuosity_definition
+  kind: possible_error
+  about: [t3_mtort]
+  text: >
+    The paper defines tortuosity as 'the start-to-end Euclidean distance over the length' (p. 9), which is at most 1.
+    The code computes length over start-to-end distance and holds it at 1 or above (muVES_3D.m line 698, muVES_2D.m
+    line 501), whose comment nevertheless says 'T = Dist/L' (line 696). The paper's results (1 to 2.35, mean 1.18,
+    p. 7) and the released result's mean 1.157 are of the code's definition; the printed definition is inverted.
+  citation: {file: muVES_3D.m, lines: "698", quote: "branchdata.Tort(b) = constrain(branchdata.Len(b)/d,[1 Inf]);"}
+- id: q_lateral_area_nr
+  kind: possible_error
+  about: [t3_approxalat, t3_realalat, t3_nr]
+  text: >
+    Each section's lateral area is a(k) = 2 pi r(k) Len / n_r (muVES_3D.m line 751; muVES_2D.m line 566), the area
+    of one n_r-th of the branch, but the branch's area is then the mean of the a(k) (line 762) rather than their
+    sum: Alat = 2 pi mean(r) Len / n_r. For n_r = 1 this is the cylinder's area; for n_r > 1 it is n_r times too
+    small. The released test result (n_r = 5) holds approxAlat 396430 um2 against a voxel-counted realAlat of
+    1346203 um2. The paper used n_r = 1 and 3 (p. 2) and reports lateral area (Fig. S1) without saying which.
+  citation: {file: muVES_3D.m, lines: "762", quote: "branchdata.Alat(b) = mean(a,'omitnan');"}
+- id: q_s_over_v_volume
+  kind: unexplained_difference
+  about: [volume_metrics_as_coded, t3_sv, t3_sv_port, t3_sv_extra_port, t3_bw_maxdim]
+  text: >
+    The paper defines S/V as the vascular surface over 'the extra-vascular volume' (p. 4). The code divides the
+    voxel-counted surface by the whole volume of the aligned segmentation, numel(bw) (muVES_3D.m line 900). That
+    volume includes the empty slices the alignment adds (lines 370-378: each column is shifted by up to the plane's
+    height range, and the volume grows by that many slices; the released result has 77 slices where its
+    interpolated stack had 44), so S/V depends on the tilt of the chip as well as on the network. The surface is the
+    count of boundary voxels times one voxel face (lines 791, 899), not a surface area. The port gives both the
+    coded value and the paper's wording (s_over_v_extravascular).
+  citation: {file: muVES_3D.m, lines: "900", quote: "mvn.S_over_V = mvn.realAlat/(numel(bw)*pxdens(1)^3*downfactor^3);"}
+- id: q_reaver_radius_mask
+  kind: possible_error
+  about: [reaver_radius_as_coded, reaver_radius_aligned, cmp_reaver_muvesbug, cmp_reaver_aligned_muvesbug, cmp_reaver_aligned_test2d, cmp_reaver_aligned_test3d, mb_reaver_inside, t2_reaver_inside, t3_reaver_inside, rota2023/ba2d_radius_bias, rota2023/rnet_weighted_fig1e]
+  text: >
+    The 'REAVER-like' mean radius (mRad_REAVER), which Fig. 1e plots as 'Length-Weighted average' (Immagini_per_Paper.m
+    line 324) and on which the paper's 2D radius test rests (bias 1.94 um against REAVER), averages the distance
+    map at the voxels of a skeleton mask that does not lie on the segmented vessels: in 2D the mask is
+    imrotate(sk,90) of sk = bwskel(bw)' (muVES_2D.m lines 191, 682), i.e. the skeleton flipped upside down; in 3D it
+    is the skeleton permuted [2 1 3] (muVES_3D.m line 410), i.e. transposed. Only the mask voxels that happen to
+    fall inside vessels are counted (bwdsk>0). The port reproduces the saved value of the released 2D example to
+    its 7 digits, from 61% of the mask's voxels (51% and 32% in the other two released results); with the mask aligned (the skeleton of bw) every voxel counts and the
+    radius is larger in all three released results. The value is also scaled by pxdens(1) without the downsampling
+    factor (2D line 683, 3D line 893), so it is halved for a factor 2. The paper's agreement of this series with
+    REAVER therefore compares REAVER with a quantity that is not the length-weighted radius of the network.
+  citation: {file: muVES_2D.m, lines: "682", quote: "bwdsk = bwd; bwdsk(imrotate(sk,90)==0) = 0;"}
+- id: q_saved_skeleton_unpruned
+  kind: numerics
+  about: [cmp_reaver_test2d, cmp_reaver_test3d]
+  text: >
+    The scripts compute mRad_REAVER with the skeleton rebuilt from the branches kept after Skel2Graph3D's pruning
+    (muVES_2D.m lines 447-450; muVES_3D.m lines 674-679) but save the skeleton from before (2D line 196, 3D line
+    412). For muvesbug.mat the port reproduces the saved value to its 7 digits; for Test2D.mat and test3D.mat it
+    uses the saved, unpruned skeleton and differs from the saved values in the third or fourth digit (the build
+    still judges them reproduced). The difference is that of the pruned voxels, not of the formula.
+- id: q_pts_radius_units
+  kind: possible_error
+  about: [pts_radius_scale, cmp_pts_scale, t3_pts_over_coords]
+  text: >
+    The CFD input files (.pts, for the paper's 3D-1D model, p. 10) give coordinates as voxel indices of the
+    downsampled volume over max([w,h,l]) (muVES_3D.m lines 846-853) but radii as Rad / max([w,h,l]) x downfactor
+    (line 866), with Rad already in um (line 786). In the coordinates' unit each radius is therefore pxdens(1) x
+    downfactor^2 times too large (6.36 for the released test: 1.59 um x 4). The released test3D_radius.pts confirms
+    the coded scaling (cmp_pts_scale). muVES_2D.m line 659 does the same. The paper's Poiseuille results use the
+    .mat, not the .pts, so they are not affected.
+  citation: {file: muVES_3D.m, lines: "866", quote: "fprintf(FID,'%f\\n', r(i)/max([w,h,l])/mean(pxdens(1)/pxdens(2))*downfactor);"}
+- id: q_length_from_skeleton
+  kind: overstated_claim
+  about: [rota2023/ba2d_length_bias]
+  text: >
+    The paper explains the scatter of Fig. 1d by saying that 'in the muVES2D method, vessel length is computed
+    relying on the interpolation of the coordinates, whereas in the REAVER method by counting the skeleton pixels'
+    (p. 2). The code sums the Euclidean steps between the discrete skeleton pixels (muVES_2D.m line 489; muVES_3D.m
+    line 694), as the paper's Methods say (p. 9); the spline (cscvn) is used only for the radius sections and the
+    .pts points. The stated cause of the scatter is not what the code does.
+  citation: {file: muVES_2D.m, lines: "489", quote: "branchdata.Len(b) = sum(sqrt(sum(diff(xypath,1,2).^2)));"}
+- id: q_dl_rescale
+  kind: choice
+  about: [dl_rescale_xy, dl_rescale_z, dl_patch_xy, dl_patch_z]
+  text: >
+    The paper says the network works on 128 x 128 x 8 sections of the input (p. 9), as the code does, but not that
+    the whole volume is first resized to 384 x 384 x 16 (muVES_3D.m lines 213-214; 'CHANGE THIS RESCALING ACCORDING
+    TO COMPUTATIONAL POWER') and the labels resized back (line 228). For an interpolated stack of the paper's
+    0.15 mm depth at about 1 um per voxel this squeezes some 150 slices into 16 before segmentation, so the
+    deep-learning segmentation (Fig. 4) works at about a tenth of the z resolution of the active contour. The
+    result is redone with active contour when under 5% of voxels are white (line 239), which the paper does not say.
+  citation: {file: muVES_3D.m, lines: "213", quote: "rescfact = [384 384 16];"}
+- id: q_hidden_choices
+  kind: choice
+  about: [dl_label_threshold_code, dl_fallback_code, seed_thicken_code, seed_kernel_code, seed_threshold_code, ac_iterations_code, radius_floor_code, good_ratio_code, length_thr_settings, edge_border_settings, smoothing_settings, medfilt_2d_code]
+  text: >
+    Choices in the code that the paper does not state: the active-contour seed is each slice thresholded at the mean
+    intensity of the whole smoothed volume, thickened 10 times, smoothed by a 3 x 3 mean and cut at 0.3 (lines
+    314-325; the comment says 10 x 10), then 100 Chan-Vese iterations (line 343); deep-learning labels thresholded
+    at 1.5 after resizing (line 229); a zero-area section counts as radius 1 voxel (line 745); a branch is 'good' if
+    longer than 3 radii (line 771); terminal branches of THR voxels or fewer are dropped (Skel2Graph3D.m line 143;
+    internal branches are kept whatever their length), the paper's 'threshold ... to cut vessels shorter than a
+    value' (p. 4); end nodes within 5% of the image width of an edge are pressure nodes (lines 568-578); the binary
+    volume is smoothed smoothing_repeat times; the radius slice's normal is the chord to a point 1/pts_per_branch of
+    the spline further on (lines 721-724). The 2D version (muVES2D, Fig. 1) segments by a 10 x 10 median filter,
+    gamma 0.5, Otsu, spur/clean, a Gaussian of sigma 5 and a 0.5 threshold (muVES_2D.m lines 168-175), skeletonizes
+    with bwskel, and measures radius as half the chord of the vessel along the normal (lines 522-553), none of which
+    the paper describes. The plotted means of Figs. 1c and 2 (2D) are taken after rmoutliers (q_plot_means).
+- id: q_downsampling_skipped
+  kind: possible_error
+  about: [df_settings]
+  text: >
+    The downsampled volume V (muVES_3D.m line 165) replaces vol only inside the branch that interpolates z (lines
+    178-186), which runs only when pxdens(3) differs from pxdens(1). With cubic voxels the full-resolution volume is
+    segmented while lengths, radii and areas are still multiplied by downfactor (lines 786-788): a factor-2 run would
+    report everything twice too large. Not triggered by the paper's 0.98 x 0.98 x 5 um voxels.
+  citation: {file: muVES_3D.m, lines: "165", quote: "V = vol(1:downfactor:end, 1:downfactor:end, 1:downfactor:end);"}
+- id: q_plot_means
+  kind: reading
+  about: [rota2023/q_fig_means_vs_text, rota2023/lengthmean_fig4b, rota2023/radiusmean_fig4b, rota2023/f2_radius_2d_mean, rota2023/f2_length_2d_mean]
+  text: >
+    The mean markers of the histograms are drawn by addwhiskers(mean(rmoutliers(x)), std(x)) for the 2D radius and
+    length of Fig. 2 and the 2D radius of Fig. 1c (Immagini_per_Paper.m lines 23, 142, 180), the active-contour length
+    and both radii of Fig. 4b (lines 235, 258, 260), but with plain means for the 3D histograms of Fig. 2 and the
+    deep-learning length of Fig. 4b (lines 154, 166, 192, 204, 238); the whisker half-width is the SD of all values
+    in Fig. 4b. This explains the markers of rota2023/q_fig_means_vs_text: Fig. 4b's active-contour length marker
+    (61.0 um, whiskers of half-width about 67 um) is a mean without outliers beside the SD of all values (text:
+    70.32 +/- 66.95 um), and its deep-learning radius marker (27.5 against 28.12 um) is drawn the same way, which
+    would lower it if the outliers removed are large radii (the branch values are not released to check). The manual mean of
+    Fig. 1c uses no rmoutliers (line 25), so its marker (28.1 against 29.6 um) is not explained by this. Neither
+    the paper nor the plots say that outliers were removed, nor which means in the text are of which.
+  citation: {file: Immagini_per_Paper.m, lines: "235", quote: "addwhiskers(mean(rmoutliers(mvn.branchdata.Len)),std(mvn.branchdata.Len),'Color',orange);"}
+- id: q_chrono_bars
+  kind: numerics
+  about: [rota2023/q_fig4d_segmentation_change, rota2023/t_ac_seg_fig4d]
+  text: >
+    Fig. 4d's bars are the saved step durations (Immagini_per_Paper.m lines 286-297): for active contour,
+    'Segmentation' is step 5 and 'Others' adds steps 1-4 and 6-12. In muVES_3D.m the active-contour branch starts
+    one timer (line 301) for both 'Mask Creation' (line 330) and 'Segmentation - ActiveContour' (line 346), so the
+    segmentation bar includes the mask creation and the total bar counts it twice. The deep-learning bars have no
+    such overlap. This may contribute to rota2023/q_fig4d_segmentation_change, but the times are not released, so
+    it cannot be checked. The '.pts' step's time is never stored (a typo, mvn.inf\o.chrono, inside try, line 879).
+  citation: {file: muVES_3D.m, lines: "301", quote: "tic"}
+- id: q_fig1e_svg_other_version
+  kind: reading
+  about: [rota2023/q_fig1e_hidden, rota2023/rmse_fig1e, rota2023/ba2d_radius_bias]
+  text: >
+    The released 3_scatter_rag.svg is not the paper's Fig. 1e: it holds one series of 87 filled circles, where the
+    paper shows three series of 30 markers (x, o, triangle) as the script draws them (lines 337-341). So the 2D radius
+    test (bias 1.94 um) and the Fig. 1e title (10.1529 um) cannot be recomputed from the release; the SVGs of
+    Figs. 1d and 4c are the paper's (their titles reproduce exactly). The histogram SVGs (1_ and 2_istogrammi_3ddlac,
+    4_ and 9_istogrammi_2d3d3ddws, 1_raggi_val2d, 2_length_val2d) do not state their axis limits in a form we could
+    confirm and are not read here.
+- id: q_not_run
+  kind: unstated_input
+  about: [svg_scatter_stats, reaver_radius_as_coded, volume_metrics_as_coded, pts_radius_scale, wss_code_viscosity]
+  text: >
+    MATLAB is not installed, and the scripts need data that are not released (Immagini_per_Paper.m loads results
+    from the authors' own folders, e.g. 'Confronto REAVER_Noi 30 img', and the images of the paper are not in the
+    release). Nothing of the release is run. What is checked uses our Python ports of short formulas, applied to the
+    released results (Test Images/*.mat, *.pts) and figure exports (high_quality_images/*.svg). The segmentation,
+    skeletonization and branch measurement (radius by oblique slices, eccentricity) are read, not ported: they need
+    MATLAB's activecontour, semanticseg with mVN_DLN.mat, Skeleton3D and obliqueslice, and the branch tables of the
+    released results are MATLAB table objects that scipy cannot read.
+- id: q_minor_bugs
+  kind: numerics
+  about: [pts_per_branch_settings]
+  text: >
+    Minor defects that do not touch the paper's numbers: when a branch's start is a 'DIR' node it is swapped to its
+    end, but the spline points flipped are those of branch 1, not of the swapped branch (muVES_3D.m lines 646-648);
+    the alignment array is allocated as zeros(w,h,l) and indexed (i,j) with i up to h (line 370), which is right only
+    for square images; '.nd2' stacks are cut to their first quarter of planes (line 124); and Untitled.m is an
+    unrelated plotting demo.
+  citation: {file: muVES_3D.m, lines: "646", quote: "branchdata.xInt(1,:) = flip(branchdata.xInt(1,:));"}
+
+# ---- cross-record validation with rota2023 (2026-12-04)
+- id: q_validation_rota2023
+  kind: choice
+  about: [wss_code_viscosity, svg_scatter_stats, reaver_radius_as_coded, reaver_radius_aligned, volume_metrics_as_coded, pts_radius_scale, rota2023/dp_for_velocity, rota2023/poiseuille_network, rota2023/vmed_exp_text, rota2023/vmean_exp_100, rota2023/rnet_weighted_fig1e, rota2023/totlen_fig1d, rota2023/rnet_fig4c, rota2023/lnet_fig4c]
+  text: >
+    No validation is entered between muves_code and rota2023, in either direction. (1) muves_code holds no
+    measurement: its data are the code's parameters, the outputs saved in the released results (origin run) and
+    copies of rota2023's printed values, so no rota2023 model has anything here to be judged against. (2) Of
+    muves_code's models, wss_code_viscosity is the only physical model; it gives wall shear stress and its
+    uncertainty, but every WSS in rota2023 is computed (Fig. S2, Fig. 5f and the text medians are origin
+    predicted), not measured; rota2023's measurements of flow are bead-tracking velocities (vmed_exp_*,
+    vmean_exp_*, Fig. 5e), which this model takes as an input and does not predict. Its shared shape with
+    rota2023/dp_for_velocity (pressure from viscosity, length and velocity) is a shared formula, already compared as
+    reproduction through the copied values (cmp_wss_code_mu, cmp_dwss_code_mu), not a prediction of a measurement.
+    (3) The other muves_code models are processing ports (role: processing) that run on the released .mat and SVG
+    files: reaver_radius_* and volume_metrics_as_coded need a segmentation and skeleton, which rota2023's measured
+    networks (Figs. 1d, 1e, 4c, the 30 validation images) do not release; svg_scatter_stats recomputes rota2023's
+    agreement statistics from the exported figure positions, which is reproduction of rota2023's derived values
+    (already in comparisons.yaml), not a model tested against a measurement. The released Poiseuille network solver
+    (muVES_Velocity.m), which could have predicted the bead-tracking velocities, is not ported because the Fig. 5
+    network is not released (q_no_wss_in_code).

@@ -1,0 +1,18 @@
+id: pts_radius_scale
+name: "the scale of the branch radii written to the CFD input (.pts): the factor implied by a released radius file against its result's mean radius"
+role: processing
+software: true
+stated: {file: muVES_3D.m, lines: "866", quote: "fprintf(FID,'%f\\n', r(i)/max([w,h,l])/mean(pxdens(1)/pxdens(2))*downfactor);"}
+equation: "r_pts = Rad[um] / max(w,h,l) / (px/py) * df; coordinates x_pts = x[voxel] / max(w,h,l)"
+inputs:
+  mrad: {quantity: mean_branch_radius, unit: um, description: "mvn.mRad, the mean of branchdata.Rad (um)"}
+  maxdim: {quantity: voxel_count, unit: dimensionless, description: "max([w,h,l]) of the result's volume"}
+  px: {quantity: pixel_size, unit: um}
+  df: {quantity: downsampling_factor, unit: dimensionless}
+outputs:
+  implied_df: {quantity: downsampling_factor, unit: dimensionless, description: "mean(written radius) x max([w,h,l]) / mean(Rad): line 866 makes it downfactor (px = py)"}
+  r_pts_over_coords: {quantity: scale_ratio, unit: dimensionless, description: "written radius over the radius in the file's coordinate unit"}
+  n: {quantity: point_count, unit: dimensionless}
+settings: {file: "Test Images/test3D_radius.pts"}
+stochastic: false
+# Port of muVES_3D.m line 866 (and lines 786, 846-853 for the units), see model.py.

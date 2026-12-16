@@ -1,0 +1,153 @@
+- id: run_table1
+  model: table1_matching
+  inputs: {p: exponent_eq5, level: match_level}
+  sweep: {x: table1_t0_over_tau}
+  outputs: {t0_over_tau: table1_t0_pred, n0_over_ninf: table1_n0_pred, tau_over_taux: table1_tau_pred}
+- id: run_eq3_from_table
+  model: eq3_initial_fraction
+  inputs: {t0_over_tau: table1_t0_over_tau}
+  outputs: {n0_over_ninf: n0_from_printed_t0}
+- id: run_repol
+  model: repol_eq8_eq9
+  inputs: {n0_over_ninf: table1_n0_over_ninf, at: repol_agreement, p: exponent_eq5}
+  settings: {dt: 0.0005, t_max: 5.0}
+  outputs: {diff: repol_diff_pred}
+  note: "The time grid (dt, t_max in units of tau) for the maximum is ours; the paper does not say how it computed Fig. 7b."
+- id: run_repol_taux
+  model: repol_eq8_eq9_taux
+  inputs: {n0_over_ninf: table1_n0_over_ninf, tau_over_taux: table1_tau_over_taux, at: repol_agreement, p: exponent_eq5}
+  settings: {dt: 0.0005, t_max: 5.0}
+  outputs: {diff: repol_diff_taux_pred}
+  note: "The time grid (dt, t_max in units of tau) for the maximum is ours."
+- id: run_half_rise
+  model: half_rise_eq5
+  inputs: {tau: tau_fig5b, p: exponent_eq5, level: match_level}
+  outputs: {t_half: half_rise_pred}
+  note: "level is the 0.5 of the Table I matching, the same half maximum the text names on p. 12."
+- id: run_velocity
+  model: transit_velocity
+  inputs: {d: thickness_nominal, t: half_rise_time_printed}
+  outputs: {v: velocity_pred}
+- id: run_field
+  model: membrane_field
+  inputs: {V: effective_potential_printed, d: thickness_nominal}
+  outputs: {E: field_pred}
+- id: run_mobility
+  model: ion_mobility
+  inputs: {v: velocity_printed, E: field_printed}
+  outputs: {u: mobility_pred}
+- id: run_ratio
+  model: mobility_ratio
+  inputs: {u: mobility_printed, u_water: water_mobility}
+  outputs: {ratio: mobility_ratio_pred}
+# ---- Figure comparisons ----
+- id: run_fig2_eq4_line
+  model: rise_power
+  inputs: {x: exponent_eq4}
+  sweep: {t: fig2_eq4_d}
+  outputs: {I: fig2_eq4_pred}
+- id: run_fig2_eq2_line
+  model: rise_power
+  inputs: {x: exponent_eq2}
+  sweep: {t: fig2_eq2_d}
+  outputs: {I: fig2_eq2_pred}
+- id: run_fig2_points_eq4
+  model: rise_power
+  inputs: {x: exponent_eq4}
+  sweep: {t: fig2_points_d}
+  outputs: {I: fig2_points_eq4}
+- id: run_fig2_points_eq2
+  model: rise_power
+  inputs: {x: exponent_eq2}
+  sweep: {t: fig2_points_d}
+  outputs: {I: fig2_points_eq2}
+- id: run_fig2_hh_eq4
+  model: rise_power
+  inputs: {x: exponent_eq4}
+  sweep: {t: fig2_hh_d}
+  outputs: {I: fig2_hh_eq4}
+- id: run_fig2_hh_eq2
+  model: rise_power
+  inputs: {x: exponent_eq2}
+  sweep: {t: fig2_hh_d}
+  outputs: {I: fig2_hh_eq2}
+- id: run_fig7a_eq6_x4
+  model: eq6_time_at_level
+  inputs: {p: exponent_eq5, x: exponent_x4, t0_table: table1_t0_over_tau}
+  sweep: {level: fig7a_eq6_x4_d}
+  outputs: {t: fig7a_eq6_x4_pred}
+- id: run_fig7a_eq6_x6
+  model: eq6_time_at_level
+  inputs: {p: exponent_eq5, x: exponent_x6, t0_table: table1_t0_over_tau}
+  sweep: {level: fig7a_eq6_x6_d}
+  outputs: {t: fig7a_eq6_x6_pred}
+- id: run_fig7a_eq6_x10
+  model: eq6_time_at_level
+  inputs: {p: exponent_eq5, x: exponent_x10, t0_table: table1_t0_over_tau}
+  sweep: {level: fig7a_eq6_x10_d}
+  outputs: {t: fig7a_eq6_x10_pred}
+- id: run_fig7a_eq6_x15
+  model: eq6_time_at_level
+  inputs: {p: exponent_eq5, x: exponent_x15, t0_table: table1_t0_over_tau}
+  sweep: {level: fig7a_eq6_x15_d}
+  outputs: {t: fig7a_eq6_x15_pred}
+- id: run_fig7a_eq6_x25
+  model: eq6_time_at_level
+  inputs: {p: exponent_eq5, x: exponent_eq5, t0_table: table1_t0_over_tau}
+  sweep: {level: fig7a_eq6_x25_d}
+  outputs: {t: fig7a_eq6_x25_pred}
+- id: run_fig7a_eq7_x4
+  model: eq7_rise
+  inputs: {x: exponent_x4, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7a_eq7_x4_d}
+  outputs: {I: fig7a_eq7_x4_pred}
+- id: run_fig7a_eq7_x6
+  model: eq7_rise
+  inputs: {x: exponent_x6, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7a_eq7_x6_d}
+  outputs: {I: fig7a_eq7_x6_pred}
+- id: run_fig7a_eq7_x10
+  model: eq7_rise
+  inputs: {x: exponent_x10, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7a_eq7_x10_d}
+  outputs: {I: fig7a_eq7_x10_pred}
+- id: run_fig7a_eq7_x15
+  model: eq7_rise
+  inputs: {x: exponent_x15, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7a_eq7_x15_d}
+  outputs: {I: fig7a_eq7_x15_pred}
+- id: run_fig7b_eq8_x4
+  model: eq8_repol
+  inputs: {x: exponent_x4, p: exponent_eq5, n0_table: table1_n0_over_ninf}
+  sweep: {t: fig7b_eq8_x4_d}
+  outputs: {I: fig7b_eq8_x4_pred}
+- id: run_fig7b_eq9_x4
+  model: eq9_repol
+  inputs: {x: exponent_x4}
+  sweep: {t: fig7b_eq9_x4_d}
+  outputs: {I: fig7b_eq9_x4_pred}
+- id: run_fig7b_eq9taux_x4
+  model: eq9_repol_taux
+  inputs: {x: exponent_x4, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7b_eq9_x4_d}
+  outputs: {I: fig7b_eq9taux_x4_pred}
+- id: run_fig7b_eq8_x6
+  model: eq8_repol
+  inputs: {x: exponent_x6, p: exponent_eq5, n0_table: table1_n0_over_ninf}
+  sweep: {t: fig7b_eq8_x6_d}
+  outputs: {I: fig7b_eq8_x6_pred}
+- id: run_fig7b_eq9_x6
+  model: eq9_repol
+  inputs: {x: exponent_x6}
+  sweep: {t: fig7b_eq9_x6_d}
+  outputs: {I: fig7b_eq9_x6_pred}
+- id: run_fig7b_eq9taux_x6
+  model: eq9_repol_taux
+  inputs: {x: exponent_x6, ratio_table: table1_tau_over_taux}
+  sweep: {t: fig7b_eq9_x6_d}
+  outputs: {I: fig7b_eq9taux_x6_pred}
+- id: run_fig5a_half_eq5
+  model: half_rise_eq5
+  inputs: {tau: tau_fig5b, p: exponent_eq5}
+  sweep: {level: fig5a_m212_half_d}
+  outputs: {t_half: fig5a_half_eq5_pred}

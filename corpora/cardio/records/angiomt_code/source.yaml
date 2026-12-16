@@ -1,0 +1,54 @@
+id: angiomt_code
+kind: software
+title: "AngioMT: MATLAB code released with mathur2024 for 2D finite element oxygen transport in segmented images of microvascular networks (commit 6144d01)"
+authors: [Tanmay Mathur]
+year: 2024
+url: https://github.com/tmath8/AngioMT
+version: "sha256:cf7d6896346d46e60e7dafb15665119a37b2494dec015d95062fe0543fe975b1"
+licence: MIT
+language: matlab
+file: corpus/cardio/code/angiomt_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-04"}
+notes: >
+  What the code is. MIT licence (copyright 2024 tmath8; the repository mathur2024 names in its Data Availability
+  Statement). Files: AngioMT_Main.m, the driver script (no function: parameters on lines 7-13, Im2mesh path line 16,
+  image folder line 19), which per .tif image binarizes (img_bin.m: threshold 0.1, closing, small-region removal,
+  horizontal dilation, 10 x 10 mean filter, majority filter), labels regions (bwlabel) and gives 1 to those touching
+  the first or last column, 0.5 to the others, 0 to the background; meshes with Im2mesh (third-party, not included);
+  computes element quality (element_quality.m, Eq 8); sets a fixed flux on the sides of vessel elements at the
+  vessel-tissue edge; assembles linear-triangle Galerkin matrices (global_matrices.m) and solves the connected
+  vessels directly with C = C_in at nodes on the left and right image edges, then the tissue by pcg with phi times
+  the vessel edge values as Dirichlet data; filters the results; and area-averages concentration and flux magnitude
+  (aux_var.m) into a table of 'Vascular Oxygen', 'Oxygen Delivery', 'Flux' and run time. README.md describes the
+  steps; 'Test data/TestData.MVN.tif' is one 1000 x 1000 8-bit RGB image. MATLAB is not installed here and nothing
+  was run; nothing of the code is copied into this record.
+
+  What is entered. Every number written in the code that the computation uses (data.yaml, cited by file and line).
+  The transport parameters are blank in the release (q_parameters_blank), so no value of Table 1 can be checked
+  against the code. Three ports in our code: segmentation_levels_code (lines 43-56), element_quality_code
+  (element_quality.m) and vessel_fem_code (the vessel-domain solve, global_matrices.m, the flux and inlet conditions
+  and aux_var.m's average), the last run on one straight vessel meshed by us, since Im2mesh and the paper's images
+  are not available (reconstructed; q_vessel_port_geometry).
+
+  What the code reproduces. The paper's levels [0, 0.5, 1] for N = 3 (cmp_levels_code, and the cross-record link of
+  gray_levels_code) and the unit quality of an equilateral triangle (cmp_quality_equilateral_code; 4/sqrt(3) in the
+  code is the paper's 4 sqrt(3)/3). The vessel solve on the test vessel converges with mesh size (ref_vessel_mesh).
+
+  What it does not, and the differences from the paper. The binarization threshold is 0.1, not the paper's 0.2
+  (cmp_bin_threshold, q_threshold); the Im2mesh gradient limit is 1, not 0.2 (cmp_grad_limit, q_grad_limit). The
+  paper's Michaelis-Menten kinetics with Picard iteration, the 'Connectivity' metric, the histogram matching and
+  Pearson r and the N = 4 islet case are not in the release (q_no_michaelis_menten, q_066_answered: the code writes
+  three levels by hand, so 0.66 is stored nowhere). Hidden choices: the image cleaning steps (q_hidden_image_choices),
+  a partition coefficient phi absent from Eq 6 (q_partition_phi), filtering that sets out-of-range values to zero
+  rather than to the bound (q_filtering), a fixed tissue cut-off of 8.6 (q_cutoff_86). Readings: the flux and
+  'consumption' parameters enter with the sign of a source, so a user must enter them negative (q_flux_sign;
+  mathur2024 q_eq9_sign); disconnected vessels count as zero oxygen in 'Vascular Oxygen' (q_islands); the stored
+  metrics are not normalized by C_in as the paper's are (q_outputs_normalization); areas are signed (q_signed_area).
+  The most consequential: mesh coordinates are pixels while D, Flux and s are entered in SI units, so the wall flux
+  and bulk terms act 10^6 and 10^12 times too strongly for 1 um pixels (q_pixel_units): on the test vessel, the code
+  as written drains a large part of the inlet oxygen (run_vessel_pixels) where consistent units remove almost none
+  (run_vessel_metres).
+
+  Answers to mathur2024's questions: q_066_truncated (q_066_answered), q_inlet_unstated and q_constant_rate_unstated
+  (blank in the code too, q_parameters_blank), q_P_units (the code uses P as a fixed flux in mol/s/m2), q_eq9_sign
+  (q_flux_sign), q_inlet_edges (only left-and-right inlets are in the code). The paper's record is unchanged.

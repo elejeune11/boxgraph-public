@@ -1,0 +1,365 @@
+# ===================== extended model (Table 3) =====================
+- id: run_ext_recovery_curve
+  model: ext_recovery
+  inputs: &ext
+    A_y: A_y
+    A_z: A_z
+    A_a: A_a
+    A_b: A_b
+    A_c: A_c
+    A_d: A_d
+    A_f: A_f
+    A_i: A_i
+    A_g: A_g
+    q_y: q_y
+    q_z: q_z
+    q_a: q_a
+    q_b: q_b
+    q_c: q_c
+    q_d: q_d
+    q_f: q_f
+    q_i: q_i
+    q_g: q_g
+    x_y: x_y
+    x_z: x_z
+    x_a: x_a
+    x_b: x_b
+    x_c: x_c
+    x_d: x_d
+    x_f: x_f
+    x_i: x_i
+    x_g: x_g
+    RT_F: RT_F_24
+    V_hold: V_hold_fig11
+    V_pulse: V_pulse_fig11
+    t_pulse: t_pulse_fig11
+  sweep: {V: tau_rec_fig11}
+  outputs: {tau: tau_rec_pred}
+- id: run_ext_frac_inact
+  model: ext_recovery
+  inputs:
+    <<: *ext
+    V: V_hold_fig11
+  outputs: {frac_inact: frac_inact_pred}
+  note: "the fraction inactivated at the end of the pulse does not depend on the recovery potential; recovery is run at the holding potential"
+- id: run_ext_recovery_keynes
+  model: ext_recovery
+  inputs:
+    <<: *ext
+  sweep: {V: tau_rec_keynes}
+  outputs: {tau: tau_rec_pred_keynes}
+- id: run_ext_recovery_ba
+  model: ext_recovery
+  inputs:
+    <<: *ext
+  sweep: {V: tau_rec_ba}
+  outputs: {tau: tau_rec_pred_ba}
+- id: run_rec_charge
+  model: recovery_charge
+  inputs: {tau: tau_rec_pred, RT_F: RT_F_24}
+  outputs: {q: q_rec_pred}
+- id: run_rec_charge_fig
+  model: recovery_charge
+  inputs: {tau: tau_rec_fig11, RT_F: RT_F_24}
+  outputs: {q: q_rec_from_fig11}
+  note: "the same slope taken from the plotted predicted line"
+- id: run_ext_peak_p40
+  model: ext_peak_popen
+  inputs: &peak
+    A_y: A_y
+    A_z: A_z
+    A_a: A_a
+    A_b: A_b
+    A_c: A_c
+    A_d: A_d
+    A_f: A_f
+    A_i: A_i
+    A_g: A_g
+    q_y: q_y
+    q_z: q_z
+    q_a: q_a
+    q_b: q_b
+    q_c: q_c
+    q_d: q_d
+    q_f: q_f
+    q_i: q_i
+    q_g: q_g
+    x_y: x_y
+    x_z: x_z
+    x_a: x_a
+    x_b: x_b
+    x_c: x_c
+    x_d: x_d
+    x_f: x_f
+    x_i: x_i
+    x_g: x_g
+    RT_F: RT_F_24
+    V_hold: V_hold_peak
+    V: V_p40
+  outputs: {P_peak: Fpeak_p40_pred}
+- id: run_ext_peak_p100
+  model: ext_peak_popen
+  inputs:
+    <<: *peak
+    V: V_p100
+  outputs: {P_peak: Fpeak_p100_pred}
+
+# ---- charges
+- {id: run_qeq_yz, model: equivalent_charge, inputs: {q_f: q_y, x_f: x_y, q_r: q_z, x_r: x_z}, outputs: {q_eq: qeq_yz_pred}}
+- {id: run_qeq_ab, model: equivalent_charge, inputs: {q_f: q_a, x_f: x_a, q_r: q_b, x_r: x_b}, outputs: {q_eq: qeq_ab_pred}}
+- {id: run_qeq_cd, model: equivalent_charge, inputs: {q_f: q_c, x_f: x_c, q_r: q_d, x_r: x_d}, outputs: {q_eq: qeq_cd_pred}}
+- {id: run_qeq_fi, model: equivalent_charge, inputs: {q_f: q_f, x_f: x_f, q_r: q_i, x_r: x_i}, outputs: {q_eq: qeq_fi_pred}}
+- id: run_qtotal
+  model: total_charge
+  inputs: {q_y: q_y, x_y: x_y, q_z: q_z, x_z: x_z, q_a: q_a, x_a: x_a, q_b: q_b, x_b: x_b, q_c: q_c, x_c: x_c, q_d: q_d, x_d: x_d}
+  outputs: {q_total: qtotal_pred}
+- {id: run_rtf, model: thermal_voltage, inputs: {T: T_rec}, outputs: {RT_F: RT_F_pred}}
+# added by audit
+- {id: run_qx_i, model: rate_dependence, inputs: {q: q_i, x: x_i}, outputs: {qx: qx_i_pred}}
+- {id: run_qx_f, model: rate_dependence, inputs: {q: q_f, x: x_f}, outputs: {qx: qx_f_pred}}
+- {id: run_qx_g, model: rate_dependence, inputs: {q: q_g, x: x_g}, outputs: {qx: qx_g_pred}}
+- {id: run_cross_yz, model: rate_crossover, inputs: {A_y: A_y, q_y: q_y, x_y: x_y, A_z: A_z, q_z: q_z, x_z: x_z, RT_F: RT_F_24}, outputs: {V_cross: V_cross_yz_pred}}
+
+# ===================== single-channel model 3 (Fig. 2 rates) =====================
+- id: run_m3_open
+  model: m3_burst
+  inputs: &m3
+    A_a: m3_A_a
+    A_b: m3_A_b
+    A_c: m3_A_c
+    A_d: m3_A_d
+    A_f: m3_A_f
+    A_g: m3_A_g
+    q_a: m3_q_a
+    q_b: m3_q_b
+    q_c: m3_q_c
+    q_d: m3_q_d
+    q_f: m3_q_f
+    q_g: m3_q_g
+    RT_F: RT_F_24
+  sweep: {V: topen_fig6}
+  outputs: {t_open: topen_pred}
+- id: run_m3_m58
+  model: m3_burst
+  inputs:
+    <<: *m3
+    V: V_m58
+  outputs: {n_burst: nburst_m58_pred, burst: burst_m58_pred}
+- id: run_m3_m28
+  model: m3_burst
+  inputs:
+    <<: *m3
+    V: V_m28
+  outputs: {n_burst: nburst_m28_pred, burst: burst_m28_pred}
+- id: run_m3_closed
+  model: m3_burst
+  inputs:
+    <<: *m3
+  sweep: {V: tclosed_fig6}
+  outputs: {t_closed: tclosed_pred}
+- id: run_m3rec_m58
+  model: m3_record
+  inputs:
+    <<: *m3
+    i: m3_i_added
+    t_record: t_record
+    V: V_m58
+  outputs: {n_record: nrec_m58_pred, n_nonblank: nnonblank_m58_pred}
+- id: run_m3rec_m28
+  model: m3_record
+  inputs:
+    <<: *m3
+    i: m3_i_added
+    t_record: t_record
+    V: V_m28
+  outputs: {n_record: nrec_m28_pred, n_nonblank: nnonblank_m28_pred}
+
+# ===================== likelihood statistics (Tables 1, 2) =====================
+- {id: run_chi2_1_2, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m2}, outputs: {chi2: chi2_1_2_pred}}
+- {id: run_chi2_1_3, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m3}, outputs: {chi2: chi2_1_3_pred}}
+- {id: run_chi2_1_5, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m5}, outputs: {chi2: chi2_1_5_pred}}
+- {id: run_chi2_1_6, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m6}, outputs: {chi2: chi2_1_6_pred}}
+- {id: run_chi2_1_8, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m8}, outputs: {chi2: chi2_1_8_pred}}
+- {id: run_chi2_1_9, model: lr_chi2, inputs: {LL_general: LL_m1, LL_sub: LL_m9}, outputs: {chi2: chi2_1_9_pred}}
+- {id: run_chi2_4_5, model: lr_chi2, inputs: {LL_general: LL_m4, LL_sub: LL_m5}, outputs: {chi2: chi2_4_5_pred}}
+- {id: run_chi2_4_6, model: lr_chi2, inputs: {LL_general: LL_m4, LL_sub: LL_m6}, outputs: {chi2: chi2_4_6_pred}}
+- {id: run_chi2_5_6, model: lr_chi2, inputs: {LL_general: LL_m5, LL_sub: LL_m6}, outputs: {chi2: chi2_5_6_pred}}
+- {id: run_df_1_2, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m2, n_sets: n_sets}, outputs: {df: df_1_2_pred}}
+- {id: run_df_1_3, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m3, n_sets: n_sets}, outputs: {df: df_1_3_pred}}
+- {id: run_df_1_5, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m5, n_sets: n_sets}, outputs: {df: df_1_5_pred}}
+- {id: run_df_1_6, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m6, n_sets: n_sets}, outputs: {df: df_1_6_pred}}
+- {id: run_df_1_8, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m8, n_sets: n_sets}, outputs: {df: df_1_8_pred}}
+- {id: run_df_1_9, model: lr_df, inputs: {k_general: k_m1, k_sub: k_m9, n_sets: n_sets}, outputs: {df: df_1_9_pred}}
+- {id: run_df_4_5, model: lr_df, inputs: {k_general: k_m4, k_sub: k_m5, n_sets: n_sets}, outputs: {df: df_4_5_pred}}
+- {id: run_df_4_6, model: lr_df, inputs: {k_general: k_m4, k_sub: k_m6, n_sets: n_sets}, outputs: {df: df_4_6_pred}}
+- {id: run_df_5_6, model: lr_df, inputs: {k_general: k_m5, k_sub: k_m6, n_sets: n_sets}, outputs: {df: df_5_6_pred}}
+- {id: run_P_1_2, model: chi2_p, inputs: {chi2: chi2_1_2, df: df_1_2}, outputs: {P: P_1_2_pred}}
+- {id: run_P_1_3, model: chi2_p, inputs: {chi2: chi2_1_3, df: df_1_3}, outputs: {P: P_1_3_pred}}
+- {id: run_P_5_6, model: chi2_p, inputs: {chi2: chi2_5_6, df: df_5_6}, outputs: {P: P_5_6_pred}}
+- {id: run_P_slow, model: chi2_p, inputs: {chi2: chi2_slow, df: df_slow}, outputs: {P: P_slow_pred}}
+- id: run_aic
+  model: aic_rank
+  inputs: {LL1: LL_m1, LL2: LL_m2, LL3: LL_m3, LL4: LL_m4, LL5: LL_m5, LL6: LL_m6, LL7: LL_m7, LL8: LL_m8, LL9: LL_m9,
+           k1: k_m1, k2: k_m2, k3: k_m3, k4: k_m4, k5: k_m5, k6: k_m6, k7: k_m7, k8: k_m8, k9: k_m9, n_sets: n_sets}
+  outputs: {rank1: rank_m1_pred, rank2: rank_m2_pred, rank3: rank_m3_pred, rank4: rank_m4_pred, rank5: rank_m5_pred,
+            rank6: rank_m6_pred, rank7: rank_m7_pred, rank8: rank_m8_pred, rank9: rank_m9_pred}
+
+# ===================== Fig. 2 readings: legend equations against the plotted lines and symbols =====================
+- {id: run_fig2_a_line, model: m3_rate, inputs: {A: m3_A_a, q: m3_q_a, RT_F: RT_F_24}, sweep: {V: fig2_a_line_d}, outputs: {k: fig2_a_line_eq}}
+- {id: run_fig2_b_line, model: m3_rate, inputs: {A: m3_A_b, q: m3_q_b, RT_F: RT_F_24}, sweep: {V: fig2_b_line_d}, outputs: {k: fig2_b_line_eq}}
+- {id: run_fig2_c_line, model: m3_rate, inputs: {A: m3_A_c, q: m3_q_c, RT_F: RT_F_24}, sweep: {V: fig2_c_line_d}, outputs: {k: fig2_c_line_eq}}
+- {id: run_fig2_d_line, model: m3_rate, inputs: {A: m3_A_d, q: m3_q_d, RT_F: RT_F_24}, sweep: {V: fig2_d_line_d}, outputs: {k: fig2_d_line_eq}}
+- {id: run_fig2_f_line, model: m3_rate, inputs: {A: m3_A_f, q: m3_q_f, RT_F: RT_F_24}, sweep: {V: fig2_f_line_d}, outputs: {k: fig2_f_line_eq}}
+- {id: run_fig2_g_line, model: m3_rate, inputs: {A: m3_A_g, q: m3_q_g, RT_F: RT_F_24}, sweep: {V: fig2_g_line_d}, outputs: {k: fig2_g_line_eq}}
+- {id: run_fig2_a_pts, model: m3_rate, inputs: {A: m3_A_a, q: m3_q_a, RT_F: RT_F_24}, sweep: {V: fig2_a_pts_d}, outputs: {k: fig2_a_pts_eq}}
+- {id: run_fig2_b_pts, model: m3_rate, inputs: {A: m3_A_b, q: m3_q_b, RT_F: RT_F_24}, sweep: {V: fig2_b_pts_d}, outputs: {k: fig2_b_pts_eq}}
+- {id: run_fig2_c_pts, model: m3_rate, inputs: {A: m3_A_c, q: m3_q_c, RT_F: RT_F_24}, sweep: {V: fig2_c_pts_d}, outputs: {k: fig2_c_pts_eq}}
+- {id: run_fig2_d_pts, model: m3_rate, inputs: {A: m3_A_d, q: m3_q_d, RT_F: RT_F_24}, sweep: {V: fig2_d_pts_d}, outputs: {k: fig2_d_pts_eq}}
+- {id: run_fig2_f_pts, model: m3_rate, inputs: {A: m3_A_f, q: m3_q_f, RT_F: RT_F_24}, sweep: {V: fig2_f_pts_d}, outputs: {k: fig2_f_pts_eq}}
+- {id: run_fig2_g_pts, model: m3_rate, inputs: {A: m3_A_g, q: m3_q_g, RT_F: RT_F_24}, sweep: {V: fig2_g_pts_d}, outputs: {k: fig2_g_pts_eq}}
+# the charge and zero-voltage rate of each plotted line
+- {id: run_fit_a_line, model: exp_line_fit, inputs: {k: fig2_a_line_d, RT_F: RT_F_24}, outputs: {q: q_a_line, A: A_a_line}}
+- {id: run_fit_b_line, model: exp_line_fit, inputs: {k: fig2_b_line_d, RT_F: RT_F_24}, outputs: {q: q_b_line, A: A_b_line}}
+- {id: run_fit_c_line, model: exp_line_fit, inputs: {k: fig2_c_line_d, RT_F: RT_F_24}, outputs: {q: q_c_line, A: A_c_line}}
+- {id: run_fit_d_line, model: exp_line_fit, inputs: {k: fig2_d_line_d, RT_F: RT_F_24}, outputs: {q: q_d_line, A: A_d_line}}
+- {id: run_fit_f_line, model: exp_line_fit, inputs: {k: fig2_f_line_d, RT_F: RT_F_24}, outputs: {q: q_f_line, A: A_f_line}}
+- {id: run_fit_g_line, model: exp_line_fit, inputs: {k: fig2_g_line_d, RT_F: RT_F_24}, outputs: {q: q_g_line, A: A_g_line}}
+
+# ===================== Fig. 4: openings per record, model 3 =====================
+- id: run_m3dist_m28
+  model: m3_openings_dist
+  inputs: &m3d
+    <<: *m3
+    i: m3_i_added
+    t_record: t_record
+    V: V_m28
+  sweep: {n: fig4_m28_pred_d}
+  outputs: {P_n: fig4_m28_eq}
+- id: run_m3dist_m38
+  model: m3_openings_dist
+  inputs: {<<: *m3d, V: V_m38}
+  sweep: {n: fig4_m38_pred_d}
+  outputs: {P_n: fig4_m38_eq}
+- id: run_m3dist_m48
+  model: m3_openings_dist
+  inputs: {<<: *m3d, V: V_m48}
+  sweep: {n: fig4_m48_pred_d}
+  outputs: {P_n: fig4_m48_eq}
+- id: run_m3dist_m58
+  model: m3_openings_dist
+  inputs: {<<: *m3d, V: V_m58}
+  sweep: {n: fig4_m58_pred_d}
+  outputs: {P_n: fig4_m58_eq}
+# the same with the charges and zero-voltage rates of the plotted Fig. 2 lines
+- id: run_m3dist_lines_m28
+  model: m3_openings_dist
+  inputs: &m3lines
+    A_a: A_a_line
+    A_b: A_b_line
+    A_c: A_c_line
+    A_d: A_d_line
+    A_f: A_f_line
+    A_g: A_g_line
+    q_a: q_a_line
+    q_b: q_b_line
+    q_c: q_c_line
+    q_d: q_d_line
+    q_f: q_f_line
+    q_g: q_g_line
+    RT_F: RT_F_24
+    i: m3_i_added
+    t_record: t_record
+    V: V_m28
+  sweep: {n: fig4_m28_pred_d}
+  outputs: {P_n: fig4_m28_lines}
+- id: run_m3dist_lines_m38
+  model: m3_openings_dist
+  inputs: {<<: *m3lines, V: V_m38}
+  sweep: {n: fig4_m38_pred_d}
+  outputs: {P_n: fig4_m38_lines}
+- id: run_m3dist_lines_m48
+  model: m3_openings_dist
+  inputs: {<<: *m3lines, V: V_m48}
+  sweep: {n: fig4_m48_pred_d}
+  outputs: {P_n: fig4_m48_lines}
+- id: run_m3dist_lines_m58
+  model: m3_openings_dist
+  inputs: {<<: *m3lines, V: V_m58}
+  sweep: {n: fig4_m58_pred_d}
+  outputs: {P_n: fig4_m58_lines}
+# burst numbers from the plotted lines (p. 9 values)
+- id: run_m3_lines_m58
+  model: m3_burst
+  inputs:
+    A_a: A_a_line
+    A_b: A_b_line
+    A_c: A_c_line
+    A_d: A_d_line
+    A_f: A_f_line
+    A_g: A_g_line
+    q_a: q_a_line
+    q_b: q_b_line
+    q_c: q_c_line
+    q_d: q_d_line
+    q_f: q_f_line
+    q_g: q_g_line
+    RT_F: RT_F_24
+    V: V_m58
+  outputs: {n_burst: nburst_m58_lines, burst: burst_m58_lines}
+- id: run_m3_lines_m28
+  model: m3_burst
+  inputs:
+    A_a: A_a_line
+    A_b: A_b_line
+    A_c: A_c_line
+    A_d: A_d_line
+    A_f: A_f_line
+    A_g: A_g_line
+    q_a: q_a_line
+    q_b: q_b_line
+    q_c: q_c_line
+    q_d: q_d_line
+    q_f: q_f_line
+    q_g: q_g_line
+    RT_F: RT_F_24
+    V: V_m28
+  outputs: {n_burst: nburst_m28_lines, burst: burst_m28_lines}
+# means of the measured histograms against the printed means
+- {id: run_hist_m58, model: hist_mean, inputs: {P: fig4_m58_data_d}, outputs: {n_record: nrec_m58_hist, n_nonblank: nnonblank_m58_hist}}
+- {id: run_hist_m28, model: hist_mean, inputs: {P: fig4_m28_data_d}, outputs: {n_record: nrec_m28_hist, n_nonblank: nnonblank_m28_hist}}
+
+# ===================== Third figure pass =====================
+- {id: run_fig5a_m28_curve, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m28, w: w_open_fig5}, sweep: {t: fig5a_m28_curve_d}, outputs: {P: fig5a_m28_curve_eq}}
+- {id: run_fig5a_m28_bars, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m28, w: w_open_fig5}, sweep: {t: fig5a_m28_bars_d}, outputs: {P: fig5a_m28_bars_eq}}
+- {id: run_fig5b_m28_curve, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m28, w: w_closed_fig5}, sweep: {t: fig5b_m28_curve_d}, outputs: {P: fig5b_m28_curve_eq}}
+- {id: run_fig5b_m28_bars, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m28, w: w_closed_fig5}, sweep: {t: fig5b_m28_bars_d}, outputs: {P: fig5b_m28_bars_eq}}
+- {id: run_fig5a_m38_curve, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m38, w: w_open_fig5}, sweep: {t: fig5a_m38_curve_d}, outputs: {P: fig5a_m38_curve_eq}}
+- {id: run_fig5a_m38_bars, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m38, w: w_open_fig5}, sweep: {t: fig5a_m38_bars_d}, outputs: {P: fig5a_m38_bars_eq}}
+- {id: run_fig5b_m38_curve, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m38, w: w_closed_fig5}, sweep: {t: fig5b_m38_curve_d}, outputs: {P: fig5b_m38_curve_eq}}
+- {id: run_fig5b_m38_bars, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m38, w: w_closed_fig5}, sweep: {t: fig5b_m38_bars_d}, outputs: {P: fig5b_m38_bars_eq}}
+- {id: run_fig5a_m48_curve, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m48, w: w_open_fig5}, sweep: {t: fig5a_m48_curve_d}, outputs: {P: fig5a_m48_curve_eq}}
+- {id: run_fig5a_m48_bars, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m48, w: w_open_fig5}, sweep: {t: fig5a_m48_bars_d}, outputs: {P: fig5a_m48_bars_eq}}
+- {id: run_fig5b_m48_curve, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m48, w: w_closed_fig5}, sweep: {t: fig5b_m48_curve_d}, outputs: {P: fig5b_m48_curve_eq}}
+- {id: run_fig5b_m48_bars, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m48, w: w_closed_fig5}, sweep: {t: fig5b_m48_bars_d}, outputs: {P: fig5b_m48_bars_eq}}
+- {id: run_fig5a_m58_curve, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m58, w: w_open_fig5}, sweep: {t: fig5a_m58_curve_d}, outputs: {P: fig5a_m58_curve_eq}}
+- {id: run_fig5a_m58_bars, model: m3_open_density, inputs: {A_d: m3_A_d, A_f: m3_A_f, q_d: m3_q_d, q_f: m3_q_f, RT_F: RT_F_24, V: V_m58, w: w_open_fig5}, sweep: {t: fig5a_m58_bars_d}, outputs: {P: fig5a_m58_bars_eq}}
+- {id: run_fig5b_m58_curve, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m58, w: w_closed_fig5}, sweep: {t: fig5b_m58_curve_d}, outputs: {P: fig5b_m58_curve_eq}}
+- {id: run_fig5b_m58_bars, model: m3_closed_density, inputs: {A_a: m3_A_a, A_b: m3_A_b, A_c: m3_A_c, A_d: m3_A_d, A_f: m3_A_f, A_g: m3_A_g, q_a: m3_q_a, q_b: m3_q_b, q_c: m3_q_c, q_d: m3_q_d, q_f: m3_q_f, q_g: m3_q_g, RT_F: RT_F_24, i: m3_i_added, V: V_m58, w: w_closed_fig5}, sweep: {t: fig5b_m58_bars_d}, outputs: {P: fig5b_m58_bars_eq}}
+- {id: run_fig10_y, model: ext_rate, inputs: {A: A_y, q: q_y, x: x_y, RT_F: RT_F_24}, settings: {sign: 1}, sweep: {V: fig10_y_d}, outputs: {k: fig10_y_eq}}
+- {id: run_fig10_a, model: ext_rate, inputs: {A: A_a, q: q_a, x: x_a, RT_F: RT_F_24}, settings: {sign: 1}, sweep: {V: fig10_a_d}, outputs: {k: fig10_a_eq}}
+- {id: run_fig10_c, model: ext_rate, inputs: {A: A_c, q: q_c, x: x_c, RT_F: RT_F_24}, settings: {sign: 1}, sweep: {V: fig10_c_d}, outputs: {k: fig10_c_eq}}
+- {id: run_fig10_z, model: ext_rate, inputs: {A: A_z, q: q_z, x: x_z, RT_F: RT_F_24}, settings: {sign: -1}, sweep: {V: fig10_z_d}, outputs: {k: fig10_z_eq}}
+- {id: run_fig10_b, model: ext_rate, inputs: {A: A_b, q: q_b, x: x_b, RT_F: RT_F_24}, settings: {sign: -1}, sweep: {V: fig10_b_d}, outputs: {k: fig10_b_eq}}
+- {id: run_fig10_d, model: ext_rate, inputs: {A: A_d, q: q_d, x: x_d, RT_F: RT_F_24}, settings: {sign: -1}, sweep: {V: fig10_d_d}, outputs: {k: fig10_d_eq}}
+- {id: run_fig10_g, model: ext_rate, inputs: {A: A_g, q: q_g, x: x_g, RT_F: RT_F_24}, settings: {sign: 1}, sweep: {V: fig10_g_d}, outputs: {k: fig10_g_eq}}
+- {id: run_fig10_f, model: ext_rate, inputs: {A: A_f, q: q_f, x: x_f, RT_F: RT_F_24}, settings: {sign: 1}, sweep: {V: fig10_f_d}, outputs: {k: fig10_f_eq}}
+- {id: run_fig13a_open, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_p10_fig13}, sweep: {t: fig13a_open_d}, outputs: {P_O: fig13a_open_eq}}
+- {id: run_fig13a_itot, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_p10_fig13}, sweep: {t: fig13a_itot_d}, outputs: {P_I: fig13a_itot_eq}}
+- {id: run_fig13b_open, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m20_fig13}, sweep: {t: fig13b_open_d}, outputs: {P_O: fig13b_open_eq}}
+- {id: run_fig13b_itot, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m20_fig13}, sweep: {t: fig13b_itot_d}, outputs: {P_I: fig13b_itot_eq}}
+- {id: run_fig13c_open, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m40_fig13}, sweep: {t: fig13c_open_d}, outputs: {P_O: fig13c_open_eq}}
+- {id: run_fig13c_itot, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m40_fig13}, sweep: {t: fig13c_itot_d}, outputs: {P_I: fig13c_itot_eq}}
+- {id: run_fig13a_open_legend, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_p20_fig13_legend}, sweep: {t: fig13a_open_d}, outputs: {P_O: fig13a_open_legend_eq}, note: "at the legend's voltage instead of the panel label"}
+- {id: run_fig13a_itot_legend, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_p20_fig13_legend}, sweep: {t: fig13a_itot_d}, outputs: {P_I: fig13a_itot_legend_eq}, note: "at the legend's voltage instead of the panel label"}
+- {id: run_fig13b_open_legend, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m10_fig13_legend}, sweep: {t: fig13b_open_d}, outputs: {P_O: fig13b_open_legend_eq}, note: "at the legend's voltage instead of the panel label"}
+- {id: run_fig13b_itot_legend, model: ext_states, inputs: {A_y: A_y, A_z: A_z, A_a: A_a, A_b: A_b, A_c: A_c, A_d: A_d, A_f: A_f, A_i: A_i, A_g: A_g, q_y: q_y, q_z: q_z, q_a: q_a, q_b: q_b, q_c: q_c, q_d: q_d, q_f: q_f, q_i: q_i, q_g: q_g, x_y: x_y, x_z: x_z, x_a: x_a, x_b: x_b, x_c: x_c, x_d: x_d, x_f: x_f, x_i: x_i, x_g: x_g, RT_F: RT_F_24, V_hold: V_hold_fig13, V: V_m10_fig13_legend}, sweep: {t: fig13b_itot_d}, outputs: {P_I: fig13b_itot_legend_eq}, note: "at the legend's voltage instead of the panel label"}

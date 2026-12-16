@@ -1,0 +1,34 @@
+id: fi_type
+name: "Hodgkin's type of excitability of the Appendix A membrane (Eq. A1 as printed) from its own sweep of sustained current pulses"
+role: model
+stated: {page: 4, printed_page: "1424", quote: "over a broad range of pulse amplitudes, i.e. type 2", where: "text §3.3, Fig. 6; Appendix A (Eq. A1); type definitions p. 1"}
+equation: >
+  The membrane of hh_membrane (C dV/dt = -(I_K + I_Na + I_L + I_stim), Eq. A1 as printed, with the Appendix A
+  rate functions and beta_n voltage constant V_o) run from rest under a sustained pulse of each current of the
+  sweep for the duration dur. Type from the sweep by spikes.excitability_class (Hodgkin's 1948 definitions,
+  the corpus's shared rule; default low = 0.1, high = 0.3); spikes by spikes.spike_times (defaults: 0 mV,
+  hysteresis 10 mV), the rate of repetitive firing by spikes.steady_rate (default skip = 1), None with fewer
+  than three spikes, which matches the paper's type 3 ("fired at most once or twice, or not at all", p. 1).
+inputs:
+  C: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gK: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gL: {quantity: leak_conductance, unit: mS/cm^2}
+  EL: {quantity: leak_reversal_potential, unit: mV}
+  Vo: {quantity: beta_n_voltage_constant, unit: mV}
+  dur: {quantity: pulse_duration, unit: ms}
+outputs:
+  excitability:
+    quantity: excitability_type
+    unit: category
+    categories: ["type 1", "type 2", "type 3"]
+    description: "spikes.excitability_class on the sweep, in the paper's word 'type'; None where the rule cannot decide (no spike at all, or an onset rate between the two fractions)"
+settings:
+  dt: 0.01
+  # uA/cm^2: from 1 to the paper's highest printed amplitude, 50 (Fig. 6 caption; also the axons' range, p. 2),
+  # through the printed 10 (Fig. 6) and 15 (Fig. 1)
+  currents: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50]
+built_from: [hh_membrane]
+stochastic: false

@@ -54,3 +54,46 @@ Checked against the page images: pp. 1, 3, 5, 11, 12, 34, 35, 67, 69, 71, 72; te
 - p. 6, the viability results (417-fold, 37.8 %, 0.4 %) are measurements that no model in the record
   produces.
 - Figures (Fig. 2B-C, F, H-I; Fig. 3; Figs. S1, S8, S10) are left to the figure job.
+
+# Audit 2 (batch 20, 2026-12-04; rebuilt PDF of 81 pages)
+
+Checked again against the page images: pp. 11, 12 (Eqs. S1-S10), 39 (Fig. S2), 67 (Table S1), 69 (Table S3),
+71 (Table S5), 72 (Table S6); text of pp. 1, 3, 4, 5, 10, 34, 35, 65.
+
+## Values and models: no transcription errors found
+
+- Every value of the earlier record is on its cited page with the same digits and unit: gamma_t1, alpha_r_t1,
+  alpha_l_t1, mu_t1 (p. 67); mu_t3, rho_t3, nu_t3 (p. 69); rho_p5, mu_p5 (p. 5); gamma_range_lo (p. 11);
+  murray_identity (p. 12); n_term_1000 (p. 3); n_term_4000 (p. 51); speedup_abstract (p. 1);
+  t_gyrus_8000_new, t_gyrus_8000_ref (p. 3); t_globus_pallidus_build/bench (p. 71: 56.52, 4260.97, and
+  its ratio, 75.4, is still the largest of the twenty); t_biventricle_1e6, t_annulus_1e6 (p. 72);
+  t_1e6_text (p. 4); area_live (p. 34); area_dead, pixel_res, px_live, px_dead (p. 35).
+- murray_beta (Eq. S6), reduced_resistance_s10 (Eq. S10 with beta_k to the first power, first term
+  8 mu L_i / pi), bifurcation_network (Eqs. S1-S4, S7) and the Eq. S9 ratio used in both: as printed (p. 11-12).
+
+## Added
+
+- area_live_s15, area_dead_s15 (p. 65, Fig. S15 caption: "207.9 ± 148.7 µm", "220.4± 148.8 µm"), with
+  cmp_area_live_s15, cmp_area_dead_s15 against p. 34-35's areas, and q_cell_area_units (the caption prints
+  the areas in µm; entered in µm^2, as nu_t3's unit was).
+- fold_append_s2d ("6-fold", Fig. S2D), fold_rescale_s2e ("28-fold" for >= 500 terminal segments, Fig. S2E),
+  fold_collide_s2f ("up to 5-fold", Fig. S2F), all p. 10: printed results the record did not compare. New
+  model curve_time_ratio (ratio of two read operation-time curves; from_words), quantity
+  operation_speedup_factor, runs run_fold_append_s2d, run_fold_rescale_s2e, run_fold_collide_all_s2f,
+  run_fold_collide_any_s2f on the figure pass's existing Fig. S2D-F readings, and comparisons
+  cmp_fold_append_s2d, cmp_fold_rescale_s2e, cmp_fold_collide_all_s2f, cmp_fold_collide_any_s2f.
+  The statistic (ratio at 900, median over 500-900, maximum) is this audit's choice (q_fold_tree_size);
+  which pair of Fig. S2F's four curves is meant is unstated, so both are compared (q_fold_s2f_pair).
+
+## New questions
+
+- q_radial_bins (possible_error, p. 34 and p. 65): 500 radial bins in the methods, 200 in the Fig. S15C caption.
+- q_cell_area_units, q_fold_s2f_pair, q_fold_tree_size: as above.
+
+## Considered and not changed
+
+- p. 4 "~180 to 190 μm" against the Fig. S10 caption's 0.018 / 0.019 (cm by the axes): approximate, and the
+  first reader's choice not to enter organ-scale results (q_organ_scale, q_fig_s10_units_axis) stands.
+- p. 5, Fig. 5I deviations (0.02 μl/min, 0.03 mmHg): from the authors' pulsatile simulation, which no model
+  here can run (no mesh or model released).
+- q_svv_seed_order stays open; svv_tree's grow.py was not edited (an edit would rerun every tree).

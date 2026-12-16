@@ -26,6 +26,7 @@ LIST_FILES = {
     "quantities": "quantities.yaml",
     "data": "data.yaml",
     "added": "added.yaml",
+    "pipelines": "pipelines.yaml",
     "runs": "runs.yaml",
     "comparisons": "comparisons.yaml",
     "refinements": "refinements.yaml",
@@ -80,6 +81,9 @@ class LoadedRecord:
         for mid in sorted(self.model_code):
             h.update(mid.encode())
             h.update(self.model_code[mid].read_bytes())
+        from .engine import shared_bytes  # the corpus's shared code (DECISIONS, Shared code of a corpus)
+
+        h.update(shared_bytes(self.path))
         return h.hexdigest()[:16]
 
 

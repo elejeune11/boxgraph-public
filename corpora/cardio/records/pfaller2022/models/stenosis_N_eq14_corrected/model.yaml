@@ -1,0 +1,35 @@
+id: stenosis_N_eq14_corrected
+name: friction coefficient of a stenosed 1D segment (Eq. 14, sign and square corrected)
+role: model
+stated: {page: 5, printed_page: "5", quote: "We incorporate pressure losses across stenoses via the heuristic formula", where: "Eq. 14"}
+equation: "N = + Ss^2 Q0^2 [Kv/Re + Kt/2 (S0/Ss - 1)^2] / (S0^2 Q1 L),  Kv = 32 (L/D0) (S0/Ss)^2,  Kt = 1.52"
+described_from: wan2002
+variant_of: stenosis_N_eq14
+corrections:
+  - equation: Eq. 14
+    change: "leading sign + instead of the printed -"
+    evidence: >
+      In the paper's own Eq. 8 the friction term is - N Q/S and Eq. 10 gives the positive N = 8 pi mu/rho; the
+      paper says Ss = S0 recovers Eq. 10 and uses Eq. 10 as a lower bound of N (p. 5). With the printed minus,
+      Ss = S0 gives N = -8 pi mu/rho and every stenosis would accelerate the flow, which cannot be meant. The
+      minus is the convention of wan2002 and the svOneDSolver code (N = -8 pi nu, friction + N Q/S;
+      svoned_code/profile_terms_code), which the paper's Eq. 8 does not use.
+  - equation: Eq. 14
+    change: "expansion term (S0/Ss - 1)^2 instead of the printed (S0/Ss - 1)"
+    evidence: >
+      The paper says the 1D pressure drop of Eq. 14 is equivalent to the 0D pressure drop of Eq. 17 (p. 6), and
+      Eq. 17 squares (S0/Ss - 1); the released svOneDSolver squares it too (cvOneDMthSegmentModel.cxx line 182,
+      ported in svoned_code/stenosis_code).
+inputs:
+  rho: {quantity: blood_density, unit: g/cm^3}
+  mu: {quantity: dynamic_viscosity, unit: g/cm/s}
+  Kt: {quantity: stenosis_turbulent_coefficient, unit: dimensionless}
+  D0: {quantity: proximal_diameter, unit: cm}
+  r: {quantity: stenosis_area_ratio, unit: dimensionless, description: "S0/Ss"}
+  L: {quantity: stenosis_length, unit: cm}
+  Q0: {quantity: flow_rate, unit: cm^3/s}
+  Q1: {quantity: flow_rate, unit: cm^3/s}
+outputs:
+  N: {quantity: viscous_loss_coefficient, unit: cm^2/s}
+settings: {}
+stochastic: false

@@ -1,5 +1,5 @@
 # Our code (software: true only to read the released workbook from $BOXGRAPH_SOURCE): Table 2 of
-# schwarz2020 recomputed from the per-element sheets of 'Gdistal variations.xlsx' (guide lines 254-261):
+# schwarz2020 recomputed from the per-element sheets of 'Gdistal variations.xlsx' (guide lines 253-260):
 #   <X>median  per element (rows 2-202185: TreeQ.IE in order, then TreeQ.SE): A median and B mean over
 #              the 1000 stochastic simulations; deterministic runs with the distal conductance taken as
 #              C the median, D the mean, E the power fit of the in silico distribution

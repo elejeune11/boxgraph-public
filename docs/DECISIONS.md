@@ -711,3 +711,62 @@ cmake --build corpus/cardio/envs/oned/build -j8   # gives corpus/cardio/envs/one
 - Stopping an agent (when idle, timed out or cancelled) also stops every process below it, found before
   the kill, including background shells it started in a session of their own. Left running, they would
   keep its output pipe open, so the job could not end, and keep running models nobody reads.
+
+## Contrasts, pipelines, envelopes and matrices taken in
+
+- The paired contrasts, forward predictions, bounded x-alignment, composable pipelines, parameter
+  envelopes, degrees-of-freedom counts, degeneracy signals and competition matrices of
+  `02-boxgraph.md` and `04-synthesis.md` came from a corpus adapted from this repository, merged back
+  three-way from the commit it was adapted from; every record of the existing corpora stays sound.
+- A validate job may also write its two records' `pipelines.yaml`: a model of one record fed by a model
+  of the other is a pipeline, and the pair's validation is where that wiring is first needed.
+- Agents learn the new fields from `validate.md` and `record_guide.md`. Competition matrices live in a
+  corpus's `overview.yaml` and are written with the overview, not by agents.
+
+## Record locks are taken all at once
+
+A job that edits several records takes all of their locks together or waits holding none. Taking them one
+by one in a fixed order also avoided deadlock, but a job waiting for a busy record then held its other
+records, so jobs that needed only those queued behind it; with a few records shared by many pairs, a run
+fell to one job at a time.
+
+## Fit quality
+
+- **A fit is not judged at the printed digits of what it was fitted to.** Measured values scatter about
+  any curve fitted to them, so a fit that passes within every point's printed digits is the exception,
+  not the test. Judged that way, 77 of 114 fits in the action potential corpus failed, Hodgkin and
+  Huxley's among them (their α_n gives 0.990 where Table 1 prints 0.915). A comparison or validation
+  with `purpose: fit_quality` is judged only on the values that state an uncertainty: `v ± u` in the
+  text or an error bar read from a figure. The others get no verdict. With none, the fit has no
+  verdict.
+- **Its residuals are always reported:** how many values, how many state an uncertainty, the RMS
+  residual, the largest residual, and the RMS as a fraction of the measured range. The report and the
+  overview give them beside the verdict, so a fit without a verdict still shows how close it came.
+  No threshold on them turns them into a verdict: any threshold would be ours, not the paper's.
+- A reproduction of the same values (a curve the paper says its model draws) is judged at their digits
+  as before: only a fit to measurements is spared them.
+
+## Shared code of a corpus
+
+- **One definition for a corpus.** A corpus may hold Python modules in `corpora/<name>/shared/`, beside its
+  records folder. Every model, figure reader and pipeline step of its records may import them by name
+  (the runner puts the folder on the import path). A quantity every paper of a field computes the same
+  way, such as the threshold or rate of a train of spikes, is then computed by one function, so two
+  models do not differ only because two readers wrote two detectors.
+- **Part of every result it touches.** The shared code is part of each model's cache key and of each
+  record's digest, so a change to it runs every model again.
+- **Field content stays out of `boxgraph/`** (principle 12): BoxGraph knows only that a corpus may have
+  shared code, never what it computes. Agents use the shared code and do not edit it; a change to it is
+  made by a person, with its tests in `tests/`.
+
+## Categorical results
+
+- **A label is compared with a label computed by code.** A datum may be printed as a label (`category`)
+  from a closed set (`categories`), with unit and quantity dimension `category`: an excitability class,
+  whether a cell fires repetitively. A model output port with `categories` gives a label; the model's
+  code computes it from its own results, or returns None when it cannot decide (too near its own
+  boundary). No label is ever written into a record as a result.
+- **The verdict:** reproduced when the labels are equal, not reproduced when they differ, no verdict when
+  the code declined. There is no close: a label is right or wrong. The report gives both labels.
+- **The rule that gives the label is the model's,** stated with its basis like any model (the paper's own
+  definition where it gives one), and kept in the corpus's shared code when several papers use it.

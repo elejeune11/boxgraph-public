@@ -1,0 +1,280 @@
+- id: q_shear_stress_factor_two
+  kind: possible_error
+  about: [allen_fields_eq9_11, allen_fields_shear_corrected, rel_fields_sigma_xieta, rel_fields_sigma_xieta_variant]
+  text: >
+    Eqs. 6 and 9 print the Airy shear stress as sigma_xieta = -2 d2phi/(dxi deta), and Eqs. 54, 57 and 58
+    carry the same factor 2. With sigma_xixi = d2phi/deta2 and sigma_etaeta = d2phi/dxi2 equilibrium needs
+    sigma_xieta = -d2phi/(dxi deta), and 2 mu_s eps_xieta from the paper's own displacement field (Eq. 11),
+    or from the current solution of Fig. 3 mapped by Table 1, is exactly half the printed Eq. 9 shear stress.
+    Relation rel_fields_sigma_xieta tests the printed form against the current solution; the variant
+    allen_fields_shear_corrected drops the factor 2. The effective stiffness (Eq. 12) uses only sigma_etaeta
+    and is not affected.
+  citation: {page: 5, printed_page: "3003", quote: "from which the strains can be obtained via the constitutive relation", where: "Eq. 9"}
+- id: q_gcr_difference_reading
+  kind: overstated_claim
+  about: [dg_rel_printed, cmp_dg_rel_Ef10, cmp_dg_rel_Ef1000, wrinkling_table3_conditions]
+  text: >
+    The paper says the plane-stress/plane-strain difference in the critical growth "reduces to less than 2%"
+    at the incompressibility limit, especially for higher stiffness ratios. With Table 3 and 3D nu = 0.5 for
+    film and substrate, the plane-strain substrate has nu_s = 1 and (3 - nu_s)(1 + nu_s) = 4 against 3.75 under
+    plane stress, while E_f/E_s is the same in both; eps_cr therefore differs by a factor (4/3.75)^(2/3) =
+    1.044 at every stiffness ratio, and g_cr by at least that, so the relative difference is about 4.4% or
+    more, not less than 2% (runs run_table3_Ef10 and run_table3_Ef1000; the printed '< 2' gets no verdict).
+    The absolute difference in g_cr (dg_abs outputs) is below 0.02 at Ef/Es = 10 and above, which may be what
+    "2%" means. The critical wavelength differs by (4/3.75)^(1/3) - 1 = 2.2% (dl_rel outputs), close to 2%.
+    Which reading the authors meant is not stated.
+  citation: {page: 15, printed_page: "3013", quote: "this difference reduces to less than 2% for the critical growth", where: text}
+- id: q_fields_called_different
+  kind: reading
+  about: [rel_fields_u_xi, rel_fields_u_eta, rel_fields_sigma_etaeta]
+  text: >
+    Page 10 says the displacement fields (11) and (31) "are different, but the equivalent stiffnesses thereof
+    are not", while Table 1 says the current approach recovers Allen's solution with C = i k^2 A/[2 mu_s +
+    lambda_s]. The relations test the Table 1 statement; the p. 10 sentence is read as referring to the
+    different forms (and free constants) of the two fields, not to different physical fields.
+  citation: {page: 10, printed_page: "3008", quote: "the displacement fields (11) and (31) from the", where: text}
+- id: q_fractions_not_printed_values
+  kind: choice
+  about: [keff_compressible_limit_eq40, keff_incompressible_stress_eq41, K_stress_incompressible_pred]
+  text: >
+    Eqs. 40-41 print the limits as fractions (4/3 mu_s k, 8/5 mu_s k), which a printed value cannot hold
+    without rewriting the number. They are entered as the models the equations state and checked through
+    reduces_to relations from Eq. 39 (rel_strain_to_compressible_eq40, rel_stress_to_compressible_eq40,
+    rel_stress_to_incompressible_eq41); only the plane-strain coefficient 2 of Eq. 41 is compared as a datum.
+- id: q_fe_not_rerun
+  kind: unstated_input
+  about: [wrinkling_table3_conditions]
+  text: >
+    The finite element eigenvalue results of Fig. 9 (refs. 102, 103) cannot be rerun: the mesh, element type,
+    domain width and substrate depth, and the material model (only 'nonlinear finite strain theory' and the
+    multiplicative growth split are named) are not given. They stay as plotted data for the figure pass,
+    to be compared with the analytical model (Table 3, plane strain) as a validation. The film thicknesses
+    (1.0 and 0.50) and Poisson's ratios (0.3, 0.45, 0.49) are printed only as panel labels, without units
+    or a substrate size.
+  citation: {page: 16, printed_page: "3014", quote: "Comparison between analytical solution and computational simulations using the finite", where: "Fig. 9"}
+- id: q_note1_plane_stress_substitution
+  kind: possible_error
+  about: [rel_note1_plane_stress_eq39, keff_plane_strain_eq38, keff_plane_stress_eq39]
+  text: >
+    Note 1 (p. 18) says the plane-stress case follows by replacing lambda_s with mu_s lambda_s/[2 mu_s + lambda_s].
+    Applied to Eq. 38 this gives K = mu_s [4 mu_s + 3 lambda_s]/(3 mu_s + 2 lambda_s) k, which tends to 3/2 mu_s k as
+    lambda_s -> oo, not the 8 mu_s [mu_s + lambda_s]/(6 mu_s + 5 lambda_s) k of Eq. 39 (limit 8/5, Eq. 41). The usual
+    plane-stress substitution 2 mu_s lambda_s/[2 mu_s + lambda_s] (with c = 2 mu_s i_sym + 2 lambda_s i_vol, Eq. 2) gives
+    Eq. 39 exactly, so Note 1 appears to have lost a factor 2; Eq. 39 and Table 2 are consistent with the factor 2.
+    Relation rel_note1_plane_stress_eq39 tests the substitution as printed.
+  citation: {page: 18, printed_page: "3016", quote: "stress condition by replacing ls with.ms ls", where: "Note 1"}
+- id: q_eq58_shear_strain_sign
+  kind: possible_error
+  about: [allen_fields_eq9_11, q_shear_stress_factor_two]
+  text: >
+    Eq. 58 prints the surface shear strain eps_xieta|0 = sigma_xieta|0/(2 mu_s) = +k^2 A cos(k xi)/[2 mu_s + lambda_s].
+    The printed surface shear stress (Eq. 54, -2A[k^2 + k gamma] cos(k xi), and Eq. 57 at eta = 0, -2 mu_s k^2 A
+    cos(k xi)/[2 mu_s + lambda_s]) divided by 2 mu_s gives -k^2 A cos(k xi)/[2 mu_s + lambda_s]: the opposite sign.
+    The strain from the displacement field Eq. 59, (du_xi/deta + du_eta/dxi)/2 at eta = 0, is -k^2 A cos(k xi)/
+    (2[2 mu_s + lambda_s]), of the same sign as Eq. 54 divided by 2 mu_s but half its size (the factor 2 of
+    q_shear_stress_factor_two). No model in the record uses Eq. 58, so it is recorded here only.
+  citation: {page: 23, printed_page: "3021", quote: "it is possible to compute the surface strain normal to the surface as well as the surface", where: "Eq. 58"}
+- id: q_fig9_fe_gcr_above_analytical
+  kind: overstated_claim
+  about: [cmp_fig9_g_nu03_h10_fe, cmp_fig9_g_nu03_h05_fe, cmp_fig9_g_nu045_h10_fe, cmp_fig9_g_nu045_h05_fe, cmp_fig9_g_nu049_h10_fe, cmp_fig9_g_nu049_h05_fe, wrinkling_table3_conditions]
+  text: >
+    The text calls the agreement between the analytical solution and the finite element results "very good"
+    "even for such small stiffness ratios" (p. 15) and "excellent" overall (p. 17). Read from Fig. 9, the FE
+    critical growth lies above the analytical line at every stiffness ratio, and well outside the reading
+    intervals at low ratios. For Poisson's ratio 0.3 and thickness 1.0 it is 28-36% higher for Ef/Es = 1.5-3,
+    20% at 10 and 7% at 100. For thickness 0.50 it is 63% higher at 1.5, 22% at 10 and 7% at 100. For 0.45 it is
+    9-13% (thickness 1.0) and 18-21% (0.50) higher below Ef/Es = 3; for 0.49 it is within 6% (1.0) and 10-13% (0.50). The
+    agreement improves with Poisson's ratio and with the stiffness ratio, as the paper says ("notably so for
+    larger Poisson's ratio"). But at small ratios and Poisson's ratio 0.3 it is not "very good". The FE critical
+    growth also depends on the film thickness (the 0.50 film needs more growth), while the analytical one does
+    not. The validations cmp_fig9_g_*_fe show the split point by point. The FE results cannot be rerun
+    (q_fe_not_rerun), so where the difference comes from (finite domain depth, mesh, finite strain) is not
+    known.
+  citation: {page: 15, printed_page: "3013", quote: "we observe a very good agreement between the analytical solution", where: text}
+- id: q_fig9_fe_wavelength_plateaus
+  kind: reading
+  about: [fig9_l_nu03_h10_fe_data, fig9_l_nu03_h05_fe_data, fig9_l_nu045_h10_fe_data, fig9_l_nu045_h05_fe_data, fig9_l_nu049_h10_fe_data, fig9_l_nu049_h05_fe_data, q_fe_not_rerun]
+  text: >
+    Read from Fig. 9, the plateaus of the FE critical wavelength in all six panels are 40, 30, 24, 20, 17.1,
+    15, 13.3, 12, 10.9, 10, ... (as read), that is 120/m for whole m = 3, 4, 5, ... In the thickness = 0.50
+    panels they are the same values from m = 6 up. Together with the caption's "multiples of half-wavelength",
+    this fits a finite element domain of width 60 (in the unit of h) holding m half-waves, in both thicknesses.
+    This partly answers q_fe_not_rerun (the domain width is not printed). It is an inference from the figure, not a
+    stated value, and it gives no mesh or substrate depth. The step-wise FE wavelength is why its validation
+    shows "not reproduced" points on each plateau's ends. Below a cube-root ratio of 2 the FE wavelength
+    also falls 7-21% short of the analytical line for Poisson's ratio 0.3.
+  citation: {page: 16, printed_page: "3014", quote: "can only comply with multiples of half-wavelength", where: "Fig. 9 caption"}
+- id: q_fig7_gcr_gap_as_drawn
+  kind: overstated_claim
+  about: [fig7_g_inset_stress_data, fig7_g_inset_strain_data, fig7_g_stress_data, fig7_g_strain_data, dg_rel_printed, q_gcr_difference_reading]
+  text: >
+    Fig. 7's own g_cr inset (Ef/Es = 8 to 12) shows the gap that q_gcr_difference_reading computes. Read at
+    Ef/Es = 10, plane stress is 0.132 and plane strain 0.126, a relative difference of about 5% (0.006
+    absolute). In the main panel at Ef/Es = 2.2-7 the difference is 5-6.5% relative. Both curves agree with
+    Table 3 (cmp_fig7_g_*, reproduced). The figure the "less than 2%" sentence describes therefore draws a
+    difference of about 5%, not less than 2%, unless "2%" is an absolute difference in growth (0.006 at 10).
+  citation: {page: 15, printed_page: "3013", quote: "this difference reduces to less than 2% for the critical growth", where: text}
+- id: q_fig7_inset_log_axis
+  kind: choice
+  about: [fig7_g_inset_stress_data, fig7_g_inset_strain_data]
+  text: >
+    The g_cr inset of Fig. 7 prints only 8 and 12 at its ends. It magnifies a stretch of the main panel's
+    logarithmic Ef/Es axis, so its x axis is read as logarithmic. Read as linear, x inside the inset would
+    shift by up to 0.2 (mid-inset, the log reading gives 9.8 where a linear one gives 10). The inset's two lines are
+    reproduced by Table 3 with the log reading. That agreement is not the reason for the choice, but a linear
+    reading would show the lines shifted against Table 3 by that amount.
+- id: q_no_validation_bowden1998
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, wrinkling_table3_cbrt_h, allen_fields_eq9_11]
+  text: >
+    (Cross-validation against bowden1998, cited here as ref-84; job 2026-12-16.) No validation is entered.
+    This paper cites bowden1998 only as an application of wrinkling ("optical sensors [84]", p. 2). It does
+    not fit, explain or predict any of bowden1998's numbers. bowden1998's measurements are the wavelengths of
+    Au films on PDMS ("between 20 and 50" um, a range over all samples) and the crest-to-trough depths (1.5
+    and 3.9 um). No model here gives a depth: Eqs. 46-47 are the linear onset of wrinkling, with no
+    post-buckling amplitude. No model here gives a wavelength in a length unit either. Eqs. 46-47 and Table 3
+    give l_cr/h. wrinkling_table3_cbrt_h gives l_cr in the FE model's dimensionless units, so a thickness in
+    nm cannot be fed to it as the same quantity. Above all, the measured wavelength is not the wavelength
+    of a homogeneous film on a half-space, which is all these models describe. bowden1998 shows that this
+    single-film wavelength (its Eq. 3, which Table 3's plane-strain column reduces to at an incompressible
+    substrate, rel_table3_plane_strain_to_bowden_eq3) is about nine times too small. It explains the 20-50 um
+    by a stiffened PDMS surface layer (bowden1998/cmp_L_eq3_vs_measured, bowden1998/cmp_multilayer_vs_measured).
+    Run on bowden1998's conditions, a model here would only repeat that single-film test, which bowden1998
+    already records with its own Eq. 3. The shared shape of allen_fields_eq9_11 and
+    bowden1998/multilayer_wavelength is coincidental. One gives the substrate's fields under a given surface
+    wave; the other gives a buckle wavelength. In the other direction, see bowden1998/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "in other fields include optical sensors", where: text}
+- id: q_no_validation_hong2009
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, keff_table2_3d, hong2009/eps_exp_printed, hong2009/eta_exp_printed]
+  text: >
+    (Cross-validation against hong2009, cited here as ref-29; job 2026-12-16.) No validation is entered.
+    hong2009's measurements are the crease strain of a bent elastomer (hong2009/eps_exp_printed = 0.35, from
+    Gent and Cho) and the range of gel swelling ratios at crease onset (hong2009/eta_exp_printed = 2.0-3.7).
+    No model here gives either quantity. Eqs. 46-47 and Table 3 give the linear onset strain and wavelength
+    of wrinkling of a thin film on a substrate, and Eqs. 38-42 the substrate's effective stiffness. A crease
+    is a nonlinear, energy-based surface instability of a homogeneous body that a linear bifurcation
+    analysis does not capture. Setting Ef/Es = 1 in Eq. 46 would leave the thin-film assumption and would
+    still predict wrinkling, not creasing. This paper cites ref. 29 only in a list of post-buckling studies,
+    with no claim about its data. In the other direction this record holds no measurement (its only plotted
+    points are its own FE results); see hong2009/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "the morphology and amplitude of geometric instabilities have been studied in", where: text}
+- id: q_no_validation_cao2012
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, wrinkling_table3_cbrt, wrinkling_table3_cbrt_h, keff_table2_3d, cao2012/fig8_ePD_read, cao2012/fig11_ePD_read, cao2012/fig13_eMR_read]
+  text: >
+    (Cross-validation against cao2012, cited here as ref-99; job 2026-12-16.) No validation is entered, in
+    either direction. Neither record holds a measurement. Every datum of cao2012 is reported or predicted:
+    an exact bifurcation analysis and finite element simulations, with no experiment (its figures.md: "The
+    paper has no measurements"). The only plotted points here are this paper's own FE results (origin run).
+    This paper cites ref. 99 only for the limits of the small-strain assumption at Ef/Es below about 10
+    (p. 14) and as a study of film/substrate instabilities (p. 15), with no claim that its models explain
+    data of ref. 99. Setting the linear onset strain of Eqs. 46-47 / Table 3 against cao2012's neo-Hookean
+    bifurcation strains (eW, Figs. 2-8) would compare model with model, which is the relation jobs' work,
+    not a validation. Note also that the two papers load the film differently (growth of the film here,
+    overall compression of the bilayer in cao2012), so even that relation needs the mapping between growth
+    g and compressive strain. See cao2012/q_no_validation_javili2019.
+  citation: {page: 14, printed_page: "3012", quote: "see [13, 99] for further details and discussions", where: text}
+- id: q_no_validation_cao2011
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, keff_table2_3d]
+  text: >
+    (Cross-validation against cao2011, cited here as ref-28; job 2026-12-16.) No validation is entered, in
+    either direction. Neither record holds a measurement. cao2011 is an analysis of the neo-Hookean
+    half-space with finite element (ABAQUS) results; all its data are reported, predicted, derived or run.
+    The only plotted points here are this paper's own FE results. This paper cites ref. 28 only in a list of
+    post-buckling studies ("[22-33] among others", p. 2), with no claim that its models explain any number of
+    ref. 28. Its models give the linear wrinkling onset of a film on a substrate and the substrate's effective
+    stiffness, not the half-space wrinkling or crease strains of cao2011; comparing them would be a relation
+    between models, not a validation. See cao2011/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "the morphology and amplitude of geometric instabilities have been studied in", where: text}
+- id: q_no_validation_jin2015
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, jin2015/exp_wrinkle_10to1_text, jin2015/exp_wrinkle_7p5to1_text, jin2015/exp_crease_15to1_text, jin2015/exp_crease_10to1_text, jin2015/q_exp_moduli]
+  text: >
+    (Cross-validation against jin2015, cited here as ref-31; job 2026-12-16.) No validation is entered.
+    This paper cites ref. 31 only in a list of post-buckling studies ("[22-33] among others", p. 2), with no
+    claim about its data. jin2015's measurements are the onset strains of PDMS bilayers under uniaxial
+    compression: wrinkles at 0.18-0.21 (7.5:1 film) and 0.22-0.28 (10:1 film), creases at 0.28 and 0.37
+    (10:1 and 15:1 films), all on a 30:1 substrate. The crease strains are outside every model here (a
+    linear wrinkling analysis gives no crease). The wrinkle strains could in principle be set against
+    eps_cr of Eqs. 46-47 / Table 3, but the only input that matters, the film/substrate modulus ratio, is
+    not printed in either paper (jin2015/q_exp_moduli: only base:crosslinker ratios are given). An added
+    Ef/Es would decide the verdict by itself: with Table 3 at 3D nu = 0.5, eps_cr = 0.2 needs Ef/Es near 4
+    under plane strain, so any ratio taken from the PDMS literature would be fitted to, not tested by, the
+    measurement. Strains of 0.2 and ratios near 4 are also where this paper says the small-strain
+    assumption is doubtful (Ef/Es below about 10, p. 14), and the measurements are uniaxial, not the plane
+    strain or plane stress of Table 3. In the other direction this record holds no measurement (its plotted
+    points are its own FE results, origin run); see jin2015/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "the morphology and amplitude of geometric instabilities have been studied in", where: text}
+- id: q_no_validation_huang2005
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, wrinkling_table3_cbrt_h, q_fe_not_rerun, huang2005/thick_substrate_wavelength, huang2005/sinusoidal_finite_substrate]
+  text: >
+    (Cross-validation against huang2005, cited here as ref-22; job 2026-12-16.) No validation is entered, in
+    either direction. This paper cites ref. 22 only in a list of post-buckling studies ("[22-33] among
+    others", p. 2), with no claim that its models explain any number of huang2005. Neither record holds a
+    measurement: huang2005 is a theoretical and numerical paper whose data are all reported, predicted or
+    derived (its plotted symbols are its own numerical solutions), and this record's only plotted points
+    are its own FE results of Fig. 9 (origin run, q_fe_not_rerun), not measurements. The overlap between
+    the two papers (this paper's Table 3 wrinkling on a half-space against huang2005's thick-substrate
+    Eq. 17, and huang2005's finite-depth model against these FE results on a finite domain whose depth is
+    not printed) is agreement between models, a relation for a later job, not a validation. See
+    huang2005/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "the morphology and amplitude of geometric instabilities have been studied in", where: text}
+- id: q_no_validation_wang2015
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, wrinkling_table3_cbrt, wrinkling_table3_cbrt_h, q_fe_not_rerun, wang2015/crease_onset_measured, wang2015/fold_onset_measured, wang2015/pd_onset_measured, wang2015/ridge_onset_measured, wang2015/wrinkle_wavelength_fig5a, wang2015/amplitude_fig5b_r3p6]
+  text: >
+    (Cross-validation against wang2015, cited here as ref-26; job 2026-12-16.) No validation is entered, in
+    either direction. This paper cites ref. 26 only in a list of post-buckling studies ("[22-33] among
+    others", p. 2), with no claim that its models explain any number of wang2015. This record has no
+    measurements (its Fig. 9 points are its own FE output, origin run), so wang2015's models have nothing
+    here to predict. wang2015's measurements are (a) the substrate and film shear moduli, which are
+    inputs, not outputs, of any model here; (b) the onsets of creasing (~0.36, at mu_f/mu_s = 0.3 and
+    0.64, where the film is softer than the substrate and no wrinkle forms), folding (~0.33), period
+    doubling (≈ 0.32) and ridging (≈ 0.33), which are surface creasing or secondary post-buckling
+    bifurcations that the linear wrinkling analysis of Eqs. 46-47 does not give (and are printed with ~
+    or ≈, so would get no verdict anyway); and (c) the Fig. 5 wavelengths and amplitudes against the
+    post-buckling stretch ratio (1 - eM)/(1 - eC_wrinkle), which need a post-buckling model, whereas this
+    paper gives only the critical wavelength l_cr/h and critical growth g_cr at onset. wang2015 prints no
+    measured wrinkle onset strain or measured initial wavelength over thickness that Table 3 could be run
+    against (its Fig. 3A wrinkle markers are categorical observations, left out by its reader).
+    Model-to-model agreement (Table 3's g_cr and l_cr/h against wang2015's Eq. 4 and Eq. 8) is a relation
+    for a later job, not a validation. See wang2015/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "the morphology and amplitude of geometric instabilities have been studied in", where: text}
+- id: q_no_validation_stafford2004
+  kind: choice
+  about: [allen_fields_eq9_11, wrinkling_eq46_47, wrinkling_table3_conditions, wrinkling_table3_cbrt_h, keff_table2_3d, stafford2004/d_fig2b, stafford2004/d_fig1b_caption, stafford2004/E_fig2b, stafford2004/E_fig3_indentation, stafford2004/E_fig4_indentation, stafford2004/Es_range, stafford2004/modulus_eq2]
+  text: >
+    (Cross-validation against stafford2004; job 2026-12-16.) No validation is entered, in either
+    direction. Neither paper cites the other (this paper cites only later Stafford works, refs. 17 and
+    93). This record holds no measurement (its Fig. 9 points are its own FE output, origin run), so
+    stafford2004's models have nothing here to predict. stafford2004's measurements are the PS wrinkle
+    wavelengths against film thickness (Figs. 1b and 2b), nanoindentation moduli (Figs. 3 and 4) and the
+    PDMS modulus range. (a) The moduli are inputs of every model here, never outputs. (b) No model here
+    gives a wavelength in a length unit: Eqs. 46-47 and Table 3 give l_cr/h, and wrinkling_table3_cbrt_h
+    takes h and gives l_cr in the FE model's dimensionless unit, so stafford2004/d_fig2b (um against nm) is
+    not the same quantity as any output here, and l_cr/h is not printed there as a datum. (c) Even with a
+    wavelength, the test would be circular: the only film modulus printed for these films (3.4 GPa,
+    stafford2004/E_PS_gradient and E_fig2b) is computed by stafford2004's Eq. 2 from the very wavelengths of
+    Fig. 2b, and Eq. 2 is the inverse of the same single-film formula that Table 3's plane-strain column
+    gives at an incompressible substrate; the result could only be a fit, and Es is not printed per sample
+    (stafford2004/Es_added). The proposed pairing of allen_fields_eq9_11 with stafford2004/modulus_eq2 is a
+    coincidence of dimensions: one gives the substrate's displacement and stress fields under a given Airy
+    amplitude, the other a film modulus from a measured wavelength. Model-to-model agreement (Table 3 with
+    stafford2004's Eqs. 1-2) is a relation for a later job. See stafford2004/q_no_validation_javili2019.
+  citation: {none: "a choice of this cross-validation job; no model here gives a quantity stafford2004 measures"}
+- id: q_no_validation_hutchinson2013
+  kind: choice
+  about: [wrinkling_eq46_47, wrinkling_table3_conditions, keff_table2_3d, hutchinson2013/bilayer_postbifurcation_A10]
+  text: >
+    (Cross-validation against hutchinson2013, cited here as ref-87; job 2026-12-16.) No validation is entered,
+    in either direction. Neither record holds a measurement: this record's only plotted points are its own
+    FE results of Fig. 9 (origin run), and hutchinson2013 is an analysis whose data and figure readings are
+    all its own predicted, reported or derived results. This paper cites ref. 87 only as an application of
+    bilayer wrinkling ("stretchable electronics [87-90]", p. 2), with no claim that its models explain any
+    number of hutchinson2013 or the reverse. The linear wrinkling onset of Eqs. 46-47 / Table 3 against
+    hutchinson2013's bilayer bifurcation (r0S = 1) is agreement between models, a relation for a later job,
+    not a validation. See hutchinson2013/q_no_validation_javili2019.
+  citation: {page: 2, printed_page: "3000", quote: "electronics [87-90], dielectric plates [91, 92], and material behavior", where: text}

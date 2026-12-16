@@ -1,0 +1,153 @@
+# Validation job debruyne2021+meuwissen2001 (2026-12-02).
+# De Bruyne's FFR definition (FFR = Pd,hyper / Pa,hyper) run on Meuwissen's measured hyperemic mean distal and
+# aortic pressures (Table, p. 3, per discordance group) predicts Meuwissen's measured FFR of the same group.
+# Nothing here was fitted to Meuwissen's data. The model is applied to group means, while Meuwissen averages
+# per-lesion ratios (q_meuwissen_ffr_group_means).
+- id: val_ffr_meuwissen_group_A
+  model: ffr_pressure_ratio
+  inputs: {Pd_hyper: meuwissen2001/mdp_hyp_A, Pa_hyper: meuwissen2001/map_hyp_A}
+  output: FFR
+  against: meuwissen2001/ffr_A
+  purpose: validation
+  quantities:
+    meuwissen2001/mean_distal_coronary_pressure: mean_distal_coronary_pressure
+    meuwissen2001/mean_aortic_pressure: mean_aortic_pressure
+    meuwissen2001/fractional_flow_reserve: fractional_flow_reserve
+  conditions_ok: >-
+    Meuwissen's hyperemia is an intracoronary adenosine bolus and De Bruyne's a 20 mL/min saline infusion, but
+    the model is the pressure ratio at maximum hyperemia, which does not depend on the agent. Inputs and the
+    measurement belong to the same group (A, target vessel, hyperemia, n = 26). They are group means, and the
+    mean of the per-lesion ratios equals the ratio of the means only when Pa varies little between lesions.
+  basis: >-
+    De Bruyne defines FFR as hyperemic distal over aortic pressure (ffr_pressure_ratio), and Meuwissen measures
+    FFR the same way: "FFR was calculated as the ratio of the mean distal pressure to the mean aortic pressure
+    during maximum hyperemia" (meuwissen2001, p. 2, Methods). So the model, given Meuwissen's measured h-MDP and h-MAP of group A, gives the FFR Meuwissen
+    measured in that group.
+- id: val_ffr_meuwissen_group_B
+  model: ffr_pressure_ratio
+  inputs: {Pd_hyper: meuwissen2001/mdp_hyp_B, Pa_hyper: meuwissen2001/map_hyp_B}
+  output: FFR
+  against: meuwissen2001/ffr_B
+  purpose: validation
+  quantities:
+    meuwissen2001/mean_distal_coronary_pressure: mean_distal_coronary_pressure
+    meuwissen2001/mean_aortic_pressure: mean_aortic_pressure
+    meuwissen2001/fractional_flow_reserve: fractional_flow_reserve
+  conditions_ok: >-
+    Adenosine bolus (Meuwissen) against saline (De Bruyne) hyperemia, as for group A: the model does not depend
+    on the agent. Inputs and the measurement are group B's means (target vessel, hyperemia, n = 15), and a ratio
+    of means stands in for the mean of per-lesion ratios.
+  basis: >-
+    The same FFR definition as for group A, applied to Meuwissen's measured h-MDP and h-MAP of group B, against
+    the FFR Meuwissen measured in that group.
+# Validation job debruyne2021+morris2021 (2026-12-02). De Bruyne's FFR = Pd,hyper / Pa,hyper run on the only
+# artery of morris2021 whose pressures and FFR are all printed as measured (Fig. 1 pressure-wire display).
+- id: val_ffr_morris_fig1
+  model: ffr_pressure_ratio
+  inputs: {Pd_hyper: morris2021/f1_pd, Pa_hyper: morris2021/f1_pa}
+  output: FFR
+  against: morris2021/f1_ffr
+  purpose: validation
+  quantities:
+    morris2021/distal_coronary_pressure: mean_distal_coronary_pressure
+    morris2021/proximal_coronary_pressure: mean_aortic_pressure
+    morris2021/fractional_flow_reserve: fractional_flow_reserve
+  conditions_ok: >-
+    Morris's Fig. 1 (p. 4) is a pressure-wire display of one patient, labelled FFR, with no statement of the
+    hyperaemic agent (morris2021/q_hyperaemia_agent) and no other condition; De Bruyne's FFR is taken under
+    saline-induced hyperemia. The model is the pressure ratio at maximum hyperemia and does not depend on the
+    agent. Morris's Pa is the mean guide-catheter (proximal, ostial) pressure, the same as De Bruyne's Pa
+    ("mean pressure at the coronary ostium measured by the guiding catheter"). The same display prints the same
+    Pd and Pa for Pd/Pa and FFR, so it is one snapshot (q_morris_fig1_state).
+  basis: >-
+    De Bruyne defines FFR as hyperemic distal over aortic pressure ("Pa, hyper / Pd, hyper) equals 1/FFR",
+    Supplement 1f, p. 15), and Morris's FFR is the hyperaemic Pd/Pa of the pressure wire (Table 1, p. 7; Fig. 1
+    display "FFR 0.73, Pd 91, Pa 125"). So De Bruyne's model, given Morris's measured Pd and Pa, gives the FFR
+    the console displayed for that artery. Neither paper cites the other; this tests that the two papers' FFR is
+    the same index, nothing about either paper's flow or resistance method.
+  note: >-
+    morris2021 reproduces the same number with its own ffr model (morris2021/cmp_f1_ffr); here the model and
+    quantity names are De Bruyne's.
+# Validation job debruyne2021+xaplanteris2018 (2026-12-02). De Bruyne cites Xaplanteris for the reproducibility
+# of continuous thermodilution (ref. 15, p. 2), and both papers use the same flow and resistance equations.
+# Xaplanteris's measured hyperemic flows and resistance are printed only as group statistics (Table 3 per-vessel
+# medians, Table 2 means and a median), so De Bruyne's Eq. 5 and Eq. 2 are run on group statistics, not on
+# arteries (q_xaplanteris_group_statistics). Nothing here was fitted to Xaplanteris's data.
+- id: val_flow_eq5_xaplanteris_lad
+  model: thermo_flow_eq5
+  inputs: {c: c_thermo, Ti: xaplanteris2018/t3_Ti_lad, T: xaplanteris2018/t3_T_lad, Qi: xaplanteris2018/Qi_protocol_left}
+  output: Q
+  against: xaplanteris2018/t3_Q_lad
+  purpose: validation
+  quantities:
+    xaplanteris2018/saline_temperature_rel_blood: saline_temperature_rel_blood
+    xaplanteris2018/mixture_temperature_rel_blood: mixture_temperature_rel_blood
+    xaplanteris2018/saline_infusion_rate: saline_infusion_rate
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+  conditions_ok: >-
+    Inputs and measurement are the same group (duplicate subgroup, LAD, n = 64, saline-induced hyperemia, Table 3,
+    p. 4), but they are medians of per-artery values: the model run on the median Ti and T gives the flow of a
+    median artery, not the median flow, which agree only when Ti/T and Q are ranked alike. The infusion rate is
+    the protocol's "usually 20 mL/min" for the LAD; per-artery rates are not printed.
+  basis: >-
+    De Bruyne's Eq. 5 (Q = 1.08 · Ti/T · Qi, Suppl. p. 13) is the equation Xaplanteris uses for its measured
+    hyperemic flow (its simplified form, p. 2, "Q = 1.08 Ti/T Qi"); De Bruyne cites Xaplanteris for the method
+    ("safe (14), reproducible (15)", p. 2). Run on Xaplanteris's measured Ti, T and infusion rate for the LAD, it
+    gives the LAD hyperemic flow Xaplanteris measured.
+- id: val_flow_eq5_xaplanteris_lcx
+  model: thermo_flow_eq5
+  inputs: {c: c_thermo, Ti: xaplanteris2018/t3_Ti_lcx, T: xaplanteris2018/t3_T_lcx, Qi: xaplanteris2018/Qi_protocol_left}
+  output: Q
+  against: xaplanteris2018/t3_Q_lcx
+  purpose: validation
+  quantities:
+    xaplanteris2018/saline_temperature_rel_blood: saline_temperature_rel_blood
+    xaplanteris2018/mixture_temperature_rel_blood: mixture_temperature_rel_blood
+    xaplanteris2018/saline_infusion_rate: saline_infusion_rate
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+  conditions_ok: >-
+    As for the LAD: the same group (duplicate subgroup, LCX, n = 30, saline hyperemia, Table 3), medians of
+    per-artery values put through the equation, and the protocol rate of 20 mL/min for left arteries.
+  basis: >-
+    The same Eq. 5 as for the LAD, run on Xaplanteris's measured LCX Ti, T and infusion rate, against the LCX flow
+    Xaplanteris measured.
+- id: val_flow_eq5_xaplanteris_rca
+  model: thermo_flow_eq5
+  inputs: {c: c_thermo, Ti: xaplanteris2018/t3_Ti_rca, T: xaplanteris2018/t3_T_rca, Qi: xaplanteris2018/Qi_protocol_rca}
+  output: Q
+  against: xaplanteris2018/t3_Q_rca
+  purpose: validation
+  quantities:
+    xaplanteris2018/saline_temperature_rel_blood: saline_temperature_rel_blood
+    xaplanteris2018/mixture_temperature_rel_blood: mixture_temperature_rel_blood
+    xaplanteris2018/saline_infusion_rate: saline_infusion_rate
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+  conditions_ok: >-
+    As for the LAD (duplicate subgroup, RCA, n = 32, Table 3, medians). The infusion rate is the RCA protocol
+    rate, "15 mL/min for the right coronary artery" (p. 2); Xaplanteris's Results also report RCAs infused at 20
+    mL/min (xaplanteris2018/q_rca_infusion_rate), and De Bruyne induces hyperemia with 20 mL/min, so whether 15
+    mL/min gave maximal hyperemia in every RCA is not stated.
+  basis: >-
+    The same Eq. 5 as for the LAD, run on Xaplanteris's measured RCA Ti, T and protocol infusion rate, against
+    the RCA flow Xaplanteris measured.
+- id: val_rhyper_eq2_xaplanteris_table2
+  model: rm_hyper_eq2
+  inputs: {Pd_hyper: xaplanteris2018/t2_Pd, Qmax: xaplanteris2018/t2_Q}
+  output: R
+  against: xaplanteris2018/t2_R
+  purpose: validation
+  quantities:
+    xaplanteris2018/mean_distal_coronary_pressure: mean_distal_coronary_pressure
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+    xaplanteris2018/microvascular_resistance: microvascular_resistance
+  conditions_ok: >-
+    Inputs and measurement are the same group and state (duplicate subgroup, 129 arteries, saline-induced
+    hyperemia, Table 2, p. 4), each the average of the two repeat measurements. Pd and Q are means, R is a
+    median (25th-75th 367-561): the ratio of mean Pd to mean Q is not the median of the per-artery ratios, so
+    agreement is expected only to within the spread of the distribution.
+  basis: >-
+    De Bruyne's Eq. 2 (Rµ,hyper = Pd,hyper / Qmax, Suppl. p. 13) is Xaplanteris's "Absolute R is calculated in
+    analogy to Ohm's law" (R = Pd/Q, p. 2), both in Wood units, both under saline-induced hyperemia, which
+    Xaplanteris says "produces a hyperemic state similar to that produced by adenosine" (p. 2). Run on
+    Xaplanteris's measured hyperemic Pd and Q, it gives the hyperemic microvascular resistance Xaplanteris
+    measured.

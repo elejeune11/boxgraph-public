@@ -1,0 +1,48 @@
+# Against huang2005 (ref-huang2005z). Wang et al. cite Huang et al. only in the introduction (p. 1: the wrinkle
+# wavelength "depends on the ratio of the elastic moduli between the film and the substrate for a film bonded
+# to a solid substrate"), which describes Huang's results but states no relation to Wang's own models, and take
+# no value from it. The relation below is proposed.
+- id: rel_huang_eq18_winkler_same_as_equilibrium_wavelength
+  kind: same_as
+  a: huang2005/thin_compressible_eq18
+  b: wang2023/equilibrium_wavelength
+  mapping:
+    h: "1"
+    nu: "0"
+    K: "(1 - nu_s)**2/((1 - 2*nu_s)*H_over_h*Ebar_over_Esbar)"
+  output_map: {lam_eq: lam_over_h}
+  regime: {Ebar_over_Esbar: [10, 100000], H_over_h: [0.1, 1000], nu_s: [0.0, 0.45]}
+  provenance: proposed
+  reason: >
+    Both are the wavelength of a bending plate on a Winkler foundation, lambda = 2 pi (B/K)^(1/4). In Huang's
+    thin compressible substrate limit (Eq. 18) the layer acts as a Winkler foundation of stiffness
+    K = Es_bar (1 - nu_s)^2/((1 - 2 nu_s) H) (Huang's own Winkler reading of Eq. 10, p. 7), under a film of
+    bending stiffness E_bar h^3/12. Wang's equilibrium wavelength (text after Eq. 23) has B = E h^3/(12(1 - nu^2))
+    = E_bar h^3/12 and a foundation stiffness K = rho g, normalized as K x0/E with lengths over x0. Taking
+    x0 = h (so Wang's h = 1 and lambda_eq = lambda/h) and identifying the two foundation stiffnesses gives
+    Wang's K = Es_bar (1 - nu_s)^2 h/((1 - 2 nu_s) H E); with nu = 0 (E = E_bar) this is the mapping above.
+  assumptions:
+    - "Wang's sheet Poisson ratio nu cancels from lambda_eq once K is normalized by E (B/K is E_bar h^3 x0/(12 K_dim) either way), so nu = 0 is chosen to make E equal Huang's E_bar"
+    - "Wang's length scale x0 is taken as the film thickness h, so Wang's normalized h is 1 and lambda_eq is Huang's lambda_eq/h"
+    - "the foundation is a fluid (K = rho g) in Wang and an elastic thin layer in Huang; only the plate-on-Winkler-foundation wavelength formula is related, not the substrate physics"
+
+# Against cerda2003 (ref-cerda2003). Wang et al. cite Cerda and Mahadevan only in the introduction (p. 1), for
+# the universal law that the equilibrium wrinkle wavelength balances the sheet's bending stiffness against the
+# effective stiffness of the foundation, i.e. Cerda's Eq. 6, lambda ~ (B/K)^(1/4). Wang's equilibrium wavelength
+# (text after Eq. 23, p. 4), lambda_eq = 2 pi (B/K)^(1/4), is that law with a prefactor, so the relation is
+# scales_as. Wang takes no value from Cerda and Mahadevan.
+- id: rel_cerda_eq6_scales_as_equilibrium_wavelength
+  kind: scales_as
+  a: cerda2003/wrinkle_eq6_scaling
+  b: wang2023/equilibrium_wavelength
+  mapping:
+    h: "(1.5*B)**(1/3)"
+    nu: "0"
+    K: "2e-8*K"
+  output_map: {lam_eq: lam}
+  regime: {B: [1.0e-9, 1.0e-3], K: [100, 100000], Delta: [1.0e-4, 1.0e-2], W: [0.01, 0.1]}
+  provenance: stated
+  citation: {page: 1, quote: "rium wavelength of quasi-static wrinkling. A universal law proposed by", where: "Introduction"}
+  assumptions:
+    - "Wang's lengths are over x0 and stiffnesses over the sheet modulus E: B_norm = B/(E x0^3) = h^3/(12(1 - nu^2)), K_norm = K x0/E. The mapping takes x0 = 0.02 m (Wang's experimental x0, p. 9), E = 1 MPa (a choice; log-slopes do not depend on it) and nu = 0, so h = (12 B/(E x0^3))^(1/3) = (1.5 B)^(1/3) and K_norm = 2e-8 K"
+    - "Cerda's K is an effective foundation stiffness in general; in Wang's floating sheet it is the fluid's rho g. Only the bending-versus-foundation wavelength law is related"

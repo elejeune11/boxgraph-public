@@ -1,0 +1,86 @@
+- id: run_sim_kappa_small
+  model: extrusion_elastica_rft
+  inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio}
+  settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41, plateau_window: [13.0, 20.0]}
+  outputs: {F_peak: Fpeak_k0small_pred, t_peak: tpeak_k0small_pred, F_plateau: Fplateau_k0small_pred}
+- id: run_sim_kappa_large
+  model: extrusion_elastica_rft
+  inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio}
+  settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41, plateau_window: [13.0, 20.0]}
+  outputs: {F_peak: Fpeak_k0large_pred, t_peak: tpeak_k0large_pred, F_plateau: Fplateau_k0large_pred}
+- id: run_static_column
+  model: standing_column_critical
+  inputs: {}
+  outputs: {Lcr_ratio: Lcr_ratio_static_pred}
+- id: run_trichocyst_B
+  model: rigidity_from_critical_length
+  inputs: {Lcr: Lcr_trichocyst, ratio: Lcr_ratio_trichocyst, zetaU: zetaU_trichocyst}
+  outputs: {B: B_trichocyst_calc}
+- id: run_B_ratio
+  model: rigidity_ratio
+  inputs: {B1: B_trichocyst_pred, B2: B_cilia}
+  outputs: {ratio: B_ratio_calc}
+- id: run_ReL
+  model: reynolds_number
+  inputs: {rho: rho_syrup, U: U_max, Le: Le_extrusion, mu: mu_syrup}
+  outputs: {Re: ReL_calc}
+- id: run_Red
+  model: reynolds_number_diameter
+  inputs: {rho: rho_syrup, U: U_max, d: d_wire, mu: mu_syrup}
+  outputs: {Re: Red_calc}
+- id: run_Red_trichocyst
+  model: reynolds_ratio_trichocyst
+  inputs: {ReL: ReL_trichocyst, r: r_trichocyst, L: L_trichocyst}
+  outputs: {Red: Red_trichocyst_calc}
+  note: "Added by the audit: checks the two printed trichocyst Reynolds numbers against each other through the printed size."
+- id: run_frame2
+  model: frame_time_eq1
+  inputs: {tau0: tau_frame1_fig2, dt_frame: frame_interval_fig2, U: U_fig2, B: B_wire, zeta: zeta_par_fit}
+  settings: {n_intervals: 1}
+  outputs: {tau: tau_frame2_calc}
+- id: run_frame3
+  model: frame_time_eq1
+  inputs: {tau0: tau_frame1_fig2, dt_frame: frame_interval_fig2, U: U_fig2, B: B_wire, zeta: zeta_par_fit}
+  settings: {n_intervals: 2}
+  outputs: {tau: tau_frame3_calc}
+- id: run_frame11
+  model: frame_time_eq1
+  inputs: {tau0: tau_frame1_fig2, dt_frame: frame_interval_fig2, U: U_fig2, B: B_wire, zeta: zeta_par_fit}
+  settings: {n_intervals: 10}
+  outputs: {tau: tau_frame11_calc}
+  note: "Ten intervals: the reader's count of the listed frames 1.6, 2.5, 3.4, ..., 10.6 (eleven frames in Fig. 2)."
+
+# ---- Figure pass: runs on the figure readings
+- {id: run_nondim_F_U90, model: nondim_force_curve, inputs: {C0: C0_fig3a_U90, U: U_legend_90, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U90}, outputs: {F: F_from_fig3a_U90}}
+- {id: run_nondim_K_U90, model: nondim_energy_curve, inputs: {K: K_fig3b_U90, U: U_legend_90, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U90}, outputs: {K: Kd_from_fig3b_U90}}
+- {id: run_curves_k0small_U90, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U90, at_K: Kd_fig4b_U90}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U90, K: Kd_k0small_at_U90}}
+- {id: run_curves_k0large_U90, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U90, at_K: Kd_fig4b_U90}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U90, K: Kd_k0large_at_U90}}
+- {id: run_nondim_F_U135, model: nondim_force_curve, inputs: {C0: C0_fig3a_U135, U: U_legend_135, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U135}, outputs: {F: F_from_fig3a_U135}}
+- {id: run_nondim_K_U135, model: nondim_energy_curve, inputs: {K: K_fig3b_U135, U: U_legend_135, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U135}, outputs: {K: Kd_from_fig3b_U135}}
+- {id: run_curves_k0small_U135, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U135, at_K: Kd_fig4b_U135}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U135, K: Kd_k0small_at_U135}}
+- {id: run_curves_k0large_U135, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U135, at_K: Kd_fig4b_U135}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U135, K: Kd_k0large_at_U135}}
+- {id: run_nondim_F_U180, model: nondim_force_curve, inputs: {C0: C0_fig3a_U180, U: U_legend_180, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U180}, outputs: {F: F_from_fig3a_U180}}
+- {id: run_nondim_K_U180, model: nondim_energy_curve, inputs: {K: K_fig3b_U180, U: U_legend_180, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U180}, outputs: {K: Kd_from_fig3b_U180}}
+- {id: run_curves_k0small_U180, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U180, at_K: Kd_fig4b_U180}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U180, K: Kd_k0small_at_U180}}
+- {id: run_curves_k0large_U180, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U180, at_K: Kd_fig4b_U180}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U180, K: Kd_k0large_at_U180}}
+- {id: run_nondim_F_U225, model: nondim_force_curve, inputs: {C0: C0_fig3a_U225, U: U_legend_225, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U225}, outputs: {F: F_from_fig3a_U225}}
+- {id: run_nondim_K_U225, model: nondim_energy_curve, inputs: {K: K_fig3b_U225, U: U_legend_225, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U225}, outputs: {K: Kd_from_fig3b_U225}}
+- {id: run_curves_k0small_U225, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U225, at_K: Kd_fig4b_U225}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U225, K: Kd_k0small_at_U225}}
+- {id: run_curves_k0large_U225, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U225, at_K: Kd_fig4b_U225}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U225, K: Kd_k0large_at_U225}}
+- {id: run_nondim_F_U270, model: nondim_force_curve, inputs: {C0: C0_fig3a_U270, U: U_legend_270, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U270}, outputs: {F: F_from_fig3a_U270}}
+- {id: run_nondim_K_U270, model: nondim_energy_curve, inputs: {K: K_fig3b_U270, U: U_legend_270, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U270}, outputs: {K: Kd_from_fig3b_U270}}
+- {id: run_curves_k0small_U270, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U270, at_K: Kd_fig4b_U270}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U270, K: Kd_k0small_at_U270}}
+- {id: run_curves_k0large_U270, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U270, at_K: Kd_fig4b_U270}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U270, K: Kd_k0large_at_U270}}
+- {id: run_nondim_F_U315, model: nondim_force_curve, inputs: {C0: C0_fig3a_U315, U: U_legend_315, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U315}, outputs: {F: F_from_fig3a_U315}}
+- {id: run_nondim_K_U315, model: nondim_energy_curve, inputs: {K: K_fig3b_U315, U: U_legend_315, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U315}, outputs: {K: Kd_from_fig3b_U315}}
+- {id: run_curves_k0small_U315, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U315, at_K: Kd_fig4b_U315}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U315, K: Kd_k0small_at_U315}}
+- {id: run_curves_k0large_U315, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U315, at_K: Kd_fig4b_U315}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U315, K: Kd_k0large_at_U315}}
+- {id: run_nondim_F_U360, model: nondim_force_curve, inputs: {C0: C0_fig3a_U360, U: U_legend_360, B: B_wire, zeta: zeta_par_fit, at: F_fig4a_U360}, outputs: {F: F_from_fig3a_U360}}
+- {id: run_nondim_K_U360, model: nondim_energy_curve, inputs: {K: K_fig3b_U360, U: U_legend_360, B: B_wire, zeta: zeta_par_fit, at: Kd_fig4b_U360}, outputs: {K: Kd_from_fig3b_U360}}
+- {id: run_curves_k0small_U360, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_U360, at_K: Kd_fig4b_U360}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_at_U360, K: Kd_k0small_at_U360}}
+- {id: run_curves_k0large_U360, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_U360, at_K: Kd_fig4b_U360}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_at_U360, K: Kd_k0large_at_U360}}
+- {id: run_curves_k0small_model, model: extrusion_curves, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_F: F_fig4a_model_k0small, at_K: Kd_fig4b_model_k0small}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0small_curve_pred, K: Kd_k0small_curve_pred}}
+- {id: run_curves_k0large_model, model: extrusion_curves, inputs: {kappa0: kappa0_large, zeta_ratio: zeta_ratio, at_F: F_fig4a_model_k0large, at_K: Kd_fig4b_model_k0large}, settings: {dt: 0.1, t0: 1.0, t_max: 20.0, tol: 1.0e-4, n_init: 41}, outputs: {F: F_k0large_curve_pred, K: Kd_k0large_curve_pred}}
+- {id: run_base_curvature, model: base_curvature_history, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_kappa: kappa_base_fig6}, settings: {dt: 0.1, t0: 1.0, t_max: 70.0, tol: 1.0e-4, n_init: 41, kappa_sign: 1.0}, outputs: {kappa_base: kappa_base_pred}}
+- {id: run_base_curvature_mirrored, model: base_curvature_history, inputs: {kappa0: kappa0_small, zeta_ratio: zeta_ratio, at_kappa: kappa_base_fig6}, settings: {dt: 0.1, t0: 1.0, t_max: 70.0, tol: 1.0e-4, n_init: 41, kappa_sign: -1.0}, outputs: {kappa_base: kappa_base_mirrored_pred}, note: "Added choice: the opposite sign convention for the plotted curvature (the paper does not state it); see q_fig6_sign."}
+- {id: run_drag_fit_U90, model: straight_drag_force, inputs: {zeta: zeta_par_fit, U: U_min}, sweep: {t: C0_fig3a_U90}, outputs: {C0: C0_drag_fit_U90}}

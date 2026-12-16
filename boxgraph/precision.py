@@ -197,3 +197,108 @@ def combine(verdicts: list[Verdict]) -> Verdict:
     if all(v in (Verdict.reproduced, Verdict.close) for v in vs):
         return Verdict.close
     return Verdict.not_reproduced
+
+
+# --------------------------------------------------------------------------
+# Paired contrasts: interval propagation, sign, and invariance verdicts
+# --------------------------------------------------------------------------
+
+
+def sign_of(diff: float | None, scale: float = 1.0, se: float = 0.0) -> str | None:
+    """Qualitative sign of a difference ('+', '-', or '0'), accounting for numerical zero and sampling error."""
+    if diff is None or (isinstance(diff, float) and math.isnan(diff)):
+        return None
+    eps = 1e-9 * max(abs(scale), 1.0)
+    half = SE_MULTIPLE * abs(se or 0.0)
+    if diff - half > eps:
+        return "+"
+    if diff + half < -eps:
+        return "-"
+    return "0"
+
+
+def verdict_sign(computed_sign: str | None, expected_sign: str | None) -> Verdict:
+    """Judge a computed sign against an expected sign ('+', '-', or '0')."""
+    if expected_sign is None or computed_sign is None:
+        return Verdict.no_verdict
+    return Verdict.reproduced if computed_sign == expected_sign else Verdict.not_reproduced
+
+
+def compute_contrast_scalar(
+    out_b: float | None,
+    out_p: float | None,
+    operator: str,
+    se_b: float = 0.0,
+    se_p: float = 0.0,
+) -> tuple[float | None, float | None, str | None, str | None]:
+    """Compute a contrast value, linearised sampling SE, and sign from (out_baseline, out_perturbed).
+    Returns (value, se, sign, error)."""
+    if out_b is None or out_p is None:
+        return None, None, None, "baseline or perturbed model output is missing"
+    if math.isnan(out_b) or math.isnan(out_p):
+        return None, None, None, "baseline or perturbed model output is NaN"
+    sb, sp_ = abs(se_b or 0.0), abs(se_p or 0.0)
+    diff = out_p - out_b
+    se_diff = math.hypot(sb, sp_) if (sb or sp_) else 0.0
+    sgn = sign_of(diff, max(abs(out_b), abs(out_p), 1.0), se_diff)
+    if operator in ("difference", "invariance", "sign"):
+        return diff, se_diff or None, sgn, None
+    if operator in ("ratio", "relative_change"):
+        if abs(out_b) <= 1e-300:
+            return None, None, sgn, f"baseline output is zero; {operator} is undefined"
+        ratio = out_p / out_b
+        se_r = 0.0
+        if sb or sp_:
+            se_r = math.hypot(sp_ / abs(out_b), abs(out_p) * sb / (out_b * out_b))
+        val = ratio if operator == "ratio" else ratio - 1.0
+        return val, se_r or None, sgn, None
+    return None, None, sgn, f"unknown contrast operator {operator!r}"
+
+
+def contrast_printed(
+    baseline: Printed,
+    perturbed: Printed,
+    operator: str,
+) -> tuple[Printed | None, str | None]:
+    """Propagate printed precision intervals across an empirical (baseline, perturbed) pair in the same linear unit.
+    Returns (Printed, error)."""
+    if operator in ("difference", "invariance", "sign"):
+        val = perturbed.value - baseline.value
+        if baseline.has_precision and perturbed.has_precision:
+            lo = perturbed.lo - baseline.hi
+            hi = perturbed.hi - baseline.lo
+            return Printed(f"({perturbed.text}) - ({baseline.text})", val, lo, hi, "propagated"), None
+        return Printed(f"({perturbed.text}) - ({baseline.text})", val, None, None, "none"), None
+    if operator in ("ratio", "relative_change"):
+        if abs(baseline.value) <= 1e-300:
+            return None, f"empirical baseline value is zero; {operator} is undefined"
+        if baseline.has_precision and baseline.lo <= 0.0 <= baseline.hi:
+            return None, f"empirical baseline interval [{baseline.lo:g}, {baseline.hi:g}] includes zero; {operator} is unbounded"
+        ratio = perturbed.value / baseline.value
+        val = ratio if operator == "ratio" else ratio - 1.0
+        label = f"({perturbed.text}) / ({baseline.text})" if operator == "ratio" else f"({perturbed.text} - {baseline.text}) / ({baseline.text})"
+        if baseline.has_precision and perturbed.has_precision:
+            corners = [
+                perturbed.lo / baseline.lo,
+                perturbed.lo / baseline.hi,
+                perturbed.hi / baseline.lo,
+                perturbed.hi / baseline.hi,
+            ]
+            lo, hi = min(corners), max(corners)
+            if operator == "relative_change":
+                lo, hi = lo - 1.0, hi - 1.0
+            return Printed(label, val, lo, hi, "propagated"), None
+        return Printed(label, val, None, None, "none"), None
+    return None, f"unknown contrast operator {operator!r}"
+
+
+def empirical_sign(p: Printed | None) -> str | None:
+    """Infer qualitative sign from a Printed difference interval: '+' if lo > 0, '-' if hi < 0, '0' if it straddles zero."""
+    if p is None or not p.has_precision:
+        return None
+    if p.lo > 0:
+        return "+"
+    if p.hi < 0:
+        return "-"
+    return "0"
+

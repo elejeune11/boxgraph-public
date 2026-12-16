@@ -1,0 +1,83 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+# Nothing is stated: the paper relates no model of its own to another, and the other coronary records
+# (fearon2003, debruyne2021) come after it. The relations below are proposed.
+- id: rel_ffr_same_as_debruyne
+  kind: same_as
+  a: debruyne2021/ffr_pressure_ratio
+  b: meuwissen2001/ffr_pressure_ratio
+  mapping: {Pd_hyper: "Pd_hyper", Pa_hyper: "Pa_hyper"}
+  regime: {Pd_hyper: [40, 120], Pa_hyper: [70, 140]}
+  provenance: proposed
+  reason: >
+    Both papers define FFR as mean distal over mean aortic pressure at maximal hyperemia (Meuwissen with an
+    intracoronary adenosine bolus, De Bruyne with saline or adenosine); the definition goes back to Pijls et al.
+    (Meuwissen ref. 2). A plain ratio, entered to record the shared definition.
+  assumptions:
+    - "both pressures at maximal hyperemia; venous and zero-flow pressure neglected in both"
+- id: rel_cfvr_for_absolute_cfr
+  kind: same_as
+  a: debruyne2021/cfr_flow_ratio
+  b: meuwissen2001/cfvr_velocity_ratio
+  mapping: {APV_hyper: "Qmax/2.1", APV_base: "Qrest/2.1"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Meuwissen's CFR is the Doppler velocity ratio h-APV/baseline APV; De Bruyne's CFR is the absolute flow ratio
+    Qmax/Qrest. With a fixed cross-section and velocity profile at the Doppler sample volume, flow is proportional to
+    APV (Q = 0.5 A APV for a parabolic profile) and the two ratios are equal. De Bruyne's own rel_mrr_doppl_cfvr_for_cfr
+    uses CFVR in place of CFR on the same assumption.
+  assumptions:
+    - "Q [mL/min] = 60 x 0.5 x A [cm^2] x APV [cm/s] with A = 0.07 cm^2 (3 mm lumen): APV = Q/2.1; the constant cancels in the ratio"
+    - "the lumen at the sample volume and the velocity profile do not change between baseline and hyperemia (nitroglycerin given every 30 min)"
+- id: rel_hmrv_scales_as_rm_hyper
+  kind: scales_as
+  a: debruyne2021/rm_hyper_eq2
+  b: meuwissen2001/hmrv
+  mapping: {Pd_hyper: "Pd_hyper", APV_hyper: "Qmax/2.1"}
+  regime: {Pd_hyper: [40, 140], Qmax: [50, 500]}
+  provenance: proposed
+  reason: >
+    h-MRv (hyperemic distal pressure over hyperemic APV) is called by the paper "a velocity-based index of
+    microvascular resistance during hyperemia". With flow proportional to APV it is proportional to De Bruyne's
+    hyperemic microvascular resistance Pd,hyper/Qmax (Eq. 2); the factor is the lumen area at the sample volume,
+    which is not known, so only the scaling is related.
+  assumptions:
+    - "Q = 0.5 A APV with a fixed lumen area A (0.07 cm^2 used: APV = Qmax/2.1); A differs between vessels and patients, which is one reason h-MRv is an index and not a resistance"
+    - "collateral flow and outflow pressure neglected in both"
+- id: rel_hmrv_scales_as_imr
+  kind: scales_as
+  a: fearon2003/imr
+  b: meuwissen2001/hmrv
+  mapping: {Pd_hyper: "Pd", APV_hyper: "10/Tmn"}
+  regime: {Pd: [40, 140], Tmn: [0.1, 1]}
+  provenance: proposed
+  reason: >
+    Fearon's IMR = Pd x hyperemic Tmn uses 1/Tmn as a flow surrogate; h-MRv = Pd / h-APV uses APV. Both are hyperemic
+    distal pressure over a quantity proportional to flow, so under the assumptions below they are proportional.
+  assumptions:
+    - "Tmn = V/Q (fixed distribution volume V) and APV = Q/(0.5 A) (fixed lumen area A), so APV = L/Tmn with L = 2V/A; L = 10 cm is used, and only the scaling is related"
+    - "the same distal pressure at maximal hyperemia; no collateral correction in either"
+# Not entered:
+# - series_stenosis_microvascular (Fig. 2A inset) gives Pd/Pa = (Rm + Pzf/Q)/(Rs + Rm + Pzf/Q); with Pzf -> 0 it is
+#   the series-resistance reading of FFR (Pd/Pa = Rm/(Rs + Rm)) also used in debruyne2021's proposed relation to
+#   chilian1986/resistance_partition. Its output is Pd, not a ratio, so a mapping onto ffr_pressure_ratio is a
+#   composition of two models, which one relation cannot express.
+# - rcfr is a ratio of two runs of cfvr_velocity_ratio (target over reference vessel), also a composition.
+# - fearon2003/tmr and fearon2003/cfr_flow relate through debruyne2021 (rel_rm_hyper_same_as_tmr, rel_cfr_flow_same).
+# - davies2006 (checked against this record): no relation. Neither paper cites the other. pressure_gradient
+#   (dP = Pa - Pd, the mean pressure drop across a stenosis between two sites) and davies2006/wave_separation
+#   (dP+- = (dP +- rho c dU)/2, splitting a pressure increment over time at one site into waves) share only the
+#   symbol dP: the quantities differ, the APV port of pressure_gradient does not enter, and a bare difference is a
+#   form too plain to mean anything. Davies' other models (wave intensity, wave speed, wave shares) have no
+#   counterpart here, and neither paper prints a value it takes from the other.
+# - spaan1981 (checked against this record): no relation, no cited value. Spaan is a co-author here, but the
+#   reference list has no Spaan 1981 and neither paper relates its models to the other's. series_stenosis_microvascular
+#   gives Pd = Pzf + Q Rm, which has the form of spaan1981/potential_source_eq2 (p_lc = -q_c R_a + p_im) under
+#   q_c = -Q, R_a = Rm, p_im = Pzf. That match is Ohm's law across one resistor, a form too plain to mean anything,
+#   and the quantities differ: Spaan's are phasic components (deviations from the mean over a beat) driven by a
+#   time-varying intramyocardial pump pressure, while Meuwissen's are mean pressures and flow against a constant
+#   zero-flow pressure. Mapping q_c also needs Q, which is an output of the model rather than an input. Spaan's other
+#   models (capacitances, RC regressions, volume fractions, the waterfall model, which is not runnable) have no
+#   counterpart here.
+# - mynard2015 (checked against this record): no relation, no cited value. See the note at the end of
+#   mynard2015/relations.yaml.

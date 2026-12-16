@@ -1,0 +1,59 @@
+id: rota2023
+kind: article
+title: A three-dimensional method for morphological analysis and flow velocity estimation in microvasculature on-a-chip
+authors: [Alberto Rota, Luca Possenti, Giovanni S. Offeddu, Martina Senesi, Adelaide Stucchi, Irene Venturelli, Tiziana Rancati, Paolo Zunino, Roger D. Kamm, Maria Laura Costantino]
+year: 2023
+venue: Bioengineering & Translational Medicine 8(5), e10557 (open access, CC BY; with its supporting information)
+doi: 10.1002/btm2.10557
+file: corpus/cardio/2023_Rota_with_SI.pdf
+page_range: [1, 15]
+pages: {1: "1 of 12", 2: "2 of 12", 3: "3 of 12", 4: "4 of 12", 5: "5 of 12", 6: "6 of 12", 7: "7 of 12", 8: "8 of 12",
+        9: "9 of 12", 10: "10 of 12", 11: "11 of 12", 12: "12 of 12"}
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-03"}
+notes: >
+  An image-analysis paper: muVES segments confocal stacks of self-assembled in vitro microvascular networks
+  (GFP HUVEC + lung fibroblasts in fibrin, perfused with dextran), skeletonizes them, computes radius, length,
+  tortuosity, eccentricity and S/V, and estimates branch flow by a Poiseuille + mass-conservation network
+  solve (R_i = 128 mu L_i / (pi D_i^4), tau_i = 4 mu v_i / r_i). PDF pp. 1-12 are the article, pp. 13-15 the
+  supplementary figure captions (Figs. S1, S2). Fluid: culture medium, Newtonian, no red cells.
+  The paper's core flow model (poiseuille_network) cannot be run: the segmented network of Fig. 5 is not
+  published and the released muVES code (github.com/alberto-rota/muVES) is not attached (q_network_not_runnable).
+  What is checked: (1) the single-vessel radius-uncertainty analysis of p. 8 and Fig. S2 - dp set so that
+  r = 15 um, l = 100 um carries 500 um/s, then dv = dp/(8 mu l) 2 r dr against "~107 um/s", dWSS = dp/(2l) dr
+  against "~14 mPa" (both approximate, no verdict), and a seeded Monte Carlo of r ~ N(15, 1.6) um against the
+  printed WSS mean 133 mPa and SD 14 mPa; the viscosity is not printed and is added as 1.0 mPa s
+  (q_viscosity: the WSS values depend on it, dv does not). (2) The Bland-Altman limits of agreement
+  recomputed as bias -/+ 1.96 SD (multiplier added) for the four tests printed: the two 2D muVES vs REAVER
+  tests are consistent; the two deep-learning vs active-contour tests have limits centred on minus the
+  printed bias (q_badl_bias_sign). (3) The -91.3% computation-time change from 13.53 and 1.17 min (the sign, dropped by the text layer, was restored in the audit; see audit.md).
+  (4) Linearity of the printed network medians in the applied dp (100, 200, 400 Pa), which the linear
+  Poiseuille system implies: velocity medians exactly, WSS medians 1.7/3.5/7.0 x 10^-2 Pa only to rounding
+  (q_wss_linearity). (5) The printed computed medians against the bead-tracking medians as validation
+  (computed 13-36% higher; q_validation_agreement). The text layer drops minus signs and superscripts; the
+  page images were used for every sign and exponent (LOA lower limits, WSS 10^-2).
+  Left out as data (they feed no model here): the morphological statistics of the 2D/3D, downsampling and
+  deep-learning comparisons (mean radii, total lengths, r and L means with SDs, p-values), the network
+  training metrics (87.52%, 73.20%, 69.38%, 93.16%), the -46.12% and -78.47% segmentation-time reductions
+  (their times are only plotted in Fig. 4d), the application statistics (length 102.9 +/- 76.1 um,
+  diameter 31.4 +/- 16.2 um, tortuosity 1-2.35 mean 1.18, S/V 4.5 +/- 1.3 mm2/mm3, eccentricity
+  0.833 +/- 0.125) and the literature reference values (6-10 um, 2-14 um, 7 and 26 mm2/mm3, 1 mm/s, a few Pa),
+  the chip and imaging geometry, and the bead-measured mean velocities beyond recording them. The printed
+  eccentricity formula contradicts the text's reading of it (q_eccentricity_definition).
+  Figure pass (2026-12-03): every plot of data is read with the record's own calibrated code
+  (figures.yaml, figures/, figures.md): Figs. 1(b)-(e), 2 (six histograms), 4(b)-(d), 5(e)-(f) and the S2
+  radius panels. The -46.12% and -78.47% segmentation-time changes are now recorded. New checks:
+  Bland-Altman bias, SD, limits and RMSE recomputed from the 30 points of Figs. 1(d) and 4(c). These settle
+  q_badl_bias_sign (q_badl_bias_sign_figure), show the order of the 2D length test (q_fig1d_bias_order), and
+  fail to reproduce the RMSEs printed in the plot titles (q_fig_rmse_titles). The Fig. 4(d) bars reproduce
+  the 13.53 / 1.17 min (as the deep-learning totals) but not the -78.47 / -46.12% (q_fig4d_segmentation_change).
+  The printed network medians reproduce from the Fig. 5 box plots. The computed velocity distribution is
+  about four times wider than the measured one on each side (q_fig5_spread). The Fig. S2(c) curve's mean and
+  SD reproduce 15 and 1.6 um. Most plotted means reproduce the text; the exceptions are in
+  q_fig_means_vs_text. Fig. 1(e) is read only partly, because its markers lie over each other
+  (q_fig1e_hidden).
+  Relations (none stated by the paper, so relations.yaml is empty): the per-branch Poiseuille velocity and
+  WSS here (poiseuille_vessel) are the same formulas as pandian2025/poiseuille_tube and
+  pandian2025/wss_from_velocity (pandian2025 solves 3D CFD on a similar HUVEC-fibroblast network and checks it
+  with the same Poiseuille tube); the network Poiseuille solve is the plasma-only, constant-viscosity case of
+  the network flow models of secomb2004 and pries1990/pries2005 (no haematocrit, no Fahraeus-Lindqvist),
+  which the paper itself defers to the 3D-1D model of ref. 56.

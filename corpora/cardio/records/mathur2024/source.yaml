@@ -1,0 +1,54 @@
+id: mathur2024
+kind: article
+title: "AngioMT: A MATLAB based 2D image-to-physics tool to predict oxygen transport in vascularized microphysiological systems"
+authors: [Tanmay Mathur, James J. Tronolone, Abhishek Jain]
+year: 2024
+venue: PLoS ONE 19(5), e0299160 (open access, CC BY)
+doi: 10.1371/journal.pone.0299160
+file: corpus/cardio/2024_Mathur.pdf
+page_range: [1, 16]
+pages: {1: "1 / 16", 2: "2 / 16", 3: "3 / 16", 4: "4 / 16", 5: "5 / 16", 6: "6 / 16", 7: "7 / 16", 8: "8 / 16",
+        9: "9 / 16", 10: "10 / 16", 11: "11 / 16", 12: "12 / 16", 13: "13 / 16", 14: "14 / 16", 15: "15 / 16",
+        16: "16 / 16"}
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-03"}
+notes: >
+  A software paper: AngioMT binarizes 2D confocal images of in vitro microvascular networks (fibrin gel
+  devices, 1 x 1 mm crops), segments them into connected vessels, disconnected vessels and tissue, meshes
+  them with Im2mesh, and solves steady 2D diffusion-reaction of oxygen by Galerkin linear triangles: first
+  in the connected vessels (Eq 2) with a fixed inlet concentration on the left/right image edges (Eq 3) and
+  a wall flux P (Eq 4), then in the tissue (Eq 5) with the vessel edge values as Dirichlet data (Eq 6), the
+  reaction constant or Michaelis-Menten (Eq 9) solved by Picard iteration. Parameters are Table 1. Results
+  are maps and distributions normalized to the inlet concentration (Figs 2-5) and Pearson r between
+  predicted and in vivo (Itoh 1994, rat mesentery) grayscale pixel values.
+
+  The FEM solver itself (angiomt_fem) cannot be run here: it acts on the authors' images, which are not
+  attached (nor S1-S4 Tables nor the GitHub code), and the inlet concentration and the constant reaction
+  rate are not printed (q_fem_not_runnable, q_inlet_unstated, q_constant_rate_unstated). Table 1 is
+  recorded as its inputs. What is checked: (1) the segmentation rule "grayscale values in increments of
+  1/(N-1)" against the printed level lists for N = 3 ([0, 0.5, 1]) and N = 4 ([0, 0.33, 0.66, 1]); the
+  printed 0.66 is 2/3 truncated rather than rounded (q_066_truncated); (2) Eq 8 element quality with the
+  printed RMS edge length, against "a perfect triangular element (equilateral triangle) is valued at unity"
+  (side length added, the measure is scale-free); (3) the ratio of the two printed Pearson r (0.597 /
+  0.359 = 1.66) against "improved nearly two-fold", approximate so no verdict (q_two_fold).
+
+  Questions also record: Eq 9 is written as a positive (production) term in Eq 1's sign convention
+  (q_eq9_sign); the text calls the boundary conditions "(2)" and "(3)" where it means Eqs 3 and 4
+  (q_bc_numbering); P is called a permeability but has units of a flux (q_P_units); Rmax = 0.06 x 10^-12
+  mol/(m3 s) is many orders below the islet value of the cited source (q_rmax_magnitude).
+
+  Left out, feeding no model: the staining and imaging protocol, the binarization threshold 0.2, the mesh
+  gradient limit 0.2 (kept as a setting of angiomt_fem), the 500-image count, the endothelial thickness
+  (~5-10 um vs ~1000 um domain) argument. No figure was digitized: Fig 2B and Figs 3E-F are clouds of
+  hundreds to thousands of points from 500 images / all pixels with no model here that predicts them,
+  Fig 1G and Fig 4A-D are distributions of outputs of the non-runnable solver, and Figs 1B-F, 2A, 3A-B, 5
+  are images and colour maps. The paper cites neither Secomb et al. 2004 (secomb2004, oxygen transport)
+  nor Pandian et al. 2025 (pandian2025, 3D microvascular flow), so relations.yaml is empty; the closest
+  links are that AngioMT ignores convection (as the paper notes on p. 10), which pandian2025 models, and
+  that it uses Michaelis-Menten consumption as Green's-function oxygen models such as secomb2004 do.
+
+  Figure pass (2026-12-03): the plotted results are now read by calibrated code (figures.yaml, figures/,
+  figures.md): Fig 1G (minimum and median element quality of three meshes, with the printed means), Fig 2B
+  (vessel and tissue oxygenation bands against coverage), Fig 3D (quartile lines, compared for consistency
+  with the statistics printed beside them), and Fig 4A-D (histograms bar by bar and box plots). None can be
+  compared with a run, since the solver is not runnable here; Figs 3E-F, 4E and 5 are left out, as figures.md
+  says why.

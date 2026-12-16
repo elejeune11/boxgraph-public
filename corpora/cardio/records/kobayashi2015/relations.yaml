@@ -1,0 +1,117 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_imr_same_as_fearon2003
+  kind: same_as
+  a: fearon2003/imr
+  b: kobayashi2015/imr
+  mapping: {Pd: "Pd", Tmn: "Tmn"}
+  regime:
+    Pd: [40, 120]
+    Tmn: [0.1, 1.0]
+  provenance: proposed
+  reason: >
+    Both define IMR as hyperemic distal coronary pressure times hyperemic thermodilution mean transit time, in the
+    same quantities and units. kobayashi2015 cites the index to its ref. 7 (fearon2003) and ref. 9; it does not say
+    in so many words that its formula is fearon2003's, so the relation is proposed.
+  assumptions:
+    - "hyperemia by i.v. adenosine 140 ug/kg/min here, by intracoronary papaverine in fearon2003 (taken as the same maximal state)"
+- id: rel_cfr_thermo_same_as_fearon2003
+  kind: same_as
+  a: fearon2003/cfr_thermo
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "Tmn_rest", Tmn_hyp: "Tmn_hyp"}
+  regime:
+    Tmn_rest: [0.3, 2.5]
+    Tmn_hyp: [0.1, 1.0]
+  provenance: proposed
+  reason: Both define thermodilution CFR as resting over hyperemic mean transit time.
+  assumptions:
+    - "the same saline bolus thermodilution (3 mL, room temperature, mean of 3)"
+- id: rel_ffr_same_as_debruyne2021
+  kind: same_as
+  a: debruyne2021/ffr_pressure_ratio
+  b: kobayashi2015/ffr
+  mapping: {Pd: "Pd_hyper", Pa: "Pa_hyper"}
+  regime:
+    Pd_hyper: [50, 120]
+    Pa_hyper: [60, 130]
+  provenance: proposed
+  reason: Both define FFR as hyperemic distal coronary pressure over hyperemic proximal (aortic, guide-catheter) pressure.
+  assumptions:
+    - "Pa measured by the guide catheter equals mean aortic pressure"
+# meuwissen2001: nothing stated. kobayashi2015 cites Meuwissen et al. 2008 (ref. 22, prognosis after deferral), not
+# meuwissen2001, and Meuwissen 2001 predates it. The relations below are proposed. No value in data.yaml is taken
+# from meuwissen2001, so there is no cited.yaml line.
+- id: rel_ffr_same_as_meuwissen2001
+  kind: same_as
+  a: meuwissen2001/ffr_pressure_ratio
+  b: kobayashi2015/ffr
+  mapping: {Pd: "Pd_hyper", Pa: "Pa_hyper"}
+  regime:
+    Pd_hyper: [40, 120]
+    Pa_hyper: [70, 140]
+  provenance: proposed
+  reason: >
+    Both define FFR as mean distal coronary pressure over mean proximal (aortic) pressure at maximal hyperemia, the
+    Pijls definition; Meuwissen induces hyperemia with an intracoronary adenosine bolus, Kobayashi with i.v.
+    adenosine 140 ug/kg/min.
+  assumptions:
+    - "both pressures at maximal hyperemia; venous and zero-flow pressure neglected in both"
+    - "intracoronary bolus and i.v. infusion of adenosine reach the same maximal hyperemia"
+- id: rel_cfr_thermo_same_as_meuwissen2001_cfvr
+  kind: same_as
+  a: meuwissen2001/cfvr_velocity_ratio
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "10/APV_base", Tmn_hyp: "10/APV_hyper"}
+  regime:
+    APV_base: [5, 40]
+    APV_hyper: [10, 100]
+  provenance: proposed
+  reason: >
+    Kobayashi's CFR is resting over hyperemic thermodilution mean transit time; Meuwissen's is hyperemic over baseline
+    Doppler average peak velocity. Both stand for the ratio of hyperemic to resting flow: Tmn = V/Q and APV = Q/(0.5 A),
+    so Tmn = L/APV with L = 2V/A, and L cancels in the ratio. Kobayashi itself names the two techniques (CFRthermo and
+    CFR Doppler, p. 6) as two ways of measuring CFR, while noting that the Doppler one correlates less well with
+    absolute flow; the relation holds only under the assumptions below.
+  assumptions:
+    - "Tmn = V/Q with a fixed distribution volume V, and APV = Q/(0.5 A) with a fixed lumen area A and velocity profile, at rest and at hyperemia; L = 2V/A = 10 cm is used and cancels"
+    - "the same vessel and the same hyperemic state (adenosine) for both"
+- id: rel_imr_scales_as_meuwissen2001_hmrv
+  kind: scales_as
+  a: meuwissen2001/hmrv
+  b: kobayashi2015/imr
+  mapping: {Pd: "Pd_hyper", Tmn: "10/APV_hyper"}
+  regime:
+    Pd_hyper: [40, 140]
+    APV_hyper: [10, 100]
+  provenance: proposed
+  reason: >
+    IMR = Pd x hyperemic Tmn uses 1/Tmn as a flow surrogate; h-MRv = Pd / h-APV uses APV. Both are hyperemic distal
+    pressure over a quantity proportional to flow, so under the assumptions below IMR = L x h-MRv. L is not known and
+    differs between vessels and patients, so only the scaling is related (as in meuwissen2001's rel_hmrv_scales_as_imr
+    with fearon2003/imr).
+  assumptions:
+    - "Tmn = V/Q and APV = Q/(0.5 A), so Tmn = L/APV with L = 2V/A; L = 10 cm is used"
+    - "the same distal pressure at maximal hyperemia; no collateral correction in either"
+# Not entered: meuwissen2001/rcfr, series_stenosis_microvascular, pressure_gradient and the statistics models have no
+# counterpart among kobayashi2015's models (whose other models are statistics and stenosis geometry of its own data).
+# lortie2007: nothing stated. Kobayashi et al. do not cite Lortie et al. 2007 (they cite PET only through Kaufmann and
+# Camici, ref. 18), Lortie predates them, and neither paper takes a value from the other, so there is no cited.yaml
+# line. The relation below is proposed. Not entered: lortie2007's tracer-kinetic models (Eq. 1-4, K1-to-flow,
+# correction factors), RPP and dose arithmetic have no counterpart among kobayashi2015's models.
+- id: rel_cfr_thermo_same_as_lortie2007_flow_reserve
+  kind: same_as
+  a: lortie2007/flow_reserve
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "1/rest", Tmn_hyp: "1/stress"}
+  regime: {stress: [1, 5], rest: [0.4, 2]}
+  provenance: proposed
+  reason: >
+    Lortie's 82Rb PET flow reserve is stress over rest myocardial blood flow (p. 6); Kobayashi's thermodilution CFR is
+    resting over hyperemic mean transit time (p. 3). Both stand for hyperemic over resting flow: Tmn = V/Q with a fixed
+    distribution volume V, and the per-gram MBF = Q/m with a fixed perfused mass m, so Tmn = (V/m)/MBF and V/m cancels
+    in the ratio (1 s mL/min/g is used). The relation joins the forms only: the two measure different things (one
+    artery's epicardial transit vs regional myocardial perfusion) and their values need not agree.
+  assumptions:
+    - "Tmn = V/Q with the same distribution volume V at rest and at hyperemia; V/m = 1 s mL/min/g is used and cancels"
+    - "the same perfused mass at rest and stress; LAD territory (thermodilution) vs global or regional myocardium (PET)"
+    - "hyperemia by i.v. adenosine 140 ug/kg/min in kobayashi2015; dipyridamole 0.14 mg/kg/min x 5 min in lortie2007 (p. 2); both taken as reaching the same maximal hyperemia"

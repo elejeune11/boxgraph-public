@@ -1,0 +1,39 @@
+# --- cross-validation job with armstrong1965 ---
+# The constant-field reversal-shift stand-in of this record, run on armstrong1965's tenfold reduction
+# of external Na (430 -> 43 mM, choline replacing Na, K 10 mM in both, Table I there) at 5 degC,
+# predicts the shift of the early-current reversal potential that armstrong1965 measured (+56 -> +5 mV).
+- id: val_ena_shift_low_na_armstrong
+  model: reversal_shift_ghk
+  inputs:
+    Na1: armstrong1965/asw_na
+    K1: armstrong1965/asw_k
+    Na2: armstrong1965/low_na_43
+    K2: armstrong1965/asw_k
+    Cs2: zero_cs
+    r_NaK: pna_over_pk_early
+    r_CsNa: pcs_over_pna_added
+    T: armstrong1965/temperature_na_shift
+  output: dE
+  against: armstrong1965/ena_shift_printed
+  purpose: validation
+  quantities:
+    armstrong1965/na_concentration_external: na_ext_conc
+    armstrong1965/k_concentration_external: k_ext_conc
+    armstrong1965/temperature: temperature
+    armstrong1965/sodium_potential_shift: early_reversal_shift
+  conditions_ok: >
+    armstrong1965 measured the shift in a TEA+-injected squid axon (its p. 5: the early current "behaves
+    in all respects the same as the Na+ current of the normal axon"); TEA+ inside blocks the delayed K+
+    channel, not the early channel whose PNa/PK the model uses. The 43 mM Na solution of armstrong1965's
+    Table I (p. 3, "43 mM Na + 43 10 560 10 50") has the same 10 mM K as ASW; its asw_k datum stands for
+    both, as that row's K is not recorded separately there. Choline, the Na substitute, is taken as
+    impermeant (no term), as Cs is with the default PCs/PNa = 0 here, so Cs2 = 0 makes r_CsNa irrelevant.
+    Both sign conventions count the shift positive toward a more negative inside potential.
+  basis: >
+    reversal_shift_ghk is the constant-field reversal potential of the early transient channel with the
+    PNa/PK = 12 this paper quotes from Chandler and Meves (p. 8, "one-twelfth as permeable to K as it is"),
+    taken between two external solutions with the internal ions unchanged. armstrong1965 changes only the
+    external Na (430 to 43 mM) and measures the early-current equilibrium potential going "from +56 to +5
+    mv, a change of 51 my, when the external [Na+] is reduced tenfold" at 5 degC (its p. 5). Neither paper
+    cites the other; the measured shift is an independent test of the model's K term, which pulls the
+    predicted shift below the 55 mV of a perfect Na electrode.

@@ -1,0 +1,13 @@
+"""Fig 4D (PDF p. 11): 'Connectivity' density histogram, bar by bar. Read by _fig4.py; only tick labels typed in."""
+import importlib.util
+from pathlib import Path
+
+XL = ["0.0", "0.5", "1.0"]
+YL = ["0", "1", "2", "3", "4", "5"]
+
+
+def read(image, at):
+    spec = importlib.util.spec_from_file_location("mathur2024_fig4", Path(__file__).with_name("_fig4.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.read_bars(image, XL, YL)

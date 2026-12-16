@@ -1,0 +1,337 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+# ---- Stated in this paper ----
+- id: rel_eq3_ratio_of_eq1_eq2
+  kind: same_as
+  a: debruyne2021/mrr_eq3
+  b: debruyne2021/mrr_resistance_ratio
+  mapping: {R_rest: "Pa_rest/Qrest*1000", R_hyper: "Pd_hyper/Qmax*1000"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200], Pa_rest: [60, 140], Pd_hyper: [40, 140]}
+  provenance: stated
+  citation: {page: 14, printed_page: "Suppl. 5", quote: "by substitution of equation (1) and (2) , one obtains the universally valid value of MRR", where: "Supplement 1e"}
+  assumptions:
+    - "Rµ,rest is Eq. 1 (Pa,rest/Qrest) and Rµ,hyper is Eq. 2 (Pd,hyper/Qmax); flows in mL/min, resistances in Wood units"
+- id: rel_eq4_from_eq3
+  kind: same_as
+  a: debruyne2021/mrr_eq4
+  b: debruyne2021/mrr_eq3
+  mapping: {Qmax: "CFR", Qrest: "1", Pa_rest: "Pa_rest", Pd_hyper: "FFR*Pa_hyper"}
+  regime: {CFR: [1, 6], FFR: [0.5, 1], Pa_rest: [60, 140], Pa_hyper: [60, 140]}
+  provenance: stated
+  citation: {page: 15, printed_page: "Suppl. 6", quote: "by definition Qmax / Qrest = CFR, equation (3) can also be written as", where: "Supplement 1f"}
+  assumptions:
+    - "CFR = Qmax/Qrest (Qrest set to 1 mL/min, Qmax to CFR mL/min: only the ratio enters) and FFR = Pd,hyper/Pa,hyper"
+- id: rel_eq4_simplified_equal_pa
+  kind: same_as
+  a: debruyne2021/mrr_cfr_over_ffr
+  b: debruyne2021/mrr_eq4
+  mapping: {CFR: "CFR", FFR: "FFR", Pa_rest: "100", Pa_hyper: "100"}
+  regime: {CFR: [1, 6], FFR: [0.5, 1]}
+  provenance: stated
+  citation: {page: 15, printed_page: "Suppl. 6", quote: "which is generally the case with saline-induced hyperemia, equation 4 can be", where: "text after Eq. 4"}
+  assumptions:
+    - "Pa,rest = Pa,hyper (any common value; 100 mmHg is used), which the paper says holds with saline-induced hyperemia but not with adenosine (10-30% different)"
+- id: rel_mrr_doppl_cfvr_for_cfr
+  kind: same_as
+  a: debruyne2021/mrr_eq4
+  b: debruyne2021/mrr_doppl_eq4
+  mapping: {CFVR: "CFR", FFR: "FFR", Pa_rest: "Pa_rest", Pa_hyper: "Pa_hyper"}
+  regime: {CFR: [1, 6], FFR: [0.5, 1], Pa_rest: [60, 140], Pa_hyper: [60, 140]}
+  provenance: stated
+  citation: {page: 23, printed_page: "Suppl. 14", quote: "as calculated by equation (4) with CFVR", where: "Supplementary methods"}
+  assumptions:
+    - "the Doppler velocity ratio stands for the flow ratio (unchanged cross-section and velocity profile at the sample volume; see q_cfvr_for_cfr)"
+- id: rel_eq3a_from_eq3
+  kind: same_as
+  a: debruyne2021/mrr_eq3
+  b: debruyne2021/mrr_eq3a
+  mapping: {CFR: "Qmax/Qrest", Pa_rest: "Pa_rest", Pd_hyper: "Pd_hyper"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200], Pa_rest: [60, 140], Pd_hyper: [40, 140]}
+  provenance: stated
+  citation: {page: 14, printed_page: "Suppl. 5", quote: "Equation (3) can also be written as", where: "Supplement 1f, Eq. 3a"}
+  assumptions:
+    - "CFR = Qmax/Qrest"
+- id: rel_rrr_tmn_cfr
+  kind: same_as
+  a: debruyne2021/rrr_tmn
+  b: debruyne2021/rrr_cfr
+  mapping: {CFR: "Tmn_rest/Tmn_hyper", Pd_rest: "Pd_rest", Pd_hyper: "Pd_hyper"}
+  regime: {Tmn_rest: [0.3, 2], Tmn_hyper: [0.1, 1], Pd_rest: [50, 140], Pd_hyper: [40, 140]}
+  provenance: stated
+  citation: {page: 16, printed_page: "Suppl. 7", quote: "RRR has been defined as", where: "Supplement 1g, RRR = (Tmn,rest/Tmn,hyper)(Pd,rest/Pd,hyper) = CFR (Pd,rest/Pd,hyper)"}
+  assumptions:
+    - "CFR = Tmn,rest/Tmn,hyper: the mean transit time is inversely proportional to flow (constant distribution volume between rest and hyperemia)"
+# Eq. 3b (MRR = RRR · Pa,rest/Pd,rest) is stated as following from Eq. 3a with RRR = CFR · Pd,rest/Pd,hyper
+# (Suppl. 1g). It joins two models (rrr_cfr into mrr_eq3b gives mrr_eq3a), which a single mapping between the
+# inputs of two models cannot express; the runs run_*_rrr -> run_*_mrr_eq3b test it on the printed cases instead.
+
+# ---- Proposed: the coronary records ----
+# Eq. 1 and Eq. 2 are a mean pressure over a mean flow, i.e. a vascular resistance with the outflow (venous)
+# pressure taken as zero. mynard2015/vascular_resistance is the general form (P_in - P_out)/CO.
+- id: rel_rm_rest_vascular_resistance
+  kind: reduces_to
+  a: mynard2015/vascular_resistance
+  b: debruyne2021/rm_rest_eq1
+  mapping: {Pa_rest: "P_in", Qrest: "CO*1000"}
+  limit: {P_out: "0"}
+  regime: {P_in: [60, 140], P_out: [0, 10], CO: [0.02, 0.5]}
+  provenance: proposed
+  reason: >
+    De Bruyne's true resting microvascular resistance (Eq. 1) is aortic pressure over absolute coronary flow, which is
+    the usual vascular resistance (P_in − P_out)/Q of mynard2015 with the inflow pressure the aortic pressure and the
+    outflow (coronary venous / right atrial) pressure neglected. Flows map with CO in L/min = Q in mL/min / 1000;
+    the outputs are converted between Wood units and mmHg s/mL.
+  assumptions:
+    - "outflow pressure neglected (P_out -> 0); with a right atrial pressure of 5 mmHg and Pa 90 mmHg this overstates the resistance by about 6%"
+    - "the flow is that of one coronary territory, not cardiac output: only the form of the two models is related, not their values"
+- id: rel_rm_hyper_vascular_resistance
+  kind: reduces_to
+  a: mynard2015/vascular_resistance
+  b: debruyne2021/rm_hyper_eq2
+  mapping: {Pd_hyper: "P_in", Qmax: "CO*1000"}
+  limit: {P_out: "0"}
+  regime: {P_in: [40, 140], P_out: [0, 10], CO: [0.05, 0.6]}
+  provenance: proposed
+  reason: >
+    Eq. 2 is distal coronary pressure over hyperemic flow, the resistance of the bed downstream of the pressure wire
+    with outflow pressure neglected; the same reduction of the general (P_in − P_out)/Q form as for Eq. 1, with the
+    distal pressure as inflow pressure.
+  assumptions:
+    - "outflow pressure neglected, and collateral flow neglected (the paper's wedge-pressure correction, Suppl. 1h, is not applied)"
+# FFR = Pd,hyper/Pa,hyper read as the share of total resistance distal to the wire: Chilian's partition rule.
+- id: rel_ffr_resistance_partition_chilian
+  kind: same_as
+  a: debruyne2021/ffr_pressure_ratio
+  b: chilian1986/resistance_partition
+  mapping: {pct: "100*Pd_hyper/Pa_hyper"}
+  output_map: {distal: FFR}
+  regime: {Pd_hyper: [40, 90], Pa_hyper: [90, 140]}
+  provenance: proposed
+  reason: >
+    Chilian et al. (1986) take the pressure at a site, as a percentage of aortic pressure, as the share of total
+    coronary resistance distal to that site (series resistances carrying one flow, venous pressure zero). With the
+    site at the pressure-wire sensor, that share is Pd/Pa, which under hyperemia is De Bruyne's FFR (Supplement 1f).
+    This is the same series-resistance reading that lets De Bruyne's Eq. 2 call Pd,hyper/Qmax the resistance of the
+    bed downstream of the wire. The relation joins the two forms only. Chilian's sites are arterioles and venules
+    (cat, intravital microscopy) and De Bruyne's is a distal epicardial artery (human), so the pressures are not the
+    same quantity.
+  assumptions:
+    - "the measurement site of Chilian's rule is the pressure-wire sensor in the distal epicardial artery"
+    - "venous (outflow) pressure taken as zero, and one flow through all segments in series (no collateral or side-branch flow), as both papers assume"
+    - "the two forms are a ratio of two pressures and are expected to agree; the content is the shared series-resistance interpretation, not the algebra"
+# ---- fearon2003 (ref. 10, the IMR paper) ----
+# Stated here: De Bruyne writes the bolus-thermodilution CFR as Tmn,rest/Tmn,hyper (Suppl. 1g) and calls
+# Tmn "only a surrogate for flow" in IMR (p. 6); RRR is defined as IMRrest/IMRhyper (Suppl. 1g).
+- id: rel_cfr_thermo_fearon
+  kind: same_as
+  a: debruyne2021/cfr_flow_ratio
+  b: fearon2003/cfr_thermo
+  mapping: {Tmn_rest: "60/Qrest", Tmn_hyp: "60/Qmax"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200]}
+  provenance: stated
+  citation: {page: 16, printed_page: "Suppl. 7", quote: "(Tmn,rest / Tmn,hyper) . (Pd,rest / Pd, hyper ) = CFR", where: "Supplement 1g, the RRR equation"}
+  assumptions:
+    - "central volume principle: Tmn = V/Q with the same distribution volume V at rest and at hyperemia; V = 1 mL is used (Tmn in s = 60 V/Q with Q in mL/min), and V cancels in the ratio"
+    - "De Bruyne's flows are absolute (continuous thermodilution, humans); Fearon's Tmn are from 3 mL room-temperature bolus injections (pigs): the relation joins the forms only"
+- id: rel_imr_hyper_resistance
+  kind: scales_as
+  a: debruyne2021/rm_hyper_eq2
+  b: fearon2003/imr
+  mapping: {Pd: "Pd_hyper", Tmn: "60/Qmax"}
+  regime: {Pd_hyper: [40, 140], Qmax: [50, 500]}
+  provenance: stated
+  citation: {page: 6, printed_page: "1546", quote: "is only a surrogate for ﬂow and is obtained by", where: "Other indices of microvascular function: IMR factors in Pd and hyperemic Tmn, a surrogate for flow"}
+  assumptions:
+    - "hyperemic Tmn = V/Qmax with a fixed distribution volume V (V = 1 mL used; Tmn in s = 60 V/Qmax with Qmax in mL/min), so IMR = Pd,hyper x Tmn is proportional to Rm,hyper = Pd,hyper/Qmax; V is not known, so only the scaling is related, not the value (IMR in mmHg s, Rm in Wood units)"
+    - "the same distal pressure at hyperemia in both; no collateral (wedge-pressure) correction in either"
+- id: rel_rrr_scales_as_imr_rest
+  kind: scales_as
+  a: debruyne2021/rrr_tmn
+  b: fearon2003/imr
+  mapping: {Pd: "Pd_rest", Tmn: "Tmn_rest"}
+  regime: {Tmn_rest: [0.3, 2], Tmn_hyper: [0.1, 1], Pd_rest: [50, 140], Pd_hyper: [40, 140]}
+  provenance: stated
+  citation: {page: 16, printed_page: "Suppl. 7", quote: "RRR = IMRrest / IMRhyper", where: "Supplement 1g"}
+  assumptions:
+    - "the numerator IMRrest is Fearon's IMR = Pd x Tmn evaluated with resting Pd and Tmn; at a fixed hyperemic state RRR is proportional to it (the scaling compared is in the resting variables only; the hyperemic ones enter the denominator, a second run of IMR that a single mapping cannot express)"
+# Proposed: the two papers define hyperemic resistance and CFR from absolute flow in the same way.
+- id: rel_rm_hyper_same_as_tmr
+  kind: same_as
+  a: fearon2003/tmr
+  b: debruyne2021/rm_hyper_eq2
+  mapping: {Pd_hyper: "Pd", Qmax: "Q"}
+  regime: {Pd: [40, 140], Q: [30, 500]}
+  provenance: proposed
+  reason: >
+    Fearon's true microcirculatory resistance (distal pressure divided by absolute hyperemic flow, flow probe, pigs)
+    and De Bruyne's hyperemic microvascular resistance (Eq. 2, Pd,hyper/Qmax, continuous thermodilution, humans) are
+    the same definition; they differ only in the unit (mmHg min/mL vs Wood units, mmHg min/L), which the output
+    conversion takes care of. De Bruyne does not cite Fearon for it.
+  assumptions:
+    - "both flows are absolute hyperemic flow in the vessel at the pressure sensor; outflow pressure and collateral flow neglected in both"
+    - "a ratio of a pressure and a flow: the content is the shared definition, not the algebra"
+- id: rel_cfr_flow_same
+  kind: same_as
+  a: fearon2003/cfr_flow
+  b: debruyne2021/cfr_flow_ratio
+  mapping: {Qmax: "Q_hyp", Qrest: "Q_rest"}
+  regime: {Q_hyp: [50, 500], Q_rest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Both papers define absolute CFR as hyperemic over resting flow (Fearon from the ultrasonic flow probe, De Bruyne
+    from continuous thermodilution); a plain ratio, entered to record the shared definition.
+  assumptions:
+    - "the same two flows (resting and maximal hyperemic) in the same vessel"
+# ---- kobayashi2015 (proposed; neither paper cites the other) ----
+- id: rel_cfr_thermo_kobayashi
+  kind: same_as
+  a: debruyne2021/cfr_flow_ratio
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "60/Qrest", Tmn_hyp: "60/Qmax"}
+  regime: {Qmax: [50, 500], Qrest: [20, 200]}
+  provenance: proposed
+  reason: >
+    Kobayashi's bolus-thermodilution CFR (resting over hyperemic mean transit time) is De Bruyne's absolute CFR
+    (Qmax/Qrest) under the central volume principle, Tmn = V/Q with one distribution volume at rest and at
+    hyperemia. De Bruyne writes CFR in this Tmn form himself (Supplement 1g, rel_cfr_thermo_fearon), but not about
+    Kobayashi's paper, so the relation is proposed.
+  assumptions:
+    - "Tmn = V/Q with the same V at rest and hyperemia; V = 1 mL is used (Tmn in s = 60 V/Q with Q in mL/min), and V cancels in the ratio"
+    - "De Bruyne's flows are absolute (continuous saline infusion); Kobayashi's Tmn are from saline bolus injections under i.v. adenosine: the relation joins the forms only"
+- id: rel_imr_kobayashi_hyper_resistance
+  kind: scales_as
+  a: debruyne2021/rm_hyper_eq2
+  b: kobayashi2015/imr
+  mapping: {Pd: "Pd_hyper", Tmn: "60/Qmax"}
+  regime: {Pd_hyper: [40, 140], Qmax: [50, 500]}
+  provenance: proposed
+  reason: >
+    Kobayashi's IMR (hyperemic Pd times hyperemic Tmn) is proportional to De Bruyne's hyperemic microvascular
+    resistance Pd,hyper/Qmax (Eq. 2) when hyperemic Tmn = V/Qmax with a fixed distribution volume. De Bruyne says
+    of IMR in general that Tmn "is only a surrogate for flow" (p. 6, stated there about fearon2003's index,
+    rel_imr_hyper_resistance); he does not name Kobayashi, so the relation is proposed. V is unknown, so only the
+    scaling is related, not the value (IMR in mmHg s, Rm in Wood units).
+  assumptions:
+    - "hyperemic Tmn = V/Qmax with V fixed (V = 1 mL used); no collateral (wedge-pressure) correction in either"
+    - "Pd,hyper is the same distal pressure in both (Kobayashi: i.v. adenosine 140 ug/kg/min; De Bruyne: saline-induced hyperemia)"
+# ModelAtlas job with kobayashi2015: neither paper cites the other (Kobayashi cites De Bruyne only for the 2001 and
+# 2002 thermodilution validation papers, refs. 13-14, not in the corpus; De Bruyne's reference list has no Kobayashi
+# paper), so nothing is stated and no datum takes a value from the other (no cited.yaml line). FFR is related in
+# kobayashi2015/relations.yaml (rel_ffr_same_as_debruyne2021). RRR's resting factor is not related to Kobayashi's
+# IMR, whose ports are hyperemic quantities only. Kobayashi's statistics models have no counterpart here.
+# Not entered:
+# - RRR as a whole (IMRrest/IMRhyper) is a ratio of two runs of fearon2003/imr, which one mapping cannot express;
+#   rel_rrr_scales_as_imr_rest records the resting factor only.
+# - No datum in either record names the other as its source, so there is no cited.yaml.
+# - chilian1986/coronary_resistance (mean aortic pressure / myocardial perfusion, per 100 g) and
+#   mynard2014/effective_resistance ((p_LM - p_RA)/q_LM, flow per 100 g) have the same pressure-over-flow form, but
+#   their flow is per unit mass while De Bruyne's is absolute; a mapping would need the perfused mass, which none of
+#   the models has as an input. De Bruyne's own point is that MRR, unlike Rm, does not depend on that mass
+#   (Supplement 1i). chilian1986's coronary_resistance_by_condition gives the resistance under vasodilation, whose
+#   ratio to the resting value is the closest counterpart of MRR in animals, but as a ratio of two runs it is not a
+#   model relation.
+# - spaan1981 and kassab1993 have no index model (they model the intramyocardial pump and the vessel tree);
+#   mynard2014's multiscale_coronary is not runnable.
+# - fearon2003 (ref. 10, IMR = Pd x Tmn) was being read in parallel. De Bruyne relates RRR = IMRrest/IMRhyper =
+#   CFR (Pd,rest/Pd,hyper) to MRR (MRR = RRR Pa,rest/Pd,rest, Eq. 3b, Suppl. p. 7) and IMR to hyperemic Rm
+#   (both Pd over a hyperemic flow or its surrogate 1/Tmn); those relations are for the ModelAtlas job once
+#   fearon2003's models exist. (Audit: models for Eq. 3a, Eq. 3b and RRR, in its Tmn and CFR forms, were added
+#   afterwards: rrr_tmn, rrr_cfr, mrr_eq3a, mrr_eq3b. rrr_tmn's inputs are the pairs a fearon2003/imr run at rest
+#   and at hyperemia would take.)
+# ModelAtlas job with mynard2014: no relation entered. Neither paper cites the other (De Bruyne's reference list
+# has no Mynard paper; mynard2014 predates it), so nothing is stated, and no datum in either record takes a value
+# from the other (no cited.yaml line). The only candidate pair is mynard2014/effective_resistance
+# ((pLM - pRA)/qLM, mmHg min 100g/mL, LM bed at baseline, sheep and lambs) with rm_rest_eq1 (Pa,rest/Qrest, Wood
+# units, absolute flow, humans). As noted above for chilian1986, a mapping needs the perfused mass (Qrest = qLM M/100),
+# an input of neither model and printed by neither paper for these beds; with pRA -> 0 the two are a plain
+# pressure/flow ratio, too plain to mean anything once an invented mass is added. MRR, CFR, FFR and the
+# thermodilution flow have no counterpart among mynard2014's models (wave speed, flow and duration differences,
+# ratios), and multiscale_coronary, which could produce resting and hyperemic flows, is not runnable.
+# ModelAtlas job with mynard2015: nothing new entered. Neither paper cites the other (De Bruyne's text and reference
+# list name no Mynard paper; mynard2015 predates it), so nothing is stated, and no datum in either record takes a
+# value from the other (no cited.yaml line). The two proposed reductions above (rel_rm_rest_vascular_resistance,
+# rel_rm_hyper_vascular_resistance: Eq. 1 and Eq. 2 as mynard2015/vascular_resistance with P_out -> 0) cover the
+# shared pressure-over-flow form and verify. mynard2015's other runnable models (wave speed, compliance sums,
+# cardiac output and volume from EF, SIP ratio, pericardial pressure) have no counterpart among De Bruyne's indices,
+# and thermo_flow_eq5 (continuous thermodilution) has none in mynard2015.
+# ModelAtlas job with spaan1981: no relation entered. Neither paper cites the other (Spaan appears in De Bruyne's
+# references only as a co-author of ref. 31, Chamuleau 2003, about lesion severity and distal resistance, and
+# spaan1981 predates De Bruyne), so nothing is stated, and no datum in either record takes a value from the other
+# (no cited.yaml line). Spaan's resistance to mean flow, R_c = (P_lc - P_w)/mean CBF, has the pressure-over-flow form
+# of Eq. 1 and Eq. 2, but no spaan1981 model takes a pressure and a flow: resistance_split (R_c = R_a + R_v) and the
+# Fig. 6 regression take resistances, so a mapping onto rm_rest_eq1 or rm_hyper_eq2 would need an invented pressure.
+# The shared form is already recorded through mynard2015/vascular_resistance. Spaan's other models (capacitances, RC
+# times, volume fractions, the potential-source Eq. 2, the waterfall model) describe the phasic intramyocardial pump,
+# which has no counterpart among De Bruyne's mean-flow indices (MRR, CFR, FFR, thermodilution flow).
+# ModelAtlas job with yong2025: no relation entered, no cited value. yong2025 does not cite this paper; its
+# "Gallinoro et al., 2021" is the EuroIntervention paper on resting thermodilution flow, which De Bruyne cites as
+# ref. 16 and which is not in this corpus. De Bruyne predates yong2025. No datum in either record takes a value
+# from the other. Nothing is proposed: yong2025 is a resting closed-loop 0D model with no hyperemia, no FFR, CFR
+# or MRR, and no model taking a measured pressure and flow (see the note in yong2025/relations.yaml).
+# ---- meuwissen2001 (ref. 32) ----
+# Stated here (p. 6): "The ratio of baseline microvascular resistance and hyperemic microvascular resistance
+# (31,32), based on Doppler flow velocity, and the resistance reserve ratio, based on bolus thermodilution (33),
+# both assess the ratio of actual resting and hyperemic microvascular resistance." Meuwissen's velocity-based
+# resistance index is h-MRv = Pd/APV; De Bruyne puts its baseline-over-hyperemic ratio beside RRR. As for IMR
+# (rel_rrr_scales_as_imr_rest), the ratio is two runs of meuwissen2001/hmrv, which one mapping cannot express, so
+# the resting factor is related: RRR is proportional to Pd,rest/APV,rest at a fixed hyperemic state.
+- id: rel_rrr_scales_as_mrv_rest_meuwissen
+  kind: scales_as
+  a: debruyne2021/rrr_tmn
+  b: meuwissen2001/hmrv
+  mapping: {Pd_hyper: "Pd_rest", APV_hyper: "10/Tmn_rest"}
+  regime: {Tmn_rest: [0.3, 2], Tmn_hyper: [0.1, 1], Pd_rest: [50, 140], Pd_hyper: [40, 140]}
+  provenance: stated
+  citation: {page: 6, printed_page: "1546", quote: "hyperemic microvascular resistance (31,32), based on", where: "Other indices of microvascular function: the Doppler-based ratio of baseline to hyperemic microvascular resistance beside RRR"}
+  assumptions:
+    - "Meuwissen's Pd/APV evaluated with resting distal pressure and resting APV (the baseline velocity-based resistance); Meuwissen 2001 itself defines only the hyperemic index h-MRv and reports no baseline-over-hyperemic ratio, which is Chamuleau's (ref. 31): the attribution to ref. 32 holds for the index, not the ratio"
+    - "APV = L/Tmn: bolus transit time and Doppler velocity both proportional to flow (fixed distribution volume V and lumen area A, L = 2V/A); L = 10 cm is used, and only the scaling is related"
+    - "the scaling compared is in the resting variables only; the hyperemic ones enter the denominator, a second run of h-MRv"
+# ModelAtlas job with meuwissen2001: the relation above is the only one De Bruyne states about Meuwissen's models.
+# The proposed relations between the two (FFR same as, CFVR for absolute CFR, h-MRv scaling as Rm,hyper) were
+# entered earlier in meuwissen2001/relations.yaml and are left there. No datum in either record takes a value from
+# the other (De Bruyne cites ref. 32 for no number), so there is no cited.yaml line.
+# ---- rahman2019 ----
+# Neither paper cites the other and neither states a relation; no datum takes a value from the other (no cited.yaml
+# line). The proposed hyperemic-MR, CFR and MPR relations were entered earlier in rahman2019/relations.yaml and are
+# left there. The one added here covers Rahman's resting MR (Pd/APV at rest, Table 2 and Fig. 5).
+- id: rel_mr_rest_scales_as_rm_rest_sten_rahman
+  kind: scales_as
+  a: rahman2019/mr_pd_over_apv
+  b: debruyne2021/rm_rest_sten
+  mapping: {Pd_rest: "Pd", Qrest: "APV"}
+  regime: {Pd: [50, 140], APV: [5, 40]}
+  provenance: proposed
+  reason: >
+    Rahman et al. report Doppler MR = Pd/APV at rest as well as at hyperemia and exercise; at rest it is the
+    velocity counterpart of De Bruyne's actual resting microvascular resistance distal to the artery, Pd/Qrest
+    (Suppl. 1c). Flow is lumen area times mean velocity, and APV is proportional to mean velocity for a fixed
+    profile, so resting MR is proportional to Rm,rest,sten at fixed area. Only the scaling is related.
+  assumptions:
+    - "Q = A x k x APV with a fixed lumen area A and profile factor k (A k = 1 used; only the scaling is compared)"
+    - "both at rest without hyperemic agent; Rahman's rest is before exercise or adenosine, De Bruyne's Rm,rest,sten is the autoregulated resting state"
+# ---- xaplanteris2018 (ref. 15) ----
+# ModelAtlas job with xaplanteris2018: De Bruyne cites ref. 15 once, for the method being "reproducible (15)"
+# (p. 2); Eq. 5 is attributed to "as we originally described (20)" (Suppl. p. 13, ref. 20 = Fournier 2020), not
+# to Xaplanteris. So no relation is stated, and no datum here takes a value from Xaplanteris (no cited.yaml line;
+# the constant 1.08 is not cited to ref. 15). The proposed relations Eq. 5 same as thermo_flow_simplified,
+# Eq. 2 same as resistance_ohm and FFR same as FFR were entered earlier in xaplanteris2018/relations.yaml and
+# verify; they are left there. Not related: rm_rest_eq1, CFR and MRR (Xaplanteris measures hyperemic flow only
+# and says resting flow cannot be obtained by its method, p. 7); qnorm_ffr against ffr_max_flow (the normal flow
+# is an input of one and the output of the other).
+- id: rel_relative_approximated_by_eq5_xaplanteris
+  kind: approximated_by
+  a: xaplanteris2018/thermo_flow_relative
+  b: debruyne2021/thermo_flow_eq5
+  mapping: {c: "1.08", Ti: "Ti", T: "T", Qi: "Qi"}
+  regime: {Ti: [-4.7, -3.1], T: [-0.9, -0.35], Qi: [10, 20]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    Xaplanteris et al. derive Q = 1.08 (Ti/T) Qi - 0.08 Qi for temperatures relative to blood and drop the infusion
+    term as small against Q at 15-30 mL/min (p. 2). De Bruyne's Eq. 5 is the dropped form, used at 20 mL/min for
+    hyperemic and also at 10 mL/min for resting flow, where Q is smaller. The relation checks that the neglected
+    term stays small at De Bruyne's two infusion rates, which Xaplanteris's own regime does not cover at rest.
+  assumptions:
+    - "Ti and T relative to blood temperature in both; Ti over the span of Xaplanteris's per-vessel interquartile ranges (Table 3); T down to -0.9 degC so that Ti/T spans about 3.4 to 13 (resting flow about 40-140 mL/min at 10 mL/min infusion)"
+    - "Ti at 10 mL/min is taken in the same range as at 20 mL/min; a slower infusion warms more in the catheter, so |Ti| may be smaller at rest and the neglected term somewhat larger"
+    - "tolerance 5% is the reader's choice (added), below the 19.7% test-retest CV of Q reported by Xaplanteris"

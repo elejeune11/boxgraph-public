@@ -1,0 +1,186 @@
+- id: run_ek
+  model: ek_from_solutions
+  inputs: {K_o: kcl_external, K_gluc_i: k_gluconate_internal, KCl_i: kcl_internal, K_tit_i: k_titration_added, T: temperature_simulation}
+  outputs: {EK: ek_pred}
+- id: run_ena
+  model: ena_from_solutions
+  inputs: {NaCl_o: nacl_external, NaHCO3_o: nahco3_external, NaH2PO4_o: nah2po4_external, Na_i: na_internal_added, T: temperature_simulation}
+  outputs: {ENa: ena_pred}
+- id: run_cells_total
+  model: cells_by_conductance_set
+  inputs: {n_B_only: n_set_b_only, n_A_only: n_set_a_only, n_both: n_both_sets}
+  outputs: {n_total: n_total_pred}
+- id: run_intermediate
+  model: intermediate_split
+  inputs: {n_chose_A: n_both_chose_a, n_chose_B: n_both_chose_b}
+  outputs: {n_both: n_both_pred}
+- id: run_free_low
+  model: free_parameter_count
+  inputs: {n_active: n_active_densities, n_Ca: n_ca_parameters, n_leak: n_leak_low}
+  outputs: {n_free: n_free_low_pred}
+- id: run_free_high
+  model: free_parameter_count
+  inputs: {n_active: n_active_densities, n_Ca: n_ca_parameters, n_leak: n_leak_high}
+  outputs: {n_free: n_free_high_pred}
+- id: run_cores
+  model: total_cores
+  inputs: {n_nodes: n_nodes, cores_per_node: cores_per_node}
+  outputs: {n_cores: n_cores_pred}
+- id: run_feature_count
+  model: stage_feature_count
+  inputs: {n_stage1: n_features_stage1_methods, n_added: n_features_added_stage2}
+  outputs: {n_total: n_features_pred}
+- id: run_z_scale
+  model: z_scale_from_shrinkage
+  inputs: {fraction: shrinkage_fraction}
+  outputs: {scale: z_scale_pred}
+
+# ---- Processing of the figure readings (figures.yaml) ----
+- id: run_fig2f_median_end
+  model: curve_end_value
+  inputs: {E: fig2f_median_curve}
+  outputs: {E_end: fig2f_median_end}
+- id: run_fig2f_q1_end
+  model: curve_end_value
+  inputs: {E: fig2f_q1_curve}
+  outputs: {E_end: fig2f_q1_end}
+- id: run_fig2f_q3_end
+  model: curve_end_value
+  inputs: {E: fig2f_q3_curve}
+  outputs: {E_end: fig2f_q3_end}
+- id: run_fig2b_total
+  model: histogram_total_ri
+  inputs: {n: fig2b_ri_hist}
+  outputs: {N: fig2b_total}
+- id: run_fig2c_spiny_total
+  model: histogram_total_cm
+  inputs: {n: fig2c_spiny_hist}
+  outputs: {N: fig2c_spiny_total}
+- id: run_fig2c_aspiny_total
+  model: histogram_total_cm
+  inputs: {n: fig2c_aspiny_hist}
+  outputs: {N: fig2c_aspiny_total}
+- id: run_fig2c_total
+  model: sum_of_counts
+  inputs: {a: fig2c_spiny_total, b: fig2c_aspiny_total}
+  outputs: {N: fig2c_total}
+- id: run_fig5b_summary
+  model: error_summary
+  inputs: {E: fig5b_errors_bars}
+  outputs: {E_min: fig5b_min, E_max: fig5b_max, E_median: fig5b_median, E_q1: fig5b_q1, E_q3: fig5b_q3, n: fig5b_n}
+- id: run_fig4b_block
+  model: block_onset
+  inputs: {f: fig4b_without_check_fi}
+  outputs: {last_before: fig4b_last_before_block, first_block: fig4b_first_block_step}
+- id: run_fi_6g_experiment
+  model: fi_features
+  inputs: {f: fig6g_experiment_fi}
+  outputs: {rheobase: rheo_6g_experiment, slope: slope_6g_experiment}
+- id: run_fi_6g_model
+  model: fi_features
+  inputs: {f: fig6g_model_fi}
+  outputs: {rheobase: rheo_6g_model, slope: slope_6g_model}
+- id: run_fi_6h_experiment
+  model: fi_features
+  inputs: {f: fig6h_experiment_fi}
+  outputs: {rheobase: rheo_6h_experiment, slope: slope_6h_experiment}
+- id: run_fi_6h_model
+  model: fi_features
+  inputs: {f: fig6h_model_fi}
+  outputs: {rheobase: rheo_6h_model, slope: slope_6h_model}
+- id: run_pair_experiment
+  model: example_cells_pair
+  inputs: {r1: rheo_6g_experiment, r2: rheo_6h_experiment, s1: slope_6g_experiment, s2: slope_6h_experiment}
+  outputs: {rheobase: rheo_pair_experiment, slope: slope_pair_experiment}
+- id: run_pair_model
+  model: example_cells_pair
+  inputs: {r1: rheo_6g_model, r2: rheo_6h_model, s1: slope_6g_model, s2: slope_6h_model}
+  outputs: {rheobase: rheo_pair_model, slope: slope_pair_model}
+- id: run_ev_10ms
+  model: ev_at_window
+  inputs: {EV: fig6b_ev_curve, W: ev_window_summary}
+  outputs: {EV_cell: ev_10ms_from_6b}
+- id: run_sfig2a_difference
+  model: median_relative_difference
+  inputs: {Eb: sfig2a_errors_points}
+  outputs: {d: sfig2a_median_difference, n: sfig2a_n}
+- id: run_sfig1b_z1_median
+  model: panel_value
+  inputs: {v: sfig1b_z1_median_line}
+  outputs: {Cm: sfig1b_z1_median_value}
+- id: run_sfig1b_z3_median
+  model: panel_value
+  inputs: {v: sfig1b_z3_median_line}
+  outputs: {Cm: sfig1b_z3_median_value}
+- id: run_sfig1c_noaxon_median
+  model: panel_value
+  inputs: {v: sfig1c_noaxon_median_line}
+  outputs: {Cm: sfig1c_noaxon_median_value}
+- id: run_sfig1c_axon_median
+  model: panel_value
+  inputs: {v: sfig1c_axon_median_line}
+  outputs: {Cm: sfig1c_axon_median_value}
+- id: run_sfig1c_axon_z3_median
+  model: panel_value
+  inputs: {v: sfig1c_axon_z3_median_line}
+  outputs: {Cm: sfig1c_axon_z3_median_value}
+- id: run_sfig1b_z1_total
+  model: histogram_total_cm
+  inputs: {n: sfig1b_z1_hist}
+  outputs: {N: sfig1b_z1_total}
+- id: run_sfig1b_z2_total
+  model: histogram_total_cm
+  inputs: {n: sfig1b_z2_hist}
+  outputs: {N: sfig1b_z2_total}
+- id: run_sfig1b_z3_total
+  model: histogram_total_cm
+  inputs: {n: sfig1b_z3_hist}
+  outputs: {N: sfig1b_z3_total}
+- id: run_sfig1c_noaxon_total
+  model: histogram_total_cm
+  inputs: {n: sfig1c_noaxon_hist}
+  outputs: {N: sfig1c_noaxon_total}
+- id: run_sfig1c_axon_total
+  model: histogram_total_cm
+  inputs: {n: sfig1c_axon_hist}
+  outputs: {N: sfig1c_axon_total}
+- id: run_sfig1c_axon_z3_total
+  model: histogram_total_cm
+  inputs: {n: sfig1c_axon_z3_hist}
+  outputs: {N: sfig1c_axon_z3_total}
+- id: run_diag_7a_expfeat
+  model: confusion_diagonal
+  inputs: {M: fig7a_expfeat_matrix}
+  settings: {n: 4}
+  outputs: {acc: diag_7a_expfeat}
+- id: run_diag_7a_modfeat
+  model: confusion_diagonal
+  inputs: {M: fig7a_modfeat_matrix}
+  settings: {n: 4}
+  outputs: {acc: diag_7a_modfeat}
+- id: run_diag_7a_modpar
+  model: confusion_diagonal
+  inputs: {M: fig7a_modpar_matrix}
+  settings: {n: 4}
+  outputs: {acc: diag_7a_modpar}
+- id: run_fig2e_mean_stage2
+  model: mean_feature_error
+  inputs: {e: fig2e_stage2_errors}
+  outputs: {E: fig2e_mean_stage2}
+- id: run_fig2f_cell_stage2_end
+  model: curve_end_value
+  inputs: {E: fig2f_cell_stage2_curve}
+  outputs: {E_end: fig2f_cell_stage2_end}
+# Revision, batch 2: the outcome label of each f-I curve of Fig. 4b
+- id: run_falloff_without_check
+  model: falloff_label
+  inputs: {f: fig4b_without_check_fi}
+  outputs: {outcome: falloff_label_without_check}
+- id: run_falloff_with_check
+  model: falloff_label
+  inputs: {f: fig4b_with_check_fi}
+  outputs: {outcome: falloff_label_with_check}
+- id: run_falloff_experiment
+  model: falloff_label
+  inputs: {f: fig4b_experiment_fi}
+  outputs: {outcome: falloff_label_experiment}

@@ -1,0 +1,37 @@
+id: cs_type
+name: type of excitability (Type I, II or II*) of the Connor-Stevens model with ICa, from its own FI sweep
+role: model
+stated: {page: 4, printed_page: "E5364", quote: "between the case where gs(Vth) is strictly negative (Type II) and", where: "text, Hysteresis in the Type II* FI Curve"}
+equation: "cs_fi's simulation swept over Iapp; Type I if the frequency approaches zero at threshold (spikes.excitability_class gives class 1); otherwise (class 2) Type II if gs(Vth) < 0, Type II* if gs(Vth) > 0"
+inputs:
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  gKd: {quantity: max_kd_conductance, unit: mS/cm^2}
+  gA: {quantity: max_a_conductance, unit: mS/cm^2}
+  gCa: {quantity: max_ca_conductance, unit: mS/cm^2}
+  gleak: {quantity: leak_conductance, unit: mS/cm^2}
+  VNa: {quantity: na_reversal_potential, unit: mV}
+  VK: {quantity: k_reversal_potential, unit: mV}
+  VCa: {quantity: ca_reversal_potential, unit: mV}
+  Vleak: {quantity: leak_reversal_potential, unit: mV}
+  Cm: {quantity: membrane_capacitance, unit: uF/cm^2}
+  tau_mCa: {quantity: ca_activation_time_constant, unit: ms}
+  MSHFT: {quantity: m_voltage_shift, unit: mV}
+  HSHFT: {quantity: h_voltage_shift, unit: mV}
+  NSHFT: {quantity: n_voltage_shift, unit: mV}
+  phi: {quantity: temperature_scaling_factor, unit: dimensionless}
+  tn_factor: {quantity: tau_n_multiplier, unit: dimensionless}
+  V0: {quantity: initial_membrane_potential, unit: mV}
+  Vth: {quantity: spike_threshold_potential, unit: mV}
+outputs:
+  type:
+    quantity: excitability_type
+    unit: category
+    categories: ["Type I", "Type II", "Type II*"]
+    description: "class 1 by spikes.excitability_class -> Type I; class 2 -> Type II (gs(Vth) < 0) or Type II* (gs(Vth) > 0); None otherwise"
+settings: {dt: 0.01, t_max: 1000.0, t_skip: 400.0, i_lo: -10.0, i_hi: 80.0, i_step: 1.0, i_tol: 0.001, spike_threshold: 0.0, rate_skip: 0, min_spikes: 3, low: 0.1, high: 0.3}
+# the sweep of cs_fi (spikes.spike_times defaults; steady_rate with skip = 0 after t_skip; min_spikes 3);
+# excitability_class with its defaults low = 0.1, high = 0.3; i_lo, i_hi: the Iapp axis of Fig. 2A
+built_from: [cs_fi, cs_dic_slow]
+described_from: ref-3
+from_words: true
+stochastic: false

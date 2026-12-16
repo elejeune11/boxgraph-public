@@ -1,0 +1,192 @@
+- id: q_066_truncated
+  kind: possible_error
+  about: [gray_levels_N4, segmentation_grayscale]
+  text: >
+    For N = 4 the rule "increments of 1/(N-1)" gives 0, 1/3, 2/3, 1. The paper prints [0, 0.33, 0.66, 1]:
+    0.33 is 1/3 to two decimals, but 2/3 rounds to 0.67, not 0.66. Either the value was truncated, or
+    AngioMT stores a level other than 2/3 (e.g. 2 x 0.33). Which value the code uses decides how the third
+    domain is recognized when meshing; the code is not attached.
+  citation: {page: 3, quote: "values assigned were in the range [0, 0.33, 0.66, 1]"}
+- id: q_fem_not_runnable
+  kind: unstated_input
+  about: [angiomt_fem]
+  text: >
+    The AngioMT solver cannot be run from the paper: it needs the segmented images (500 in vitro images,
+    the Itoh 1994 mesentery image and the islet image of Fig 5), none attached, and the S1-S4 Tables that
+    hold its image-wise outputs are not attached either. None of its printed outputs (Figs 2-5, r values)
+    is reproduced here.
+- id: q_inlet_unstated
+  kind: unstated_input
+  about: [angiomt_fem, KM]
+  text: >
+    The inlet oxygen concentration C_inlet (Eq 3) is not printed. Results are normalized to it, but with
+    Michaelis-Menten kinetics (Eq 9, KM = 1 x 10^-3 mol/m3) and a fixed wall flux P (Eq 4) the normalized
+    field depends on its absolute value.
+  citation: {page: 5, quote: "Dirichlet type boundary condition (2) was applied at nodes"}
+- id: q_constant_rate_unstated
+  kind: unstated_input
+  about: [angiomt_fem, r_constant]
+  text: >
+    The "constant reaction kinetics" case of Fig 3B-ii and r = 0.359 uses a constant tissue reaction rate
+    whose value is not printed (Table 1 gives only Rmax and KM).
+  citation: {page: 10, quote: "assuming constant reaction kinetics in tissue"}
+- id: q_eq9_sign
+  kind: possible_error
+  about: [angiomt_fem]
+  text: >
+    Eq 1 and Eq 5 read 0 = -div(-D grad C) + R, i.e. 0 = D lap C + R, so a positive R is a source. Eq 9
+    writes R = Rmax C/(KM + C), positive, while the text describes oxygen consumption by tissue
+    (Michaelis-Menten). As printed, the consumption term has the sign of production; a minus sign is
+    presumably meant (the text calls R "the rate of removal/production").
+  citation: {page: 10, quote: "oxygen consumption in tissues is known to follow Michaelis-Menten reaction kinetics"}
+- id: q_bc_numbering
+  kind: possible_error
+  about: [angiomt_fem]
+  text: >
+    The text says "A Dirichlet type boundary condition (2) was applied at nodes which were connected to the
+    inlets, while a Neumann type boundary condition (3)" was used at the interface; the inlet Dirichlet
+    condition is Eq 3 and the wall Neumann condition is Eq 4 (as p. 6 says). Equation references off by one.
+  citation: {page: 5, quote: "while a Neumann type boundary condition (3) was prescribed"}
+- id: q_P_units
+  kind: reading
+  about: [P_vessel]
+  text: >
+    P_O2^vessel is called "the permeability of species across the vascular wall" but Table 1 gives it in
+    mol/(m2 s), a flux, and Eq 4 uses it as a prescribed flux independent of concentration. A wall
+    permeability (m/s) times a concentration difference would make the flux depend on the local
+    concentration; as printed, every wall node loses the same flux. Recorded here with the flux dimension.
+  citation: {page: 3, quote: "2.75 x 10 mol/(m s)"}
+- id: q_rmax_magnitude
+  kind: possible_error
+  about: [Rmax]
+  text: >
+    Rmax = 0.06 x 10^-12 mol/(m3 s), cited to Buchwald 2009 (islets). Over the 1 mm domain with
+    D_tissue = 2 x 10^-9 m2/s this rate depletes at most Rmax L^2 / D ~ 3 x 10^-11 mol/m3, negligible
+    against KM = 1 x 10^-3 mol/m3, so tissue consumption would barely change the oxygen field; yet the paper
+    reports that adding the metabolically active islet lowers tissue oxygenation (Fig 5C) and that kinetics
+    change the correlation two-fold. Islet consumption rates in the oxygen literature are of order 10^-2
+    mol/(m3 s) (reader's knowledge, not checked against ref 14 here); the power of ten may be misprinted.
+  citation: {page: 3, quote: "0.06 x 10−12 mol/(m3s)"}
+- id: q_two_fold
+  kind: overstated_claim
+  about: [r_improvement_printed, r_constant, r_nonlinear]
+  text: >
+    "Improved nearly two-fold": the printed r values give 0.597 / 0.359 = 1.66. Since r is computed on
+    histogram-matched images (imhistmatch), part of the agreement is imposed by the matching; the r values
+    cannot be recomputed (S3 Table not attached).
+  citation: {page: 10, quote: "data improved nearly two-fold when a non-linear reaction term was included"}
+- id: q_validation_kind
+  kind: reading
+  about: [r_constant, r_nonlinear]
+  text: >
+    The comparison with Itoh et al. 1994 is called validation, but the AngioMT inputs (Table 1, C_inlet)
+    are for in vitro fibrin gels and the in vivo image is a phosphorescence colour map converted to 8-bit
+    grayscale and histogram-matched; the r values compare image intensities, not oxygen tensions.
+  citation: {page: 7, quote: "we matched the image histograms of AngioMT results in"}
+- id: q_islet_rate_unstated
+  kind: unstated_input
+  about: [angiomt_fem]
+  text: >
+    (Audit.) For Fig 5C the islet is given its own "more metabolically active" reaction kinetics, but
+    the islet's rate parameters are not printed; Table 1 gives a single Rmax and KM, and Rmax is
+    itself cited to an islet source (Buchwald 2009), so it is unclear which domain the Table 1 values
+    belong to in Fig 5B-C and what the islet value is.
+  citation: {page: 12, quote: "define the multiple kinetic rate parameters (reaction rate constants) corresponding to"}
+- id: q_inlet_edges
+  kind: reading
+  about: [angiomt_fem]
+  text: >
+    (Audit.) The inlets are the vessel nodes at the left and right image edges for the oxygen fields
+    (p. 6), but the 'Connectivity' metric of Fig 4D is computed "when only one inlet is assumed (left
+    edge)". Connectivity therefore rests on a separate solve with a different Eq 3 boundary set, which
+    the paper does not otherwise describe.
+  citation: {page: 11, quote: "when only one inlet is assumed (left edge)"}
+- id: q_fig_printed_stats
+  kind: reading
+  about: [angiomt_fem]
+  text: >
+    (Audit.) Fig 1G prints the mean element quality of three meshes (about 0.967 each) and Fig 3D prints
+    mean, median and quartiles of the AngioMT : in vivo pixel ratio for constant and non-linear kinetics.
+    These numbers are printed inside the figures, not in the text layer, and are outputs of the
+    non-runnable solver; they are left to the figure reading job. The p. 6 claim that average qualities
+    are "greater than 0.9" and the p. 10 claim of a "reduced variance" with non-linear kinetics can be
+    checked against them once read (Fig 3D's interquartile range shrinks from about 0.42 to about 0.34
+    as printed).
+  citation: {page: 6, quote: "found that the average quality scores were greater than 0.9"}
+- id: q_fig4_axes
+  kind: reading
+  about: [flux_hist_fig4a, vessel_ox_box_fig4b]
+  text: >
+    (Figure pass.) Two oddities of the drawn axes of Fig 4, which widen the readings rather than change the
+    record. (1) In Fig 4A the density ticks are not evenly spaced: 0.00 to 1.75 are about 233 px apart at
+    1650 dpi, but 1.75 to 2.00 is about 269 px, so the tallest bars (about 1.91-1.93) read differently by
+    piecewise and straight-line calibration (the readings cover both). (2) In Fig 4B the box plot's left
+    whisker cap is drawn at about -0.02 on the histogram's x axis, below the histogram's first bin edge
+    (about 0.00) and below any possible normalized concentration, while its right cap sits at 1.00 and
+    the last bin ends at about 0.98: the box-plot axes above the histogram seem shifted by about 0.02
+    against it, so they may not share x exactly. The Fig 4B box values are read on the histogram's
+    calibration as drawn.
+  citation: {page: 11, quote: "AngioMT calculates ancillary variables of oxygen transport. Box and density plots"}
+- id: q_no_validation_vs_fry2013
+  kind: choice
+  about: [angiomt_fem, segmentation_grayscale, element_quality_eq8, correlation_ratio]
+  text: >
+    No model of this record is validated against fry2013's measurements (cross-validation job 2026-12-03).
+    Neither paper cites the other. fry2013's measured data are vessel counts from Berg's hamster cremaster
+    networks (85 and 107 flowing vessels in the control and dilated states, 18 flowing only in control, 32
+    capillaries flowing only when dilated, Fig. 4 bars), the six data sets of maximally active tension Cact
+    against passive diameter D0 (Fig. 3, compiled from Carlson and Secomb 2005) and the D0 range 8-20 um.
+    AngioMT (angiomt_fem) gives a steady 2D oxygen field normalized to an unprinted inlet concentration in a
+    segmented in vitro image, with no blood flow and no vessel mechanics: it gives neither a count of flowing
+    vessels nor a vessel tension, and it is not runnable here (q_fem_not_runnable). The other models
+    (segmentation levels, Eq 8 element quality, ratio of Pearson r) give mesh or image-processing quantities
+    only. In the other direction, this record holds no measured datum (its in vivo comparison image, Itoh
+    1994, is not a recorded value), so no fry2013 model can be judged against it: see
+    fry2013/q_no_validation_vs_mathur2024.
+# ---- Cross-record validation job: mathur2024 with pandian2025 (2026-12-03) ----
+- id: q_no_validation_pandian2025
+  kind: unstated_model
+  about: [angiomt_fem, segmentation_grayscale, element_quality_eq8, correlation_ratio, vessel_ox_fig2b, tissue_ox_fig2b]
+  text: >
+    (Cross-record validation, mathur2024 with pandian2025.) No validation was added in either direction.
+    This paper does not cite Pandian et al.; Pandian cites the AngioMT preprint (pandian2025 ref-14) only as
+    a reference, takes no value from it and sets none of its measurements against it. pandian2025 measures
+    vessel diameters and radii (Figs. 2a, 3e, 4b), volume coverage against threshold (Fig. 2b), tracked bead
+    velocities (Figs. 3f, 4c, 4f; the ~100 um/s average) and 70 kDa dextran P_D (Fig. 4a, Sect. 4.11). No
+    model here gives any of these: angiomt_fem gives a steady 2D oxygen field normalized to an unprinted
+    inlet concentration, with no convection (p. 10) and no permeability to a tracer, and it is not runnable
+    (q_fem_not_runnable); its 'vessel coverage' (Fig. 2B x axis) is an input taken from the image, not an
+    output, and is a 2D area fraction where Pandian's is a 3D volume fraction at a segmentation threshold.
+    segmentation_grayscale, element_quality_eq8 and correlation_ratio give image-processing and mesh
+    quantities only. In the other direction this record holds no measured datum (every value is reported,
+    predicted or derived; the Itoh 1994 in vivo image is not a recorded value), so no pandian2025 model can
+    be judged against it. See pandian2025/q_no_validation_mathur2024.
+  citation: {none: "a finding of the validation job between mathur2024 and pandian2025, not a printed statement"}
+# ---- Cross-record validation job: mathur2024 with secomb2004 (2026-12-03) ----
+- id: q_no_validation_secomb2004
+  kind: unstated_model
+  about: [angiomt_fem, segmentation_grayscale, element_quality_eq8, correlation_ratio]
+  text: >
+    (Cross-record validation, mathur2024 with secomb2004.) No validation was added in either direction,
+    because neither record holds a measured datum. Every value in this record is reported (Table 1 inputs),
+    predicted (AngioMT outputs, Figs 1G-4D) or derived; the in vivo comparison (Itoh 1994 pO2 image) is not
+    a recorded value, only the Pearson r of AngioMT against it. secomb2004's values are likewise reported
+    inputs (Table 1) and predictions (Table 2 hypoxic fractions, Fig. 1 kernels); its cremaster experimental
+    methods are not recorded as values. Neither paper cites the other. The models are related in kind
+    (both solve steady tissue oxygen diffusion with Michaelis-Menten consumption; secomb2004 adds convective
+    transport in 3-D vessels by Green's functions, AngioMT is 2-D with no convection, p. 10), but that is a
+    model-to-model relation, not a test against measurement, and neither network model is runnable here
+    (q_fem_not_runnable; secomb2004/q_network_not_runnable). See secomb2004/q_no_validation_mathur2024.
+  citation: {none: "a finding of the validation job between mathur2024 and secomb2004, not a printed statement"}
+- id: q_no_validation_vs_angiomt_code
+  kind: choice
+  about: [angiomt_fem, element_quality_eq8, segmentation_grayscale]
+  text: >
+    No model of this record is validated against a measurement of angiomt_code: a code record holds no
+    measurements, only the numbers written in the code (thresholds, mesh settings, the three grayscale levels,
+    solver tolerances, all reported) and mathur2024's own printed values set beside them. The released code also
+    carries no parameter set and no output for its test image (angiomt_code/q_parameters_blank,
+    angiomt_code/q_test_image), so there is no released result for angiomt_fem (not runnable here) to be judged
+    against. The agreement of the code with this paper's printed levels and element quality is recorded in
+    angiomt_code as reproduction. See angiomt_code/q_no_validation_vs_mathur2024.
+  citation: {none: "a finding of the validation job between angiomt_code and mathur2024, not a printed statement"}

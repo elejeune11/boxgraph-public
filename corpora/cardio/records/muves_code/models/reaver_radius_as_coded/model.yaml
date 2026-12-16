@@ -1,0 +1,16 @@
+id: reaver_radius_as_coded
+name: "the 'REAVER-like' network mean radius (mRad_REAVER) as muVES computes it: the mean distance-to-background on the skeleton mask the script uses"
+role: processing
+software: true
+stated: {file: muVES_2D.m, lines: "681-683", quote: "bwdsk = bwd; bwdsk(imrotate(sk,90)==0) = 0;"}
+equation: "mRad_REAVER = mean(bwdist(~bw) at mask voxels with distance > 0) * pxdens(1); mask = imrotate(sk,90) (2D), sk permuted [2 1 3] (3D)"
+inputs:
+  px: {quantity: pixel_size, unit: um, description: "pxdens(1), as saved in the result's info.pxdensity"}
+outputs:
+  r_dt: {quantity: network_mean_radius_dt, unit: um}
+  n_inside: {quantity: voxel_count, unit: dimensionless, description: "mask voxels with a positive distance, i.e. inside the segmented vessels"}
+  n_skeleton: {quantity: voxel_count, unit: dimensionless, description: "voxels of the skeleton mask"}
+settings: {file: "Test Images/muvesbug.mat"}
+stochastic: false
+# Port of muVES_2D.m lines 681-683 and muVES_3D.m lines 891-893 (see model.py). The 2D validation of the paper
+# (Fig. 1e, 'Length-Weighted average') plots this value: Immagini_per_Paper.m line 324, r_mu_RE(i) = mvn.mRad_REAVER.

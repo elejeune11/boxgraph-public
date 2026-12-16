@@ -1,0 +1,170 @@
+- id: q_fig7_500_l50
+  kind: possible_error
+  about: [dt_fig7_500_l50, cmp_fig7_500_l50]
+  text: >
+    For k_s = 500 the Fig. 7 labels read 59.76 (lambda = 50) and 809.66 (lambda = 200). By Eq. 19 the
+    two labels of one configuration differ by exactly (200^2 - 50^2)(l* - 1) = 750 at l* = 1.02, which
+    holds for every other pair in the figure (59.39/809.39, 59.50/809.50, 59.57/809.57). 59.76 breaks
+    it; 59.66 would satisfy it and is what the closed-form model gives. The label is a low-resolution
+    raster overlapped by the dashed curve, so a misreading of '6' as '7' is also possible.
+  citation: {page: 7, where: "Fig. 7", quote: "Deflected Configurations for Total Strain"}
+- id: q_fig7_clamped
+  kind: unexplained_difference
+  about: [dt_fig7_clamped_l50, dt_fig7_clamped_l200, cmp_fig7_clamped_l50, cmp_fig7_clamped_l200, biclamped_shooting]
+  text: >
+    The bi-clamped labels of Fig. 7 (87.60 for lambda = 50, 840.00 for lambda = 200) are not
+    reproduced: Eqs. 1.1-1.7 with Eqs. 2.1 and 2.4 at l* = 1.02 give 87.57 and 837.57 (converged in
+    mesh and tolerance). The two printed labels also differ by 752.40 instead of the 750 that Eq. 1.7
+    requires to within O(p/lambda^2) for the same configuration, so they are not mutually consistent
+    either. The paper's shooting solution in Mathcad is not available to check.
+  citation: {page: 7, where: "Fig. 7", quote: "Deflected Configurations for Total Strain"}
+- id: q_fig7_840_reading
+  kind: reading
+  about: [dt_fig7_clamped_l200]
+  text: >
+    A curve marker covers the first decimal of the bi-clamped lambda = 200 label, recorded as 840.00.
+    Any digit there (840.0 to 840.9) leaves the comparison not reproduced.
+  citation: {page: 7, where: "Fig. 7", quote: "Deflected Configurations for Total Strain"}
+- id: q_total_deformation
+  kind: reading
+  about: [total_deformation_fig7, bipinned_postbuckling, spring_postbuckling, biclamped_shooting]
+  text: >
+    The 'total deformation epsilon = 2%' of Fig. 7 is read as l* - 1 = 0.02, the deformed central-line
+    length over the initial length minus one (the paper's definition of strain, p. 3), also for the
+    spring case where the end moves by delta. With this reading the closed-form models reproduce the
+    bi-pinned and k_s = 750, 1250 labels to the last digit, which supports it.
+  citation: {page: 7, quote: "presents the rod configurations for a total deformation", where: text}
+- id: q_solver
+  kind: choice
+  about: [biclamped_shooting, run_fig7_clamped_l50, run_fig7_clamped_l200]
+  text: >
+    The paper solves the bi-clamped two-point problem with a Mathcad guess-and-score shooting procedure
+    and a high-order Runge-Kutta integrator, with no step size or tolerance stated. The record uses
+    scipy's collocation solver (solve_bvp) on the same equations and boundary conditions, with the
+    deformed length fixed and Delta t, p as unknown parameters; mesh and tolerance are refined.
+  citation: {page: 6, quote: "a simple but robust way to transform", where: text}
+- id: q_closed_form_critical
+  kind: reading
+  about: []
+  text: >
+    The critical loads and temperatures p_c = Delta t_c = pi^2 (bi-pinned, Eqs. 5 and 7) and 4 pi^2
+    (bi-clamped, Eqs. 10 and 12) are printed in closed form, not as digits, so they are not recorded
+    as data. They are the classical Euler values and are consistent with the asymptote drawn in Fig. 3
+    and the start of the curves in Fig. 5a.
+  citation: {page: 3, quote: "i.e., the first buckling load", where: "Eq. 5"}
+- id: q_spring_eq9_sign
+  kind: reading
+  about: [spring_critical_temp_eq9]
+  text: >
+    Eq. 9 (Delta t = delta_c (k_s + lambda^2)) is stated to follow from Eq. 1.7 with epsilon = delta_c
+    and p = k_s delta_c; Eq. 1.7 gives Delta t = lambda^2 delta_c + p, which is the same. Fig. 4 is
+    reproduced by it at every point read.
+  citation: {page: 4, quote: "uniformly heated rod tends to expand maintaining its", where: "Eq. 9"}
+- id: q_fig5_fig6
+  kind: reading
+  about: []
+  text: >
+    Figs. 5a-d and 6a-d (load, maximum deflection, angle and curvature against Delta t, four or two
+    slenderness ratios and several k_s) are not read in this record; the same closed-form and shooting
+    models that reproduce Fig. 7 would predict them. Reading them would add curve checks.
+  citation: {page: 6, quote: "Maximum Deflection", where: "Fig. 5b"}
+- id: q_c_sin_beta
+  kind: possible_error
+  about: [bipinned_postbuckling, spring_postbuckling]
+  text: >
+    (Audit.) The substitution before Eq. 15 defines c = sin(beta/2), but the procedure text on the same
+    page says "for a given slope beta, c = sin beta is calculated". The two cannot both hold; the
+    elliptic-integral form of Eqs. 15-19 needs c = sin(beta/2), which the models use. Only the
+    theta_max output (beta = 2 arcsin c) depends on the choice, and no theta_max value is compared yet;
+    it matters when Figs. 5c and 6c are read.
+  citation: {page: 5, quote: "given slope β , c = sin β is calculated, and", where: text}
+- id: q_clamped_y_end
+  kind: choice
+  about: [biclamped_shooting]
+  text: >
+    (Audit.) Eq. 2.1 requires y(l*) = 0, but biclamped_shooting does not impose it: with l* fixed, five
+    states and two unknown parameters take seven conditions, and the model uses x(0) = y(0) = theta(0)
+    = s(0) = 0, x(l*) = 1, theta(l*) = 0, s(l*) = 1. y(l*) = 0 holds automatically only on the
+    symmetric full-period branch (the first clamped mode, p near 4 pi^2). The half-period branch
+    (p near pi^2, y(l*) not zero) would give Delta t near 59.8 at lambda = 50, not 87.57, so the
+    reported runs are on the right branch. The model does not check or report y(l*).
+  citation: {page: 3, quote: "following boundary equations should be fulfilled", where: "Eq. 2.1"}
+- id: q_fig5c_theta_is_beta
+  kind: reading
+  about: [y_fig5c_p200, y_fig5c_c200, y_fig6c_l200_ks1250, bipinned_postbuckling_dt, spring_postbuckling_dt]
+  text: >
+    (Figure pass.) Figs. 5c and 6c bear on q_c_sin_beta. The plotted maximum angle of the bi-pinned
+    and spring rods is reproduced at every point read by theta_max = beta = 2 arcsin c with
+    c = sin(beta/2) in Eqs. 15-19 (e.g. Fig. 5c, lambda = 200, Delta t = 700: read 0.261, model 0.261).
+    Had the paper computed with c = sin(beta), as its procedure text says, the plotted angle at the
+    same temperature would be about half as large. So the computation behind the figures used
+    c = sin(beta/2); the "c = sin beta" of the text reads as a slip in the text, not in the solution.
+  citation: {page: 6, where: "Fig. 5c", quote: "Figure 5c. Maximum Angle"}
+- id: q_fig7_spring_end
+  kind: reading
+  about: [y_fig7_ks1250, y_fig7_ks750, y_fig7_ks500, spring_shape]
+  text: >
+    (Figure pass.) In Fig. 7 the spring-restrained shapes are drawn in the unscaled coordinate x of
+    Eq. 16.1, which runs from 0 to 1 + delta, not rescaled to end at 1: the k_s = 1250 shape is
+    higher at x = 0.75 (read 0.0515) than at x = 0.25 (read 0.0503), and spring_shape with its far
+    end at 1 + delta reproduces both. The text puts the maximum at x = (1 + delta)/2 (p. 7),
+    consistent with this.
+  citation: {page: 7, quote: "The maximum deflection occurs at", where: text}
+- id: q_fig7_clamped_shape
+  kind: reading
+  about: [y_fig7_clamped, cmp_shape_fig7_clamped_l50, cmp_shape_fig7_clamped_l200, q_fig7_clamped]
+  text: >
+    (Figure pass.) The bi-clamped deflected shape of Fig. 7 and the bi-clamped curves of Figs. 5a-d
+    are reproduced by the record's collocation solution at every point read, so the paper's shooting
+    solution and the record's agree on the post-buckled state as far as the figures resolve. This
+    does not settle q_fig7_clamped: the 87.60 / 87.57 label difference is 0.03 in Delta t, far below
+    what Figs. 5a-d resolve (one pixel is about 0.5 in Delta t at 900 dpi), and the shape at a fixed
+    deformed length does not depend on Delta t.
+  citation: {page: 7, quote: "Deflected Configurations for Total Strain", where: "Fig. 7"}
+- id: q_dt_inversion
+  kind: choice
+  about: [bipinned_postbuckling_dt, spring_postbuckling_dt, biclamped_shooting_dt]
+  text: >
+    (Figure pass.) Figs. 5 and 6 plot the post-buckled state against Delta t, while the paper's
+    closed-form procedure takes the end slope beta as its parameter and computes Delta t from Eq. 19.
+    The *_dt models solve the same equations with Delta t given (root-finding on c; for the
+    bi-clamped rod, Delta t fixed in the boundary value problem and l* unknown). This changes the
+    parameter, not the equations; it lets a run sweep the figures' abscissa.
+  citation: {page: 5, quote: "given slope β , c = sin β is calculated, and", where: text}
+- id: q_cross_gupta2009
+  kind: choice
+  about: [bipinned_postbuckling, biclamped_shooting, spring_postbuckling, gupta2009/fe_slender, gupta2009/intuitive_slender]
+  text: >
+    (Cross-paper validation with gupta2009, job 2026-12-16.) No validation between this record and
+    gupta2009 is entered, in either direction: neither record holds a measured datum. This paper's
+    results are its own closed-form and shooting solutions, and gupta2009's are finite-element and
+    intuitive-formulation results with computed reference values, none of them experiments. Neither
+    paper cites the other as explaining its results. The two solve the same problem for bi-pinned and
+    bi-clamped rods with immovable ends, so their post-buckling curves are a model-to-model check
+    (after matching nondimensional temperature and amplitude definitions), left to the job that
+    relates models across papers. See gupta2009/q_cross_solano2006.
+- id: q_cross_li2000
+  kind: choice
+  about: [bipinned_postbuckling, bipinned_postbuckling_dt, biclamped_shooting, biclamped_shooting_dt, li2000/postbuckling_ss, li2000/postbuckling_clamped, li2000/response_ss_tau, li2000/response_clamped_tau]
+  text: >
+    (Cross-paper validation with li2000, job 2026-12-16.) No validation between this record and
+    li2000 is entered, in either direction: neither record holds a measured datum. This paper's
+    data are printed parameters and its own closed-form and shooting solutions (p. 4 values,
+    Figs. 3-7); li2000's are its own shooting solutions (Tables 1-2, Figs. 2-6). The paper cites
+    Li and Cheng (2000) only in its review, as a computational analysis of pinned and fixed ends,
+    not as data it explains or is compared with. The two solve the same problem (Delta t here is
+    li2000's tau, p = P L^2/EI in both), so their tables and curves are a model-to-model check,
+    already entered by the relation job (relations.yaml, rel_li2000_*). See li2000/q_cross_solano2006.
+  citation: {page: 2, quote: "fixed-fixed ends was proposed by Li and Cheng", where: text}
+- id: q_cross_rao2002
+  kind: choice
+  about: [bipinned_postbuckling, biclamped_shooting, spring_postbuckling, rao2002/intuitive_pp, rao2002/intuitive_cc, rao2002/intuitive_pc]
+  text: >
+    (Cross-paper validation with rao2002, job 2026-12-16.) No validation between this record and
+    rao2002 is entered, in either direction: neither record holds a measured datum. This paper's data
+    are printed parameters and its own closed-form and shooting solutions (Figs. 3-7); rao2002's are
+    its intuitive-method coefficients and the finite-element values of its Ref. 3, all computed. Neither
+    paper cites the other. The bi-pinned and bi-clamped post-buckling curves here and rao2002's gamma
+    (lambda_NL/lambda_L = 1 + gamma a^2/r^2) describe the same problem, so they are a model-to-model check
+    for the job that relates models across papers, after matching temperature and amplitude definitions.
+    See rao2002/q_no_validation_solano2006.

@@ -101,7 +101,8 @@ def test_the_written_review_reports_each_validation_and_traces_it(tmp_path):
 
 
 def test_a_model_fitted_to_another_papers_measurement_is_judged_as_fit_quality(tmp_path):
-    """A model fitted to another paper's measurement is entered with purpose fit_quality: it is judged the same way, and reported as a fit, not a test."""
+    """A model fitted to another paper's measurement is entered with purpose fit_quality: reported as a fit with its residuals, and without a verdict when the measurement states no uncertainty."""
     root = _records(tmp_path, edit=lambda e: e.update(purpose="fit_quality"))
     v = to_json(build_synthesis(root, cache_dir=tmp_path / "c"))["validations"][0]
-    assert v["purpose"] == "fit_quality" and v["verdict"] == "reproduced"
+    assert v["purpose"] == "fit_quality" and v["verdict"] == "no verdict"
+    assert v["fit"]["n"] == 3 and v["fit"]["with_uncertainty"] == 0 and v["fit"]["rms"] is not None

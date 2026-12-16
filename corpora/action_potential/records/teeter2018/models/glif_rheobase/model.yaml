@@ -1,0 +1,27 @@
+id: glif_rheobase
+name: "rheobase of the GLIF1 model from its own sweep of 1 s current steps, row by row of the GLIF4 cluster medians"
+role: model
+stated: {page: 44, printed_page: "SI 29", where: "SI Eqs. 1-2; main Eq. 1 with I_j = 0", quote: "The traditional Leaky Integrate-And-Fire (LIF) neuron is a hybrid system"}
+equation: >
+  GLIF1 as in glif1 (V' = (1/C)(I_e - (V - E_L)/R), spike when V > Theta_inf), started at rest and driven by
+  a step of each current of settings["currents"] for t_max (the 1 s long square of the rheobase feature,
+  p. 14). Rheobase = spikes.rheobase over the sweep (the smallest current giving at least one spike), with
+  the shared default. The first spike from rest is the same in GLIF1-GLIF4 (after-spike currents, reset rules
+  and the spike-induced threshold act only after a spike), so GLIF1 stands for the GLIF4 clusters.
+inputs:
+  R: {quantity: membrane_resistance, unit: Mohm, curve: {quantity: table_row, unit: dimensionless}}
+  C: {quantity: membrane_capacitance, unit: pF, curve: {quantity: table_row, unit: dimensionless}}
+  EL: {quantity: resting_potential, unit: mV, curve: {quantity: table_row, unit: dimensionless}}
+  theta_inf: {quantity: instantaneous_threshold, unit: mV, curve: {quantity: table_row, unit: dimensionless}}
+outputs:
+  I_rheo: {quantity: rheobase_current, unit: pA, curve: {quantity: table_row, unit: dimensionless}}
+settings:
+  dt: 0.2          # ms, the paper's step (SI p. 38)
+  t_max: 1000.0    # ms, the one-second long square of the rheobase and f-I features (p. 14)
+  delta_t: 2.0     # ms, spike cut length: added; it acts only after the first spike, so it does not change the rheobase
+  # pA: a coarse sweep, then 1 pA steps inside the coarse interval that brackets the first spike; the union is
+  # the sweep passed to spikes.rheobase (added: the paper prints no current increment of its long squares)
+  coarse: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 350, 400, 450, 500, 600, 800, 1000]
+  fine_step: 1.0
+built_from: [glif1]
+stochastic: false

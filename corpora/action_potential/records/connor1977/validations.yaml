@@ -1,0 +1,259 @@
+# Models of this record judged against measurements printed in other records.
+
+# --- cross-validation job with hodgkin1948 (ref. 19) ---
+# The paper says the responses of its standard model (Fig. 9) "correspond very closely to class I
+# repetitive activity reported by Hodgkin (19)" (p. 96). The numbers behind class 1 that hodgkin1948
+# prints for one axon (Table 2, about 3 hr after isolation, a class 1 axon: 70 impulses at twice
+# rheobase, longest response time 160 ms) are the lowest repetition frequency at rheobase and the
+# initial frequency at twice rheobase. hodgkin1948 states currents only as multiples of rheobase; the
+# model's rheobase is the bracket the paper prints (8.16 subthreshold, 8.18 fires). The model's
+# parameters were chosen on crab voltage-clamp data (Figs. 1, 3, 5), not on these frequencies, so
+# these are validations.
+- id: val_lowest_freq_at_rheobase
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           I: I_818}
+  settings: {t_count: 1500.0}
+  output: freq
+  against: 'hodgkin1948/t2_lowest_freq_3h'
+  purpose: validation
+  quantities: {'hodgkin1948/repetition_frequency': firing_frequency}
+  conditions_ok: >
+    hodgkin1948's value is the lowest frequency observed in one isolated Carcinus axon at 14-16 degC,
+    stimulated through a local external electrode at rheobase (current_over_rheobase 1.0); the model is a
+    uniform patch of shifted squid membrane at 18 degC per cm2. The model's rheobase is taken as 8.18
+    uA/cm2, the lowest current at which this paper reports repetitive firing (p. 93), so both are the
+    lowest firing rate at the onset of repetitive firing, the number behind "class I" that both papers
+    name. How low the measured value can go depends on how finely the current was graded; see
+    q_crossval_hodgkin1948_conditions.
+  basis: >
+    p. 96: "The responses shown in Fig. 9 correspond very closely to class I repetitive activity reported
+    by Hodgkin (19) ... in crustacean leg axons". Fig. 9A is the model at 8.18 uA/cm2, its lowest firing
+    current ("The lower bound for repetitive firing was under 2 spikes/s at a current of 8.18", p. 93).
+- id: val_initial_freq_2x_rheobase
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           I: I_2x_rheobase}
+  output: freq
+  against: 'hodgkin1948/t2_initial_freq_2x_3h'
+  purpose: validation
+  quantities: {'hodgkin1948/repetition_frequency': firing_frequency}
+  conditions_ok: >
+    hodgkin1948's 89/sec is the initial frequency of one class 1 Carcinus axon (Table 2, about 3 hr) for a
+    current of twice its rheobase, at 14-16 degC; the model is run at twice its own rheobase (added input
+    I_2x_rheobase) at 18 degC. The model's frequency is 1/(third interspike interval), near the start of
+    the train, and the model has no slow adaptation, so it stands for the initial frequency. The
+    temperature differs by 2-4 degC and is not corrected (q_crossval_hodgkin1948_conditions).
+  basis: >
+    p. 96: the model's responses "correspond very closely to class I repetitive activity reported by
+    Hodgkin (19)", and "The frequency range of the model ... is over 100:1, comparable to what is observed
+    experimentally". The frequency at a given multiple of rheobase is the quantitative content of that
+    correspondence that hodgkin1948 prints.
+
+# --- cross-validation job with hodgkin1948 (ref. 19), batch 2: the class as a label ---
+# hodgkin1948 now records the class of each axon as a label. This record's fI_class gives labels from
+# another set ("class I" ...), so it cannot be judged against hodgkin1948's ("class 1" ...); the pipeline
+# class_hodgkin_rule_std labels the model's own rates with hodgkin1948's class_shared_rule instead.
+- id: val_class_t2_axon_3h
+  pipeline: class_hodgkin_rule_std
+  output: cls
+  against: 'hodgkin1948/class_t2_axon_3h'
+  purpose: validation
+  quantities: {'hodgkin1948/excitability_class': excitability_class, 'hodgkin1948/repetition_frequency': firing_frequency}
+  conditions_ok: >
+    hodgkin1948's label is for one Carcinus axon about 3 hr after isolation at 14-16 degC; the model is the
+    standard crab-shifted membrane at 18 degC, run at its own rheobase and twice it (as in
+    val_lowest_freq_at_rheobase and val_initial_freq_2x_rheobase). The class is meant as a property of the
+    membrane's f-I relation, which both papers name; see q_crossval_hodgkin1948_class.
+  basis: >
+    p. 96: "The responses shown in Fig. 9 correspond very closely to class I repetitive activity reported
+    by Hodgkin (19) ... in crustacean leg axons". hodgkin1948 p. 176 says the Table 2 axon at 3 hr "clearly
+    falls into the first class".
+
+# --- cross-validation job with hodgkin1952_inact (ref. 21) ---
+# This paper takes the squid h functions of Hodgkin and Huxley unchanged except for the shift HSHFT
+# (Appendix); with HSHFT = 0 and phi set for the experiment's temperature, hh_gates_shifted is the
+# squid h of the unmodified axon. hodgkin1952_inact prints two single time constants of inactivation
+# for axon 31 at 4.5 degC (the two-pulse experiment). H-H's alpha_h and beta_h were chosen in
+# hodgkin1952d to fit that paper's Table 1 time constants, the two-pulse values among them, so these
+# are fit_quality: they report how well the squid h functions as printed in this Appendix fit the
+# data they rest on. The Table 1 h and tau_h curves are not used: see q_crossval_hodgkin1952_inact.
+- id: val_tau_h_two_pulse_m44
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_m44, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_4p5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_tp_m44'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    hodgkin1952_inact's value is at V = -44 mV (displacement, depolarization negative) and 4.5 degC; the
+    model is run at Vm = -16 mV, the same potential in this paper's convention (added Vm_hh_m44), with
+    phi for 4.5 degC from 6.3 degC by hodgkin1952_inact's own Q10 of 3 (added phi_4p5C, with
+    alternatives). Only tau_h is used; the m and n shifts and the tau_n factor do not affect it.
+  basis: >
+    p. 84: "The sodium conductance will be described with the standard Hodgkin-Huxley (22) formalism";
+    the Appendix gives the squid alpha_h, beta_h, with HSHFT = 0 for the unmodified axon. Those functions
+    were fitted in hodgkin1952d (ref. 22) to the inactivation time constants of hodgkin1952_inact
+    (ref. 21), the two-pulse 1.8 msec at -44 mV among them: a fit, not a test.
+- id: val_tau_h_fig7_rest
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_rest, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_4p5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_fig7'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    hodgkin1952_inact's 12 msec is the time constant of recovery from inactivation at the resting
+    potential (V = 0) of axon 31 at 4.5 degC, fitted to the points of its Fig. 7; the model is run at
+    the squid rest Vm = -60 mV (added Vm_hh_rest) with phi for 4.5 degC (added phi_4p5C). In H-H's
+    first-order scheme recovery at rest proceeds with tau_h at rest, so the two measure the same thing.
+  basis: >
+    As val_tau_h_two_pulse_m44: the Appendix's unshifted alpha_h, beta_h are H-H's, fitted in
+    hodgkin1952d to hodgkin1952_inact's time constants, including the two-pulse value at V = 0 (Table 1).
+
+# --- cross-validation job with hodgkin1952_na_k (ref. 20) ---
+# hodgkin1952_na_k's Fig. 13 factors f are the excess of the peak sodium current in low-sodium solutions
+# over the independence principle (its Eq. 12). It says (p. 469) they "are explained quantitatively by
+# an effect which is described in the fourth paper of this series": the resting potential is higher in
+# low sodium, so more of h is available at rest. With HSHFT = 0 the Appendix's alpha_h, beta_h are H-H's
+# squid functions (hodgkin1952d, ref. 22), so the predicted f is h_oo at the raised rest over h_oo at the
+# sea-water rest. The h functions were fitted to hodgkin1952_inact and hodgkin1952d's own data, not to
+# Fig. 13, so these are validations. Paired contrasts: only V changes.
+- id: val_hinf_ratio_f13a_30pct_na
+  model: hh_gates_shifted
+  baseline: {V: Vm_hh_rest, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_6p3C, tn_factor: tn_factor_one}
+  perturbed: {V: Vm_hh_rest_30pct_na}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13a_f'
+  purpose: validation
+  conditions_ok: >
+    Fig. 13(a) is squid axon 20 at 6 degC in 30 % sodium sea water; the model is the unshifted squid
+    membrane of this paper's Appendix, whose h_oo does not depend on temperature. The resting h of axon 20
+    is not printed, so the model's own h_oo at the squid rest (-60 mV) stands for it; the 2.8 mV rise is the
+    value hodgkin1952_na_k takes for 30 % sodium (added Vm_hh_rest_30pct_na).
+  basis: >
+    hodgkin1952_na_k p. 469: the factors f "are explained quantitatively by an effect which is described in
+    the fourth paper of this series", the dependence of inactivation on the resting potential, which rose in
+    the low-sodium solutions ("the resting potential was higher in the low-sodium solutions than in sea
+    water"). This paper p. 84: "The sodium conductance will be described with the standard Hodgkin-Huxley
+    (22) formalism", and its Appendix h_oo with HSHFT = 0 is H-H's. The ratio h_oo(rest + rise)/h_oo(rest)
+    is the factor by which the available sodium conductance, and so the peak current, is raised.
+- id: val_hinf_ratio_f13b_10pct_na
+  model: hh_gates_shifted
+  baseline: {V: Vm_hh_rest, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_6p3C, tn_factor: tn_factor_one}
+  perturbed: {V: Vm_hh_rest_10pct_na}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13b_f'
+  purpose: validation
+  conditions_ok: >
+    Fig. 13(b) is squid axon 21 at 8.5 degC in 10 % sodium sea water; the rise is Table 1's +4 mV for axon
+    21 (added Vm_hh_rest_10pct_na). h_oo does not depend on temperature; the resting h of axon 21 is the
+    model's own.
+  basis: As val_hinf_ratio_f13a_30pct_na (hodgkin1952_na_k p. 469; this paper p. 84 and Appendix).
+- id: val_hinf_ratio_f13c_choline
+  model: hh_gates_shifted
+  baseline: {V: Vm_hh_rest, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_6p3C, tn_factor: tn_factor_one}
+  perturbed: {V: Vm_hh_rest_choline}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13c_f'
+  purpose: validation
+  conditions_ok: >
+    Fig. 13(c) is axon 21 in choline sea water, after run (b); hodgkin1952_na_k says the fibre was then in
+    poorer condition (its p. 469), so its resting h was probably below the model's, which would make the
+    measured ratio larger for the same rise. The 4 mV rise is the average over axons (its p. 455), not
+    axon 21's (added Vm_hh_rest_choline). See q_crossval_hodgkin1952_na_k_f13c.
+  basis: As val_hinf_ratio_f13a_30pct_na (hodgkin1952_na_k p. 469; this paper p. 84 and Appendix).
+
+# --- cross-validation job with hodgkin1952_inact (ref. 21), second pass: axon 38 of Table 1 ---
+# The single Table 1 entries of axon 38 (5 degC) against the unshifted squid h of the Appendix, each run at
+# its own Vm = -60 - V (added Vm_hh_*). fit_quality: H-H's alpha_h, beta_h (this Appendix with HSHFT = 0)
+# were fitted in hodgkin1952d (ref. 22) to Table 1 of hodgkin1952_inact, axon 38 among them, so these
+# report a fit, not a test (p. 84: "The sodium conductance will be described with the standard
+# Hodgkin-Huxley (22) formalism"). h_oo does not depend on phi; tau_h uses phi for 5 degC (added phi_5C,
+# with alternatives). See q_crossval_hodgkin1952_inact_axon38.
+- id: val_h38_m29
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_m29, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: h_inf
+  against: 'hodgkin1952_inact/h38_m29'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: Axon 38 at V = -29 mV (displacement, depolarization negative), 5 degC; the model at the same potential in this paper's convention, Vm = -31 mV.
+  basis: The Appendix h functions with HSHFT = 0 are H-H's, fitted in hodgkin1952d to hodgkin1952_inact's Table 1 (see the block comment above).
+- id: val_h38_m8
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_m8, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: h_inf
+  against: 'hodgkin1952_inact/h38_m8'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: Axon 38 at V = -8 mV, 5 degC; the model at Vm = -52 mV.
+  basis: As val_h38_m29.
+- id: val_h38_0
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_rest, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: h_inf
+  against: 'hodgkin1952_inact/h38_0'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: Axon 38 at rest (V = 0), 5 degC; the model at the squid rest Vm = -60 mV.
+  basis: As val_h38_m29.
+- id: val_h38_16
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_p16, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: h_inf
+  against: 'hodgkin1952_inact/h38_16'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: Axon 38 at V = +16 mV (hyperpolarized), 5 degC; the model at Vm = -76 mV.
+  basis: As val_h38_m29.
+- id: val_h38_31
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_p31, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: h_inf
+  against: 'hodgkin1952_inact/h38_31'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: Axon 38 at V = +31 mV (hyperpolarized), 5 degC; the model at Vm = -91 mV.
+  basis: As val_h38_m29.
+- id: val_tau38_m29
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_m29, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau38_m29'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: Axon 38 at V = -29 mV, 5 degC; the model at Vm = -31 mV with phi for 5 degC (added phi_5C).
+  basis: As val_h38_m29; the printed tau_h are the time constants of exponential fits to Fig. 3's time courses, to which H-H's alpha_h, beta_h were then fitted.
+- id: val_tau38_m8
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_m8, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau38_m8'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: Axon 38 at V = -8 mV, 5 degC; the model at Vm = -52 mV with phi for 5 degC.
+  basis: As val_tau38_m29.
+- id: val_tau38_16
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_p16, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau38_16'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: Axon 38 at V = +16 mV, 5 degC; the model at Vm = -76 mV with phi for 5 degC.
+  basis: As val_tau38_m29.
+- id: val_tau38_31
+  model: hh_gates_shifted
+  inputs: {V: Vm_hh_p31, MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_5C, tn_factor: tn_factor_one}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau38_31'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: Axon 38 at V = +31 mV, 5 degC; the model at Vm = -91 mV with phi for 5 degC.
+  basis: As val_tau38_m29.

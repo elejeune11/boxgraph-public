@@ -1,0 +1,62 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_h_inf_eq25_approx_eq1
+  kind: approximated_by
+  a: hodgkin1952d/hh_rates
+  b: hodgkin1952_inact/h_eq1
+  mapping: {V: "V", Vh: "-2"}
+  output_map: {h: h_inf}
+  regime: {V: [-30, 50]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 18, printed_page: "517", quote: "If V > -30 mV this expression approximates to the simple expression used in a previous paper", where: "text after Fig. 9, eqn. (25)"}
+  assumptions:
+    - "Both papers take V as the displacement from the resting potential in mV, depolarization negative, so V maps to V unchanged"
+    - "V_h = -2 mV, as 'V_h is about -2' (p. 517); the 1952c paper itself fits -1.5 to -3.5 mV in fresh fibres and -2.5 mV for Fig. 5"
+    - "regime: the paper's 'V > -30 mV', up to +50 mV, the end of Fig. 10's axis (Table 1 of 1952c reaches +46 mV)"
+    - "tolerance 0.05 relative error is added: the paper says only 'approximates'. The relative error is largest where h_oo is small (near -30 mV); the absolute difference stays below about 0.025 across the regime"
+- id: rel_eqn1_zero_current_hhk_eq11
+  kind: derived_from
+  a: hodgkin1952d/eqn1_total_current
+  b: hodgkin1952_hhk/eq11_depolarization_rate
+  mapping: {Ii: "Ii", Cm: "CM"}
+  output_map: {rate: rate}
+  steps: ["subs: I = 0"]
+  regime: {I: [0, 1000], Ii: [1, 2000], CM: [0.5, 1.6]}
+  provenance: stated
+  citation: {page: 6, printed_page: "505", quote: "by the similarity between ionic currents measured with", where: "text after eqn. (1): '... and those calculated from -C_M dV/dt with I = 0 (Hodgkin et al. 1952)'"}
+  assumptions:
+    - "eqn1_total_current is a helper model added for this relation: eqn. (1) of this paper solved for -dV/dt"
+    - "Both papers take inward current positive and V as the displacement from rest with depolarization negative, so I_i and C_M map unchanged, and both outputs are -dV/dt in V/s"
+    - "regime added: C_M spans the capacities of HHK Table 1 (0.72 to 1.49 uF/cm2); I_i up to the 600 uA/cm2 of HHK p. 437 and beyond"
+- id: rel_eqn4_gk_components_eq2
+  kind: same_as
+  a: hodgkin1952d/eqn4_k_conductance
+  b: hodgkin1952_components/eq2_gk
+  mapping: {IK: "IK/1000", V: "V", VK: "VK"}
+  regime: {IK: [-2000, -1], V: [-110, -1], VK: [5, 25]}
+  provenance: stated
+  citation: {page: 6, printed_page: "505", quote: "In the third paper of this series (Hodgkin & Huxley, 1952 b), we showed that", where: "text before eqns. (3)-(5)"}
+  assumptions:
+    - "eqn4_k_conductance is a helper model added for this relation: eqn. (4) of this paper, I_K = g_K (V - V_K), solved for g_K"
+    - "Both papers take inward current positive and V, V_K as displacements from the resting potential with depolarization negative, so V and V_K map unchanged; I_K is in uA/cm2 here and mA/cm2 in 1952b, hence IK/1000; mS/cm2 and mmho/cm2 are the same unit"
+    - "regime added: depolarizations up to 110 mV (V from -110 to -1 mV), V_K from +5 to +25 mV (1952b Table 3 gives apparent potassium potentials of +7 to +19 mV), outward potassium currents up to 2 mA/cm2, so V - V_K stays away from zero"
+    - "the relation is a ratio, so the atlas flags it as too plain to join a family; it records only that the later paper takes its conductance law from 1952b"
+- id: rel_q10_factor_components_q10_na
+  kind: scales_as
+  a: hodgkin1952d/q10_factor
+  b: hodgkin1952_components/q10_na
+  mapping: {b: "1", T: "T_ref", Tref: "T", Q10: "Q10"}
+  regime: {Q10: [2, 4], T: [1, 25], T_ref: [5, 7]}
+  provenance: proposed
+  reason: >
+    Both are the Q10 rule for rate constants: this paper multiplies the rates at 6.3 degC by
+    phi = Q10^((T - 6.3)/10) (p. 523) and reduces measured rates to 6 degC with a Q10 of 3
+    (Figs. 4, 7, 9), among them the beta_m at V = 0 it takes from 1952b Table 1, axon 41 (p. 515);
+    1952b refers its sodium decline rates to 6 degC with b(6) = b(T) Q10^((6 - T)/10) and Q10 = 3.
+    A rate of 1 at this paper's reference temperature referred back from T gives phi. Neither paper
+    states the link. The outputs are a dimensionless factor and a rate in 1/ms, so the relation is
+    tested on log-slopes (scales_as) rather than as same_as. 1952b's q10_k is the same form with
+    Q10 = 3.5.
+  assumptions:
+    - "b (the rate referred) is set to 1 so that 1952b's referred rate is the factor itself"
+    - "regime added: Q10 from 2 to 4 (the papers use 3 and 3.5), temperatures 1 to 25 degC (the experiments span 3 to 22 degC), reference near 6 to 6.3 degC"

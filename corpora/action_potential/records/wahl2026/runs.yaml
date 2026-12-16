@@ -1,0 +1,131 @@
+# LLM-free validation experiment (App. F.1, G.1)
+- id: run_target_share
+  model: expected_target_share
+  inputs: {alpha: gmm_alpha, n_cand: gmm_candidates}
+  outputs: {share: target_share_pred}
+- id: run_gmm_copies
+  model: copies_per_candidate
+  inputs: {N: gmm_population, n_cand: gmm_candidates}
+  outputs: {copies: gmm_copies_pred}
+
+# New-particle budgets
+- id: run_budget_hh_default
+  model: new_particle_budget
+  inputs: {K: hh_iterations, alpha: hh_alpha, N: hh_population}
+  outputs: {B: budget_hh_default_pred}
+- id: run_budget_pool_N150_K5
+  model: new_particle_budget
+  inputs: {K: pool_K5, alpha: hh_alpha, N: pool_N150}
+  outputs: {B: budget_pool_N150_pred}
+- id: run_budget_pool_N10_K75
+  model: new_particle_budget
+  inputs: {K: pool_K75, alpha: hh_alpha, N: pool_N10}
+  outputs: {B: budget_pool_N10_pred}
+- id: run_budget_pool_N5_K150
+  model: new_particle_budget
+  inputs: {K: pool_K150, alpha: hh_alpha, N: pool_N5}
+  outputs: {B: budget_pool_N5_pred}
+- id: run_budget_sir
+  model: new_particle_budget
+  inputs: {K: sir_iterations, alpha: sir_alpha, N: sir_population}
+  outputs: {B: budget_sir_pred}
+- id: run_budget_hh_n1
+  model: new_particle_budget
+  inputs: {K: hh_n1_iterations, alpha: n1_alpha, N: n1_population}
+  outputs: {B: budget_hh_n1_pred}
+- id: run_new_per_iter_sir
+  model: new_per_iteration
+  inputs: {N: sir_population, alpha: sir_alpha}
+  outputs: {n_new: new_per_iter_sir_pred}
+
+# Data counts
+- id: run_kidney_points
+  model: kidney_data_points
+  inputs: {n_scen: kidney_scenarios, n_time: kidney_timepoints, n_var: kidney_variables}
+  outputs: {n: kidney_points_pred}
+- id: run_sir_points
+  model: series_time_points
+  inputs: {T: sir_T}
+  outputs: {points: sir_points_pred}
+- id: run_sir_obs_dim
+  model: observation_dimension
+  inputs: {n_series: sir_series, n_points: sir_points_printed}
+  outputs: {d: sir_obs_dim_pred}
+- id: run_hh_contexts
+  model: context_combinations
+  inputs: {n_values: hh_recordings, n_dims: hh_context_dims}
+  outputs: {n_comb: hh_contexts_pred}
+
+# Posterior analysis (App. F.5)
+- {id: run_share_IM, model: family_share, inputs: {count: count_IM, total: classified_total}, outputs: {share: share_IM_pred}}
+- {id: run_share_IM_INaP, model: family_share, inputs: {count: count_IM_INaP, total: classified_total}, outputs: {share: share_IM_INaP_pred}}
+- {id: run_share_IM_Ih, model: family_share, inputs: {count: count_IM_Ih, total: classified_total}, outputs: {share: share_IM_Ih_pred}}
+- {id: run_share_IM_IA, model: family_share, inputs: {count: count_IM_IA, total: classified_total}, outputs: {share: share_IM_IA_pred}}
+- {id: run_share_base, model: family_share, inputs: {count: count_base, total: classified_total}, outputs: {share: share_base_pred}}
+- {id: run_share_unknown, model: family_share, inputs: {count: count_unknown, total: classified_total}, outputs: {share: share_unknown_pred}}
+- id: run_family_total
+  model: family_total
+  inputs: {c_IM: count_IM, c_IM_INaP: count_IM_INaP, c_IM_Ih: count_IM_Ih, c_IM_IA: count_IM_IA, c_base: count_base, c_unknown: count_unknown}
+  outputs: {total: family_total_pred}
+- id: run_IM_first
+  model: seeds_ranked_first
+  inputs: {rank: rank_IM_per_seed}
+  outputs: {n_first: IM_first_seeds_pred}
+
+# Calculations in the printed LLM responses (App. H)
+- id: run_mcur_spike
+  model: mcurrent_tau_compression
+  inputs: {V: mcur_V_spike, V_half: mcur_Vhalf, s: mcur_tau_scale}
+  outputs: {dv: mcur_dv_pred, two_cosh: mcur_two_cosh_pred, factor: mcur_compression_pred}
+- id: run_ih_rest
+  model: ih_open_fraction
+  inputs: {V: ih_V_rest, V_half: ih_Vhalf, k: ih_k}
+  outputs: {r_inf: ih_open_rest_pred}
+- id: run_ih_shifted
+  model: ih_open_fraction
+  inputs: {V: ih_V_rest, V_half: ih_Vhalf_shifted, k: ih_k}
+  outputs: {r_inf: ih_open_shifted_pred}
+
+# ---------------------------------------------------------------- figure readings (figures.yaml)
+- id: run_share_start_fig2
+  model: target_share_start
+  inputs: {alpha: gmm_alpha, n_cand: gmm_candidates}
+  sweep: {k: fig2_t19_start_fig}
+  outputs: {share: share_start_fig2_pred}
+- id: run_share_start_figG3b
+  model: target_share_start
+  inputs: {alpha: gmm_alpha, n_cand: gmm_candidates}
+  sweep: {k: figG3b_start_fig}
+  outputs: {share: share_start_figG3b_pred}
+- id: run_final_sir_modelsmc
+  model: curve_final_value
+  inputs: {curve: figG4_sir_modelsmc_end_fig}
+  outputs: {final: final_sir_modelsmc_figG4}
+- id: run_final_sir_n1
+  model: curve_final_value
+  inputs: {curve: figG4_sir_n1_end_fig}
+  outputs: {final: final_sir_n1_figG4}
+- id: run_final_sir_funsearch
+  model: curve_final_value
+  inputs: {curve: figG4_sir_funsearch_end_fig}
+  outputs: {final: final_sir_funsearch_figG4}
+- id: run_final_hh_modelsmc
+  model: curve_final_value
+  inputs: {curve: figG4_hh_modelsmc_end_fig}
+  outputs: {final: final_hh_modelsmc_figG4}
+- id: run_final_hh_n1
+  model: curve_final_value
+  inputs: {curve: figG4_hh_n1_end_fig}
+  outputs: {final: final_hh_n1_figG4}
+- id: run_final_hh_funsearch
+  model: curve_final_value
+  inputs: {curve: figG4_hh_funsearch_end_fig}
+  outputs: {final: final_hh_funsearch_figG4}
+- id: run_final_kidney_modelsmc
+  model: curve_final_value
+  inputs: {curve: figG4_kidney_modelsmc_end_fig}
+  outputs: {final: final_kidney_modelsmc_figG4}
+- id: run_final_kidney_n1
+  model: curve_final_value
+  inputs: {curve: figG4_kidney_n1_end_fig}
+  outputs: {final: final_kidney_n1_figG4}

@@ -1,0 +1,35 @@
+id: five_branch
+name: repetitive firing of the five-branch (and, with gA = 0, four-branch) membrane under constant current
+role: model
+stated: {page: 21, printed_page: "101", quote: "The governing differential equation for the axon membrane is", where: "Appendix; integration method p. 83"}
+equation: >
+  I(t) = C(dV/dT) + gL(V-EL) + gNa(V-ENa) + gK(V-EK) + gA(V-EK), with gNa = gbar_Na m^3 h, gK = gbar_K n^4,
+  gA = gbar_A A^3 B, tau_x(dx/dt) + x = x_oo for x = m, h, n, A, B (functions as in hh_gates_shifted and
+  ia_gates); E_A = -75 mV for the transient potassium battery (p. 102). Integrated by a second-order
+  modified Euler predictor-corrector with a time increment of 25 us (p. 83). Firing frequency = 1/(last
+  interspike interval) of the first n_spikes_freq spikes (spikes.steady_rate with all but the last interval
+  skipped); spikes = the corpus's shared spikes.spike_times (upward crossing of 0 mV, re-armed below -10 mV)
+  (reader's choices; the paper defines neither).
+inputs:
+  C: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gNa: {quantity: max_na_conductance, unit: mmho/cm^2}
+  gK: {quantity: max_k_conductance, unit: mmho/cm^2}
+  gA: {quantity: max_a_conductance, unit: mmho/cm^2}
+  gL: {quantity: leak_conductance, unit: mmho/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  EA: {quantity: a_reversal_potential, unit: mV}
+  EL: {quantity: leak_reversal_potential, unit: mV}
+  MSHFT: {quantity: m_voltage_shift, unit: mV}
+  HSHFT: {quantity: h_voltage_shift, unit: mV}
+  NSHFT: {quantity: n_voltage_shift, unit: mV}
+  phi: {quantity: temperature_scaling_factor, unit: dimensionless}
+  tn_factor: {quantity: tau_n_multiplier, unit: dimensionless}
+  I: {quantity: stimulus_current_density, unit: uA/cm^2}
+outputs:
+  freq: {quantity: firing_frequency, unit: 1/s}
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+settings: {dt: 0.025, t_max: 4000.0, t_count: 40.0, n_spikes_freq: 4, spike_threshold: 0.0, spike_hysteresis: 10.0,
+           rate_skip: "all but the last interval (spikes.steady_rate departs from its default skip = 1)"}
+built_from: [hh_gates_shifted, ia_gates]
+stochastic: false

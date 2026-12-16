@@ -1,0 +1,12 @@
+"""SI Fig. 9 (p. 26): the Cux2 boxes (colour (0, 128, 128), as its label above the panel), lower whisker cap (5% quantile),
+at GLIF levels 1-5; a box's level is the fifth of the plot width it lies in. See _boxes.py."""
+import importlib.util
+import os
+
+_s = importlib.util.spec_from_file_location("_boxes", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_boxes.py"))
+_f = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_f)
+
+
+def read(image, at):
+    return _f.read(image, at, (0, 128, 128), "p05", (('20', '30', '40', '50', '60', '70', '80', '90'), '100', '10'), by_position=True)

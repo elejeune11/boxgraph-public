@@ -1,0 +1,119 @@
+# Relations to mynard2015 (ModelAtlas job, 2026-12-04). The code names Mynard and Smolich 2015 as the source of its
+# wave-speed formula, of k1, k2 (before x 1.5) and k3 (start), of the wall viscosity b0 and b1 (before x 1.5), of the
+# 25-yr network (116_artery_model.txt, radii x sqrt(1.5)), of LVET 282 ms and of the template inflow wave.
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+- id: rel_empirical_wave_speed_mynard_eq3
+  kind: same_as
+  a: mynard2015/wave_speed_eq3
+  b: pwdb_code/empirical_wave_speed
+  # the code's ave_radius_cm is the radius, Mynard's D0 the diameter; rho in kg/m^3 (code) from g/cm^3 (Mynard).
+  # Output: Mynard's c0 in cm/s, the code's wave_speed in m/s (converted by the build).
+  mapping: {ave_radius_cm: "D0/2", k1: "k1", k2: "k2", k3: "k3", rho: "1000*rho"}
+  output_map: {wave_speed: c0}
+  regime:
+    rho: [1.0, 1.1]
+    k1: [1.0e+5, 3.0e+7]
+    k2: [-25, -5]
+    k3: [1.0e+4, 1.0e+6]
+    D0: [0.05, 3.0]
+  provenance: stated
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1941", quote: "% Eh/D0 (from Mynard's 2015 paper, eqn 3)"}
+- id: rel_stiffness_k3_from_mynard_eq3
+  kind: derived_from
+  a: mynard2015/wave_speed_eq3
+  b: pwdb_code/stiffness_k3
+  mapping: {}
+  steps:
+    - "per segment, c0^2 = (2/3)(k1 exp(k2 r) + k3)/rho with r the mean radius in cm: Mynard's Eq. 3 with D0/2 = r (lines 1573-1574, 1941-1942; same_as in rel_empirical_wave_speed_mynard_eq3)"
+    - "k1 = 3.0e6 g/s^2/cm and k3 = 3.37e5 g/s^2/cm (search start) from Mynard's Table 2, k2 = -9 x 1.5 /cm (lines 1524-1526)"
+    - "the network is Mynard's systemic arterial tree with radii x sqrt(1.5) (116_artery_model.txt, LICENSE)"
+    - "carotid-femoral PWV = path length over the summed segment transit times; k3 searched so it equals the age target"
+  provenance: stated
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1573", quote: "% Eh/D0 (from Mynard's 2015 paper, eqn 3)"}
+  assumptions:
+    - >
+      stiffness_k3 sums Eq. 3 over a network and solves for k3; its outputs (target and expected PWV along a path, k3)
+      are not Mynard's c0 of one segment, and its inputs (age, curves of geometry and pressure) cannot be written in
+      wave_speed_eq3's symbols, so the relation is unverifiable as entered. The per-segment step is tested in
+      rel_empirical_wave_speed_mynard_eq3 through the helper model empirical_wave_speed (lines 1939-1945).
+# Not entered:
+# - wall_viscosity (b0 = 400 x 1.5, b1 = 100 x 1.5, lines 1645-1647, "a factor of 1.5 times larger than 400 g/s in
+#   Mynard 2015") scales Mynard's Eq. 4 constants (p. 6), but Eq. 4, C = b1/D + b0, is not a model in mynard2015 and
+#   b0, b1 are not data there; a relation would have no model to point at.
+# - cardiac_output_from_ef (CO = HR x EF x Vmax) and pwdb_inputs (literature fits of the Table A2 age equations and
+#   Eq. 1) share only a port shape; pwdb_inputs computes no cardiac output. cardiac_inputs (HR, SV, LVET of one age)
+#   uses Mynard's 282 ms LVET and template aortic inflow (AorticFlowWave.m, 'Mynard'), which are inputs, not a model
+#   of mynard2015 (circulation_1d_0d does not run). Nothing else in either record corresponds.
+
+# Relations to mynard2015_data, the paper's released supplemental files (ModelAtlas job, 2026-12-04).
+- id: rel_empirical_wave_speed_mynard_data_eq3
+  kind: same_as
+  a: mynard2015_data/wave_speed_eq3
+  b: pwdb_code/empirical_wave_speed
+  # radius (code) from diameter (Mynard); rho in kg/m^3 (code) from g/cm^3; c0 cm/s vs wave_speed m/s (build converts).
+  mapping: {ave_radius_cm: "D0/2", k1: "k1", k2: "k2", k3: "k3", rho: "1000*rho"}
+  output_map: {wave_speed: c0}
+  regime:
+    rho: [1.0, 1.1]
+    k1: [1.0e+5, 3.0e+7]
+    k2: [-25, -5]
+    k3: [1.0e+4, 1.0e+6]
+    D0: [0.02, 3.5]
+  provenance: proposed
+  reason: >
+    The code names the paper, not its supplemental files ("% Eh/D0 (from Mynard's 2015 paper, eqn 3)", lines 1573 and
+    1941), so the relation to this record's model is proposed: mynard2015_data/wave_speed_eq3 is our re-entry of the
+    same Eq. 3, c0^2 = 2/(3 rho) [k1 exp(k2 D0/2) + k3], which the code evaluates per segment with its mean radius r =
+    D0/2. The regime spans Table 2's coefficients and the released 1D diameters.
+# Not entered:
+# - stiffness_k3 sums Eq. 3 over the network and solves for k3 (see rel_stiffness_k3_from_mynard_eq3); its inputs
+#   cannot be written in wave_speed_eq3's symbols, and the per-segment step is the relation above.
+# - The code's network (Input Data/116_artery_model.txt, data geo_*) is adapted from Mynard and Smolich 2015 (LICENSE)
+#   with radii x sqrt(1.5). A scratch check against MOESM1_1D_segments.xlsx (systemic and head/neck arterial blocks,
+#   radius sqrt(A0/pi) x sqrt(1.5)): 83 of the 116 segments match a released segment in inlet radius (6 digits) and
+#   length; the ascending aorta (6.0 cm here, 4 cm released), the brachial arteries (42.2 cm, longer than any released
+#   brachial segment) and most of the circle of Willis and its branches (segments 97-116 and several short ones) do
+#   not. mynard2015_data holds no per-segment datum (its network is read by adapters), so nothing is linked in
+#   cited.yaml, and network_counts / network_diameter_range / the pulmonary and coronary models have no counterpart
+#   among the code's models.
+
+# Relations to charlton2019, the paper this code accompanies (ModelAtlas job, 2026-12-04). The stated ones are in
+# charlton2019/relations.yaml (p. 16 names calculate_pwdb_input_parameters.m): rel_wave_speed_pwdb_code (Eqs. 2-3 =
+# empirical_wave_speed) and rel_stiffness_k3_pwdb_code (the k3 search). The paper's Fig. 2 wave speed against
+# diameter is the same law drawn per diameter; the code draws that plot from empirical_wave_speed against 2 x 10 x
+# ave_radius_cm (line 1581, diameter in mm). Units: a cgs with D in mm; b r in cm, rho kg/m^3, wave_speed m/s.
+- id: rel_wave_speed_diameter_charlton2019
+  kind: same_as
+  a: charlton2019/wave_speed_diameter
+  b: pwdb_code/empirical_wave_speed
+  mapping:
+    ave_radius_cm: "D/20"
+    k1: "k1"
+    k2: "k2"
+    k3: "c0 + c1*age + c2*age**2"
+    rho: "1000*rho"
+  output_map: {wave_speed: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    D: [1, 36]
+    age: [25, 75]
+  provenance: proposed
+  reason: >
+    The paper's Fig. 2 "PWV vs diameter" panel is its Eqs. 2-3 evaluated against the diameter, and the code plots
+    exactly that panel from empirical_wave_speed with the diameter 2 x 10 x ave_radius_cm in mm (lines 1571-1581). No
+    text states the plot's formula as a relation, so it is proposed; the stated per-segment relation is
+    charlton2019's rel_wave_speed_pwdb_code. The code receives k3 as the optimised number of each subject; the
+    paper's k3 age polynomial stands for it here.
+  assumptions:
+    - "the plotted diameter D is twice the code's mean segment radius (inlet and outlet averaged, lines 1894-1895)"
+# Not entered with charlton2019 (see the note in charlton2019/relations.yaml): the code's input models produce the
+# coefficients and levels that charlton2019's Table A2 models take as inputs, and take whole curves, so they are
+# compared as values (data from_datum, validations), not related as models; k3_quadratic is our reconstruction
+# (curve input); co_product shares only a port shape with pwdb_inputs. The values this record copies from
+# charlton2019 without from_datum (mu_code, eq1_*_p, b0_p, b1_p, fs_p) are not data in charlton2019, so cited.yaml
+# gains nothing.

@@ -1,0 +1,107 @@
+# D0 is the passive diameter at 100 mmHg (p. 2)
+- {id: run_D0_LA, model: passive_diameter_eq2, inputs: {P: P_D0, Cpass: LA_Cpass, Cpass1: LA_Cpass1, D0: LA_D0}, outputs: {D: D_passive100_LA}}
+- {id: run_D0_SA, model: passive_diameter_eq2, inputs: {P: P_D0, Cpass: SA_Cpass, Cpass1: SA_Cpass1, D0: SA_D0}, outputs: {D: D_passive100_SA}}
+
+# Fig. 1: single large arteriole (Table 1, large arteriole column)
+- {id: run_fig1_passive, model: passive_diameter_eq2, inputs: {Cpass: LA_Cpass, Cpass1: LA_Cpass1, D0: LA_D0}, sweep: {P: fig1_passive_curve}, outputs: {D: fig1_passive_pred}}
+- {id: run_fig1_passive_at_data, model: passive_diameter_eq2, inputs: {Cpass: LA_Cpass, Cpass1: LA_Cpass1, D0: LA_D0}, sweep: {P: fig1_passive_data}, outputs: {D: fig1_passive_pred_at_data}}
+- {id: run_fig1_noflow, model: vessel_myo_shear_eq6, inputs: {Q: Q_noflow, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_noflow_curve}, outputs: {D: fig1_noflow_pred}}
+- {id: run_fig1_q20, model: vessel_myo_shear_eq6, inputs: {Q: Q_20, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q20_curve}, outputs: {D: fig1_q20_pred}}
+- {id: run_fig1_q40, model: vessel_myo_shear_eq6, inputs: {Q: Q_40, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q40_curve}, outputs: {D: fig1_q40_pred}}
+- {id: run_fig1_q60, model: vessel_myo_shear_eq6, inputs: {Q: Q_60, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q60_curve}, outputs: {D: fig1_q60_pred}}
+- {id: run_fig1_noflow_at_data, model: vessel_myo_shear_eq6, inputs: {Q: Q_noflow, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_noflow_data}, outputs: {D: fig1_noflow_pred_at_data}}
+- {id: run_fig1_q20_at_data, model: vessel_myo_shear_eq6, inputs: {Q: Q_20, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q20_data}, outputs: {D: fig1_q20_pred_at_data}}
+- {id: run_fig1_q40_at_data, model: vessel_myo_shear_eq6, inputs: {Q: Q_40, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q40_data}, outputs: {D: fig1_q40_pred_at_data}}
+- {id: run_fig1_q60_at_data, model: vessel_myo_shear_eq6, inputs: {Q: Q_60, mu: mu_perfusate_added, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone1: LA_Ctone1, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}, sweep: {P: fig1_q60_data}, outputs: {D: fig1_q60_pred_at_data}}
+
+# Control state at MAP = 100 mmHg (Fig. 3 at x = 100)
+- id: run_control_LA
+  model: control_state
+  inputs: {dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_c: tau_control_arterial, Cmyo: LA_Cmyo, Cshear: LA_Cshear, Ctone2: LA_Ctone2, Cpass: LA_Cpass, Cpass1: LA_Cpass1, Cact: LA_Cact, Cact1: LA_Cact1, Cact2: LA_Cact2, D0: LA_D0}
+  sweep: {P_art: fig3a_diam_curve}
+  settings: {segment: LA}
+  outputs: {D: LA_control_D, A: LA_control_A, myo_term: LA_control_myo, shear_term: LA_control_shear, meta_term: LA_control_meta}
+- id: run_control_SA
+  model: control_state
+  inputs: {dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_c: tau_control_arterial, Cmyo: SA_Cmyo, Cshear: SA_Cshear, Ctone2: SA_Ctone2, Cpass: SA_Cpass, Cpass1: SA_Cpass1, Cact: SA_Cact, Cact1: SA_Cact1, Cact2: SA_Cact2, D0: SA_D0}
+  sweep: {P_art: fig3b_diam_curve}
+  settings: {segment: SA}
+  outputs: {D: SA_control_D, A: SA_control_A, myo_term: SA_control_myo, shear_term: SA_control_shear, meta_term: SA_control_meta}
+
+# Table 3 pressure ratios
+- {id: run_ratio_130_80, model: pressure_ratio, inputs: {P_hi: P_130, P_lo: P_80}, outputs: {ratio: ratio_130_80_pred}}
+- {id: run_ratio_150_50, model: pressure_ratio, inputs: {P_hi: P_150, P_lo: P_50}, outputs: {ratio: ratio_150_50_pred}}
+
+# Table 3, first three columns, and Fig. 2B: reconstructed network
+- id: run_t3_const_130_80
+  model: network_constant_activation
+  inputs: &netc {P_hi: P_130, P_lo: P_80, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  outputs: {ratio: t3_const_130_80_pred}
+- id: run_t3_const_150_50
+  model: network_constant_activation
+  inputs: {P_hi: P_150, P_lo: P_50, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  outputs: {ratio: t3_const_150_50_pred}
+- id: run_t3_myo_130_80
+  model: network_myogenic_shear
+  settings: {shear: false}
+  inputs: &netm {P_hi: P_130, P_lo: P_80, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cmyo: LA_Cmyo, LA_Cshear: LA_Cshear, LA_Ctone2: LA_Ctone2, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cmyo: SA_Cmyo, SA_Cshear: SA_Cshear, SA_Ctone2: SA_Ctone2, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  outputs: {ratio: t3_myo_130_80_pred}
+- id: run_t3_myo_150_50
+  model: network_myogenic_shear
+  settings: {shear: false}
+  inputs: {P_hi: P_150, P_lo: P_50, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cmyo: LA_Cmyo, LA_Cshear: LA_Cshear, LA_Ctone2: LA_Ctone2, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cmyo: SA_Cmyo, SA_Cshear: SA_Cshear, SA_Ctone2: SA_Ctone2, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  outputs: {ratio: t3_myo_150_50_pred}
+- id: run_t3_myoshear_130_80
+  model: network_myogenic_shear
+  settings: {shear: true}
+  inputs: *netm
+  outputs: {ratio: t3_myoshear_130_80_pred}
+- id: run_t3_myoshear_150_50
+  model: network_myogenic_shear
+  settings: {shear: true}
+  inputs: {P_hi: P_150, P_lo: P_50, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cmyo: LA_Cmyo, LA_Cshear: LA_Cshear, LA_Ctone2: LA_Ctone2, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cmyo: SA_Cmyo, SA_Cshear: SA_Cshear, SA_Ctone2: SA_Ctone2, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  outputs: {ratio: t3_myoshear_150_50_pred}
+- id: run_fig2b_A0
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_0, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2b_A0_curve}
+  outputs: {perfusion: fig2b_A0_pred}
+- id: run_fig2b_A025
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_025, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2b_A025_curve}
+  outputs: {perfusion: fig2b_A025_pred}
+- id: run_fig2b_A05
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_05, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2b_A05_curve}
+  outputs: {perfusion: fig2b_A05_pred}
+- id: run_fig2b_A075
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_075, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2b_A075_curve}
+  outputs: {perfusion: fig2b_A075_pred}
+- id: run_fig2b_A1
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_1, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2b_A1_curve}
+  outputs: {perfusion: fig2b_A1_pred}
+
+# Fig. 2A: the passive, myogenic and myogenic + shear curves over the whole pressure range
+- id: run_fig2a_passive
+  model: network_constant_activation
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, A_fixed: A_fig2b_0, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2a_passive_curve}
+  outputs: {perfusion: fig2a_passive_pred}
+- id: run_fig2a_myo
+  model: network_myogenic_shear
+  settings: {shear: false}
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cmyo: LA_Cmyo, LA_Cshear: LA_Cshear, LA_Ctone2: LA_Ctone2, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cmyo: SA_Cmyo, SA_Cshear: SA_Cshear, SA_Ctone2: SA_Ctone2, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2a_myo_curve}
+  outputs: {perfusion: fig2a_myo_pred}
+- id: run_fig2a_myoshear
+  model: network_myogenic_shear
+  settings: {shear: true}
+  inputs: {P_lo: P_control, P_c: P_control, P_out: P_out_added, dP_art: dP_artery, dP_LA: dP_LA, dP_SA: dP_SA, A_c: A_control, tau_LA: tau_control_arterial, tau_SA: tau_control_arterial, LA_Cmyo: LA_Cmyo, LA_Cshear: LA_Cshear, LA_Ctone2: LA_Ctone2, LA_Cpass: LA_Cpass, LA_Cpass1: LA_Cpass1, LA_Cact: LA_Cact, LA_Cact1: LA_Cact1, LA_Cact2: LA_Cact2, LA_D0: LA_D0, SA_Cmyo: SA_Cmyo, SA_Cshear: SA_Cshear, SA_Ctone2: SA_Ctone2, SA_Cpass: SA_Cpass, SA_Cpass1: SA_Cpass1, SA_Cact: SA_Cact, SA_Cact1: SA_Cact1, SA_Cact2: SA_Cact2, SA_D0: SA_D0}
+  sweep: {P_hi: fig2a_myoshear_curve}
+  outputs: {perfusion: fig2a_myoshear_pred}

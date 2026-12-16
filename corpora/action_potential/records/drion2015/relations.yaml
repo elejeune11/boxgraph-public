@@ -1,0 +1,55 @@
+# Relations between this paper's models and those of other records (ModelAtlas).
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units.
+- id: rel_cs_from_connor1971c
+  kind: derived_from
+  a: connor1971c/cs_membrane
+  b: drion2015/cs_f_iapp
+  output_map: {f: f_first}
+  steps:
+    - "the paper names its model 'the Connor-Stevens model (2, 3)': the soma membrane equations of ref. 2 (Connor & Stevens 1971, eqns. 9) as modified in ref. 3 (Connor, Walter & McKown 1977), whose equations it uses"
+    - "by ref. 3: the tabulated straight-line voltage dependences of ref. 2 replaced by Hodgkin-Huxley-type rate functions with shifted m, h, n parameters, a Na current m^3 h and a delayed K current n^4 (ref. 2: inward current A^3 B and delayed K current A^2 B), A current a^3 b (ref. 2: A^4 B), per unit area"
+    - "by this paper: a non-inactivating calcium current gCa mCa (V - VCa) added, with the parameters of its Methods (p. 8)"
+  assumptions:
+    - "no mapping is given: the two models share no parameter one to one (ref. 2 gives its voltage dependences as drawn curves for one cell in absolute units, nA and nF; this model gives rate functions per cm^2), so the relation stands on the paper's words"
+    - "f is the steady firing rate here and the rate from the first interspike interval in connor1971c"
+  provenance: stated
+  citation: {page: 1, printed_page: "E5361", quote: "Connor–Stevens model (2, 3) with firing frequency measured at", where: text}
+- id: rel_cs_from_connor1977
+  kind: derived_from
+  a: connor1977/five_branch
+  b: drion2015/cs_f_iapp
+  mapping: {Iapp: "I", gNa: "gNa", gKd: "gK", gA: "gA", gCa: "0", gleak: "gL", VNa: "ENa", VK: "EK", VCa: "120",
+            Vleak: "EL", Cm: "C", tau_mCa: "2.35", MSHFT: "MSHFT", HSHFT: "HSHFT", NSHFT: "NSHFT", phi: "phi",
+            tn_factor: "tn_factor", V0: "-65"}
+  output_map: {f: freq}
+  steps:
+    - "the paper's Connor-Stevens model is the membrane equation of ref. 3 (Appendix: Na m^3 h, delayed K n^4, transient K A^3 B and leak branches with the shifted squid rate functions): 'Model equations are described in ref. 3'"
+    - "a noninactivating calcium current gCa mCa^2 (V - VCa), with mCa,oo and tau_mCa as printed in the Methods (p. 8), is added to it"
+  assumptions:
+    - "the paper uses one potassium battery VK for both the delayed and the transient K currents; ref. 3 gives the transient branch its own battery EA = -75 mV beside EK = -72 mV, so VK maps to EK only when EA = EK"
+    - "Iapp is ref. 3's stimulus current I; the paper starts each run at V0 = -65 mV with the gates at steady state, ref. 3 from its computed rest; gCa = 0 and VCa = 120 mV, tau_mCa = 2.35 ms (this paper's values) leave out the added current"
+    - "f is the steady firing rate (mean over the spikes after t_skip) here, freq the rate from the last of the first interspike intervals in connor1977"
+  provenance: stated
+  citation: {page: 8, printed_page: "E5368", quote: "Model equations are described in ref. 3", where: Methods}
+- id: rel_cs_ca0_is_connor1977
+  kind: reduces_to
+  a: drion2015/cs_f_iapp
+  b: connor1977/five_branch
+  mapping: {I: "Iapp", C: "Cm", gNa: "gNa", gK: "gKd", gA: "gA", gL: "gleak", ENa: "VNa", EK: "VK", EA: "VK",
+            EL: "Vleak", MSHFT: "MSHFT", HSHFT: "HSHFT", NSHFT: "NSHFT", phi: "phi", tn_factor: "tn_factor"}
+  output_map: {freq: f}
+  limit: {gCa: "0"}
+  regime: {Iapp: [12, 40], gNa: [110, 130], gKd: [16, 24], gA: [0, 50], gCa: [0, 2], gleak: [0.25, 0.35],
+           VNa: [50, 60], VK: [-78, -72], VCa: [110, 130], Vleak: [-20, -14], Cm: [0.9, 1.1], tau_mCa: [2, 3],
+           MSHFT: [-6, -4.5], HSHFT: [-13, -11], NSHFT: [-5, -3.5], phi: [3.5, 4.1], tn_factor: [1.8, 2.2],
+           V0: [-70, -60]}
+  tolerance: 0.02
+  assumptions:
+    - "the transient K battery of connor1977 (EA) is set to this paper's single VK"
+    - "the two models integrate the same equations differently (forward Euler with exponential gate steps at dt = 0.01 ms here; Heun at 25 us in connor1977) and define the rate differently (mean over spikes after 400 ms here; 1/last of the first three intervals there), so they agree to within about 1%, not exactly: tolerance 2%"
+    - "the regime keeps Iapp well above the firing threshold, where the train is regular from the first interval and the start (V0 here, the computed rest there) does not decide whether the membrane fires"
+  provenance: proposed
+  reason: >
+    The paper's Connor-Stevens model is ref. 3's membrane (p. 8, 'Model equations are described in ref. 3')
+    with a calcium current added; with gCa -> 0 and one K battery it is connor1977's five-branch model, and
+    Fig. 2A, Left ('gCa = 0') uses it so. At the printed parameters the two give the same steady rate to 0.2-0.6%.

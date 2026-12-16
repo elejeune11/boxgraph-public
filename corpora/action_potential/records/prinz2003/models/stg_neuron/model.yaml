@@ -1,0 +1,53 @@
+id: stg_neuron
+name: single-compartment STG model neuron (Table 1, Methods) simulated and classified as in Fig. 1
+role: model
+from_words: true
+stated: {page: 2, printed_page: "3999", quote: "membrane currents is described by", where: "Methods, Table 1, Eqs. p. 2-3, Fig. 1"}
+equation: >-
+  I_i = gbar_i m_i^p_i h_i (V - E_i) A; tau_m dm/dt = m_inf - m; tau_h dh/dt = h_inf - h;
+  C dV/dt = - sum_i I_i - I_input; tau_Ca d[Ca2+]/dt = -f (I_CaT + I_CaS) - [Ca2+] + [Ca2+]_0;
+  E_Ca from the Nernst equation with [Ca2+]_out = 3 mM; m_inf, h_inf, tau_m, tau_h and p as in Table 1
+  (V in mV, times in ms); T = int_0^t max[0, min(V, -15 mV) + 40 mV] dt';
+  exponential method for V and [Ca2+], Euler for m and h, time step 50 us.
+  Classification (p. 4-6): tonic if > 10 maxima and all IMIs within 1% of the average; burster if a
+  periodic sequence of < n/2 IMIs with homologous intervals differing by < 1%; spikes are maxima > 0 mV;
+  burst duration = burst period - largest ISI; duty cycle = burst duration / period; slow wave lowest
+  point, highest point (last voltage maximum in the burst) and amplitude (p. 14).
+inputs:
+  gNa: {quantity: g_na_max, unit: mS/cm^2}
+  gCaT: {quantity: g_cat_max, unit: mS/cm^2}
+  gCaS: {quantity: g_cas_max, unit: mS/cm^2}
+  gA: {quantity: g_a_max, unit: mS/cm^2}
+  gKCa: {quantity: g_kca_max, unit: mS/cm^2}
+  gKd: {quantity: g_kd_max, unit: mS/cm^2}
+  gH: {quantity: g_h_max, unit: mS/cm^2}
+  gleak: {quantity: g_leak_max, unit: mS/cm^2}
+  ENa: {quantity: na_reversal, unit: mV}
+  EK: {quantity: k_reversal, unit: mV}
+  EH: {quantity: h_reversal, unit: mV}
+  Eleak: {quantity: leak_reversal, unit: mV}
+  A: {quantity: membrane_area, unit: cm^2}
+  C: {quantity: membrane_capacitance, unit: nF}
+  tau_Ca: {quantity: ca_buffer_time_constant, unit: ms}
+  f: {quantity: ca_current_to_concentration, unit: uM/nA}
+  Ca0: {quantity: resting_ca, unit: uM}
+  Ca_out: {quantity: extracellular_ca, unit: mM}
+  T: {quantity: temperature, unit: K}
+  V0: {quantity: initial_potential, unit: mV}
+  Ca_init: {quantity: initial_ca, unit: uM}
+outputs:
+  spike_freq: {quantity: spike_frequency, unit: Hz}
+  area: {quantity: area_under_peak, unit: mV*s}
+  peak: {quantity: peak_potential, unit: mV}
+  burst_period: {quantity: burst_period, unit: s}
+  burst_duration: {quantity: burst_duration, unit: s}
+  duty_cycle: {quantity: duty_cycle, unit: dimensionless}
+  spikes_per_burst: {quantity: spikes_per_burst, unit: dimensionless}
+  maxima_per_period: {quantity: maxima_per_period, unit: dimensionless}
+  sw_low: {quantity: slow_wave_lowest, unit: mV}
+  sw_high: {quantity: slow_wave_highest, unit: mV}
+  sw_amp: {quantity: slow_wave_amplitude, unit: mV}
+  regular: {quantity: periodicity_flag, unit: dimensionless}
+  n_maxima: {quantity: maxima_count, unit: dimensionless}
+settings: {dt: 0.05, t_transient: 10000.0, max_transient_maxima: 500, t_measure: 10000.0, periodicity_tol: 0.01, irregular_tol: 0.1}
+stochastic: false

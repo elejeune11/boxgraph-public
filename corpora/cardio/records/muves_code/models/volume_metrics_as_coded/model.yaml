@@ -1,0 +1,19 @@
+id: volume_metrics_as_coded
+name: "network volume metrics as muVES_3D computes them (vessel volume fraction, voxel-counted lateral area, S/V, PCR) on a released result"
+role: processing
+software: true
+stated: {file: muVES_3D.m, lines: "900", quote: "mvn.S_over_V = mvn.realAlat/(numel(bw)*pxdens(1)^3*downfactor^3);"}
+equation: "volFrac = nnz(bw)/numel(bw); realAlat = nnz(bwmorph3(bw,'remove')) px^2 df^2; S/V = realAlat/(numel(bw) px^3 df^3); PCR = cumsum(eig)/sum(eig)"
+inputs:
+  px: {quantity: pixel_size, unit: um, description: "pxdens(1)"}
+  df: {quantity: downsampling_factor, unit: dimensionless}
+outputs:
+  vol_frac: {quantity: vessel_volume_fraction, unit: dimensionless}
+  real_alat: {quantity: vessel_surface_area, unit: um^2}
+  s_over_v: {quantity: surface_to_volume, unit: 1/um, description: "as coded: over the whole (aligned) image volume"}
+  s_over_v_extravascular: {quantity: surface_to_volume, unit: 1/um, description: "ours: over the image volume that is not vessel, as the paper words S/V"}
+  pcr1: {quantity: pca_cumulative_fraction, unit: dimensionless}
+  pcr2: {quantity: pca_cumulative_fraction, unit: dimensionless}
+settings: {file: "Test Images/test3D.mat"}
+stochastic: false
+# Port of muVES_3D.m lines 791, 805-812 and 897-900 (see model.py).

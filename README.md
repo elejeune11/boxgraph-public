@@ -38,7 +38,7 @@ flags every result elsewhere that depends on it.
 
 ## The Synthesis so far
 
-Three reviews so far, each a corpus of its own in `corpora/<name>/`. All are
+Four reviews so far, each a corpus of its own in `corpora/<name>/`. All are
 linked from [the landing page](https://elejeune11.github.io/boxgraph-public/).
 
 [![The overview: every source and model, joined by what was tested between them](docs/figures/overview.png)](https://elejeune11.github.io/boxgraph-public/motor_clutch/)
@@ -58,10 +58,10 @@ The review is kept in [`corpora/motor_clutch/`](corpora/motor_clutch/).
 **[Open the cardiovascular overview →](https://elejeune11.github.io/boxgraph-public/cardio/)** The
 same method on a second field, kept as a corpus of its own in [`corpora/cardio/`](corpora/cardio/):
 0D (lumped-parameter) and 1D models of the circulation, from the heart and the large arteries
-to the viscosity of blood in microvessels and the coronary circulation, down to human capillary beds and an engineered vessel network on a chip. Fifty-four sources: papers, two
+to the viscosity of blood in microvessels and the coronary circulation, down to human capillary beds, an engineered vessel network on a chip, invasive measures of coronary microvascular function in patients, models of microvascular regulation and oxygen transport, the measurement of myocardial perfusion, and reduced-order modelling tools. Eighty-three sources: papers, two
 chapters of a thesis, released CellML models, a released benchmark data set, the released data of
 coronary models, and three released SimVascular codes (the 0D and 1D solvers and a vascular tree
-generator), built and run, and the released segmentation code of the vessel network study. Its case studies show an equation that, as
+generator), built and run, the released segmentation code of the vessel network study, the released pulse wave database with its scripts, and the released image-analysis codes of two microvessel studies. Its case studies show an equation that, as
 printed, has the wrong dimensions and the corrected form its figure follows; a human coronary
 arterial tree of about 200,000 segments, released by its authors and solved again, which reproduces
 the paper's flows and settles a sign misprinted in its conductance law; a generated vascular tree set
@@ -77,16 +77,28 @@ in none of them. Its sources are listed in [`corpora/cardio/papers.yaml`](corpor
 method on a field of mechanics, kept in [`corpora/instabilities/`](corpora/instabilities/): buckling,
 wrinkling, creasing and folding, from Biot's surface instability of rubber (1963) and stiff films on soft
 substrates to phase diagrams of surface patterns and the folding of brains, guts, seashells, embryos and
-cell sheets (2022). Twenty-eight sources, among them the released data and Surface Evolver script of an
+cell sheets (2022), with thermal post-buckling of rods and the wrinkling of sheets on viscous liquids (to 2026). Thirty-eight sources, among them the released data and Surface Evolver script of an
 embryo-folding study. Its case studies show one wrinkling law derived in many papers, the same law by the
 test of its relations, which then overpredicts the folds of the brain it was first written for; two
 papers that locate the boundary between wrinkles and creases the same way and print different values;
 and printed equations that the papers' own results contradict, each kept as printed beside a corrected
 variant. Its sources are listed in [`corpora/instabilities/papers.yaml`](corpora/instabilities/papers.yaml).
 
+### A fourth review: the action potential
+
+**[Open the action potential overview →](https://elejeune11.github.io/boxgraph-public/action_potential/)** The
+method on models of the nerve impulse, kept in [`corpora/action_potential/`](corpora/action_potential/):
+from Hodgkin's three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952) through
+the reduced models of FitzHugh, Nagumo, Morris and Lecar, Connor and Stevens and Izhikevich, gating
+currents, kinetic schemes and the structure of the potassium channel, to fitted models of cortical cell
+types and simulation-based inference (2026). Thirty-one papers. Its case studies set four models of
+sodium inactivation against Hodgkin and Huxley's own measurements, show captions and constants that
+the papers' own models contradict, and test two laws for the shift of the sodium reversal potential.
+Its sources are listed in [`corpora/action_potential/papers.yaml`](corpora/action_potential/papers.yaml).
+
 ## Contents
 
-1. [The Synthesis so far](#the-synthesis-so-far): the interactive overviews of the two reviews
+1. [The Synthesis so far](#the-synthesis-so-far): the interactive overviews of the reviews
 2. [The design](#the-design): what BoxGraph, ModelAtlas and the Synthesis are
    - [1 · The goal](#1--the-goal)
    - [2 · BoxGraph](#2--boxgraph)
@@ -388,6 +400,28 @@ in `corpora/<name>/papers.yaml`. Updated as papers are added.
 | [`shi_cellml_windkessel`](corpora/cardio/records/shi_cellml_windkessel) | Shi and Hose, Lumped-parameter cardiovascular model with Windkessel after-load (CellML) (2019) | software | yes |
 | [`schwarz2020`](corpora/cardio/records/schwarz2020) | Schwarz et al., *Topologic and Hemodynamic Characteristics of the Human Coronary Arterial Circulation*. Frontiers in Physiology 10, 1611 (2020) | article | yes |
 | [`schwarz_data`](corpora/cardio/records/schwarz_data) | Schwarz et al., Data of 'Topologic and Hemodynamic Characteristics of the Human Coronary Arterial Circulation': network graph, hemodynamics tables and demonstration code (2020) | software | yes |
+| [`dodge1992`](corpora/cardio/records/dodge1992) | Dodge et al., *Lumen Diameter of Normal Human Coronary Arteries: Influence of Age, Sex, Anatomic Variation, and Left Ventricular Hypertrophy or Dilation*. Circulation 86, 232-246 (1992) | article | yes |
+| [`kassab1994`](corpora/cardio/records/kassab1994) | Kassab and Fung, *Topology and dimensions of pig coronary capillary network*. Am. J. Physiol. 267, H319-H325 (1994) | article | yes |
+| [`pries2001`](corpora/cardio/records/pries2001) | Pries et al., *Structural adaptation of microvascular networks: functional roles of adaptive responses*. Am. J. Physiol. Heart Circ. Physiol. 281, H1015-H1025 (2001) | article | yes |
+| [`cornelissen2002`](corpora/cardio/records/cornelissen2002) | Cornelissen et al., *Balance between myogenic, flow-dependent, and metabolic flow control in coronary arterial tree: a model study*. Am. J. Physiol. Heart Circ. Physiol. 282, H2224-H2237 (2002) | article | yes |
+| [`secomb2004`](corpora/cardio/records/secomb2004) | Secomb et al., *Green's Function Methods for Analysis of Oxygen Delivery to Tissue by Microvascular Networks*. Annals of Biomedical Engineering 32, 1519-1529 (2004) | article | yes |
+| [`vogel2005`](corpora/cardio/records/vogel2005) | Vogel et al., *The Quantification of Absolute Myocardial Perfusion in Humans by Contrast Echocardiography: Algorithm and Validation*. J. Am. Coll. Cardiol. 45, 754-762 (2005) | article | yes |
+| [`lortie2007`](corpora/cardio/records/lortie2007) | Lortie et al., *Quantification of myocardial blood flow with 82Rb dynamic PET imaging*. Eur. J. Nucl. Med. Mol. Imaging 34, 1765-1774 (2007) | article | yes |
+| [`carlson2008`](corpora/cardio/records/carlson2008) | Carlson et al., *Theoretical model of blood flow autoregulation: roles of myogenic, shear-dependent, and metabolic responses*. Am. J. Physiol. Heart Circ. Physiol. 295, H1572-H1579 (2008) | article | yes |
+| [`fry2013`](corpora/cardio/records/fry2013) | Fry et al., *Capillary recruitment in a theoretical model for blood flow regulation in heterogeneous microvessel networks*. Physiological Reports 1, e00050 (2013) | article | yes |
+| [`kellman2017`](corpora/cardio/records/kellman2017) | Kellman et al., *Myocardial perfusion cardiovascular magnetic resonance: optimized dual sequence and reconstruction for quantification*. J. Cardiovasc. Magn. Reson. 19, 43 (2017) | article | yes |
+| [`charlton2019`](corpora/cardio/records/charlton2019) | Charlton et al., *Modeling arterial pulse waves in healthy aging: a database for in silico evaluation of hemodynamics and pulse wave indexes*. Am. J. Physiol. Heart Circ. Physiol. 317, H1062-H1085 (2019) | article | yes |
+| [`polacheck2019`](corpora/cardio/records/polacheck2019) | Polacheck et al., *Microfabricated blood vessels for modeling the vascular transport barrier*. Nature Protocols 14, 1425-1454 (2019) | article | yes |
+| [`nickander2020`](corpora/cardio/records/nickander2020) | Nickander et al., *Females have higher myocardial perfusion, blood volume and extracellular volume compared to males - an adenosine stress cardiovascular magnetic resonance study*. Scientific Reports (2020) | article | yes |
+| [`pfaller2022`](corpora/cardio/records/pfaller2022) | Pfaller et al., *Automated generation of 0D and 1D reduced-order models of patient-specific blood flow*. Int. J. Numer. Meth. Biomed. Eng. 38, e3639 (2022) | article | yes |
+| [`rota2023`](corpora/cardio/records/rota2023) | Rota et al., *A three-dimensional method for morphological analysis and flow velocity estimation in microvasculature on-a-chip*. Bioengineering & Translational Medicine 8, e10557 (2023) | article | yes |
+| [`taylor2023`](corpora/cardio/records/taylor2023) | Taylor et al., *Sex differences in coronary microvascular resistance measured by a computational fluid dynamics model*. Frontiers in Cardiovascular Medicine 10, 1159160 (2023) | article | yes |
+| [`mathur2024`](corpora/cardio/records/mathur2024) | Mathur et al., *AngioMT: A MATLAB based 2D image-to-physics tool to predict oxygen transport in vascularized microphysiological systems*. PLOS ONE (2024) | article | yes |
+| [`pwdb_data`](corpora/cardio/records/pwdb_data) | Charlton et al., Pulse Wave Database (PWDB): tables of model inputs, haemodynamics, pulse wave indexes and onset times, and the arterial geometries of 4,374 virtual subjects (2019) | software | yes |
+| [`pwdb_code`](corpora/cardio/records/pwdb_code) | Charlton, pwdb: scripts that set the inputs of the Pulse Wave Database and analyse it, release v.0.1.1 (2019) | software | yes |
+| [`pulse_analyse_code`](corpora/cardio/records/pulse_analyse_code) | Charlton, PulseAnalyse: pulse wave analysis, release v.0.1.1 (2019) | software | yes |
+| [`muves_code`](corpora/cardio/records/muves_code) | Rota and Possenti, muVES: segmentation and morphology of 3D microvascular networks (2023) | software | yes |
+| [`angiomt_code`](corpora/cardio/records/angiomt_code) | Mathur, AngioMT: 2D image-to-physics oxygen transport (2024) | software | yes |
 
 Papers, code and data are never committed. Each record holds only short
 quotes that locate a value, and our own code and numbers.
@@ -401,11 +435,15 @@ quotes that locate a value, and our own code and numbers.
 | [`biot1963`](corpora/instabilities/records/biot1963) | Biot, *Surface instability of rubber in compression*. Applied Scientific Research, Section A 12, 168-182 (1963) | article | yes |
 | [`richman1975`](corpora/instabilities/records/richman1975) | Richman et al., *Mechanical model of brain convolutional development*. Science 189, 18-21 (1975) | article | yes |
 | [`bowden1998`](corpora/instabilities/records/bowden1998) | Bowden et al., *Spontaneous formation of ordered structures in thin films of metals supported on an elastomeric polymer*. Nature 393, 146-149 (1998) | article | yes |
+| [`li2000`](corpora/instabilities/records/li2000) | Li and Cheng, *Analysis of thermal post-buckling of heated elastic rods*. Applied Mathematics and Mechanics 21, 133-140 (2000) | article | yes |
+| [`rao2002`](corpora/instabilities/records/rao2002) | Rao and Raju, *Thermal Postbuckling of Uniform Columns: A Simple Intuitive Method*. AIAA Journal 40, 2138-2140 (2002) | article | yes |
 | [`cerda2003`](corpora/instabilities/records/cerda2003) | Cerda and Mahadevan, *Geometry and Physics of Wrinkling*. Physical Review Letters 90, 074302 (2003) | article | yes |
 | [`stafford2004`](corpora/instabilities/records/stafford2004) | Stafford et al., *A buckling-based metrology for measuring the elastic moduli of polymeric thin films*. Nature Materials 3, 545-550 (2004) | article | yes |
 | [`huang2005`](corpora/instabilities/records/huang2005) | Huang et al., *Nonlinear analyses of wrinkles in a film bonded to a compliant substrate*. Journal of the Mechanics and Physics of Solids 53, 2101-2118 (2005) | article | yes |
+| [`solano2006`](corpora/instabilities/records/solano2006) | Solano and Vaz, *Thermal post-buckling of slender elastic rods with different boundary conditions*. Engenharia Térmica 5, 50-57 (2006) | article | yes |
 | [`trujillo2008`](corpora/instabilities/records/trujillo2008) | Trujillo et al., *Creasing instability of surface-attached hydrogels*. Soft Matter 4, 564-569 (2008) | article | yes |
 | [`hong2009`](corpora/instabilities/records/hong2009) | Hong et al., *Formation of creases on the surfaces of elastomers and gels*. Applied Physics Letters 95, 111901 (2009) | article | yes |
+| [`gupta2009`](corpora/instabilities/records/gupta2009) | Gupta et al., *Comparative study of thermal post-buckling analysis of uniform slender & shear flexible columns using rigorous finite element and intuitive formulations*. International Journal of Mechanical Sciences 51, 204-212 (2009) | article | yes |
 | [`savin2011`](corpora/instabilities/records/savin2011) | Savin et al., *On the growth and form of the gut*. Nature 476, 57-62 (2011) | article | yes |
 | [`cao2011`](corpora/instabilities/records/cao2011) | Cao and Hutchinson, *From wrinkles to creases in elastomers: the instability and imperfection-sensitivity of wrinkling*. Proc. R. Soc. A 468, 94-115 (2012) | article | yes |
 | [`cao2012`](corpora/instabilities/records/cao2012) | Cao and Hutchinson, *Wrinkling Phenomena in Neo-Hookean Film/Substrate Bilayers*. Journal of Applied Mechanics 79, 031019 (2012) | article | yes |
@@ -413,7 +451,9 @@ quotes that locate a value, and our own code and numbers.
 | [`chirat2013`](corpora/instabilities/records/chirat2013) | Chirat et al., *Mechanical basis of morphogenesis and convergent evolution of spiny seashells*. PNAS 110(15), 6015-6020 (2013) | article | yes |
 | [`diab2013`](corpora/instabilities/records/diab2013) | Diab et al., *Ruga mechanics of creasing: from instantaneous to setback creases*. Proc. R. Soc. A 469, 20120753 (2013) | article | yes |
 | [`shyer2013`](corpora/instabilities/records/shyer2013) | Shyer et al., *Villification: How the Gut Gets Its Villi*. Science 342, 212-218 (2013) | article | yes |
+| [`hutchinson2013`](corpora/instabilities/records/hutchinson2013) | Hutchinson, *The role of nonlinear substrate elasticity in the wrinkling of thin films*. Phil. Trans. R. Soc. A 371, 20120422 (2013) | article | yes |
 | [`wang2014`](corpora/instabilities/records/wang2014) | Wang and Zhao, *Phase Diagrams of Instabilities in Compressed Film-Substrate Systems*. Journal of Applied Mechanics 81, 051004 (2014) | article | yes |
+| [`gosselin2014`](corpora/instabilities/records/gosselin2014) | Gosselin et al., *Buckling of a beam extruded into highly viscous fluid*. Physical Review E 90, 052718 (2014) | article | yes |
 | [`haas2015`](corpora/instabilities/records/haas2015) | Haas and Goldstein, *Elasticity and glocality: initiation of embryonic inversion in Volvox*. J. R. Soc. Interface 12, 20150671 (2015) | article | yes |
 | [`hohn2015`](corpora/instabilities/records/hohn2015) | Höhn et al., *Dynamics of a Volvox Embryo Turning Itself Inside Out*. Phys. Rev. Lett. 114, 178101 (2015) | article | yes |
 | [`jin2015`](corpora/instabilities/records/jin2015) | Jin et al., *Bifurcation Diagrams for the Formation of Wrinkles or Creases in Soft Bilayers*. Journal of Applied Mechanics 82, 061008 (2015) | article | yes |
@@ -421,11 +461,53 @@ quotes that locate a value, and our own code and numbers.
 | [`tallinen2015`](corpora/instabilities/records/tallinen2015) | Tallinen and Biggins, *Mechanics of invagination and folding: Hybridized instabilities when one soft tissue grows on another*. Physical Review E 92, 022720 (2015) | article | yes |
 | [`wang2015`](corpora/instabilities/records/wang2015) | Wang and Zhao, *A three-dimensional phase diagram of growth-induced surface instabilities*. Scientific Reports 5, 8887 (2015) | article | yes |
 | [`radja2019`](corpora/instabilities/records/radja2019) | Radja et al., *Pollen Cell Wall Patterns Form from Modulated Phases*. Cell 176, 856-868 (2019) | article | yes |
+| [`javili2019`](corpora/instabilities/records/javili2019) | Javili and Bakiler, *A displacement-based approach to geometric instabilities of a film on a substrate*. Mathematics and Mechanics of Solids 24, 2999-3023 (2019) | article | yes |
 | [`trushko2020`](corpora/instabilities/records/trushko2020) | Trushko et al., *Buckling of an Epithelium Growing under Spherical Confinement*. Developmental Cell 54, 655-668 (2020) | article | yes |
 | [`haas2021`](corpora/instabilities/records/haas2021) | Haas and Goldstein, *Morphoelasticity of large bending deformations of cell sheets during development*. Physical Review E 103, 022411 (2021) | article | yes |
 | [`fierling2022`](corpora/instabilities/records/fierling2022) | Fierling et al., *Embryo-scale epithelial buckling forms a propagating furrow that initiates gastrulation*. Nature Communications 13, 3348 (2022) | article | yes |
 | [`fierling_code`](corpora/instabilities/records/fierling_code) | Released data and Surface Evolver script of Fierling et al. 2022 (embryo-scale epithelial buckling) | software | yes |
 | [`qiu2022`](corpora/instabilities/records/qiu2022) | Qiu et al., *Bending Instability of Rod-Shaped Bacteria*. Physical Review Letters 128, 058101 (2022) | article | yes |
+| [`wang2023`](corpora/instabilities/records/wang2023) | Wang et al., *Effects of viscosity and loading rate on wrinkling dynamics and coarsening of floating sheets*. International Journal of Solids and Structures 281, 112434 (2023) | article | yes |
+| [`shen2024`](corpora/instabilities/records/shen2024) | Shen et al., *Wrinkling of differentially growing bilayers with similar film and substrate moduli*. Journal of the Mechanics and Physics of Solids 193, 105900 (2024) | article | yes |
+| [`draux2026`](corpora/instabilities/records/draux2026) | Draux et al., *Universal wrinkling dynamics of a sheet on viscous liquid*. arXiv:2601.11682 (2026) | article | yes |
+
+---
+
+### The action potential review ([`corpora/action_potential/`](corpora/action_potential/papers.yaml))
+
+| Record | Source | Kind | In the Synthesis |
+|---|---|---|---|
+| [`hodgkin1948`](corpora/action_potential/records/hodgkin1948) | Hodgkin, *The local electric changes associated with repetitive action in a non-medullated axon*. J. Physiol. 107(2):165–181 (1948) | article | yes |
+| [`hodgkin1952_hhk`](corpora/action_potential/records/hodgkin1952_hhk) | Hodgkin, Huxley and Katz, *Measurement of current-voltage relations in the membrane of the giant axon of Loligo*. J. Physiol. 116(4):424–448 (1952) | article | yes |
+| [`hodgkin1952_na_k`](corpora/action_potential/records/hodgkin1952_na_k) | Hodgkin and Huxley, *Currents carried by sodium and potassium ions through the membrane of the giant axon of Loligo*. J. Physiol. 116(4):449–472 (1952) | article | yes |
+| [`hodgkin1952_components`](corpora/action_potential/records/hodgkin1952_components) | Hodgkin and Huxley, *The components of membrane conductance in the giant axon of Loligo*. J. Physiol. 116(4):473–496 (1952) | article | yes |
+| [`hodgkin1952_inact`](corpora/action_potential/records/hodgkin1952_inact) | Hodgkin and Huxley, *The dual effect of membrane potential on sodium conductance in the giant axon of Loligo*. J. Physiol. 116(4):497–506 (1952) | article | yes |
+| [`hodgkin1952d`](corpora/action_potential/records/hodgkin1952d) | Hodgkin and Huxley, *A quantitative description of membrane current and its application to conduction and excitation in nerve*. J. Physiol. 117(4):500–544 (1952) | article | yes |
+| [`cole1960`](corpora/action_potential/records/cole1960) | Cole and Moore, *Potassium ion current in the squid giant axon: dynamic characteristic*. Biophys. J. 1(1):1–14 (1960) | article | yes |
+| [`fitzhugh1961`](corpora/action_potential/records/fitzhugh1961) | FitzHugh, *Impulses and physiological states in theoretical models of nerve membrane*. Biophys. J. 1(6):445–466 (1961) | article | yes |
+| [`nagumo1962`](corpora/action_potential/records/nagumo1962) | Nagumo, Arimoto and Yoshizawa, *An active pulse transmission line simulating nerve axon*. Proc. IRE 50(10):2061–2070 (1962) | article | yes |
+| [`narahashi1964`](corpora/action_potential/records/narahashi1964) | Narahashi, Moore and Scott, *Tetrodotoxin blockage of sodium conductance increase in lobster giant axons*. J. Gen. Physiol. 47(5):965–974 (1964) | article | yes |
+| [`armstrong1965`](corpora/action_potential/records/armstrong1965) | Armstrong and Binstock, *Anomalous rectification in the squid giant axon injected with tetraethylammonium chloride*. J. Gen. Physiol. 48(5):859–872 (1965) | article | yes |
+| [`moore1967`](corpora/action_potential/records/moore1967) | Moore et al., *Basis of tetrodotoxin's selectivity in blockage of squid axons*. J. Gen. Physiol. 50(5):1401–1411 (1967) | article | yes |
+| [`connor1971c`](corpora/action_potential/records/connor1971c) | Connor and Stevens, *Prediction of repetitive firing behaviour from voltage clamp data on an isolated neurone soma*. J. Physiol. 213(1):31–53 (1971) | article | yes |
+| [`armstrong1973`](corpora/action_potential/records/armstrong1973) | Armstrong and Bezanilla, *Currents related to movement of the gating particles of the sodium channels*. Nature 242:459–461 (1973) | article | yes |
+| [`armstrong1977`](corpora/action_potential/records/armstrong1977) | Armstrong and Bezanilla, *Inactivation of the sodium channel. II. Gating current experiments*. J. Gen. Physiol. 70(5):567–590 (1977) | article | yes |
+| [`connor1977`](corpora/action_potential/records/connor1977) | Connor, Walter and McKown, *Neural repetitive firing: modifications of the Hodgkin-Huxley axon suggested by experimental results from crustacean axons*. Biophys. J. 18(1):81–102 (1977) | article | yes |
+| [`morris1981`](corpora/action_potential/records/morris1981) | Morris and Lecar, *Voltage oscillations in the barnacle giant muscle fiber*. Biophys. J. 35(1):193–213 (1981) | article | yes |
+| [`hoshi1990`](corpora/action_potential/records/hoshi1990) | Hoshi, Zagotta and Aldrich, *Biophysical and molecular mechanisms of Shaker potassium channel inactivation*. Science 250(4980):533–538 (1990) | article | yes |
+| [`mackinnon1991`](corpora/action_potential/records/mackinnon1991) | MacKinnon, *Determination of the subunit stoichiometry of a voltage-activated potassium channel*. Nature 350:232–235 (1991) | article | yes |
+| [`vandenberg1991`](corpora/action_potential/records/vandenberg1991) | Vandenberg and Bezanilla, *A sodium channel gating model based on single channel, macroscopic ionic, and gating currents in the squid giant axon*. Biophys. J. 60(6):1511–1533 (1991) | article | yes |
+| [`zagotta1994`](corpora/action_potential/records/zagotta1994) | Zagotta, Hoshi and Aldrich, *Shaker potassium channel gating. III: Evaluation of kinetic models for activation*. J. Gen. Physiol. 103(2):321–362 (1994) | article | yes |
+| [`doyle1998`](corpora/action_potential/records/doyle1998) | Doyle et al., *The structure of the potassium channel: molecular basis of K+ conduction and selectivity*. Science 280(5360):69–77 (1998) | article | yes |
+| [`izhikevich2003`](corpora/action_potential/records/izhikevich2003) | Izhikevich, *Simple model of spiking neurons*. IEEE Trans. Neural Netw. 14(6):1569–1572 (2003) | article | yes |
+| [`prinz2003`](corpora/action_potential/records/prinz2003) | Prinz, Billimoria and Marder, *Alternative to hand-tuning conductance-based models: construction and analysis of databases of model neurons*. J. Neurophysiol. 90(6):3998–4015 (2003) | article | yes |
+| [`clay2008`](corpora/action_potential/records/clay2008) | Clay, Paydarfar and Forger, *A simple modification of the Hodgkin and Huxley equations explains type 3 excitability in squid giant axons*. J. R. Soc. Interface 5:1421–1428 (2008) | article | yes |
+| [`pospischil2008`](corpora/action_potential/records/pospischil2008) | Pospischil et al., *Minimal Hodgkin-Huxley type models for different classes of cortical and thalamic neurons*. Biol. Cybern. 99(4-5):427–441 (2008) | article | yes |
+| [`drion2015`](corpora/action_potential/records/drion2015) | Drion, O'Leary and Marder, *Ion channel degeneracy enables robust and tunable neuronal firing rates*. Proc. Natl. Acad. Sci. U.S.A. 112(38):E5361–E5370 (2015) | article | yes |
+| [`gouwens2018`](corpora/action_potential/records/gouwens2018) | Gouwens et al., *Systematic generation of biophysically detailed models for diverse cortical neuron types*. Nat. Commun. 9:710 (2018) | article | yes |
+| [`teeter2018`](corpora/action_potential/records/teeter2018) | Teeter et al., *Generalized leaky integrate-and-fire models classify multiple neuron types*. Nat. Commun. 9:709 (2018) | article | yes |
+| [`goncalves2020`](corpora/action_potential/records/goncalves2020) | Gonçalves et al., *Training deep neural density estimators to identify mechanistic models of neural dynamics*. eLife 9:e56261 (2020) | article | yes |
+| [`wahl2026`](corpora/action_potential/records/wahl2026) | Wahl et al., *A Probabilistic Framework for LLM-Based Model Discovery*. ICML 2026 (PMLR v306) / arXiv:2602.18266 (2026) | article | yes |
 
 ## Install
 
@@ -504,7 +586,7 @@ pipeline/          the reading layer: replaceable, writes only records
   pairs.py         which records are related to which
   prompts/         the reader guide and the job prompts
   evals/ passes/   reader evaluations and one-off passes over records
-corpora/<name>/    one review each (motor_clutch, cardio, instabilities)
+corpora/<name>/    one review each (motor_clutch, cardio, instabilities, action_potential)
   papers.yaml      the corpus list
   completed.yaml   the ledger: jobs that passed, committed with the records
   overview.yaml    the overview's words and case studies

@@ -1,0 +1,70 @@
+id: pwdb_data
+kind: software
+title: "Pulse Wave Database (PWDB): the released tables of charlton2019 (model configurations, variations, haemodynamic parameters, pulse wave indexes, onset times, and the arterial geometry of each virtual subject)"
+authors: [Peter H. Charlton, Jorge Mariscal Harana, Samuel Vennin, Ye Li, Phil Chowienczyk, Jordi Alastruey]
+year: 2019
+url: https://doi.org/10.5281/zenodo.2633175
+file: corpus/cardio/code/pwdb_data
+language: none (CSV tables)
+licence: ODC-PDDL-1.0
+version: "sha256:ccffc4f6047082229c3745f733760d10a52e1baa372a5488c6717fb94418646a"
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-04"}
+notes: >
+  What the source is. This is the Pulse Wave Database of charlton2019 as released on Zenodo (ref. 32 of the
+  paper), without the waveforms. It is data, not code, attached as a software source because the pipeline
+  takes a folder only that way. Licence: Open Data Commons Public Domain Dedication (ODC-PDDL-1.0, as the task
+  states; the copy has no licence file). year, url and authors are the paper's. There is no entry point. The
+  five CSV tables each have one row per virtual subject (1-4374):
+  pwdb_model_configs.csv (the 1D model inputs: hr, sv, pft, rfv, dbp, mbp, viscosity, alpha, p_drop, pvc
+  scaling factor, p_out, density, lvet, pvr, b0, b1, k1, k2, k3); pwdb_model_variations.csv (the -1/0/+1 SD
+  variation of DIA, HR, LVET, MBP, PWV and SV from the age's mean); pwdb_haemod_params.csv (31 haemodynamic
+  parameters of the simulated waves); pwdb_pw_indices.csv (pulse wave indexes and fiducial points at 13 sites);
+  pwdb_onset_times.csv (wave onset times per site and signal). geo/ holds one geometry file per subject: 116
+  segments with nodes, length (m), inlet and outlet radii (m), and the windkessel compliance and resistance
+  of the 46 terminal segments.
+
+  How it was read. Only the constants of the configuration table, which are the same for every subject, are
+  typed into data.yaml, cited by file and line (subject 1). Every other released value reaches the record
+  through four adapters (software: true) that read the tables from $BOXGRAPH_SOURCE with our own reader
+  (models/table1_stats/_pwdb.py), so their outputs have origin run. design_table counts the design.
+  plausibility applies the paper's plausibility rule. table1_stats computes Table 1's means and SDs, by age and
+  overall, from the released columns. input_trends fits the age trends of the released inputs. The paper's
+  printed values are copied from charlton2019, with from_datum where that record holds the datum. The rest of
+  Table 1 (dP/dt, PWVs other than carotid-femoral, the finger PPG indexes, SVR, PVC, and most SDs) is copied
+  from charlton2019's page text. The release has no plausibility flag. The reference values the rule needs
+  (McEniery 2005, pooled over men and women) are not in the release or the paper. They are entered as data
+  from pwdb_code (export_pwdb.m), cited without a quote (q_reference_values).
+
+  What reproduces. The design: 4,374 subjects, 6 ages, 729 per age, which are the full 3^6 combinations of
+  the six variations at three levels; 4,374 geometry files of 116 segments. The plausibility rule gives exactly
+  537 implausible subjects and the printed plausible counts at every age (3,837 in all). Table 1 over those
+  subjects: every mean and SD of HR, SV, CO, LVET, dP/dt, PFT, RFV, aortic and brachial SBP, DBP, MAP and PP,
+  PPamp, AP, AIx, Tr, the four PWVs, the three aortic diameters, proximal aortic length, the finger PPG aging,
+  reflection and stiffness indexes (column Digital_*), and SVR, at every age and over all ages, to the printed
+  digit. The inputs against Table A2: the HR SD (11.2; the text's 11), the SV SD line, the MAP SD line (its
+  slope close), LVET mean 282 and SD 23.3, the PVC, length and diameter lines and the diameter SD line (its
+  intercept close). The Fig. A2 legend values of HR, SV and LVET at 25 yr are those of the released +/-1 SD
+  subjects. k1, k2, density, PFT and RFV are as printed (the build checks them through from_datum), and so are
+  the blood viscosity and the wall viscosity constants b0 and b1. The k3 polynomial is the least-squares
+  quadratic through the six baseline k3 values (q_k3_polynomial).
+
+  What does not, and differences from the paper. (1) Peripheral vascular compliance: the released windkessel
+  compliances sum to one tenth of the printed Table 1 values at every age, while the ratios agree. Either the
+  header's 10^-9 should be 10^-10 or the values are ten times too large (q_pvc_units, possible error;
+  charlton2019's mL/Pa reading of the same header is also a slip). (2) The baseline SVs follow 72.645 -
+  0.25245 x age, close to but not the printed 72.7 - 0.253 x age (q_sv_line). (3) The k3 constant and linear
+  coefficients miss the printed ones by 9 and 0.45, well within the rounding of the released k3, but the
+  build reports them as not reproduced. (4) The "3% of 25 yr olds" and "32% of 75 yr olds" are not percentages
+  of the age groups (2.3%, 23.5%). They are shares of the 537 implausible subjects, which confirms
+  charlton2019's finding (q_implausible_share). The release also answers several of charlton2019's questions.
+  The LVET SD of 23.3 ms is the database spread; LVET is set from HR and SV and rescaled, so the per-subject
+  +/-1 SD step at 25 yr is ±7.36 ms, as the Fig. A2C legend shows, and Eq. 1's printed coefficients are not
+  what the released LVET changes follow (q_lvet_spread). The 16% rise of the Table 1 diameters is a simulated
+  output, while the prescribed geometry rises by Table A2's 18% (q_diameter_trend). PFT is 80 ms in Table 1
+  because 500 Hz sampling cannot give 79 ms (q_pft_resolution). Hidden choices not in the paper: p_out =
+  33.2 mmHg, alpha = 1.3333, p_drop = 0, the per-subject pvr and the per-age dbp (q_hidden_constants). The
+  plausibility reference pools men and women, which the paper does not say (q_reference_values). Version: the
+  tables are those behind the published Table 1, which points to Zenodo 0.2.0; with no copy of 0.1.0 at hand
+  this cannot be confirmed (q_version). Not checked: the Table 1 time constant (no released column), the onset
+  times, indexes at sites Table 1 does not report, and anything that needs the waveforms or the 1D solver
+  (q_not_checked).

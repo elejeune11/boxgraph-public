@@ -1,0 +1,111 @@
+# ---------------- Table 1, case by case ----------------
+- {id: run_dP_bl, model: gradient_cases, inputs: {Pa: t1_Pa_bl, Pd: t1_Pd_bl}, outputs: {dP: dP_bl_pred}}
+- {id: run_dP_hyp, model: gradient_cases, inputs: {Pa: t1_Pa_hyp, Pd: t1_Pd_hyp}, outputs: {dP: dP_hyp_pred}}
+- {id: run_pdpa_bl, model: pd_pa_cases, inputs: {Pd: t1_Pd_bl, Pa: t1_Pa_bl}, outputs: {ratio: pdpa_bl_pred}}
+- {id: run_ffr, model: ffr_cases, inputs: {Pd: t1_Pd_hyp, Pa: t1_Pa_hyp}, outputs: {FFR: ffr_pred}}
+- {id: run_mvr_bl, model: mvr_cases, inputs: {Pd: t1_Pd_bl, Q: t1_Q_bl}, outputs: {MVR: mvr_bl_pred}}
+- {id: run_mvr_hyp, model: mvr_cases, inputs: {Pd: t1_Pd_hyp, Q: t1_Q_hyp}, outputs: {MVR: mvr_hyp_pred}}
+- {id: run_sr_bl, model: sr_cases, inputs: {Pa: t1_Pa_bl, Pd: t1_Pd_bl, Q: t1_Q_bl}, outputs: {SR: sr_bl_pred}}
+- {id: run_sr_hyp, model: sr_cases, inputs: {Pa: t1_Pa_hyp, Pd: t1_Pd_hyp, Q: t1_Q_hyp}, outputs: {SR: sr_hyp_pred}}
+- {id: run_cfr_qcfd, model: cfr_cases, inputs: {Q_hyp: t1_Q_hyp, Q_bl: t1_Q_bl}, outputs: {CFR: cfr_qcfd_pred}}
+- {id: run_cfr_pd, model: cfr_pd_cases, inputs: {Pa_hyp: t1_Pa_hyp, Pd_hyp: t1_Pd_hyp, Pa_bl: t1_Pa_bl, Pd_bl: t1_Pd_bl}, outputs: {CFR_PD: cfr_pd_pred}}
+- {id: run_cfr_pd_gradient, model: cfr_pd_gradient_cases, inputs: {dP_hyp: t1_dP_hyp, dP_bl: t1_dP_bl}, outputs: {CFR_PD: cfr_pd_gradient_pred},
+   note: "the same equation on Table 1's own dP columns: tests whether the CFR_P-D misses of run_cfr_pd come from the rounding of Pa and Pd"}
+- {id: run_dpct_mvr, model: pct_change_mvr_cases, inputs: {MVR_bl: t1_MVR_bl, MVR_hyp: t1_MVR_hyp}, outputs: {pct: dpct_mvr_pred},
+   note: "from the printed MVR columns, so the check is independent of the MVR unit question"}
+- {id: run_dpct_sr, model: pct_change_sr_cases, inputs: {SR_bl: t1_SR_bl, SR_hyp: t1_SR_hyp}, outputs: {pct: dpct_sr_pred}}
+- {id: run_dpct_q, model: pct_change_flow_cases, inputs: {Q_bl: t1_Q_bl, Q_hyp: t1_Q_hyp}, outputs: {pct: dpct_q_pred}}
+
+# ---------------- Table 1 summaries (text p. 6) ----------------
+- {id: run_stats_q_bl, model: stats_flow, inputs: {v: t1_Q_bl}, outputs: {mean: q_bl_mean_pred, sd: q_bl_sd_pred}}
+- {id: run_stats_q_hyp, model: stats_flow, inputs: {v: t1_Q_hyp}, outputs: {mean: q_hyp_mean_pred, sd: q_hyp_sd_pred}}
+- {id: run_stats_mvr_bl, model: stats_mvr, inputs: {v: t1_MVR_bl}, outputs: {mean: mvr_bl_mean_pred, sd: mvr_bl_sd_pred}}
+- {id: run_stats_mvr_hyp, model: stats_mvr, inputs: {v: t1_MVR_hyp}, outputs: {mean: mvr_hyp_mean_pred, sd: mvr_hyp_sd_pred}}
+- {id: run_stats_sr_bl, model: stats_sr, inputs: {v: t1_SR_bl}, outputs: {mean: sr_bl_mean_pred, sd: sr_bl_sd_pred}}
+- {id: run_stats_sr_hyp, model: stats_sr, inputs: {v: t1_SR_hyp}, outputs: {mean: sr_hyp_mean_pred, sd: sr_hyp_sd_pred}}
+- {id: run_stats_cfr, model: stats_cfr, inputs: {v: t1_cfr_qcfd}, outputs: {mean: cfr_mean_pred, sd: cfr_sd_pred}}
+- {id: run_stats_ffr, model: stats_ffr, inputs: {v: t1_ffr}, outputs: {mean: ffr_mean_pred, sd: ffr_sd_pred}}
+- {id: run_pct_mvr_means, model: pct_reduction_mvr, inputs: {MVR_bl: viv_MVR_bl_mean, MVR_hyp: viv_MVR_hyp_mean}, outputs: {pct: mvr_reduction_pred},
+   note: "from the two printed means, as the sentence gives them"}
+- {id: run_pct_sr_means, model: pct_change_sr, inputs: {SR_bl: viv_SR_bl_mean, SR_hyp: viv_SR_hyp_mean}, outputs: {pct: sr_rise_pred}}
+- {id: run_paired_pd_qcfd, model: paired_cfr, inputs: {A: t1_cfr_pd, B: t1_cfr_qcfd}, outputs: {delta: pd_q_delta_pred, sd: pd_q_sd_pred, r2: pd_q_r2_pred, r: pd_q_r_pred}}
+- {id: run_paired_pd_dop, model: paired_cfr, inputs: {A: t1_cfr_pd, B: t1_cfr_dop}, outputs: {delta: pd_dop_delta_pred, sd: pd_dop_sd_pred, r2: pd_dop_r2_pred, r: pd_dop_r_pred},
+   note: "the 18 cases with a Doppler CFR (cases 1-18)"}
+
+# ---------------- In vitro Bland-Altman from Tables S2-S3 ----------------
+- {id: run_ba_cfd_all, model: ba_pooled_all,
+   inputs: {lo1: s2_m1_lo, lo2: s2_m2_lo, lo3: s2_m3_lo, lo4: s2_m4_lo, lo5: s2_m5_lo, hi1: s2_m1_hi, hi2: s2_m2_hi, hi3: s2_m3_hi, hi4: s2_m4_hi, hi5: s2_m5_hi, k: k_196},
+   outputs: {bias: cfd_bias_all_pred, sd: cfd_sd_all_pred, lower: cfd_lo_all_pred, upper: cfd_hi_all_pred, half: cfd_half_all_pred, r2: cfd_r2_all_pred}}
+- {id: run_ba_cfd_low, model: ba_pooled_low,
+   inputs: {lo1: s2_m1_lo, lo2: s2_m2_lo, lo3: s2_m3_lo, lo4: s2_m4_lo, lo5: s2_m5_lo, k: k_196},
+   outputs: {bias: cfd_bias_low_pred, sd: cfd_sd_low_pred, lower: cfd_lo_low_pred, upper: cfd_hi_low_pred, half: cfd_half_low_pred, r2: cfd_r2_low_pred}}
+- {id: run_ba_dop_all, model: ba_pooled_all,
+   inputs: {lo1: s3_m1_lo, lo2: s3_m2_lo, lo3: s3_m3_lo, lo4: s3_m4_lo, lo5: s3_m5_lo, hi1: s3_m1_hi, hi2: s3_m2_hi, hi3: s3_m3_hi, hi4: s3_m4_hi, hi5: s3_m5_hi, k: k_196},
+   outputs: {bias: dop_bias_all_pred, sd: dop_sd_all_pred, lower: dop_lo_all_pred, upper: dop_hi_all_pred, half: dop_half_all_pred, r2: dop_r2_all_pred}}
+- {id: run_ba_dop_low, model: ba_pooled_low,
+   inputs: {lo1: s3_m1_lo, lo2: s3_m2_lo, lo3: s3_m3_lo, lo4: s3_m4_lo, lo5: s3_m5_lo, k: k_196},
+   outputs: {bias: dop_bias_low_pred, sd: dop_sd_low_pred, lower: dop_lo_low_pred, upper: dop_hi_low_pred, half: dop_half_low_pred, r2: dop_r2_low_pred}}
+
+# ---------------- Limits of agreement from the printed bias and SD / half-width ----------------
+- {id: run_loa_cfd_all, model: loa_flow, inputs: {bias: vit_cfd_bias_all, sd: vit_cfd_sd_all, k: k_196}, outputs: {lower: loa_cfd_lo_all, upper: loa_cfd_hi_all, half: loa_cfd_half_all}}
+- {id: run_loa_cfd_low, model: loa_flow, inputs: {bias: vit_cfd_bias_low, sd: vit_cfd_sd_low, k: k_196}, outputs: {lower: loa_cfd_lo_low, upper: loa_cfd_hi_low, half: loa_cfd_half_low}}
+- {id: run_loa_dop_all, model: loa_flow_from_half, inputs: {bias: vit_dop_bias_all, half: vit_dop_half_all}, outputs: {lower: loa_dop_lo_all, upper: loa_dop_hi_all}}
+- {id: run_loa_dop_low, model: loa_flow_from_half, inputs: {bias: vit_dop_bias_low, half: vit_dop_half_low}, outputs: {lower: loa_dop_lo_low, upper: loa_dop_hi_low}}
+- {id: run_loa_viv_cfd, model: loa_pressure, inputs: {bias: viv_cfd_dp_bias, sd: viv_cfd_dp_sd, k: k_196}, outputs: {lower: loa_viv_cfd_lo, upper: loa_viv_cfd_hi, half: loa_viv_cfd_half}}
+- {id: run_loa_viv_dop, model: loa_pressure, inputs: {bias: viv_dop_dp_bias, sd: viv_dop_dp_sd, k: k_196}, outputs: {lower: loa_viv_dop_lo, upper: loa_viv_dop_hi, half: loa_viv_dop_half}}
+
+# ---------------- Methods and Discussion statements (added by the audit) ----------------
+- {id: run_design_cfr, model: cfr, inputs: {Q_hyp: design_q_max_180, Q_bl: design_q_bl_60}, outputs: {CFR: design_cfr_pred},
+   note: "p. 3: the 50-180 mL/min range is said to span a 60 mL/min baseline with a CFR of up to three"}
+- {id: run_ffr_flow_reduction, model: flow_reduction_from_ffr, inputs: {FFR: ffr_example_075}, outputs: {pct: flow_reduction_pred}}
+- {id: run_ffr_limit, model: ffr_from_gradient, inputs: {Pa: pa_assumed_90, dP: dp_min_4}, outputs: {FFR: ffr_limit_pred}}
+
+# ---------------- Table S1 ----------------
+- {id: run_pct_m1, model: pct_stenosis, inputs: {D_in: s1_m1_Din, D_s: s1_m1_Ds}, outputs: {pct: pct_m1_pred}}
+- {id: run_pct_m2, model: pct_stenosis, inputs: {D_in: s1_m2_Din, D_s: s1_m2_Ds}, outputs: {pct: pct_m2_pred}}
+- {id: run_pct_m3, model: pct_stenosis, inputs: {D_in: s1_m3_Din, D_s: s1_m3_Ds}, outputs: {pct: pct_m3_pred}}
+- {id: run_pct_m4, model: pct_stenosis, inputs: {D_in: s1_m4_Din, D_s: s1_m4_Ds}, outputs: {pct: pct_m4_pred}}
+- {id: run_pct_m5, model: pct_stenosis, inputs: {D_in: s1_m5_Din, D_s: s1_m5_Ds}, outputs: {pct: pct_m5_pred}}
+
+# ---------------- Reynolds number of the Table S2 rows (the shading claims Re <= 500 for 'lo', > 500 for 'hi') ----------------
+# The flow is the Bland-Altman pair mean, within a few mL/min of Q_Exp; no printed number to compare: see q_re_shading.
+- {id: run_re_m1_lo, model: reynolds_stenosis, inputs: {D: s1_m1_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m1_lo}, outputs: {Re: re_m1_lo}}
+- {id: run_re_m1_hi, model: reynolds_stenosis, inputs: {D: s1_m1_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m1_hi}, outputs: {Re: re_m1_hi}}
+- {id: run_re_m2_lo, model: reynolds_stenosis, inputs: {D: s1_m2_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m2_lo}, outputs: {Re: re_m2_lo}}
+- {id: run_re_m2_hi, model: reynolds_stenosis, inputs: {D: s1_m2_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m2_hi}, outputs: {Re: re_m2_hi}}
+- {id: run_re_m3_lo, model: reynolds_stenosis, inputs: {D: s1_m3_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m3_lo}, outputs: {Re: re_m3_lo}}
+- {id: run_re_m3_hi, model: reynolds_stenosis, inputs: {D: s1_m3_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m3_hi}, outputs: {Re: re_m3_hi}}
+- {id: run_re_m4_lo, model: reynolds_stenosis, inputs: {D: s1_m4_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m4_lo}, outputs: {Re: re_m4_lo}}
+- {id: run_re_m4_hi, model: reynolds_stenosis, inputs: {D: s1_m4_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m4_hi}, outputs: {Re: re_m4_hi}}
+- {id: run_re_m5_lo, model: reynolds_stenosis, inputs: {D: s1_m5_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m5_lo}, outputs: {Re: re_m5_lo}}
+- {id: run_re_m5_hi, model: reynolds_stenosis, inputs: {D: s1_m5_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Q: s2_m5_hi}, outputs: {Re: re_m5_hi}}
+
+# ---- figure pass (2026-12-02): Fig. 3 lines, Fig. 4 Re = 500 lines, Fig. 5 display ----
+- {id: run_re500_flow_m1, model: flow_at_reynolds, inputs: {D: s1_m1_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Re: fig4a_re500_q}, outputs: {Q: re500_flow_m1}}
+- {id: run_re500_flow_m2, model: flow_at_reynolds, inputs: {D: s1_m2_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Re: fig4b_re500_q}, outputs: {Q: re500_flow_m2}}
+- {id: run_re500_flow_m3, model: flow_at_reynolds, inputs: {D: s1_m3_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Re: fig4c_re500_q}, outputs: {Q: re500_flow_m3}}
+- {id: run_re500_flow_m4, model: flow_at_reynolds, inputs: {D: s1_m4_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Re: fig4d_re500_q}, outputs: {Q: re500_flow_m4}}
+- {id: run_re500_flow_m5, model: flow_at_reynolds, inputs: {D: s1_m5_Ds, rho: rho_fluid, mu: mu_fluid}, sweep: {Re: fig4e_re500_q}, outputs: {Q: re500_flow_m5}}
+- {id: run_fig3a_lines, model: ba_line_level, inputs: {bias: vit_cfd_bias_all, half: vit_cfd_half_all}, sweep: {k: fig3a_lines_read}, outputs: {level: fig3a_lines_pred}}
+- {id: run_fig3b_lines, model: ba_line_level, inputs: {bias: vit_cfd_bias_low, half: vit_cfd_half_low}, sweep: {k: fig3b_lines_read}, outputs: {level: fig3b_lines_pred}}
+- {id: run_fig3c_lines, model: ba_line_level, inputs: {bias: vit_dop_bias_all, half: vit_dop_half_all}, sweep: {k: fig3c_lines_read}, outputs: {level: fig3c_lines_pred}}
+- {id: run_fig3d_lines, model: ba_line_level, inputs: {bias: vit_dop_bias_low, half: vit_dop_half_low}, sweep: {k: fig3d_lines_read}, outputs: {level: fig3d_lines_pred}}
+- {id: run_f5_cfr, model: cfr, inputs: {Q_hyp: f5_q_hyp, Q_bl: f5_q_bl}, outputs: {CFR: f5_cfr_pred}}
+- {id: run_f5_sr, model: sr_from_mvr, inputs: {MVR_bl: f5_mvr_bl, MVR_hyp: f5_mvr_hyp, PdPa: f5_pdpa, FFR: f5_ffr}, outputs: {SR_bl: f5_sr_bl_pred, SR_hyp: f5_sr_hyp_pred}}
+- {id: run_s4_exp_at_fig4a, model: s4_exp_at, inputs: {T: s4_m1_exp}, sweep: {Q: fig4a_exp_dp}, outputs: {dP: s4_exp_at_fig4a}, note: "Table S4 (model 1) at the flows where the figure's black points were read"}
+- {id: run_s4_cfd_at_fig4a, model: s4_cfd_at, inputs: {T: s4_m1_cfd}, sweep: {dP: fig4a_cfd_q}, outputs: {Q: s4_cfd_at_fig4a}, note: "Table S4 (model 1) Q_CFD at the pressures where the figure's grey points were read"}
+- {id: run_s4_exp_at_fig4b, model: s4_exp_at, inputs: {T: s4_m2_exp}, sweep: {Q: fig4b_exp_dp}, outputs: {dP: s4_exp_at_fig4b}, note: "Table S4 (model 2) at the flows where the figure's black points were read"}
+- {id: run_s4_cfd_at_fig4b, model: s4_cfd_at, inputs: {T: s4_m2_cfd}, sweep: {dP: fig4b_cfd_q}, outputs: {Q: s4_cfd_at_fig4b}, note: "Table S4 (model 2) Q_CFD at the pressures where the figure's grey points were read"}
+- {id: run_s4_exp_at_fig4c, model: s4_exp_at, inputs: {T: s4_m3_exp}, sweep: {Q: fig4c_exp_dp}, outputs: {dP: s4_exp_at_fig4c}, note: "Table S4 (model 3) at the flows where the figure's black points were read"}
+- {id: run_s4_cfd_at_fig4c, model: s4_cfd_at, inputs: {T: s4_m3_cfd}, sweep: {dP: fig4c_cfd_q}, outputs: {Q: s4_cfd_at_fig4c}, note: "Table S4 (model 3) Q_CFD at the pressures where the figure's grey points were read"}
+- {id: run_s4_exp_at_fig4d, model: s4_exp_at, inputs: {T: s4_m4_exp}, sweep: {Q: fig4d_exp_dp}, outputs: {dP: s4_exp_at_fig4d}, note: "Table S4 (model 4) at the flows where the figure's black points were read"}
+- {id: run_s4_cfd_at_fig4d, model: s4_cfd_at, inputs: {T: s4_m4_cfd}, sweep: {dP: fig4d_cfd_q}, outputs: {Q: s4_cfd_at_fig4d}, note: "Table S4 (model 4) Q_CFD at the pressures where the figure's grey points were read"}
+- {id: run_s4_exp_at_fig4e, model: s4_exp_at, inputs: {T: s4_m5_exp}, sweep: {Q: fig4e_exp_dp}, outputs: {dP: s4_exp_at_fig4e}, note: "Table S4 (model 5) at the flows where the figure's black points were read"}
+- {id: run_s4_cfd_at_fig4e, model: s4_cfd_at, inputs: {T: s4_m5_cfd}, sweep: {dP: fig4e_cfd_q}, outputs: {Q: s4_cfd_at_fig4e}, note: "Table S4 (model 5) Q_CFD at the pressures where the figure's grey points were read"}
+- {id: run_f1_ffr, model: ffr, inputs: {Pd: f1_pd, Pa: f1_pa}, outputs: {FFR: f1_ffr_pred}}
+- {id: run_f1_pdpa, model: pd_pa, inputs: {Pd: f1_pd, Pa: f1_pa}, outputs: {ratio: f1_pdpa_pred}}
+- {id: run_r2_s4_m1, model: r2_s4, inputs: {E: s4_m1_exp, C: s4_m1_cfd}, outputs: {R2: r2_s4_m1}, note: "Q_CFD against the nominal flow, model 1, 14 rows (q_r2_table_s4)"}
+- {id: run_r2_s4_m2, model: r2_s4, inputs: {E: s4_m2_exp, C: s4_m2_cfd}, outputs: {R2: r2_s4_m2}, note: "Q_CFD against the nominal flow, model 2, 14 rows (q_r2_table_s4)"}
+- {id: run_r2_s4_m3, model: r2_s4, inputs: {E: s4_m3_exp, C: s4_m3_cfd}, outputs: {R2: r2_s4_m3}, note: "Q_CFD against the nominal flow, model 3, 14 rows (q_r2_table_s4)"}
+- {id: run_r2_s4_m4, model: r2_s4, inputs: {E: s4_m4_exp, C: s4_m4_cfd}, outputs: {R2: r2_s4_m4}, note: "Q_CFD against the nominal flow, model 4, 14 rows (q_r2_table_s4)"}
+- {id: run_r2_s4_m5, model: r2_s4, inputs: {E: s4_m5_exp, C: s4_m5_cfd}, outputs: {R2: r2_s4_m5}, note: "Q_CFD against the nominal flow, model 5, 14 rows (q_r2_table_s4)"}

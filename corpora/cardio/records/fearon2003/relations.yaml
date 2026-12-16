@@ -1,0 +1,100 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_imr_scales_as_tmr
+  kind: scales_as
+  a: fearon2003/tmr
+  b: fearon2003/imr
+  mapping: {Pd: "Pd", Tmn: "1/Q"}
+  regime:
+    Pd: [40, 120]
+    Q: [30, 300]
+  provenance: stated
+  citation: {page: 1, printed_page: "3129", quote: "the inverse of the hyperemic mean transit time (a correlate to", where: "Introduction"}
+  assumptions:
+    - "central volume principle: Tmn = V / Q, with the distribution volume V between injection and sensor the same for every measurement (so 1/Tmn is proportional to hyperemic flow)"
+    - "the same distal pressure Pd in both indices (measured simultaneously)"
+- id: rel_vascular_resistance_to_tmr
+  kind: reduces_to
+  a: mynard2015/vascular_resistance
+  b: fearon2003/tmr
+  mapping: {Pd: "P_in", Q: "CO*1000"}
+  limit: {P_out: "0"}
+  regime:
+    P_in: [40, 120]
+    P_out: [0, 20]
+    CO: [0.03, 0.3]
+  provenance: proposed
+  reason: >
+    TMR is distal coronary pressure over hyperemic flow, i.e. the usual vascular resistance (P_in - P_out) / flow
+    of a bed with the outflow (coronary venous) pressure taken as zero. mynard2015 defines systemic and
+    pulmonary resistance that way; with P_in the distal coronary pressure, flow the LAD flow (L/min -> mL/min)
+    and P_out -> 0 it is TMR.
+  assumptions:
+    - "coronary venous (outflow) pressure neglected"
+    - "flow measured at hyperemia, so the resistance is the minimal microvascular resistance"
+    - "the pressure-flow relation of the bed is taken as linear through zero (no zero-flow pressure)"
+# ModelAtlas job with chilian1986: no relation entered. fearon2003 does not cite chilian1986 (its ref. 4 is
+# Chilian and NHLBI Workshop Participants, Circulation 1997, another work), and chilian1986 predates it, so
+# nothing is stated and no value in either data.yaml comes from the other (no cited.yaml line). Candidates
+# considered: fearon2003/tmr (Pd / Q, absolute hyperemic LAD flow, mmHg min/mL, pigs) and
+# chilian1986/coronary_resistance or coronary_resistance_by_condition (mean aortic pressure / microsphere
+# perfusion per 100 g, mmHg min hg/mL, cats; the papaverine bar is the hyperemic counterpart). Both are a plain
+# pressure/flow ratio, and mapping one to the other needs the perfused mass, an input of neither model and
+# printed by neither paper; the same pair was declined with debruyne2021 and mynard2014 for this reason.
+# chilian1986/resistance_partition (pressure % of aortic as the distal resistance share) would match a Pd/Pa
+# (FFR) model, which fearon2003 does not have. IMR (Pd x Tmn) has no transit-time counterpart in chilian1986.
+# ---- meuwissen2001 (ModelAtlas job, 2026-12-02) ----
+# Nothing stated: fearon2003 does not cite meuwissen2001 (no Meuwissen paper among its 14 references) and does not
+# mention Doppler velocity, and meuwissen2001 predates it. No value in either data.yaml is taken from the other, so
+# there is no cited.yaml line. The relations below are proposed. IMR against h-MRv was entered earlier in
+# meuwissen2001/relations.yaml (rel_hmrv_scales_as_imr) and is left there.
+- id: rel_cfr_thermo_same_as_meuwissen2001_cfvr
+  kind: same_as
+  a: meuwissen2001/cfvr_velocity_ratio
+  b: fearon2003/cfr_thermo
+  mapping: {Tmn_rest: "10/APV_base", Tmn_hyp: "10/APV_hyper"}
+  regime:
+    APV_base: [5, 40]
+    APV_hyper: [10, 100]
+  provenance: proposed
+  reason: >
+    Fearon's thermodilution CFR is resting over hyperemic mean transit time; Meuwissen's CFR is hyperemic over baseline
+    Doppler average peak velocity. Both stand for hyperemic over resting flow: Tmn = V/Q and APV = Q/(0.5 A), so
+    Tmn = L/APV with L = 2V/A, and L cancels in the ratio. Neither paper says so; it holds only under the assumptions.
+  assumptions:
+    - "Tmn = V/Q with a fixed distribution volume V, and APV = Q/(0.5 A) with a fixed lumen area A and velocity profile, at rest and at hyperemia; L = 2V/A = 10 cm is used and cancels"
+    - "the same vessel and a maximal hyperemic state in both (intracoronary papaverine in fearon2003, intracoronary adenosine in meuwissen2001)"
+- id: rel_cfr_flow_same_as_meuwissen2001_cfvr
+  kind: same_as
+  a: meuwissen2001/cfvr_velocity_ratio
+  b: fearon2003/cfr_flow
+  mapping: {Q_hyp: "2.1*APV_hyper", Q_rest: "2.1*APV_base"}
+  regime:
+    APV_base: [5, 40]
+    APV_hyper: [10, 100]
+  provenance: proposed
+  reason: >
+    Fearon's flow-probe CFR is the ratio of hyperemic to resting absolute LAD flow; Meuwissen's is the Doppler velocity
+    ratio. With a fixed cross-section and velocity profile at the Doppler sample volume, flow is proportional to APV and
+    the two ratios are equal (the same assumption as meuwissen2001/rel_cfvr_for_absolute_cfr for debruyne2021).
+  assumptions:
+    - "Q [mL/min] = 60 x 0.5 x A [cm^2] x APV [cm/s] with A = 0.07 cm^2 (3 mm lumen): Q = 2.1 APV; the constant cancels in the ratio"
+    - "the lumen and velocity profile do not change between rest and hyperemia"
+- id: rel_tmr_scales_as_meuwissen2001_hmrv
+  kind: scales_as
+  a: meuwissen2001/hmrv
+  b: fearon2003/tmr
+  mapping: {Pd: "Pd_hyper", Q: "2.1*APV_hyper"}
+  regime:
+    Pd_hyper: [40, 140]
+    APV_hyper: [10, 100]
+  provenance: proposed
+  reason: >
+    TMR is hyperemic distal pressure over absolute hyperemic flow; h-MRv is hyperemic distal pressure over hyperemic
+    APV. With flow proportional to APV, TMR = h-MRv / (30 A); the lumen area A at the sample volume is not known and
+    differs between vessels, so only the scaling is related.
+  assumptions:
+    - "Q = 0.5 A APV with a fixed lumen area A (0.07 cm^2 used: Q [mL/min] = 2.1 APV [cm/s])"
+    - "the same distal pressure at maximal hyperemia; venous pressure and collateral flow neglected in both"
+# Not entered: meuwissen2001/ffr_pressure_ratio, rcfr, series_stenosis_microvascular, pressure_gradient and the
+# statistics models have no counterpart among fearon2003's models (fearon2003 has no FFR model; its other models are
+# statistics of its own data).

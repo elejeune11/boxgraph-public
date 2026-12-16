@@ -1,0 +1,18 @@
+# Pipelines of this record: its models wired together (no equations copied).
+
+# ---- added by the cross-validation job with hong2009 (ref. 12), 2026-12-16 ----
+# Biot's surface wrinkling condition of the neo-Hookean half-space (biot_condition, p. 5) turned into
+# the plane strain nominal compressive strain by Eq. 4.1 inverted (film_strain_from_ratio), as the
+# paper itself does for eps_Biot on p. 11 (run_eps_biot does it from the printed r_Biot instead).
+- id: biot_plane_strain_strain
+  name: plane strain compressive strain at Biot's surface wrinkling condition
+  stages:
+    - id: biot
+      model: biot_condition
+    - id: strain
+      model: film_strain_from_ratio
+      inputs: {r: biot.r_biot}
+  outputs: {eps: strain.eps}
+  basis: >
+    p. 5 gives the Biot condition 1 + r + 3r^2 - r^3 = 0 (r_Biot = 3.383) and p. 11 the corresponding
+    plane strain strain, "the Biot strain for surface wrinkles", through r = 1/(1 - eps)^2 (Eq. 4.1).

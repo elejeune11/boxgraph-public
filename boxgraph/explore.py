@@ -38,6 +38,8 @@ KINDS = {
     "reader_model_differs": ("Reader's model differs",
                              "A model the reader built for an analysis the paper does not give misses the paper's result: "
                              "the paper or the reader's model may be at fault."),
+    "non_identifiable": ("Non-identifiable perturbations",
+                         "Distinct single-input perturbations of the same model reproduce the same target set."),
 }
 
 NODE_TYPES = (

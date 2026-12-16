@@ -1,0 +1,76 @@
+# Ports lines 1988-2025 (SV, HR), 2225 (pchip extrapolation), 1236 (value = mean + n_sd x SD) and 1348-1382 (LVET) of pwdb_v0.1/calculate_pwdb_input_parameters.m. Only HR, SV and the LVET level enter LVET, so the 729 subjects of an age are the 27 combinations of those three levels, each 27 times (the other three varied properties); mean and SD (n - 1) are taken over all 729, as the code does.
+id: cardiac_inputs
+name: HR, SV and LVET of the subjects of one age, as the code prescribes them
+role: model
+stated: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: 1340-1382, quote: '% normalise LVETs for each age to
+    have the desired mean and SD'}
+equation: HR(age) = pchip of 66 + 12 (h - 5)/94 over Yashin's ages, extrapolated; HR SD pooled (Petersen); SV, SV SD from
+  the Poppe lines; LVET = Weissler regression at (HR, SV) + level x its 68.27% confidence half-width, then over all subjects
+  of the age LVET <- 282 LVET/mean, LVET <- mean + SD_t (LVET - mean)/sd, SD_t = 282 x 24.43/295.29
+inputs:
+  age: {quantity: age, unit: yr}
+  yashin_px:
+    quantity: hr_plot_height
+    unit: dimensionless
+    curve: {quantity: age, unit: yr}
+  hr_axis_lo: {quantity: heart_rate, unit: 1/min}
+  hr_axis_span: {quantity: heart_rate, unit: 1/min}
+  px_lo: {quantity: hr_plot_height, unit: dimensionless}
+  px_hi: {quantity: hr_plot_height, unit: dimensionless}
+  pet_mean:
+    quantity: heart_rate
+    unit: 1/min
+    curve: {quantity: age, unit: yr}
+  pet_sd:
+    quantity: heart_rate_spread
+    unit: 1/min
+    curve: {quantity: age, unit: yr}
+  pet_n:
+    quantity: subject_count
+    unit: dimensionless
+    curve: {quantity: age, unit: yr}
+  su_a: {quantity: stroke_volume, unit: mL}
+  su_b: {quantity: stroke_volume_age_slope, unit: mL/yr}
+  sl_a: {quantity: stroke_volume, unit: mL}
+  sl_b: {quantity: stroke_volume_age_slope, unit: mL/yr}
+  age_lo: {quantity: age, unit: yr}
+  age_hi: {quantity: age, unit: yr}
+  q_lo: {quantity: reference_quantile, unit: dimensionless}
+  q_hi: {quantity: reference_quantile, unit: dimensionless}
+  n_sd: {quantity: sd_multiple, unit: dimensionless}
+  w_hr:
+    quantity: heart_rate
+    unit: 1/min
+    curve: {quantity: subject_index, unit: dimensionless}
+  w_sv:
+    quantity: stroke_volume
+    unit: mL
+    curve: {quantity: subject_index, unit: dimensionless}
+  w_lvet:
+    quantity: lvet
+    unit: s
+    curve: {quantity: subject_index, unit: dimensionless}
+  alpha: {quantity: significance_level, unit: dimensionless}
+  lvet_mean: {quantity: lvet, unit: ms}
+  g_mean: {quantity: lvet, unit: ms}
+  g_sd: {quantity: lvet_spread, unit: ms}
+  n_varied: {quantity: varied_property_count, unit: dimensionless}
+outputs:
+  hr: {quantity: heart_rate, unit: 1/min}
+  hr_lo: {quantity: heart_rate, unit: 1/min, description: HR - 1 SD}
+  hr_hi: {quantity: heart_rate, unit: 1/min, description: HR + 1 SD}
+  hr_sd: {quantity: heart_rate_spread, unit: 1/min}
+  sv: {quantity: stroke_volume, unit: mL}
+  sv_lo: {quantity: stroke_volume, unit: mL}
+  sv_hi: {quantity: stroke_volume, unit: mL}
+  sv_sd: {quantity: stroke_volume_spread, unit: mL}
+  lvet: {quantity: lvet, unit: ms, description: the baseline subject of the age}
+  lvet_lvet_lo: {quantity: lvet, unit: ms, description: 'LVET level -1 SD, all else at baseline'}
+  lvet_lvet_hi: {quantity: lvet, unit: ms, description: LVET level +1 SD}
+  lvet_hr_lo: {quantity: lvet, unit: ms, description: 'HR -1 SD, all else at baseline'}
+  lvet_hr_hi: {quantity: lvet, unit: ms}
+  lvet_sv_lo: {quantity: lvet, unit: ms, description: 'SV -1 SD, all else at baseline'}
+  lvet_sv_hi: {quantity: lvet, unit: ms}
+  lvet_sd_all: {quantity: lvet_spread, unit: ms, description: SD of LVET over all 729 subjects of the age}
+  lvet_sd_target: {quantity: lvet_spread, unit: ms}
+built_from: [pwdb_inputs]

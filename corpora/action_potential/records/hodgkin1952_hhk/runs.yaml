@@ -1,0 +1,174 @@
+# Table 1 averages
+- id: run_avg_A_capacity
+  model: average_capacity
+  inputs: {anodic: tab1A_Cm_anodic, cathodic: tab1A_Cm_cathodic}
+  outputs: {mean_anodic: avgA_Cm_anodic_calc, mean_cathodic: avgA_Cm_cathodic_calc, mean_both: avgA_Cm_calc}
+- id: run_avg_B_capacity
+  model: average_capacity
+  inputs: {anodic: tab1B_Cm_anodic, cathodic: tab1B_Cm_cathodic}
+  outputs: {mean_anodic: avgB_Cm_anodic_calc, mean_cathodic: avgB_Cm_cathodic_calc, mean_both: avgB_Cm_calc}
+- id: run_avg_C_capacity
+  model: average_capacity_column
+  inputs: {values: tab1C_Cm}
+  outputs: {mean: avgC_Cm_calc}
+- id: run_avg_A_series
+  model: average_series_resistance
+  inputs: {Rs: tab1A_Rs, rs: tab1A_rs, ratio: tab1A_ratio}
+  outputs: {mean_Rs: avgA_Rs_calc, mean_rs: avgA_rs_calc, mean_ratio: avgA_ratio_calc}
+- id: run_avg_C_series
+  model: average_series_resistance
+  inputs: {Rs: tab1C_Rs, rs: tab1C_rs, ratio: tab1C_ratio}
+  outputs: {mean_Rs: avgC_Rs_calc, mean_rs: avgC_rs_calc, mean_ratio: avgC_ratio_calc}
+- id: run_avg_all
+  model: average_all_methods
+  inputs: {Cm_A_anodic: tab1A_Cm_anodic, Cm_A_cathodic: tab1A_Cm_cathodic, Cm_B_anodic: tab1B_Cm_anodic, Cm_B_cathodic: tab1B_Cm_cathodic, Cm_C: tab1C_Cm,
+           Rs_A: tab1A_Rs, Rs_C: tab1C_Rs, rs_A: tab1A_rs, rs_C: tab1C_rs, ratio_A: tab1A_ratio, ratio_C: tab1C_ratio}
+  outputs: {mean_Cm: avg_all_Cm_calc, mean_Rs: avg_all_Rs_calc, mean_rs: avg_all_rs_calc, mean_ratio: avg_all_ratio_calc}
+
+# Table 1: Rs = rs x pi d L
+- id: run_Rs_A
+  model: area_series_resistance
+  inputs: {rs: tab1A_rs, d: tab1A_diameter, L: central_channel_length}
+  outputs: {Rs: Rs_A_calc}
+- id: run_Rs_C
+  model: area_series_resistance
+  inputs: {rs: tab1C_rs, d: tab1C_diameter, L: central_channel_length}
+  outputs: {Rs: Rs_C_calc}
+
+# Short shock arithmetic (p. 431)
+- id: run_shock_area
+  model: cylinder_area
+  inputs: {L: shock_exposed_length, d: shock_axon_diameter}
+  outputs: {A: shock_area_calc}
+- id: run_shock_capacity
+  model: total_capacity
+  inputs: {Cm: Cm_for_shock_capacity, A: shock_area_printed}
+  outputs: {C: shock_capacity_calc}
+- id: run_shock_displacement
+  model: shock_displacement
+  inputs: {v4: shock_step_v4, Cc: coupling_condenser, C: shock_total_capacity_printed}
+  outputs: {dV: shock_displacement_calc}
+
+# Eq. 11: rate of depolarization without feed-back (p. 437)
+- id: run_eq11_rate
+  model: eq11_depolarization_rate
+  inputs: {Ii: Ii_max_inward_axon41, Cm: Cm_axon41}
+  outputs: {rate: depol_rate_calc}
+
+# Fig. 16: capacity current
+- id: run_capacity_fig16
+  model: capacity_from_charge
+  inputs: {Q: fig16_charge, dV: fig16_step}
+  outputs: {Cm: fig16_Cm_calc}
+- id: run_rc_fig16
+  model: rc_charging_with_lag
+  inputs: {C: fig16_C_assumed, R: fig16_R_assumed, V: fig16_V_assumed, tau_a: fig16_amp_lag}
+  outputs: {A: fig16_A_calc, k: fig16_k_calc, tau: fig16_tau_calc}
+- id: run_fig16_equation
+  model: fig16_equation
+  inputs: {A: fig16_A_printed, k: fig16_k_printed, T: fig16_integration_time}
+  outputs: {I_peak: fig16_peak_calc, Q: fig16_charge_calc}
+- id: run_fig16_current_at_50us
+  model: fig16_current
+  inputs: {A: fig16_A_printed, k: fig16_k_printed, t: fig16_complete_time}
+  outputs: {I: fig16_current_50us_calc}
+  note: "the printed equation evaluated where the paper says charging is virtually complete; nothing printed to compare it with"
+- id: run_resting_resistance
+  model: ohmic_resistance
+  inputs: {V: fig16_step, I: fig16_steady_current}
+  outputs: {R: resting_resistance_calc}
+
+# Capacity at 1 kc/s (p. 444)
+- id: run_cpe_1kc
+  model: cpe_capacity_conversion
+  inputs: {C_T: tab1A_avg_Cm, phi: phase_angle_assumed, T: surge_integration_time, f: freq_1kc}
+  outputs: {C_f: Cm_1kc_calc}
+
+# Series resistance
+- id: run_rs_fig6
+  model: rs_from_ratio
+  inputs: {ratio: ratio_about_07, rcd: rcd_seawater_20C}
+  outputs: {rs: rs_fig6_calc}
+- id: run_choline_table
+  model: choline_resistance_changes
+  inputs: {rs: tab1A_rs, ratio: tab1A_ratio, rs_choline: tab1A_axon25choline_rs, ratio_choline: tab1A_axon25choline_ratio}
+  settings: {axon: 25}
+  outputs: {ratio_reduction: choline_ratio_reduction_calc, rcd_increase: choline_rcd_increase_calc}
+- id: run_external_fraction
+  model: external_fraction
+  inputs: {c: choline_rcd_increase, d: choline_ratio_reduction}
+  outputs: {f: choline_external_fraction_calc}
+- id: run_sheath
+  model: sheath_remainder
+  inputs: {ext: conv_external, int: conv_internal}
+  outputs: {sheath: sheath_fraction_calc}
+- id: run_fig17_error
+  model: error_amplification
+  inputs: {err_C: fig17_err_C, err_gamma: fig17_err_gamma}
+  outputs: {factor: fig17_eightfold_calc}
+
+# Temperature
+- id: run_q10_rate
+  model: q10_rate
+  inputs: {factor: rate_factor_fig15, dT: temp_rise_fig15}
+  outputs: {Q10: q10_rate_calc}
+- id: run_q10_amplitude
+  model: q10_amplitude
+  inputs: {factor: amp_factor_fig15, dT: temp_rise_fig15_p442}
+  outputs: {Q10: q10_amp_calc}
+
+# Fig. 16 read from the figure: the legend's equation swept over the plotted times
+- id: run_fig16_eq_at_A_dots
+  model: fig16_current
+  inputs: {A: fig16_A_printed, k: fig16_k_printed}
+  sweep: {t: fig16_A_dotted}
+  outputs: {I: fig16_eq_A_dots_curve}
+- id: run_fig16_eq_at_B_dots
+  model: fig16_current
+  inputs: {A: fig16_A_curveB, k: fig16_k_printed}
+  sweep: {t: fig16_B_dotted}
+  outputs: {I: fig16_eq_B_dots_curve}
+- id: run_fig16_eq_at_A_trace
+  model: fig16_current
+  inputs: {A: fig16_A_printed, k: fig16_k_printed}
+  sweep: {t: fig16_A_trace_iv}
+  outputs: {I: fig16_eq_A_trace_curve}
+- id: run_fig16_eq_at_B_trace
+  model: fig16_current
+  inputs: {A: fig16_A_curveB, k: fig16_k_printed}
+  sweep: {t: fig16_B_trace_iv}
+  outputs: {I: fig16_eq_B_trace_curve}
+
+# Figs. 8 and 9 read from the figure: displacement = charge / capacity at the read charges
+- id: run_fig8_dV_09
+  model: displacement_from_charge
+  inputs: {Cm: shortshock_Cm_p434}
+  sweep: {Q: fig8_dV}
+  outputs: {dV: fig8_dV_from_09}
+- id: run_fig9_dV_09
+  model: displacement_from_charge
+  inputs: {Cm: shortshock_Cm_p434}
+  sweep: {Q: fig9_dV}
+  outputs: {dV: fig9_dV_from_09}
+- id: run_fig9_dV_074
+  model: displacement_from_charge
+  inputs: {Cm: fig10_Cm}
+  sweep: {Q: fig9_dV}
+  outputs: {dV: fig9_dV_from_074}
+  note: "C_M = 0.74 uF/cm2 is the value the Fig. 10 legend gives for axon 17, the axon of Fig. 9"
+
+# Fig. 11 read from the figure: extremes of record B (not compared: the reading interval is not carried through this processing step; see figures.md)
+- id: run_fig11B_extrema
+  model: curve_extrema
+  inputs: {I: fig11_B_iv}
+  outputs: {I_max: fig11B_max_read, I_min: fig11B_min_read}
+
+# Fig. 17 read from the figure: C = A - 0.68B from the plotted A and B
+- id: run_fig17_C
+  model: series_resistance_correction
+  inputs: {A: fig17_A, B: fig17_B, r: ratio_avg_fig17}
+  outputs: {C: fig17_C_calc}
+- id: run_fig17_gamma
+  model: series_resistance_correction
+  inputs: {A: fig17_alpha, B: fig17_beta, r: ratio_avg_fig17}
+  outputs: {C: fig17_gamma_calc}

@@ -1,0 +1,60 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_network_viscosity_from_pries2005_esl_law
+  kind: derived_from
+  a: pries2005/vivo_viscosity
+  b: fry2013/network_regulation
+  steps:
+    - "use the diameter- and hematocrit-dependent apparent viscosity with an endothelial surface layer as the segment resistance in Poiseuille's law (fry2013 p. 3-4, Network hemodynamics)"
+    - "solve flow conservation at the nodes with phase separation at diverging bifurcations (Pries et al. 1996) iteratively at fixed diameters, as pries2005 does for its networks"
+    - "add the vessel-wall mechanics and vasoactive signals (Eqs. 1-5, 9-11, after Carlson et al. 2008) and Green's-function oxygen transport (Eqs. 6-8), which update the diameters in time"
+  assumptions:
+    - "fry2013 does not cite pries2005: it takes the viscosity law from the review of Pries and Secomb 2008 (ref-pries2008), which is not in the corpus; that the law used is the ESL-based law of pries2005 rather than the earlier in vivo law of Pries et al. 1994 is not stated"
+    - "the parameters of the viscosity law are not given in fry2013, so the two cannot be compared numerically, and network_regulation is not runnable"
+  provenance: proposed
+  reason: >
+    fry2013 (p. 3-4) computes flow in each segment by Poiseuille's law "with an apparent
+    viscosity that depends on vessel diameter and includes effects of an endothelial surface
+    layer (Pries and Secomb 2008)". In this corpus the model of in vivo apparent viscosity built
+    on the endothelial surface layer is pries2005/vivo_viscosity (eta_vivo = eta_vitro(Dph, HD)
+    (D/Deff)^4), from the same group. The relation names that component; it cannot be tested
+    because fry2013's network model needs unpublished network data.
+- id: rel_network_oxygen_from_secomb2004_greens
+  kind: derived_from
+  a: secomb2004/greens_network
+  b: fry2013/network_regulation
+  mapping: {M0: "M0"}
+  regime:
+    M0: [0.5, 14]
+    Dalpha: [4.2e-10, 9.4e-10]
+    C0: [0.5, 0.5]
+    alpha_eff: [3.1e-5, 3.1e-5]
+    n: [2.7, 3]
+    P50: [26, 38]
+    Pin: [40, 100]
+    Qtot: [1.0e-6, 1.0e-4]
+    h: [5, 20]
+    Pcrit: [1, 5]
+  steps:
+    - "take the tissue equation D alpha nabla^2 p = M with Michaelis-Menten consumption M = M0 p/(P0 + p) (fry2013 Eqs. 6-7, secomb2004 Eqs. 1-2) and solve it by the Green's function method of secomb2004, vessels as discrete oxygen sources and tissue as discrete sinks, with convective transport in the vessels including variable hematocrit and nonlinear hemoglobin binding"
+    - "use the tissue PO2 so found in the metabolic signal Sloc = Cmeta P0/(P0 + p) (Eq. 8), conducted upstream, which with the myogenic and shear signals (Eqs. 1-5, 9-11) sets the vessel diameters; flows and hematocrits are then recomputed and the oxygen field solved again"
+  assumptions:
+    - "M0 is in cm3 O2/100 cm3/min in both papers (secomb2004's cm^3/dL/min, fry2013's percent/min), so the mapping has factor 1"
+    - "which boundary treatment of secomb2004 (pointwise no-flux, net no-flux or infinite domain) fry2013 uses is not stated; arterial vessels outside the observed region get a tissue sleeve of 18.8 um instead (fry2013 p. 5)"
+    - "both models are not runnable (network geometries not printed), so the relation cannot be tested numerically"
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "Equation (6) is solved by a Green's function method (Secomb et al. 2004)", where: text}
+- id: rel_network_tone_from_carlson2008
+  kind: derived_from
+  a: carlson2008/network_metabolic_eq7
+  b: fry2013/network_regulation
+  steps:
+    - "keep the wall mechanics of carlson2008 Eqs. 1-4 unchanged: Ttotal = Tpass + A Tact^max, Tpass = Cpass exp[C'pass(D/D0 - 1)], Tact^max = Cact exp[-((D/D0 - C'act)/C''act)^2], A = 1/(1 + exp(-Stone)) (fry2013 Eqs. 1-4)"
+    - "keep the tone stimulus of carlson2008 Eq. 7, Stone = Cmyo T - Cshear tau_wall - Cmeta S_CR + C''tone, replacing the conducted ATP signal Cmeta S_CR by Smeta, the sum of conducted signals generated from the local oxygen deficit Sloc = Cmeta P0/(P0 + p) (fry2013 Eqs. 5, 8)"
+    - "keep the first-order dynamics of diameter and activation with time constants tau_d and tau_a (fry2013 Eqs. 9-10)"
+    - "replace the series of representative segments (artery, large and small arteriole, capillaries, venules, veins) by the full 143-segment network with phase separation, and compute tissue PO2 by the Green's function method instead of carlson2008's oxygen saturation model along the vascular pathway"
+    - "make the parameters functions of each vessel's passive diameter D0 (fry2013 Table 1) instead of carlson2008's two sets for the large and small arteriole"
+  assumptions:
+    - "both models are not runnable (carlson2008's S_CR model is given only in its Ref. 1; fry2013's network geometry is unpublished), so the relation cannot be tested"
+    - "fry2013 also cites Arciero et al. 2008 and Roy et al. 2012 for the same equations; which parts come from carlson2008 alone is not stated beyond Table 1 (Cshear, C'pass, C'act, C''act, C''tone)"
+  provenance: stated
+  citation: {page: 4, printed_page: "4", quote: "The parameter Stone represents the combined effects of", where: "Eq. 5 and text, citing Arciero et al. 2008; Carlson et al. 2008"}

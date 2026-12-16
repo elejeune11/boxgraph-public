@@ -1,0 +1,41 @@
+# Charge balance of each row of Table I (blank cells as added zeros)
+- id: run_balance_asw
+  model: electroneutrality
+  inputs: {Na: asw_na, Li: zero_li, K: asw_k, Cs: zero_cs, Rb: zero_rb, Ca: asw_ca, Mg: asw_mg, SO4: asw_so4, HCO3: asw_hco3}
+  outputs: {Cl: cl_asw_pred}
+- id: run_balance_na_sw
+  model: electroneutrality
+  inputs: {Na: na_sw_na, Li: zero_li, K: na_sw_k, Cs: zero_cs, Rb: zero_rb, Ca: na_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_na_sw_pred}
+- id: run_balance_li_sw
+  model: electroneutrality
+  inputs: {Na: zero_na, Li: li_sw_li, K: li_sw_k, Cs: zero_cs, Rb: zero_rb, Ca: li_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_li_sw_pred}
+- id: run_balance_k_sw
+  model: electroneutrality
+  inputs: {Na: zero_na, Li: zero_li, K: k_sw_k, Cs: zero_cs, Rb: zero_rb, Ca: k_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_k_sw_pred}
+- id: run_balance_cs_sw
+  model: electroneutrality
+  inputs: {Na: zero_na, Li: zero_li, K: cs_sw_k, Cs: cs_sw_cs, Rb: zero_rb, Ca: cs_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_cs_sw_pred}
+- id: run_balance_rb_sw
+  model: electroneutrality
+  inputs: {Na: zero_na, Li: zero_li, K: zero_k, Cs: zero_cs, Rb: rb_sw_rb, Ca: rb_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_rb_sw_pred}
+- id: run_balance_nak_sw
+  model: electroneutrality
+  inputs: {Na: nak_sw_na, Li: zero_li, K: nak_sw_k, Cs: zero_cs, Rb: zero_rb, Ca: nak_sw_ca, Mg: zero_mg, SO4: zero_so4, HCO3: zero_hco3}
+  outputs: {Cl: cl_nak_sw_pred}
+
+# Fig. 1: reduction of the early inward transient by 150 nM TTX, from the figure readings (p. 3)
+- id: run_fig1_reduction
+  model: transient_reduction
+  inputs: {I_control: d_fig1_ctrl, I_ttx: d_fig1_ttx_last}
+  outputs: {dI: fig1_reduction_read}
+
+# Shift of the early-transient reversal potential from Na to Cs sea water (reconstructed, p. 5)
+- id: run_shift_na_to_cs
+  model: reversal_shift_ghk
+  inputs: {Na1: na_sw_na, K1: na_sw_k, Na2: zero_na, K2: cs_sw_k, Cs2: cs_sw_cs, r_NaK: pna_over_pk_early, r_CsNa: pcs_over_pna_added, T: temperature_added}
+  outputs: {dE: shift_na_to_cs_pred}

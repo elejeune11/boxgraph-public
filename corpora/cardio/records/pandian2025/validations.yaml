@@ -1,0 +1,43 @@
+# Cross-record validation, pandian2025 with rota2023 (2026-12-03). Pandian's reader-built single Poiseuille
+# tube (poiseuille_tube), run on Rota's bead-perfusion conditions (applied pressure difference 100, 200,
+# 400 Pa across the 3 mm central gel channel, Rota's mean vessel diameter, culture medium), against Rota's
+# measured mean bead velocities (p. 7). Neither paper states this; it is the same check this record makes
+# against its own bead average (run_poiseuille_control), applied to Rota's measurements. See
+# q_validation_rota2023.
+- id: val_tube_vs_rota_vmean_100
+  model: poiseuille_tube
+  inputs: {p_in: rota2023/dp_100, p_out: p_out, r: r_rota_added, mu: mu_media, L: L_rota_added}
+  output: v_mean
+  against: rota2023/vmean_exp_100
+  purpose: validation
+  quantities: {rota2023/pressure_difference: boundary_pressure, rota2023/network_mean_velocity: vessel_mean_velocity}
+  conditions_ok: >
+    Rota's device (three-channel chip, HUVEC + lung fibroblasts in fibrin, culture medium, in vitro) is a
+    different preparation from this paper's two-channel device, but the same kind of network and perfusate.
+    Rota applies a constant pressure at each side of the network (p. 10), so with the outlet at gauge 0 Pa
+    (this record's p_out) the inlet boundary pressure equals Rota's applied pressure difference. The bead
+    average is over the tracked vessels of the network, as this record's own v_avg_network, which this
+    record already sets against the same tube.
+  basis: >
+    Poiseuille flow in one straight tube is the law Rota's own network solve applies per branch (Sect. 3.8,
+    p. 10: 'solve the algebraic system of Poiseuille flow and mass conservation'); one tube of the network's
+    mean radius spanning the gel channel is the simplest stand-in for that network, as this record uses it
+    for its own bead velocities. Not fitted: no input was chosen to match Rota's velocities.
+- id: val_tube_vs_rota_vmean_200
+  model: poiseuille_tube
+  inputs: {p_in: rota2023/dp_200, p_out: p_out, r: r_rota_added, mu: mu_media, L: L_rota_added}
+  output: v_mean
+  against: rota2023/vmean_exp_200
+  purpose: validation
+  quantities: {rota2023/pressure_difference: boundary_pressure, rota2023/network_mean_velocity: vessel_mean_velocity}
+  conditions_ok: as val_tube_vs_rota_vmean_100, at 200 Pa
+  basis: as val_tube_vs_rota_vmean_100
+- id: val_tube_vs_rota_vmean_400
+  model: poiseuille_tube
+  inputs: {p_in: rota2023/dp_400, p_out: p_out, r: r_rota_added, mu: mu_media, L: L_rota_added}
+  output: v_mean
+  against: rota2023/vmean_exp_400
+  purpose: validation
+  quantities: {rota2023/pressure_difference: boundary_pressure, rota2023/network_mean_velocity: vessel_mean_velocity}
+  conditions_ok: as val_tube_vs_rota_vmean_100, at 400 Pa
+  basis: as val_tube_vs_rota_vmean_100

@@ -1,0 +1,57 @@
+# ---- protocol timing (Tables 1 and 2, text pp. 4-5, Discussion p. 13)
+- {id: run_readout_aif, model: readout_duration, inputs: {Ny: aif_pe_matrix, R: aif_accel, pf: pf_aif_added, TR: aif_tr}, outputs: {n: aif_pulses_pred, N_centre: aif_kcenter_pred, T_img: aif_imaging_pred}}
+- {id: run_readout_flash, model: readout_duration, inputs: {Ny: myo_pe_matrix, R: myo_accel, pf: pf_myo_added, TR: myo_tr_flash}, outputs: {n: flash_pulses_pred, N_centre: flash_kcenter_pred, T_img: flash_imaging_pred}}
+- {id: run_readout_ssfp, model: readout_duration, inputs: {Ny: myo_pe_matrix, R: myo_accel, pf: pf_myo_added, TR: myo_tr_ssfp}, outputs: {n: ssfp_pulses_pred, N_centre: ssfp_kcenter_pred, T_img: ssfp_imaging_pred}}
+- {id: run_block_aif, model: image_block_duration, inputs: {T_prep: aif_prep, TD: td_aif_added, T_img: aif_imaging_duration}, outputs: {T_total: aif_total_pred}}
+- {id: run_block_aif_5pulse, model: image_block_duration, inputs: {T_prep: prep_5pulse, TD: td_aif_added, T_img: aif_imaging_duration}, outputs: {T_total: aif_total_5pulse_pred}}
+- {id: run_block_flash, model: image_block_duration, inputs: {T_prep: myo_prep, TD: myo_td_flash, T_img: myo_imaging_flash}, outputs: {T_total: slice_flash_pred}}
+- {id: run_block_ssfp, model: image_block_duration, inputs: {T_prep: myo_prep, TD: myo_td_ssfp, T_img: myo_imaging_ssfp}, outputs: {T_total: slice_ssfp_pred}}
+- {id: run_cycle_flash, model: cycle_duration, inputs: {T_AIF: aif_total_duration, T_slice: myo_slice_flash, n: n_slices_table}, outputs: {T_cycle: cycle_flash_pred}}
+- {id: run_cycle_ssfp, model: cycle_duration, inputs: {T_AIF: aif_total_duration, T_slice: myo_slice_ssfp, n: n_slices_table}, outputs: {T_cycle: cycle_ssfp_pred}}
+- {id: run_slices_ts95, model: slices_per_rr, inputs: {HR: hr_design, T_AIF: aif_total_duration, T_slice: myo_slice_ssfp}, outputs: {n: slices_ts95_pred}}
+- {id: run_slices_ts160, model: slices_per_rr, inputs: {HR: hr_design, T_AIF: aif_total_duration, T_slice: slice_ts160_added}, outputs: {n: slices_ts160_pred}}
+- {id: run_slices_5pulse, model: slices_per_rr, inputs: {HR: hr_design, T_AIF: aif_total_5pulse, T_slice: slice_5pulse_added}, outputs: {n: slices_5pulse_pred}}
+- {id: run_pd_saturation, model: pd_hardpulse_saturation, inputs: {alpha: aif_fa, n: aif_pd_pulses}, outputs: {loss: pd_mz_loss_pred}}
+
+# ---- reconstruction windows (p. 6)
+- {id: run_hann_aif, model: hann_window_psf, inputs: {N: aif_readout_points, d: psf_d10}, settings: {samples_per_pixel: 1000}, outputs: {level_hann: hann_beyond_pred, level_rect: rect_beyond_pred, broadening: hann_broadening_pred}}
+- {id: run_gauss_myo, model: gauss_window_psf, inputs: {N: myo_readout_points, h: gauss_truncation}, settings: {samples_per_pixel: 1000}, outputs: {sidelobe: gauss_sidelobe_pred, broadening: gauss_broadening_pred}}
+
+# ---- AIF processing results (p. 10)
+- {id: run_ptv_improvement, model: ratio_improvement, inputs: {r_raw: ptv_raw, r_lut: ptv_lut}, outputs: {improvement: ptv_improvement_pred}}
+- {id: run_ptv_improvement_abs, model: ratio_improvement, inputs: {r_raw: abs_ptv_raw, r_lut: abs_ptv_lut}, outputs: {improvement: ptv_improvement_abs_pred}}
+- {id: run_t2s_gain, model: t2star_correction, inputs: {TE1: aif_te1, T2s: t2s_stress_mean}, outputs: {gain: t2s_gain_pred}, note: "cohort mean T2* at stress; the example subject's own T2* is not printed"}
+
+# ---- tissue-model results (pp. 10, 13)
+# The reserve runs divide a stress value by a rest value, and the improvement runs a LUT-corrected ratio by a raw
+# one: their inputs differ in condition by design.
+- {id: run_ef_stress, model: extraction_renkin_crone, inputs: {PS: ps_stress_mean, F: btex_stress_mean, Hct: hct_added}, outputs: {E: ef_stress_pred}}
+- {id: run_ef_rest, model: extraction_renkin_crone, inputs: {PS: ps_rest_mean, F: btex_rest_mean, Hct: hct_added}, outputs: {E: ef_rest_pred}}
+- {id: run_mfr_fermi, model: flow_reserve, inputs: {F_stress: fermi_stress_mean, F_rest: fermi_rest_mean}, outputs: {MFR: mfr_fermi_pred}}
+- {id: run_mfr_btex, model: flow_reserve, inputs: {F_stress: btex_stress_mean, F_rest: btex_rest_mean}, outputs: {MFR: mfr_btex_pred}}
+- {id: run_mfr_broad_fermi, model: flow_reserve, inputs: {F_stress: broad_fermi_stress, F_rest: broad_fermi_rest}, outputs: {MFR: mfr_broad_fermi_pred}}
+- {id: run_mfr_broad_dp, model: flow_reserve, inputs: {F_stress: broad_dp_stress, F_rest: broad_dp_rest}, outputs: {MFR: mfr_broad_dp_pred}}
+- {id: run_mfr_hsu, model: flow_reserve, inputs: {F_stress: hsu_stress, F_rest: hsu_rest}, outputs: {MFR: mfr_hsu_pred}}
+
+# ---- saturation-preparation design range (added in the audit)
+- {id: run_fa_rel_lo, model: b1_relative_fa, inputs: {B1: b1_range_lo, B1_nom: b1_nominal}, outputs: {FA_rel: fa_rel_lo_pred}}
+- {id: run_fa_rel_hi, model: b1_relative_fa, inputs: {B1: b1_range_hi, B1_nom: b1_nominal}, outputs: {FA_rel: fa_rel_hi_pred}}
+
+# ---- cohort
+- {id: run_n_by_sex, model: count_sum, inputs: {n1: n_men, n2: n_women}, outputs: {N: n_by_sex_pred}}
+
+# ---- figure readings (figures.yaml): the printed phantom fits at the plotted points, and refits of the points
+- {id: run_fit_aif_gt_t2c_fig7, model: phantom_linear_fit, inputs: {a: fit_aif_gt_t2c_slope, b: fit_aif_gt_t2c_icpt}, sweep: {gd_true: gd_phantom_aif_gt_t2c_fig7}, outputs: {gd_est: fitline_aif_gt_t2c_fig7}}
+- {id: run_fit_aif_gt_raw_fig7, model: phantom_linear_fit, inputs: {a: fit_aif_gt_raw_slope, b: fit_aif_gt_raw_icpt}, sweep: {gd_true: gd_phantom_aif_gt_raw_fig7}, outputs: {gd_est: fitline_aif_gt_raw_fig7}}
+- {id: run_fit_aif_gb_t2c_fig7, model: phantom_linear_fit, inputs: {a: fit_aif_gb_t2c_slope, b: fit_aif_gb_t2c_icpt}, sweep: {gd_true: gd_phantom_aif_gb_t2c_fig7}, outputs: {gd_est: fitline_aif_gb_t2c_fig7}}
+- {id: run_fit_aif_gb_raw_fig7, model: phantom_linear_fit, inputs: {a: fit_aif_gb_raw_slope, b: fit_aif_gb_raw_icpt}, sweep: {gd_true: gd_phantom_aif_gb_raw_fig7}, outputs: {gd_est: fitline_aif_gb_raw_fig7}}
+- {id: run_fit_myo_flash_gt_fig8, model: phantom_linear_fit, inputs: {a: fit_myo_flash_gt_slope, b: fit_myo_flash_gt_icpt}, sweep: {gd_true: gd_phantom_myo_flash_gt_fig8}, outputs: {gd_est: fitline_myo_flash_gt_fig8}}
+- {id: run_fit_myo_flash_gb_fig8, model: phantom_linear_fit, inputs: {a: fit_myo_flash_gb_slope, b: fit_myo_flash_gb_icpt}, sweep: {gd_true: gd_phantom_myo_flash_gb_fig8}, outputs: {gd_est: fitline_myo_flash_gb_fig8}}
+- {id: run_fit_myo_ssfp_gt_fig8, model: phantom_linear_fit, inputs: {a: fit_myo_ssfp_gt_slope, b: fit_myo_ssfp_gt_icpt}, sweep: {gd_true: gd_phantom_myo_ssfp_gt_fig8}, outputs: {gd_est: fitline_myo_ssfp_gt_fig8}}
+- {id: run_fit_myo_ssfp_gb_fig8, model: phantom_linear_fit, inputs: {a: fit_myo_ssfp_gb_slope, b: fit_myo_ssfp_gb_icpt}, sweep: {gd_true: gd_phantom_myo_ssfp_gb_fig8}, outputs: {gd_est: fitline_myo_ssfp_gb_fig8}}
+- {id: run_lsq_myo_flash_gt_fig8, model: phantom_lsq_fit, inputs: {pts: gd_phantom_myo_flash_gt_fig8}, outputs: {a: lsq_myo_flash_gt_slope, b: lsq_myo_flash_gt_icpt}}
+- {id: run_lsq_myo_flash_gb_fig8, model: phantom_lsq_fit, inputs: {pts: gd_phantom_myo_flash_gb_fig8}, outputs: {a: lsq_myo_flash_gb_slope, b: lsq_myo_flash_gb_icpt}}
+- {id: run_lsq_myo_ssfp_gt_fig8, model: phantom_lsq_fit, inputs: {pts: gd_phantom_myo_ssfp_gt_fig8}, outputs: {a: lsq_myo_ssfp_gt_slope, b: lsq_myo_ssfp_gt_icpt}}
+- {id: run_lsq_myo_ssfp_gb_fig8, model: phantom_lsq_fit, inputs: {pts: gd_phantom_myo_ssfp_gb_fig8}, outputs: {a: lsq_myo_ssfp_gb_slope, b: lsq_myo_ssfp_gb_icpt}}
+- {id: run_fig13_stress_stats, model: flow_scatter_stats, inputs: {pts: flow_t2s_scatter_stress_fig13}, outputs: {mean_x: fig13_stress_mean_t2c, sd_x: fig13_stress_sd_t2c, mean_y: fig13_stress_mean_raw, overestimate: fig13_stress_overestimate, n: fig13_stress_n}}
+- {id: run_fig13_rest_stats, model: flow_scatter_stats, inputs: {pts: flow_t2s_scatter_rest_fig13}, outputs: {mean_x: fig13_rest_mean_t2c, sd_x: fig13_rest_sd_t2c, mean_y: fig13_rest_mean_raw, overestimate: fig13_rest_overestimate, n: fig13_rest_n}}

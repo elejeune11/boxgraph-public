@@ -1,0 +1,71 @@
+# ---- the agreement plots of the paper, from the released SVG exports (exact marker positions)
+- id: run_svg_fig1d
+  model: svg_scatter_stats
+  inputs: {k: loa_k_added}
+  settings: {file: 5_scatter_len.svg, xlim: [5, 20], ylim: [5, 20], to_um: 1000, difference: "x - y"}
+  outputs: {mae: svg1d_mae, rms: svg1d_rms, bias: svg1d_bias, sd: svg1d_sd, lo: svg1d_lo, hi: svg1d_hi, n: svg1d_n}
+  note: >
+    Fig. 1d: x REAVER, y muVES2D total length in mm (Immagini_per_Paper.m line 362, xlim line 372). The difference
+    is taken REAVER - muVES2D, the order that gives the printed test (q_ba_orders).
+- id: run_svg_fig4c_radius
+  model: svg_scatter_stats
+  inputs: {k: loa_k_added}
+  settings: {file: 5_rag_dlac.svg, xlim: [18, 42], ylim: [18, 42], to_um: 1, difference: "y - x"}
+  outputs: {mae: svg4cr_mae, rms: svg4cr_rms, bias: svg4cr_bias, sd: svg4cr_sd, lo: svg4cr_lo, hi: svg4cr_hi, n: svg4cr_n}
+  note: "Fig. 4c radius: scatter((r_ac),(r_dl)) (line 396), x active contour, y deep learning; difference DL - AC"
+- id: run_svg_fig4c_length
+  model: svg_scatter_stats
+  inputs: {k: loa_k_added}
+  settings: {file: 6_len_dlac.svg, xlim: [50, 135], ylim: [50, 135], to_um: 1, difference: "x - y"}
+  outputs: {mae: svg4cl_mae, rms: svg4cl_rms, bias: svg4cl_bias, sd: svg4cl_sd, lo: svg4cl_lo, hi: svg4cl_hi, n: svg4cl_n}
+  note: >
+    Fig. 4c length: scatter((l_dl),(l_ac)) (line 418), so x is deep learning and y active contour, although the
+    axis labels say the reverse (lines 423-424); difference DL - AC, as for the radius (q_fig4c_length_axes).
+
+# ---- the paper's single-vessel WSS with the code's viscosity
+- id: run_wss_code_mu
+  model: wss_code_viscosity
+  inputs: {mu: mu_velocity_code, v: p_v_target, r: p_r_nominal, dr: p_dr}
+  outputs: {tau: wss_code_mu, dtau: dwss_code_mu}
+
+# ---- the released results, recomputed by the ports
+- id: run_volume_test3d
+  model: volume_metrics_as_coded
+  inputs: {px: t3_px, df: t3_df}
+  settings: {file: "Test Images/test3D.mat"}
+  outputs: {vol_frac: t3_volfrac_port, real_alat: t3_realalat_port, s_over_v: t3_sv_port, s_over_v_extravascular: t3_sv_extra_port, pcr1: t3_pcr1_port, pcr2: t3_pcr2_port}
+- id: run_reaver_muvesbug
+  model: reaver_radius_as_coded
+  inputs: {px: mb_px}
+  settings: {file: "Test Images/muvesbug.mat"}
+  outputs: {r_dt: mb_reaver_port, n_inside: mb_reaver_inside, n_skeleton: mb_reaver_skeleton}
+- id: run_reaver_test2d
+  model: reaver_radius_as_coded
+  inputs: {px: t2_px}
+  settings: {file: "Test Images/Test2D.mat"}
+  outputs: {r_dt: t2_reaver_port, n_inside: t2_reaver_inside, n_skeleton: t2_reaver_skeleton}
+- id: run_reaver_test3d
+  model: reaver_radius_as_coded
+  inputs: {px: t3_px}
+  settings: {file: "Test Images/test3D.mat"}
+  outputs: {r_dt: t3_reaver_port, n_inside: t3_reaver_inside, n_skeleton: t3_reaver_skeleton}
+- id: run_reaver_aligned_muvesbug
+  model: reaver_radius_aligned
+  inputs: {px: mb_px}
+  settings: {file: "Test Images/muvesbug.mat"}
+  outputs: {r_dt: mb_reaver_aligned, n_inside: mb_aligned_inside, n_skeleton: mb_aligned_skeleton}
+- id: run_reaver_aligned_test2d
+  model: reaver_radius_aligned
+  inputs: {px: t2_px}
+  settings: {file: "Test Images/Test2D.mat"}
+  outputs: {r_dt: t2_reaver_aligned, n_inside: t2_aligned_inside, n_skeleton: t2_aligned_skeleton}
+- id: run_reaver_aligned_test3d
+  model: reaver_radius_aligned
+  inputs: {px: t3_px}
+  settings: {file: "Test Images/test3D.mat"}
+  outputs: {r_dt: t3_reaver_aligned, n_inside: t3_aligned_inside, n_skeleton: t3_aligned_skeleton}
+- id: run_pts_scale_test3d
+  model: pts_radius_scale
+  inputs: {mrad: t3_mrad, maxdim: t3_bw_maxdim, px: t3_px, df: t3_df}
+  settings: {file: "Test Images/test3D_radius.pts"}
+  outputs: {implied_df: t3_pts_implied_df, r_pts_over_coords: t3_pts_over_coords, n: t3_pts_n}

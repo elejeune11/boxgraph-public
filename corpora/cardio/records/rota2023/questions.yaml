@@ -1,0 +1,244 @@
+- id: q_badl_bias_sign
+  kind: possible_error
+  about: [badl_radius_bias, badl_radius_loa_lo, badl_radius_loa_hi, badl_length_bias, badl_length_loa_lo, badl_length_loa_hi, cmp_badl_radius_lo, cmp_badl_radius_hi, cmp_badl_length_lo, cmp_badl_length_hi]
+  text: >
+    For the deep-learning vs active-contour Bland-Altman tests the printed limits are centred on a negative
+    bias (radius: -10.5 to 3.8 um, midpoint -3.35; length: -30.5 to 19.1 um, midpoint -5.7), while the biases
+    are printed positive (3.39 um, 5.7 um). The half-widths (7.15 and 24.8 um) match 1.96 x biasSD
+    (7.13 and 24.9 um). Either the minus signs of the biases were lost or the limits were computed with the
+    opposite difference (active contour minus deep learning); as printed the limits do not follow from the bias.
+  citation: {page: 5, quote: "Bland–Altman test: radius—Bias = 3.39 μm"}
+- id: q_eccentricity_definition
+  kind: possible_error
+  about: [poiseuille_network]
+  text: >
+    The eccentricity is printed as e = 1/n_r sum_r sqrt(1 - (b_r/a_r)^2) (p. 9), which is 0 for a circle and
+    tends to 1 for a flat ellipse; the text (p. 7) says a circular cross-section has "eccentricity close to 1
+    (perfect circle)" and reads the measured 0.833 +/- 0.125 as "a noncircular shape". The two cannot both
+    hold: either the formula printed is not the one the code uses (e.g. b/a itself, which is 1 for a circle) or
+    the interpretation is reversed. No model of it is entered because no per-section axes are printed.
+  citation: {page: 9, quote: "Eccentricity is estimated by approximating ellipses on"}
+- id: q_viscosity
+  kind: unstated_input
+  about: [mu_medium_added, cmp_dwss, cmp_wss_mc_mean, cmp_wss_mc_sd, cmp_wss_nominal_vs_avg]
+  text: >
+    The viscosity used for R_i, tau_i, dWSS and Fig. S2 is not printed. The printed 133 mPa and 14 mPa follow
+    from 1.0 mPa s (water near 20 degC); at 37 degC medium (about 0.7-0.78 mPa s) they would be 93-104 mPa and
+    10-11 mPa. dv does not depend on mu because dp is set by the 500 um/s target.
+- id: q_dr_origin
+  kind: unstated_input
+  about: [dr_s2]
+  text: >
+    The radius uncertainty dr = 1.6 um (p. 8, Fig. S2) is not derived anywhere in the paper; it may come from
+    the 0.98 um pixel size or the Bland-Altman spreads, but the paper does not say.
+  citation: {page: 8, quote: "as the uncertainty on the radius, we can estimate"}
+- id: q_n_scenarios
+  kind: reading
+  about: [wss_mc_vessel, run_wss_mc_s2]
+  text: >
+    The supplement (converted from .docx) prints the number of scenarios as "106", in both Fig. S2(c) and (e);
+    it is read as 10^6 with the superscript lost. The mean and SD compared are insensitive to this choice above
+    a few thousand samples.
+  citation: {page: 14, quote: "created 106 scenarios with a radius from a normal distribution"}
+- id: q_network_not_runnable
+  kind: unstated_input
+  about: [poiseuille_network, vmed_comp_100, vmed_comp_200, vmed_comp_400, wssmed_comp_100, wssmed_comp_200, wssmed_comp_400]
+  text: >
+    The paper's core velocity model is a Poiseuille network on the segmented image; the image and network are
+    not published (data "upon reasonable request"), so the printed medians are checked only for linearity in
+    the applied pressure difference, which the linear system implies exactly. The released muVES code
+    (github.com/alberto-rota/muVES) is not attached to this record.
+  citation: {page: 10, quote: "solve the algebraic system of Poiseuille flow and mass conservation"}
+- id: q_wss_linearity
+  kind: unexplained_difference
+  about: [cmp_wssmed_200, cmp_wssmed_400, wssmed_comp_100, wssmed_comp_200, wssmed_comp_400]
+  text: >
+    The velocity medians scale exactly with dp (171.3, 342.6 = 2 x 171.3, 685.2 = 4 x 171.3), as a linear
+    Poiseuille system requires; the WSS medians are printed 1.7, 3.5 and 7.0 x 10^-2 Pa, so 3.5 and 7.0 are
+    not 2 and 4 times 1.7 (3.4, 6.8) at the printed precision; they are 2 and 4 times 1.75, the end of 1.7's
+    rounding interval. Probably rounding of a value near 1.75 x 10^-2 Pa, but the printed digits are not
+    exactly linear.
+  citation: {page: 7, quote: "estimate the wall shear stress (WSS) for each branch, resulting in a"}
+- id: q_validation_agreement
+  kind: overstated_claim
+  about: [val_vmed_100, val_vmed_200, val_vmed_400]
+  text: >
+    The computed medians (171.3, 342.6, 685.2 um/s) exceed the bead medians (126.4, 303.1, 545.5 um/s) by
+    13-36%; the paper calls this reasonable agreement and lists four possible sources (sampled area, bead
+    adhesion, circular-vessel Poiseuille approximation, 2D projection of bead tracks).
+  citation: {page: 7, quote: "The small difference"}
+- id: q_loa_multiplier
+  kind: choice
+  about: [loa_multiplier_added, bland_altman_loa]
+  text: >
+    The paper names the Bland-Altman test but not the SD multiplier of its limits; 1.96 (95%) is assumed. The
+    2D radius limits (0.2107-3.6688 um) are reproduced only with 1.96 and the unrounded bias/SD (half-width
+    1.729 um implies biasSD = 0.882 um).
+- id: q_time_reduction_rounding
+  kind: unexplained_difference
+  about: [cmp_time_reduction, time_reduction_printed, time_full_3d, time_downsampled]
+  text: >
+    From the printed times, (1.17 - 13.53)/13.53 = -91.35%, which rounds to -91.4% rather than the printed
+    -91.3%. The printed -91.3% is reached if the downsampled time was slightly above 1.17 min (e.g. 1.175 min
+    gives -91.32%), so the difference may be rounding of the printed times or truncation of the percentage;
+    the paper does not say which (audit).
+  citation: {page: 4, quote: "reduced from 13.53 to 1.17 min (91.3%)"}
+- id: q_dv_assumes_fixed_dp
+  kind: reading
+  about: [dv_uncertainty, dwss_uncertainty]
+  text: >
+    The dv and dWSS formulas are first-order propagations of v = dp r^2/(8 mu l) and WSS = dp r/(2 l) at fixed
+    dp and l; the paper does not print dp for the p. 8 example, which is taken from Fig. S2 (dp chosen so that
+    r = 15 um gives 500 um/s, l = 100 um).
+  citation: {page: 14, quote: "We fix the length (100 µm) and the pressure difference"}
+
+# ---- Figure pass (2026-12-03) ----
+- id: q_fig_caption_letters
+  kind: reading
+  about: [cumlen_muves_fig1b, rhist_muves_fig1c, totlen_fig1d, rnet_weighted_fig1e, radiushist_dl_fig4b, rnet_fig4c]
+  text: >
+    The captions of Figs. 1 and 4 do not match their panels. Fig. 1's caption gives (b) the radius distribution,
+    (c) the length, (d) radius agreement and (e) total-length agreement; the panels show (b) cumulative length,
+    (c) the radius histogram, (d) total length and (e) radius. Fig. 4's caption gives (b) the comparison over the
+    validation set and (c) the single-image distribution; the panels show the reverse. The text (pp. 2, 5) cites
+    the panels as drawn (Figure 1d length, Figure 1e radius, Figure 4c Bland-Altman). The record follows the panels.
+  citation: {page: 3, quote: "Agreement between the radius value (d) and the total length"}
+- id: q_fig1d_bias_order
+  kind: unexplained_difference
+  about: [cmp_fig1d_bias, cmp_fig1d_lo, cmp_fig1d_hi, ba2d_length_bias, ba2d_length_loa_lo, ba2d_length_loa_hi]
+  text: >
+    The 30 points of Fig. 1(d) give a mean muVES2D - REAVER difference of -0.33 mm (SD 1.44 mm, limits -3.16 to
+    2.50 mm). The printed Bland-Altman test (bias 0.33 mm, biasSD 1.43 mm, LOA -2.5 to 3.1 mm) is the same test with
+    the difference taken the other way (REAVER - muVES2D: limits -2.50 to 3.16 mm, printed -2.5 to 3.1). The
+    printed numbers follow from the figure once the order is reversed; the paper does not state its order, and it
+    describes muVES2D as close to REAVER without saying which one gives the longer networks. Their 2D radius
+    test (bias 1.94 um) cannot be checked this way (q_fig1e_hidden).
+  citation: {page: 2, quote: "Bland–Altman test—Bias = 0.33 mm, biasSD = 1.43 mm, and"}
+- id: q_badl_bias_sign_figure
+  kind: possible_error
+  about: [q_badl_bias_sign, cmp_fig4c_r_bias, cmp_fig4c_r_lo, cmp_fig4c_r_hi, cmp_fig4c_l_bias, cmp_fig4c_l_lo, cmp_fig4c_l_hi, badl_radius_bias, badl_length_bias]
+  text: >
+    Fig. 4(c) settles q_badl_bias_sign. From its 30 points, deep learning - active contour is -3.40 um for the radius
+    (SD 3.65, limits -10.54 to 3.75 um: the printed limits -10.5 to 3.8 reproduce) and +5.70 um for the length
+    (SD 12.67, limits -19.1 to 30.5 um). So the printed radius limits are DL - AC with the bias printed without its
+    minus sign (3.39 for -3.39); the printed length bias 5.7 is DL - AC, but its limits (-30.5 to 19.1 um) are those
+    of AC - DL. As printed, each test mixes the two orders: the radius test in its bias's sign, the length test in
+    its limits.
+  citation: {page: 5, quote: "Bland–Altman test: radius—Bias = 3.39 μm"}
+- id: q_fig_rmse_titles
+  kind: unexplained_difference
+  about: [cmp_fig1d_rmse, cmp_fig4c_r_rmse, cmp_fig4c_l_rmse, rmse_fig1d, rmse_fig4c_radius, rmse_fig4c_length, rmse_fig1e]
+  text: >
+    The RMSE printed in the plot titles is smaller than the root mean square difference of the plotted points:
+    Fig. 1(d) 1.1596 mm against 1.457 mm from the points; Fig. 4(c) 3.8217 um against 4.94 um (radius) and 9.1902 um
+    against 13.70 um (length). The points reproduce the printed biasSD (1.44, 3.65, 12.67 against 1.43, 3.64, 12.7),
+    so the points are the ones tested. The RMSE is not defined in the paper; it is not the SD of the differences
+    either (1.44, 3.65, 12.7). Fig. 1(e)'s 10.1529 um does not say which of its three series it is of.
+- id: q_fig4d_segmentation_change
+  kind: unexplained_difference
+  about: [cmp_fig4d_seg_reduction, seg_reduction_text, cmp_fig4d_dl_total_vs_text]
+  text: >
+    Fig. 4(d)'s bars give segmentation times of 478 s (active contour) and 70 s (deep learning) at full
+    resolution, and 38.5 s and 22.6 s at DF = 2: changes of -85.3% and -41.2%. The text prints -78.47% (factor 1)
+    and -46.12% (factor 2). Totals, morphological-measurement times or other pairs of bars do not give the printed
+    numbers either (e.g. totals: -38.0% and -2.8%). Separately, the text's reference-image times 13.53 and 1.17 min
+    (p. 4, downsampling) equal the deep-learning bars' totals (812 s and 70 s), not the active-contour ones
+    (1309 s and 72 s); the downsampling section does not say the deep-learning segmentation was used.
+  citation: {page: 5, quote: "(factor 2: 46.12%, factor 1: 78.47%)"}
+- id: q_fig_means_vs_text
+  kind: unexplained_difference
+  about: [cmp_fig4b_length_means, cmp_fig4b_radius_means, cmp_fig1c_means]
+  text: >
+    The mean markers of the single-image histograms do not all sit at the printed means. Fig. 4(b): active-contour
+    mean length 61.0 um in the plot (its bar spans -6.4 to 128.7 um, centred on the marker) against 70.32 um printed;
+    deep-learning mean radius 27.5 um against 28.12 um. Fig. 1(c): the manual mean radius 28.1 um (bar 14.2 to
+    41.8 um, half-width 13.8) against 29.6 +/- 12.1 um printed. The other markers agree with the text (72.7 vs
+    72.13, 28.8 vs 28.98, 32.5 vs 32.6, 27.7 vs 27.8 um). The plot may come from another run of the analysis.
+- id: q_fig5_spread
+  kind: overstated_claim
+  about: [val_fig5e_median, val_fig5e_q1, val_fig5e_q3, q_validation_agreement]
+  text: >
+    Fig. 5(e) shows the computed branch-velocity distribution far wider than the bead-tracking one at every
+    pressure: the computed lower quartiles are 3.8-4.9 times below the measured ones (23, 47, 93 against 88, 227,
+    454 um/s) and the upper quartiles 3.2-3.4 times above (535, 1085, 2212 against 167, 380, 657 um/s); the computed
+    whiskers span three to four decades, the measured ones about one. The paper's agreement claim rests on the
+    medians alone. The caption does not say what the whiskers are.
+  citation: {page: 7, quote: "The small difference"}
+- id: q_fig1e_hidden
+  kind: reading
+  about: [rnet_weighted_fig1e, rnet_rp3_fig1e, rnet_rp1_fig1e, ba2d_radius_bias, ba2d_radius_sd, rmse_fig1e]
+  text: >
+    In Fig. 1(e) many of the 30 markers of each series are drawn over one another; the reading finds 21 of the
+    length-weighted triangles, 24 of the RP = 3 circles and 17 of the RP = 1 crosses. The 2D radius Bland-Altman
+    test (bias 1.94 um, biasSD 0.88 um, from the length-weighted series) is therefore not recomputed from the figure.
+- id: q_s2_bin_width
+  kind: unstated_input
+  about: [p_r_s2c, p_r_s2d, p_r_s2e]
+  text: >
+    Fig. S2 plots probability per bin, but the bin width is not given, so the plotted values cannot be predicted
+    from the stated sampling without it (the S2c peak of 0.0125 implies about 0.05 um for N(15, 1.6) um). The
+    curve's shape can be checked: its mean and SD (15.0, 1.57 um) reproduce the stated 15 and 1.6 um. The velocity
+    and WSS panels have no y tick labels and are not read.
+  citation: {page: 14, quote: "created 106 scenarios with a radius from a normal distribution"}
+# ---- Cross-record validation job: rota2023 with secomb2004 (2026-12-03) ----
+- id: q_no_validation_secomb2004
+  kind: unstated_model
+  about: [poiseuille_network, poiseuille_vessel, dp_for_velocity, wss_mc_vessel, network_pressure_scaling]
+  text: >
+    (Cross-record validation, rota2023 with secomb2004.) No validation was added in either direction.
+    This paper does not cite secomb2004: its Secomb citations are ref. 28 (Pries and Secomb, Blood flow in
+    microvascular networks), for literature vessel diameters (p. 6), and ref. 30 (Secomb, Blood flow in the
+    microcirculation), for the Fahraeus-Lindqvist and Zweifach-Fung effects its model leaves out (p. 10).
+    secomb2004 holds no measured datum: its Table 1 values are simulation inputs, and Table 2 and Fig. 1
+    are predictions. So the flow, WSS and Bland-Altman models here have nothing there to be tested against.
+    In the other direction, this record's measurements are vessel morphology (radii, lengths, totals),
+    bead-tracking velocities and computation and segmentation times for an in vitro HUVEC + fibroblast
+    network perfused with cell-free medium. It records no oxygen tension, consumption, hypoxic fraction or
+    flux kernel, which are what secomb2004's models output (greens_network is also not runnable). The
+    relation between the two is structural: the network Poiseuille solve here is the plasma-only,
+    constant-viscosity case of the blood-flow network that feeds secomb2004's oxygen model. That is not
+    a measurement test. See secomb2004/q_no_validation_rota2023.
+  citation: {none: "a finding of the validation job between rota2023 and secomb2004, not a printed statement"}
+# ---- Cross-record validation job: rota2023 with pandian2025 (2026-12-03) ----
+- id: q_validation_pandian2025
+  kind: unexplained_difference
+  about: [poiseuille_vessel, l_pandian_added, dp_for_velocity, network_pressure_scaling, poiseuille_network]
+  text: >
+    (Cross-record validation, rota2023 with pandian2025.) One validation added: poiseuille_vessel, one straight
+    branch of r = 15 um (pandian2025/r_vessel_added) and l = 1 mm (l_pandian_added) under the 4 mm media head
+    that drove Pandian's bead perfusion (pandian2025/dp_head, about 39 Pa), gives about 1100 um/s against
+    Pandian's measured 'about 100 um/s' (pandian2025 p. 5): about eleven times higher. The target is printed as
+    approximate, so the build gives no verdict. Pandian's own CFD does not use the head but an inlet pressure of
+    3.15 Pa (pandian2025/p_in_vessel_control), about twelve times less, which suggests that most of the head is
+    lost outside the imaged network (reservoirs, ports, parent channels) - the same direction as the reverse
+    validation (pandian2025/q_validation_rota2023), where one tube under Rota's full applied pressure is about six
+    times faster than Rota's beads. Neither paper says how much of the applied head acts across the network.
+    Not used: dp_for_velocity, network_pressure_scaling and poiseuille_network (not runnable) predict nothing
+    pandian2025 measured (it measures no pressure; its pressure drops and wall shear stresses are CFD results,
+    origin predicted). The Bland-Altman, time and curve-moment processing models act on this paper's own
+    figures. Pandian's Fig. 2a muVES3D diameters were measured with this paper's segmentation tool, but this
+    record holds no model of that segmentation, so they test nothing here. The per-network bead velocities of
+    pandian2025 Figs. 3f and 4c (plotted per network or group) are not used because the matching per-network
+    pressure drop and path are not stated; the single-tube estimate would be the same for each.
+  citation: {none: "a finding of the validation job between rota2023 and pandian2025, not a printed statement"}
+# ---- Cross-record validation job: rota2023 with sexton2025 (2026-12-05, batch 22) ----
+- id: q_validation_sexton2025
+  kind: unstated_model
+  about: [poiseuille_vessel, poiseuille_network, dwss_uncertainty, dv_uncertainty, wss_mc_vessel, vmed_exp_100,
+          sexton2025/q_ratio_piv_fig5f, sexton2025/svv_tree, sexton2025/olufsen_material_s26]
+  text: >
+    (Cross-record validation, rota2023 with sexton2025.) No validation was added in either direction, and no
+    fit. Neither paper cites the other. This record's runnable flow models (poiseuille_vessel, dp_for_velocity,
+    dv_uncertainty, dwss_uncertainty, wss_mc_vessel) concern one Poiseuille vessel under a set pressure
+    difference; sexton2025's flow measurements are the PIV flow fractions q/qin of three branches of a printed
+    planar network (Fig. 5F) and the parabolic velocity profiles behind them (Fig. S11C). A flow fraction needs
+    the branches' resistances, i.e. the network solve (poiseuille_network, not runnable here), and sexton2025
+    prints neither the channels' radii nor their lengths, and drove the PIV at a set flow (50 uL/min), not a set
+    pressure; so no model here gives the measured quantity on the measurement's conditions. sexton2025's other
+    measurements are build and operation times, memory, optimizer errors, cell areas, counts, viability and an
+    NMR shift, none of which a model here predicts. In the other direction, sexton2025's models (svv_tree's
+    branching statistics, the reduced-resistance, Murray and Olufsen relations, speedups) give nothing this
+    record measures (bead velocities, radii, lengths, times of muVES). The match of dwss_uncertainty with
+    sexton2025/olufsen_material_s26 is in dimension only (a wall-shear uncertainty against a lumen pressure).
+    See sexton2025/q_validation_rota2023.
+  citation: {none: "a finding of the validation job between rota2023 and sexton2025, not a printed statement"}

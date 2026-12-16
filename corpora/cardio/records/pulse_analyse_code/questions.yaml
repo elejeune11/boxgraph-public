@@ -1,0 +1,177 @@
+- id: q_version_used
+  kind: reading
+  about: [pulse_analyse_port, run_port_v010, run_port_v1]
+  text: >
+    Two versions are in the folder. archive/README.md says PulseAnalyse10.m (v.0.10, August 2017) "was used
+    for the pulse wave analysis reported in this article" (the pwdb article, charlton2019), and pwdb_pwa.m in
+    pwdb_code calls PulseAnalyse10 for every pressure and PPG wave; its copy there ("Additional Functions")
+    differs from the archive copy only in the header. The paper's ref. 26 points to the PulseAnalyse Zenodo
+    record, whose current file is PulseAnalyse.m (Version 1.0, June 2019). The record therefore checks the
+    paper and the database against PulseAnalyse10.m and runs PulseAnalyse.m beside it.
+  citation: {file: archive/PulseAnalyse10.m, lines: "57", quote: "v.0.10: Peter H. Charlton, King's College London, August 2017"}
+- id: q_filter_unused
+  kind: unexplained_difference
+  about: [pulse_analyse_port, run_lpf_single_pulse, cutoff_paper]
+  text: >
+    charlton2019 (p. 16) says PWs were preprocessed by (1) a low-pass filter with -3 dB cutoff 16.75 Hz,
+    (2) subtracting the linear trend between onset and end and (3) alignment, before differentiating. In
+    PulseAnalyse10.m a single pulse (every pwdb wave) is filtered and detrended into S_filt (lines 110-118),
+    but S_filt is used only to set the pulse's onsets (generate_pulses_for_single_beat, lines 1883-1892): the
+    derivatives are taken of the unfiltered, aligned signal S (calc_derivs2, lines 762-768, sig = S) and the
+    fiducial points and indices are found on S as well (sigs.s, lines 992 and 1757-1806). The low-pass and
+    detrending the paper describes therefore have no effect on the database's indices; only the alignment does.
+  citation: {file: archive/PulseAnalyse10.m, lines: "131", quote: "sigs = calc_derivs2(S, S_filt, no_of_pulses, up);"}
+- id: q_cutoff_reading
+  kind: numerics
+  about: [cmp_cutoff_paper, cmp_cutoff_comment, lpf_f3db_pred, lpf_f3db_filtfilt_pred]
+  text: >
+    The paper's 16.75 Hz is the code comment's normalised 0.067 times the Nyquist frequency of 250 Hz (lines
+    353-354), a value read off a freqz plot to three decimals. The port of the filter design gives a
+    single-pass -3 dB point of 0.06707 (16.77 Hz); it reproduces 0.067, and 16.75 Hz only within the
+    rounding of the band edges (16.77 Hz with the edges exactly 15 and 20 Hz). The filter is applied with
+    filtfilt (line 358), whose response is |H|^2: its -3 dB point is 16.2 Hz, so "-3 dB cutoff" describes the
+    single pass, not the filtering done. Neither matters for the database (q_filter_unused).
+- id: q_vlf_comment
+  kind: numerics
+  about: [cmp_cutoff_vlf_comment, vlf_cutoff_comment_v010]
+  text: >
+    The comment "(0.157 and 0.02 provide a - 3dB cutoff of 0.0665 Hz)" (line 232) is about 0.5% above the
+    port's single-pass -3 dB point of the low-pass so designed with the edges as written (0.0661 Hz at any
+    sampling frequency from 25 to 500 Hz); the build counts it reproduced within the rounding of 0.157 and
+    0.02. The code subtracts the low-passed signal (elim_vlfs, line 285), so the comment may refer to
+    another reading of the response. The filter is used only for signals longer than 2.5 s, not for pwdb.
+- id: q_p1_fallback
+  kind: unexplained_difference
+  about: [pulse_analyse_port, buf_p1_hi_v010, p1_hi_paper]
+  text: >
+    Table A3 (p. 18): "If p1in is still later than 0.18 s, then it is updated to be the last local minimum in
+    the first derivative before 0.18 s." The code (PulseAnalyse10.m lines 1367-1369; PulseAnalyse.m lines
+    1594-1597) takes fd_trs(find(fd_trs <= current_buffer, 1, 'last')): fd_trs has by then been replaced by
+    the minima of the fourth derivative (line 1361) and current_buffer is the 0.1 s bound (line 1344), so it
+    takes the last local minimum of the fourth derivative at or before 0.1 s. The comment on line 1368 says
+    the paper's rule. On the example wave this branch is not reached.
+  citation: {file: archive/PulseAnalyse10.m, lines: "1369", quote: "temp_p1 = fd_trs(find(fd_trs <= current_buffer,1,'last'));"}
+- id: q_p2_maxima
+  kind: unexplained_difference
+  about: [pulse_analyse_port]
+  text: >
+    Table A3, p2in: "If there is one or more local maxima on x between the candidate location and e, then
+    take the last local maximum as p2in." The code (PulseAnalyse10.m lines 1390-1397) takes the only maximum
+    when there is one and the second when there are two; with three or more it keeps the candidate and prints
+    "Check this". Table A3 also says the fallback candidate is the last minimum of x''' "before e"; the code
+    uses dic, which is e.
+  citation: {file: archive/PulseAnalyse10.m, lines: "1396", quote: "fprintf('\\nCheck this')"}
+- id: q_e_rule
+  kind: unstated_model
+  about: [pulse_analyse_port]
+  text: >
+    Table A3, e: if the highest maximum of x'' between ms and 60% is the first in that region and no
+    inflection lies between b and it, the candidate is moved to the next maximum only "if there is one local
+    maximum in this search region". The code (lines 1200-1207) moves it to the next maximum in every case:
+    to the second maximum in the region when there are several, to the first beyond 60% when there is one.
+    The paper does not say what is done when there are several.
+- id: q_redo_e_argument
+  kind: possible_error
+  about: [pulse_analyse_port]
+  text: >
+    When no c is found, e is searched again with identify_e(curr, temp_s, temp_ms, end_buffer, redo_log)
+    (PulseAnalyse10.m line 1067; PulseAnalyse.m line 928), one argument short of the signature
+    identify_e(curr, temp_s, temp_ms, temp_b, end_buffer, redo_log): end_buffer takes the place of b, so the
+    inflection test counts third-derivative minima after the end buffer, and redo_log is never used. The
+    port keeps this. The paper does not describe a second search for e.
+  citation: {file: archive/PulseAnalyse10.m, lines: "1067", quote: "temp_e = identify_e(curr, temp_s, temp_ms, end_buffer, redo_log);"}
+- id: q_v1_differences
+  kind: unexplained_difference
+  about: [run_port_v1, cmp_sg_win_v1, sg_len_nofilt_v1, cmp_ex_ai_v1]
+  text: >
+    The released PulseAnalyse.m (Version 1.0) does not compute the indices as PulseAnalyse10.m did for the
+    database: it differentiates with a nine-sample Savitzky-Golay window (lines 809-811; the paper and
+    PulseAnalyse10.m use five), on five copies instead of three, without aligning the pulse to its minimum;
+    by default it low-pass filters before the fiducial points (do_filter = 1, Fpass raised up to four times
+    while the signal is shorter than three filter lengths, lines 349-360) and normalises the wave to 0-1
+    (normalise_pw = 1, so AP is then in normalised units); amplitudes come from the baseline-corrected beat
+    (lines 1653-1662, a different correction from PulseAnalyse10.m lines 1858-1868); it adds fallbacks for b
+    (lines 1448-1455), p1 (1600-1602) and dia (1529-1533); and it defines t_ratio as t_sys/t_dia (line 1083)
+    where PulseAnalyse10.m computes CT/t_sys (line 1751), and k from the signal at s (line 1231) where
+    PulseAnalyse10.m uses the second derivative at s (line 1824). The settings s_g_filt_len_no_filtering = 5
+    and s_g_filt_len_no_filtered = 9 (lines 245-246) are selected (lines 796, 799) but never used. On the
+    example wave the two versions give different p1in, p2pk, AI and AP.
+- id: q_example_rounding
+  kind: numerics
+  about: [example_wave, run_port_v010, cmp_ex_tp1in_v010, cmp_ex_ai_v010]
+  text: >
+    The example wave (PulseAnalyse.m line 159) is the database's subject 1 (25 yr) carotid pressure wave
+    (first sample 74.83 = Carotid_DBP; maximum 104.4 against Carotid_Psys_V 104.45), printed to four
+    significant figures, so its steps of 0.01-0.1 mmHg put many spurious extrema into its first to third
+    derivatives at 500 Hz (the five-point derivative sees a 0.1 mmHg step as 10-20 mmHg/s). The port finds
+    DBP, s and ms where the database has them, but p1in, p2in and p2pk elsewhere, and so other AI and AP.
+    This tests the port only partly; the database's waves themselves are not released in the folders read
+    here (pwdb_data has indices, not waves), so the port could not be run on the unrounded wave.
+- id: q_ppg_squared
+  kind: unexplained_difference
+  about: [cmp_ri_db, ri_from_db_points, db_ri]
+  text: >
+    The database's carotid RI of subject 1 (0.3132) is not (PPGdia - PPGf1)/(PPGsys - PPGf1) of the PPG
+    values it lists (0.55964 and 1), but their square: 0.55964^2 = 0.3132. pwdb_pwa.m (pwdb_code) passes
+    PPG.^2 to PulseAnalyse10 (sig.v = ...PPG(:,distance_el).^2), while export_pwdb.m lists the unsquared PPG
+    at each fiducial point. The paper does not say the PPG was squared. Times are unaffected by the square
+    (a monotone map of a positive signal), so SI is reproduced.
+- id: q_height_input
+  kind: choice
+  about: [ht_paper, run_port_v010]
+  text: >
+    PulseAnalyse takes the subject's height from its input (S.ht); the paper's 1.75 m is set by pwdb_pwa.m,
+    not by PulseAnalyse, and PulseAnalyse.m divides any height above 20 by 100 (line 80).
+- id: q_no_validation_vs_charlton2019
+  kind: choice
+  about: [pulse_analyse_port, aug_index_def, ri_si_def]
+  text: >
+    (Validation job charlton2019+pulse_analyse_code, 2026-12-04.) No validation is entered in either direction.
+    This record measures nothing: every datum is a setting of the code, a value charlton2019 prints, or a value of
+    the database (pwdb_data), all origin reported, so no model of charlton2019 can be tested against it. In the
+    other direction, charlton2019's measurements are the McEniery et al. (its ref. 99) in vivo age trends of
+    Fig. 7 (SBP, PP, DBP, MAP, PPamp, time to reflected wave, AIx, AP: mean and +/- 1 SD over age). The models
+    here compute AI, AP, RI and SI from a single pulse wave (pulse_analyse_port) or from fiducial-point values
+    (aug_index_def, ri_si_def). Run on the measurement's own conditions they would need the McEniery subjects'
+    pressure waves or their P1, P2, systolic and onset pressures, which neither record holds; neither record says McEniery's
+    AIx and AP were computed with PulseAnalyse (they predate it).
+    PulseAnalyse was used by charlton2019 to analyse its simulated waves (p. 7, "These points were identified
+    using the PulseAnalyse script"), so its relation to charlton2019 is that of a processing step of the
+    database's outputs, checked as reproduction in this record (cmp_ex_ai_v010, cmp_ri_db), not a model of
+    in vivo data. The shared shape of pulse_analyse_port and charlton2019/map_sd_age (a pressure from pressure
+    and time) is only a shape: map_sd_age gives the across-subject SD of MAP from age.
+  citation: {none: "a finding of the validation job between charlton2019 and pulse_analyse_code, not a printed statement"}
+- id: q_no_validation_vs_pwdb_code
+  kind: choice
+  about: [pulse_analyse_port, aug_index_def, ri_si_def, db_dbp]
+  text: >
+    (Validation job pulse_analyse_code+pwdb_code, 2026-12-04.) No validation is entered in either direction, because
+    neither record holds a measurement: every datum here is a setting of the code, a value charlton2019 prints or a
+    value of the database (all origin reported), and pwdb_code's data are the code's inputs, literature values it fits
+    (origin reported), the k3 polynomial coefficients (fitted) and its own predictions. pwdb_code's models
+    (pressure_inputs, cardiac_inputs, ...) prescribe the inputs of the 1D simulations; they do not predict the
+    simulated carotid wave whose indices this record lists (db_dbp is the solver's carotid DBP, not the prescribed
+    one, and the solver is in neither record). pulse_analyse_port shares only a shape with pwdb_code/pressure_inputs
+    (a pressure from pressure and time): it analyses a pressure wave, which pwdb_code does not hold, while
+    pressure_inputs gives the prescribed MAP and DBP of an age. PulseAnalyse10 is called by pwdb_code's pwdb_pwa.m as
+    a processing step of the database's outputs, already checked as reproduction here (cmp_ex_ai_v010, cmp_ri_db).
+  citation: {none: "a finding of the validation job between pulse_analyse_code and pwdb_code, not a printed statement"}
+- id: q_no_validation_vs_pwdb_data
+  kind: choice
+  about: [pulse_analyse_port, aug_index_def, ri_si_def, lpf_cutoff, db_ai, db_ri]
+  text: >
+    (Validation job pulse_analyse_code+pwdb_data, 2026-12-04.) No validation is entered in either direction, because
+    neither record holds a measurement. Every datum here is a setting of the code, a value charlton2019 prints, or a
+    value of the database (the db_* values, all origin reported). pwdb_data's data are the paper's printed
+    Table 1 and Table A2 summaries of the simulations (origin predicted), the configuration constants and the McEniery
+    plausibility references taken from export_pwdb.m (reported), and the k3 polynomial (fitted). It has no figure
+    readings. The database's indices are not measurements that this record's models predict. PulseAnalyse10
+    produced them: pwdb_pwa.m runs it on every simulated wave. So matching the database's AI, AP, RI and SI
+    reproduces the code's own output. It is already judged here as reproduction (cmp_ai_db, cmp_ap_db, cmp_ri_db, cmp_si_db,
+    cmp_ex_*), not as validation. pwdb_data's Table 1 AIx, AP, RI and SI rows are means and SDs over subjects by
+    age. aug_index_def and ri_si_def give the index of one pulse from its fiducial values. pulse_analyse_port needs
+    a pressure wave. pwdb_data holds neither a subject's fiducial values as data nor any wave (the PWs_*.zip files are
+    not attached), so none of these models can be run on the conditions of a pwdb_data datum. In the other direction,
+    pwdb_data's models (design_table, plausibility, table1_stats, input_trends) only summarise the released tables,
+    and nothing here is a quantity they would predict.
+  citation: {none: "a finding of the validation job between pulse_analyse_code and pwdb_data, not a printed statement"}

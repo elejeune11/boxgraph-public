@@ -1,0 +1,180 @@
+# rao2002 (relation job 2026-12-16). Neither paper cites the other and neither takes a value from the other,
+# so nothing is stated and cited.yaml is not needed. Both nondimensionalize the thermal load the same way:
+# rao2002's lambda = alpha T L^2/r^2 and solano2006's Delta t = lambda^2 alpha Delta T with lambda^2 = L^2 A/I
+# (= L^2/r^2), so rao2002's linear critical load lambda_L is solano2006's Delta t at the onset of buckling.
+# rao2002's intuitive models take no inputs; the relations below are limits of solano2006's models that give
+# rao2002's lambda_L (pi^2 for pinned-pinned, 4 pi^2 for clamped-clamped, both with immovable ends).
+# Not entered: rao2002's post-buckling law lambda_NL/lambda_L = 1 + gamma (a/r)^2 (gamma = 1/4 pinned-pinned)
+# would be the small-deflection form of bipinned_postbuckling's Delta t against y_max*lambda, but rao2002's
+# models output only gamma, not lambda_NL at a given a/r, so no port mapping exists without a helper model
+# that neither paper states. rao2002's pinned-clamped case has no solano2006 counterpart.
+- id: rel_bipinned_onset_rao_pp
+  kind: reduces_to
+  a: solano2006/bipinned_postbuckling
+  b: rao2002/intuitive_pp
+  mapping: {}
+  output_map: {lambda_L: dt}
+  limit: {strain: "0"}
+  regime: {lam: [50, 200], strain: [0.001, 0.02]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    Tolerance: Delta t - pi^2 falls as about lambda^2 * strain, so at the smallest strain the test reaches (1e-8)
+    and lambda = 200 the residual is ~4e-5 of pi^2; the limit itself is exact.
+    At zero total deformation (l* = 1, c -> 0) solano2006's closed-form bi-pinned solution (Eqs. 15, 18.1, 19)
+    is at the onset of buckling, Delta t = p = pi^2, independent of slenderness; with Delta t = alpha Delta T L^2/r^2
+    this is rao2002's linear critical load lambda_L = pi^2 for the pinned-pinned column with immovable ends (Eq. 9).
+- id: rel_biclamped_onset_rao_cc
+  kind: reduces_to
+  a: solano2006/biclamped_shooting
+  b: rao2002/intuitive_cc
+  mapping: {}
+  output_map: {lambda_L: dt}
+  limit: {strain: "0"}
+  regime: {lam: [50, 200], strain: [0.001, 0.02]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    Tolerance: as for the bi-pinned case, Delta t - 4 pi^2 falls as about lambda^2 * strain, ~1e-5 of 4 pi^2 at
+    the smallest strain tested (1e-8); the limit itself is exact.
+    At zero total deformation solano2006's bi-clamped boundary value problem (Eqs. 1.1-1.7) is at the onset of
+    buckling, Delta t = 4 pi^2; in the same nondimensionalization this is rao2002's lambda_L = 4 pi^2 for the
+    clamped-clamped column with immovable ends (Eq. 13).
+- id: rel_spring_stiff_rao_pp
+  kind: reduces_to
+  a: solano2006/spring_critical_temp_eq9
+  b: rao2002/intuitive_pp
+  mapping: {}
+  output_map: {lambda_L: dt_c}
+  limit: {ks: "oo"}
+  regime: {ks: [500, 5000], lam: [50, 200]}
+  provenance: proposed
+  reason: >
+    As the end spring becomes rigid (k_s -> infinity) solano2006's pinned-spring rod becomes the bi-pinned rod
+    with immovable ends: delta_c -> 0 and delta_c k_s -> pi^2 in Eq. 9, so the critical Delta t_c tends to
+    pi^2, rao2002's lambda_L for the pinned-pinned column (Eq. 9).
+
+# li2000 (relation job 2026-12-16). solano2006 cites Li and Cheng (2000) only in its review (p. 2: "a computational
+# analysis for the thermal post-buckling behavior of rods with axially non-movable pinned-pinned ends as well as
+# fixed-fixed ends was proposed by Li and Cheng (2000)"); it states no relation between its models and theirs and
+# takes no value from them, so the relations below are proposed and cited.yaml is not needed.
+# The two papers use the same equations in the same variables: lengths over the rod length, lambda = l/r
+# (solano2006: lambda^2 = L^2 A/I), the load p = P l^2/EI, the temperature parameter li2000 tau = lambda^2 alpha T =
+# solano2006 Delta t, and the same extensible constitutive law: li2000's stretch R = 1 + (tau - p cos theta)/lambda^2
+# (Eq. 12) is solano2006's 1 + epsilon with epsilon = Delta t/lambda^2 - (p/lambda^2) cos theta (Eq. 1.7). li2000's
+# simply supported rod (m = 0) is solano2006's bi-pinned rod, its clamped rod (beta = 0) the bi-clamped one, both
+# with axially immovable ends.
+# The models are keyed differently: li2000's by the end rotation beta (simply supported) or end moment m (clamped),
+# solano2006's by the total deformation l* - 1. In both models the deformed centre line is an elastica of length l*
+# spanning the unit distance between the ends, so l* - 1 is a function of beta or m alone, but an elliptic one
+# (bi-pinned: l* = K(c)/(2E(c) - K(c)) with c = sin(beta/2), Eqs. 15 and 18.1; bi-clamped: the same with the end
+# curvature m = 8c(2E - K)). The mappings use its power series (in c^2 to c^14, and, reverted, in m to m^14); over
+# the regimes below the truncation is below 1e-10 (bi-pinned) and 1e-8 (bi-clamped) of l* - 1. The relations are
+# therefore approximated_by, although for the shapes and the bi-clamped load the two models solve the same problem.
+# Not entered: response_ss_tau / response_clamped_tau (keyed by tau; l* - 1 is not a closed-form function of tau)
+# and shape_tau (a curve over xi; solano2006's shape models are keyed by l* - 1 too).
+- id: rel_li2000_ss_bipinned_ymax
+  kind: approximated_by
+  a: li2000/postbuckling_ss
+  b: solano2006/bipinned_postbuckling
+  mapping:
+    lam: "lam"
+    strain: "sin(pi*beta/360)**2 + 9*sin(pi*beta/360)**4/8 + 21*sin(pi*beta/360)**6/16 + 1593*sin(pi*beta/360)**8/1024 + 3807*sin(pi*beta/360)**10/2048 + 73119*sin(pi*beta/360)**12/32768 + 176031*sin(pi*beta/360)**14/65536"
+  output_map: {ymax: f}
+  regime: {beta: [2, 20], lam: [50, 200], tau_cr: [9.869604401089358, 9.869604401089358]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    The deformed shape at a given end rotation. li2000's simply supported rod with immovable ends (m = 0, U(1/2) = 0)
+    and solano2006's bi-pinned rod (x(l*) = 1) both have an elastica centre line (li2000 dtheta/dS = -pW, solano2006
+    dkappa/ds* = -p sin theta) spanning the unit length, so at the same end slope beta both have the same deformed
+    length l* and the same central deflection (li2000's f = W(1/2), solano2006's y_max = 2c/sqrt(p), Eq. 16.2), for
+    any slenderness: extensibility changes only the temperature that goes with that shape. The mapping gives
+    solano2006's l* - 1 from beta (degrees in li2000's port) by the series of K/(2E - K) - 1 in c^2 = sin^2(beta/2),
+    truncated at c^14 (error < 1e-10 of l* - 1 at beta = 20 degrees). tau_cr only scales li2000's printed ratios and
+    is held at pi^2. Tolerance 1e-5 covers the two solvers (li2000 shooting at rtol 1e-10, solano2006's quadrature)
+    and the truncation. The regime starts at beta = 2 degrees, where li2000's continuation still converges.
+- id: rel_li2000_ss_bipinned_dt
+  kind: approximated_by
+  a: li2000/postbuckling_ss
+  b: solano2006/bipinned_postbuckling
+  mapping:
+    lam: "lam"
+    strain: "sin(pi*beta/360)**2 + 9*sin(pi*beta/360)**4/8 + 21*sin(pi*beta/360)**6/16 + 1593*sin(pi*beta/360)**8/1024 + 3807*sin(pi*beta/360)**10/2048 + 73119*sin(pi*beta/360)**12/32768 + 176031*sin(pi*beta/360)**14/65536"
+  output_map: {dt: tau}
+  regime: {beta: [2, 20], lam: [50, 200], tau_cr: [9.869604401089358, 9.869604401089358]}
+  tolerance: 1.0e-3
+  provenance: proposed
+  reason: >
+    The temperature at a given end rotation. With the same mapping as rel_li2000_ss_bipinned_ymax, li2000's tau
+    comes from the exact extensible rod (the stretch R multiplies every derivative, so the undeformed length
+    follows from integrating 1/R exactly), while solano2006's closed form Eq. 19 gives Delta t from l* through the
+    elliptic integrals, as an expression linear in lambda^2 (l* - 1); if Eq. 19 is the exact closed form for this
+    constitutive law, the two agree to solver precision, and if it linearizes 1/(1 + epsilon) they differ by terms
+    of order epsilon = O(l* - 1, p/lambda^2). Tolerance 1e-3 is about the three digits solano2006's figures can be
+    read to; a larger difference says that Eq. 19 is not the exact temperature of li2000's (and solano2006's own
+    Eqs. 1.1-1.7) rod.
+- id: rel_li2000_clamped_biclamped_ymax
+  kind: approximated_by
+  a: li2000/postbuckling_clamped
+  b: solano2006/biclamped_shooting
+  mapping:
+    lam: "lam"
+    strain: "m**2/(16*pi**2) + 21*m**4/(2048*pi**4) + 291*m**6/(131072*pi**6) + 36865*m**8/(67108864*pi**8) + 1263081*m**10/(8589934592*pi**10) + 1424409*m**12/(34359738368*pi**12) + 853293507*m**14/(70368744177664*pi**14)"
+  output_map: {ymax: f}
+  regime: {m: [0.3, 1.8], lam: [50, 200], tau_cr: [39.47841760435743, 39.47841760435743]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    The deformed shape at a given end moment. li2000's clamped rod (beta = 0, end moment m = M0 l/EI) and
+    solano2006's bi-clamped rod solve the same equations (li2000 Eqs. 8-12, solano2006 Eqs. 1.1-1.7, the same
+    constitutive law) with the same conditions. Their centre line is the inflectional elastica of one full period
+    spanning the unit length: with c = sin(theta_max/2), sqrt(p) = 4(2E - K), l* = K/(2E - K) and the end curvature
+    m = 2c sqrt(p) = 8c(2E - K). The mapping gives l* - 1 from m by reverting that series (to m^14; error < 1e-8 of
+    l* - 1 at m = 1.8). li2000's f = W(1/2) is then solano2006's y_max at mid-span. tau_cr only scales li2000's
+    printed ratios and is held at 4 pi^2. Tolerance 1e-5 covers the two solvers (li2000 shooting at rtol 1e-10,
+    solano2006 solve_bvp at tol 1e-8) and the truncation.
+- id: rel_li2000_clamped_biclamped_dt
+  kind: approximated_by
+  a: li2000/postbuckling_clamped
+  b: solano2006/biclamped_shooting
+  mapping:
+    lam: "lam"
+    strain: "m**2/(16*pi**2) + 21*m**4/(2048*pi**4) + 291*m**6/(131072*pi**6) + 36865*m**8/(67108864*pi**8) + 1263081*m**10/(8589934592*pi**10) + 1424409*m**12/(34359738368*pi**12) + 853293507*m**14/(70368744177664*pi**14)"
+  output_map: {dt: tau}
+  regime: {m: [0.3, 1.8], lam: [50, 200], tau_cr: [39.47841760435743, 39.47841760435743]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    The temperature at a given end moment, with the mapping of rel_li2000_clamped_biclamped_ymax. Both models
+    integrate the exact extensible rod (li2000's R and solano2006's 1/(1 + epsilon) are the same stretch), so
+    li2000's tau and solano2006's Delta t should agree to solver precision; tolerance 1e-5 as for the shape.
+- id: rel_bipinned_onset_li2000_critical
+  kind: reduces_to
+  a: solano2006/bipinned_postbuckling
+  b: li2000/critical_linear
+  mapping: {}
+  output_map: {tau_cr_ss: dt}
+  limit: {strain: "0"}
+  regime: {lam: [50, 200], strain: [0.001, 0.02]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    At zero total deformation (l* = 1, c -> 0) solano2006's bi-pinned closed form (Eqs. 15, 18.1, 19) is at the
+    onset of buckling, Delta t = p = pi^2 for any slenderness; li2000's critical temperature of the linearized
+    simply supported problem is tau_cr = pi^2, and li2000's tau is solano2006's Delta t. Tolerance as in
+    rel_bipinned_onset_rao_pp: Delta t - pi^2 falls as about lambda^2 (l* - 1), and the limit itself is exact.
+- id: rel_biclamped_onset_li2000_critical
+  kind: reduces_to
+  a: solano2006/biclamped_shooting
+  b: li2000/critical_linear
+  mapping: {}
+  output_map: {tau_cr_clamped: dt}
+  limit: {strain: "0"}
+  regime: {lam: [50, 200], strain: [0.001, 0.02]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    At zero total deformation solano2006's bi-clamped boundary value problem is at the onset of buckling,
+    Delta t = 4 pi^2; li2000's critical temperature of the linearized clamped problem is tau_cr = 4 pi^2.
+    Tolerance as in rel_biclamped_onset_rao_cc.

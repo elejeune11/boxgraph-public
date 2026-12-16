@@ -189,3 +189,92 @@
     - "wang2014's plane strain is cao2011's fixed out-of-plane stretch lambda_3 = 1"
     - "a homogeneous half-space has no length scale, so wang2014's critical wavenumber is arbitrary in the limit; only the strain is compared"
     - "tolerance 1e-4 (added): the linear stability solver brackets the critical strain to 1e-6 and the limit is approached numerically"
+#
+# Against hutchinson2013 (ref. 33 on p. 10, not in references.yaml). Wang and Zhao cite Hutchinson only in a list
+# of works on film-substrate instabilities (p. 1, "[14,24,26,28-33]"); they state no relation between models and
+# take no value from Hutchinson, so cited.yaml gains nothing. All relations below are proposed. Both papers solve
+# the wrinkling bifurcation of a neo-Hookean film on a pre-stretched deep neo-Hookean substrate in plane strain,
+# both following Cao and Hutchinson (cao2012). A uniaxial plane-strain substrate prestretch lambda_p (Wang) is
+# hutchinson2013's lambda0_1 = lambda_p, lambda0_2 = 1/lambda_p, so r0S = lambda0_2/lambda0_1 = 1/lambda_p^2, and
+# with lambda3 = 1 hutchinson2013's 1/mu_R = muF/muS (Eq. 4.7). Not entered: the wavelengths (wang2014 gives kh,
+# hutchinson2013 l_F/h = 2 pi/kh; an output map cannot invert), Hutchinson's post-bifurcation coefficient b and
+# the crease/delamination models (no counterpart in the other paper).
+- id: rel_linear_stability_same_as_hutchinson_bilayer
+  kind: same_as
+  a: wang2014/wrinkle_linear_stability
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1/lam_p**2", inv_muR: "mu_ratio"}
+  output_map: {eps_C: e_wrinkle}
+  regime: {mu_ratio: [10, 1000], lam_p: [1, 1.5]}
+  tolerance: 0.001
+  provenance: proposed
+  reason: >
+    Both compute the critical film strain of the same plane-strain eigenvalue problem, a neo-Hookean film bonded
+    to a pre-stretched neo-Hookean half-space, by Cao and Hutchinson's analysis: Wang "Following Cao and Hutchinson
+    [29]" (p. 3), Hutchinson in "complete agreement with the results for plane strain pre-stretch" of the same
+    work (p. 9). Neither derives its result from the other.
+  assumptions:
+    - "Wang's uniaxial prestretch lambda_p of a plane-strain substrate gives hutchinson2013's r0S = 1/lambda_p^2 (Eq. 4.7 with lambda0_3 = 1); 1/mu_R = mu_f/mu_s at lambda3 = 1"
+    - "both strains are the nominal compressive strain of the film from its unstretched state, e = DL/L (wang2014 p. 3), 1 - lambda1_F (hutchinson2013 Eq. 4.1)"
+    - "regime from mu_f/mu_s = 10, where both solvers find a well-defined wavenumber minimum; lambda_p >= 1 as in Wang's experiments. hutchinson2013's question q_rS_crossing_one (its solver stops where r_S passes 1, r0S < 1) applies to this whole range, so disagreement there is expected and is a finding about that model, not the relation"
+    - "tolerance 1e-3 (added): both models find the critical strain by numerical root search and minimisation over kh"
+- id: rel_hutchinson_bilayer_approximated_by_eq5_half
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: wang2014/eq5_stiff_film_half
+  mapping: {mu_ratio: "inv_muR", lam_p: "1/sqrt(r0S)"}
+  output_map: {e_wrinkle: eps_C}
+  regime: {r0S: [0.64, 1], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    hutchinson2013's stiff-film formula (3.1), eps_C = (1/4)(3 muS/(2 lambda3 muF)(1 + 1/r))^(2/3), which it says
+    (p. 8) accurately captures the exact neo-Hookean bifurcation for lambda3 muF/muS >= 100, is in plane strain
+    wang2014's Eq. 5 with Lambda = (1 + lambda_p^2)/2 (the corrected variant), since 1/r = 1/r0S = lambda_p^2.
+    Formula (3.1) is not a model of hutchinson2013, so the relation is entered between its exact bilayer model
+    and wang2014's Eq. 5.
+  assumptions:
+    - "plane strain, lambda3 = 1: r0S = 1/lambda_p^2 and 1/mu_R = mu_f/mu_s"
+    - "r0S <= 1 (lambda_p >= 1), Wang's prestretch; inv_muR from 100, the range Hutchinson states"
+    - "tolerance 0.05 (added): 'accurately' is not quantified"
+- id: rel_hutchinson_bilayer_approximated_by_eq5_printed
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: wang2014/eq5_stiff_film
+  mapping: {mu_ratio: "inv_muR", lam_p: "1/sqrt(r0S)"}
+  output_map: {e_wrinkle: eps_C}
+  regime: {r0S: [0.64, 1], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    The same approximation for Eq. 5 as printed, Lambda = 1 + lambda_p^2. It exceeds hutchinson2013's (3.1) by the
+    constant factor 2^(2/3) = 1.587, so this relation is expected to fail; it records, against an independent
+    exact analysis, the suspected misprint behind the variant eq5_stiff_film_half.
+  assumptions:
+    - "plane strain, lambda3 = 1: r0S = 1/lambda_p^2 and 1/mu_R = mu_f/mu_s"
+    - "tolerance 0.05 (added), as for the corrected variant"
+- id: rel_linear_stability_reduces_to_hutchinson_biot_strain
+  kind: reduces_to
+  a: wang2014/wrinkle_linear_stability
+  b: hutchinson2013/film_strain_from_ratio
+  mapping: {r: "3.3829757679062364"}
+  output_map: {eps: e_wrinkle}
+  limit: {mu_ratio: "1", lam_p: "1"}
+  regime: {mu_ratio: [1, 2], lam_p: [1, 1.5]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    At mu_f/mu_s = 1 and lambda_p = 1 wang2014's system is a homogeneous neo-Hookean half-space in plane strain and
+    its wrinkling strain is Biot's ("around 0.465 ... consistent with Biot's", p. 4). hutchinson2013 gives Biot's
+    surface wrinkling condition as r_Biot = 3.383, the root of 1 + r + 3r^2 - r^3 = 0 (p. 5), and the plane-strain
+    film strain at a ratio r by Eq. 4.1, r_F = 1/(1 - eps)^2; at r = r_Biot that is "the Biot strain for surface
+    wrinkles" Hutchinson quotes (p. 11). The mapping enters the root of the cubic as a number.
+  assumptions:
+    - "both strains are nominal compressive strains in plane strain, 1 - lambda1 (wang2014 p. 3; hutchinson2013 Eq. 4.1)"
+    - "a homogeneous half-space has no length scale, so only the strain is compared"
+    - "tolerance 1e-4 (added): the linear stability solver brackets the critical strain to 1e-6 and the limit is approached numerically"
+# Tested 2026-12-16 (relation job hutchinson2013+wang2014): the Biot limit is verified; the exact bilayer models
+# agree at 38 of 40 points (ambiguous); both Eq. 5 approximations are not verified. The misses come from points
+# with r0S < 1, where hutchinson2013's bilayer model stops at r_S = 1 (its question q_rS_crossing_one), as in that
+# record's relations to cao2012. The mappings and regimes are left as entered: Wang's prestretch lambda_p >= 1 is
+# exactly that range.

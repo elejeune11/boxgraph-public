@@ -1,0 +1,21 @@
+id: vessel_stenosis_released
+name: the released blood-vessel block (BloodVessel) with its stenosis coefficient, under a steady inflow
+role: model
+stated: {file: src/model/BloodVessel.h, lines: "16-91", quote: "Resistor-capacitor-inductor blood vessel with optional stenosis"}
+equation: >
+  BloodVessel.h lines 36-42: P_in - P_out - (R + S|Q_in|) Q_in - L dQ_out/dt = 0 and
+  Q_in - Q_out - C dP_in/dt + C (R + 2 S|Q_in|) dQ_in/dt = 0; R the Poiseuille resistance and S the
+  stenosis coefficient, both entered by the user (the block does not compute them from geometry)
+software: true
+inputs:
+  R: {quantity: vessel_poiseuille_resistance, unit: g/cm^4/s}
+  S: {quantity: vessel_stenosis_coefficient, unit: g/cm^7}
+  Q: {quantity: flow_rate, unit: cm^3/s}
+outputs:
+  dp: {quantity: stenosis_pressure_drop, unit: dyne/cm^2, description: "inlet minus outlet pressure of the block at the end of the run, steady inflow"}
+settings: {n_pts: 11, n_cycles: 2}
+stochastic: false
+# Helper added by the ModelAtlas job pfaller2022 + svzerod_code (2026-12-04) to carry pfaller2022's
+# statement (p. 6) that its 0D elements are implemented in svZeroDSolver. Settings are ours: a steady
+# inflow needs no resolution in time; C and L are left at the block's default (0), which cannot act
+# in a steady state.

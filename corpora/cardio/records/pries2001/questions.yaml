@@ -1,0 +1,151 @@
+- id: q_network_data
+  kind: unstated_input
+  about: [network_adaptation]
+  text: >
+    The network simulation (four nested loops, Fig. 2) and the parameter fit of Table 1 need the six
+    measured mesenteric networks (topology, segment lengths and diameters, boundary flows and
+    hematocrits, measured velocities), which the paper does not publish; it also takes the phase
+    separation (ref 27) and in vivo viscosity (ref 31) laws without restating them, and does not say
+    how PO2, O2 demand and O2 delivery are evaluated along a segment. The model is not runnable, so the
+    fitted parameters (Table 1) and the results of Figs. 3-8 cannot be checked here.
+- id: q_log_base
+  kind: choice
+  about: [tau_e_pressure, adaptation_signal]
+  text: >
+    The paper writes "log" in S_tau, Sp, Sm and tau_e(P) without a base or units. The record reads
+    log10, shear stress in dyn/cm2, pressure in mmHg and flow in nl/min (the units of Table 1 and
+    Fig. 3). With ln the signals scale by 2.303 and the fitted kp, km, kc, ks would mean other things;
+    tau_e(P) itself changes shape (log(log P) is 0 at P = 10 mmHg for log10 but at P = e mmHg for ln).
+- id: q_tau_e_low_pressure
+  kind: reading
+  about: [tau_e_pressure]
+  text: >
+    For 1 < P < 10 mmHg (log10 reading) log(log P) is negative and its 5.4th power is not a real number;
+    the paper does not say how tau_e(P) is evaluated there. The model code keeps the sign (odd
+    extension), which gives tau_e far above 100 dyn/cm2 below 10 mmHg; venular pressures in Fig. 3 reach
+    down to about 10-15 mmHg, so this may matter for the outflow segments.
+  citation: {page: 4, quote: "exhibiting a sigmoidal increase of wall shear stress", where: "equation for tau_e(P)"}
+- id: q_tau_e_footnote
+  kind: reading
+  about: [tau_e_pressure]
+  text: >
+    Footnote 1 says a typographical error in the formula as stated in ref 29 (Pries et al. 1998) is
+    corrected here, without saying what it was. Ref 29 is not in this review, so the two forms are not
+    compared.
+  citation: {page: 4, quote: "A typographical error in the previously stated", where: "footnote 1"}
+- id: q_po2ref_fitted_or_set
+  kind: possible_error
+  about: [po2_ref_table1]
+  text: >
+    The Results (p. 5) list PO2,ref among the parameters "chosen to minimize the EV in two networks and
+    ED in four networks", and the Methods (p. 5) among those optimized, but the footnote of Table 1 says
+    PO2,ref was set to 93.2 mmHg for all networks. Either PO2,ref was fixed (and the text overstates the
+    fitted set) or it was fitted and happened to be identical in all six networks.
+  citation: {page: 5, quote: "kc, ks, L, J0, PO2,ref and Q̇ref), their values were optimized to", where: text}
+- id: q_jm_units
+  kind: unstated_input
+  about: [adaptation_signal]
+  text: >
+    Jm is "measured in arbitrary units" but grows by Ls (1 - PO2/PO2,ref), so its scale depends on the
+    unit of segment length (um is assumed, as for L in Table 1), and Sm = log[1 + Jm/(Q + Qref)] mixes it
+    with flow in nl/min. The units are not stated; the fitted km depends on them.
+- id: q_figures_not_read
+  kind: reading
+  about: [network_adaptation]
+  text: >
+    Figs. 6 and 7 plot the network simulation's functional parameters (relative capillary pressure,
+    oxygen deficit, energy dissipation, path length, shear stress variability) against kp, kc and km.
+    They were not read in this job because the figure-rendering commands were refused (see figures.md).
+    Since the network model is not runnable, they could only be recorded, not compared; a consistency
+    check would still be possible between the three panels at 100% (the same network with the same
+    optimized parameters should give the same three values in Fig. 6 top, Fig. 6 bottom and Fig. 7 top).
+- id: q_audit_fig3_pressure_range
+  kind: reading
+  about: [q_tau_e_low_pressure, tau_e_pressure]
+  text: >
+    Audit: q_tau_e_low_pressure says venular pressures in Fig. 3 reach down to about 10-15 mmHg. On the
+    page image the lowest pressures plotted in Fig. 3 (log axis 10-100 mmHg, both panels) lie near
+    17-20 mmHg, above the 10 mmHg where log10(log10 P) changes sign. If so, for this network the
+    undefined branch of tau_e(P) below 10 mmHg is not reached, and the odd extension in the model code
+    does not matter there; it could still matter in the other five networks, whose pressures are not shown.
+  citation: {page: 6, quote: "as functions of intravascular pres", where: "Fig. 3"}
+- id: q_figs67_read
+  kind: reading
+  about: [q_figures_not_read, network_adaptation]
+  text: >
+    Figure pass: Figs. 6 and 7 are now read with calibrated code (figures.yaml, figures.md), every
+    marker of the eleven plotted series at kp, kc or km = 46, 49, ..., 154 % (one triangle in Fig. 6
+    bottom, kc = 76 %, is hidden under a filled square and left out). The consistency check that
+    q_figures_not_read proposes is recorded as six comparisons at 100 % (cmp_*_100_*); the network model
+    itself is still not runnable, so the curves are recorded as predicted data without a run.
+  citation: {page: 8, quote: "Variations of functional network parameters in a network", where: "Figs. 6 and 7"}
+- id: q_figs67_at_100
+  kind: unexplained_difference
+  about: [fig6a_o2_deficit_100_data, fig6b_o2_deficit_100_data, fig7a_o2_deficit_100_data,
+          fig6a_dissipation_100_data, fig6b_dissipation_100_data, fig7a_dissipation_100_data,
+          fig6a_cap_pressure_100_data, fig6b_cap_pressure_100_data, fig7a_cap_pressure_100_data]
+  text: >
+    At 100 % the three panels should show the same network with the same optimized parameters (Fig. 7's
+    caption: "as in Fig. 6"), but the calibrated readings differ. Oxygen deficit: Fig. 6 bottom
+    0.0157 [0.0139, 0.0175] against 0.0092 [0.0074, 0.0110] (Fig. 6 top) and 0.0083 [0.0064, 0.0101]
+    (Fig. 7 top); the whole plateau of Fig. 6 bottom above kc = 97 % lies at about 0.015, that of the
+    other two panels at 0.006-0.012. Energy dissipation: Fig. 7 top 9.68 [9.60, 9.77] J/l against
+    9.51 [9.43, 9.59] and 9.46 [9.38, 9.54]. Capillary pressure: 0.130, 0.137 and 0.130, with
+    overlapping intervals. The paper does not say whether each panel comes from a separate
+    optimization or adaptation run (the simplex may stop at slightly different points), or whether the
+    differences are drawing errors.
+  citation: {page: 8, quote: "pressure as in Fig. 6", where: "Fig. 7 caption"}
+- id: q_no_validation_vs_pries1990
+  kind: choice
+  about: [network_adaptation, adaptation_signal, tau_e_pressure, o2_consumption_per_length, segment_total]
+  text: >-
+    (Cross-validation job, pries1990 + pries2001.) No validation is added in either direction. The
+    runnable models here (tau_e(P), Stot, consumption per vessel length, the segment sum) output
+    quantities pries1990 does not measure; pries1990's measurements (Fig. 2 fractional red cell
+    flows, Table 3 and Fig. 5 hematocrits, Fig. 6 velocities, Fig. 7 pressures in percent of head)
+    would be predicted only by a network flow simulation, and the adaptation simulation here is not
+    runnable (q_network_data) and is not said to predict them. This paper cites pries1990 (ref. 30)
+    only for the experimental setup (p. 2, "have been given elsewhere (28, 30, 31)"). The only
+    measurements here are segment counts, which no pries1990 model outputs. See
+    pries1990/q_no_validation_pries2001.
+  citation: {page: 2, quote: "copy setup have been given elsewhere (28, 30, 31)", where: text}
+- id: q_546_same_network
+  kind: choice
+  about: [n_segments_fig3, segment_total]
+  text: >-
+    The Fig. 3 network has 546 segments, as many as network B of pries1990 (ref. 30, Table 1: 546
+    segments; its abstract says 583), from the same group, species and preparation. Neither paper
+    says whether this is the same network, so the counts are not compared across the records. If it
+    is, the 546 here agrees with pries1990's Table 1, not its abstract.
+  citation: {page: 6, quote: "sure for a network with 546 segments", where: "Fig. 3 caption"}
+- id: q_no_validation_vs_pries1992
+  kind: choice
+  about: [network_adaptation, adaptation_signal, tau_e_pressure, o2_consumption_per_length, segment_total]
+  text: >-
+    (Cross-validation job, pries1992 + pries2001.) No validation is added in either direction. This paper
+    does not cite pries1992 (Pries, Neuhaus and Gaehtgens, in vitro tube-flow viscosity); the network
+    simulation takes apparent viscosity from the in vivo equation of ref. 31 (Pries et al. 1994), and
+    that simulation is not runnable anyway (q_network_data). The runnable models here output expected
+    shear stress, a diameter growth signal, O2 consumption per vessel length and a segment count; pries1992
+    measures only relative apparent viscosity in glass tubes against diameter and hematocrit (its Figs.
+    2, 3, 5 and the text values ~3.2 and ~1.25), so none of these models predicts a pries1992
+    measurement. The only measurements here are the Fig. 3 segment counts, which no pries1992 model
+    (viscosity, C, B, tube hematocrit) outputs. See pries1992 q_no_validation_vs_pries2001.
+  citation: {page: 3, quote: "viscosity of blood corresponding to the segment diameter and", where: text}
+- id: q_no_validation_vs_pries2005
+  kind: choice
+  about: [network_adaptation, tau_e_pressure, adaptation_signal, o2_consumption_per_length, segment_total, n_arterioles_fig3, n_capillaries_fig3, n_venules_fig3, n_segments_fig3]
+  text: >
+    (Cross-validation with pries2005, cross-validation job 2026-12-02.) No validation is added in either
+    direction. Neither paper uses the other's measurements: pries2001 predates pries2005, and pries2005's
+    ref. 40 is Secomb, Hsu & Pries 2001 (Biorheology 38: 143-150, ESL and shear transmission), not this
+    paper, so pries2005 cites no pries2001 datum. This record's only measurements are the Fig. 3 segment
+    counts (162, 167, 217, 546), which no pries2005 model outputs (its models give relative apparent
+    viscosity in vitro and in vivo, ESL thickness, HT/HD and the locations of their extrema). In the other
+    direction pries2005's only measurement is the rat-mesentery vessel-diameter distribution of its Fig. 2
+    (pries2005/diameter_percentiles_fig); the only model here that could produce a diameter distribution
+    is the network simulation (network_adaptation), which is not runnable (q_network_data) and would need
+    pries2005's own unpublished networks. The runnable models here output expected wall shear stress, a
+    growth signal, O2 consumption per vessel length and a segment sum, none of which pries2005 measures.
+    See pries2005/q_no_validation_pries2001.
+  citation: {none: "a finding of the cross-record job between pries2001 and pries2005, not a printed statement"}

@@ -1,0 +1,20 @@
+"""Fig. 3, anterior apical panel (PDF p. 6): the solid fitted line y = a(1 - exp(-beta t)) + c, read at the requested times.
+
+Shared code in _fig3.py. Tick labels matched: x 0, 2, ..., 14 s; lower y segment 0, 1; upper y segment 3, 4, ..., 8 (the label 2 sits at the axis break and has no tick).
+"""
+import importlib.util
+from pathlib import Path
+
+
+def _mod():
+    spec = importlib.util.spec_from_file_location("vogel2005_fig3", Path(__file__).with_name("_fig3.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+UP = [3, 4, 5, 6, 7, 8]
+
+
+def read(image, at):
+    return _mod().fit_line(image, UP, at)

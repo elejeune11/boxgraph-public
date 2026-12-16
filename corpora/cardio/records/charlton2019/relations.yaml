@@ -1,0 +1,267 @@
+# Eq. 2 follows refs. 107 (mynard2015), 113 and 169; Eq. 3 is cited to ref. 2. With Eh = Rd[k1 exp(k2 Rd) + k3],
+# cd^2 = 2Eh/(3 rho Rd) = (2/(3 rho))[k1 exp(k2 Rd) + k3], which is mynard2015's Eq. 3 with D0 = 2 Rd.
+# Units: both models in cgs (g/s^2/cm, 1/cm, g/cm^3, cm, cm/s).
+- id: rel_wave_speed_mynard2015
+  kind: same_as
+  a: charlton2019/wave_speed_eq3
+  b: mynard2015/wave_speed_eq3
+  mapping:
+    rho: "rho"
+    k1: "k1"
+    k2: "k2"
+    k3: "c0 + c1*age + c2*age**2"
+    D0: "2*Rd"
+  output_map: {c0: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    Rd: [0.05, 1.8]
+    age: [25, 75]
+  provenance: stated
+  citation: {page: 5, printed_page: H1066, quote: "Following studies (107, 113,", where: "text before Eq. 2"}
+- id: rel_network_mynard2015
+  kind: derived_from
+  a: mynard2015/circulation_1d_0d
+  b: charlton2019/pwdb_1d
+  mapping: {}
+  steps:
+    - "the arterial network geometry is adapted from Mynard and Smolich: segments 1-3 combined, 10, 12 and 14 combined, a celiac extension added, nine cerebral segments adjusted, all luminal areas scaled by 1.5, and hand arteries 97-116 added (Appendix, p. 15)"
+    - "the aortic inflow morphology is modeled on Mynard and Smolich's wave (p. 4)"
+    - "baseline lengths, diameters, windkessel resistances and peripheral compliances of the 25-yr-old are adapted from Mynard and Smolich (pp. 4-5)"
+    - "k1 = 3 x 10^6 g s^-2 cm^-1 as in Mynard and Smolich; k2 changed from -9 to -13.5 cm^-1 (p. 16); wall viscosity Eq. 4 as in Mynard and Smolich (p. 5)"
+  provenance: stated
+  citation: {page: 15, printed_page: H1076, quote: "The geometry was adapted from the arterial network presented in", where: Appendix}
+  assumptions:
+    - >
+      Only the arterial part of mynard2015's closed-loop model is carried over; charlton2019 replaces its 0D heart by a
+      prescribed aortic inflow and its beds by three-element windkessels. Neither model runs, so the relation is
+      unverifiable.
+# Checked again with mynard2015 (ModelAtlas job, 2026-12-03): the two relations above cover what this paper states.
+# co_product (CO = HR x SV over the age curves) and mynard2015/cardiac_output_from_ef (CO = HR x EF x Vmax) share
+# only a port shape: both are a plain product, too plain to relate, and co_product has curve ports, so no relation
+# is proposed. The wall viscosity Eq. 4 is "following Mynard and Smolich" but is not a model in either record.
+# k1 = 3 x 10^6 is linked to mynard2015's Table 2 value in cited.yaml; LVET 282 ms is not printed in mynard2015.
+# alastruey2011's wave speed of its Eq. 5 tube law, c0^2 = beta/(2 rho sqrt(A0)) with beta = (4/3) sqrt(pi) E h and
+# A0 = pi r0^2, is c0^2 = 2Eh/(3 rho r0): this paper's Eq. 3 with Rd = r0 and Eh from Eq. 2. Only the product E h
+# enters, so h is set to Rd/10 and E carries Eh/h. Units: a (this record) cgs (g/s^2/cm, 1/cm, g/cm^3, cm, cm/s);
+# b SI (Pa, m, kg/m^3, m/s). Eh = Rd[...] g/s^2 = 1e-3 Rd[...] N/m, and with h = Rd/1000 m, E = [...] Pa.
+- id: rel_wave_speed_alastruey2011
+  kind: same_as
+  a: charlton2019/wave_speed_eq3
+  b: alastruey2011/wave_speed_eq5
+  mapping:
+    E: "k1*exp(k2*Rd) + c0 + c1*age + c2*age**2"
+    h: "Rd/1000"
+    r0: "Rd/100"
+    rho: "1000*rho"
+  output_map: {c0: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    Rd: [0.05, 1.8]
+    age: [25, 75]
+  provenance: proposed
+  reason: >
+    Neither paper cites the other for this law: this paper cites Eq. 3 to Alastruey et al. 2012 (ref-2, not in the
+    corpus), and alastruey2011 (the in vitro 37-artery network) is not in its reference list. Both papers use the
+    same thin-walled, incompressible-wall pressure-area law, whose wave speed at the reference area is
+    sqrt(2Eh/(3 rho r0)); this paper's Eq. 3 is that wave speed with the reference radius taken as the diastolic
+    radius Rd and the wall stiffness Eh given by the empirical Eq. 2. The relation says only that the two formulas
+    agree under this mapping. It does not say that the stiffness or radius values of the two papers (silicone tubes
+    against in vivo age trends) are the same quantities.
+  assumptions:
+    - "only the product E h enters either formula; h = Rd/10 is an arbitrary split that leaves the wave speed unchanged"
+    - "this paper's diastolic radius Rd stands where alastruey2011's r0 (radius at P = Pext) stands"
+# boileau2015's Eq. 5 at A = Ad with beta = (4/3) sqrt(pi) E h is c^2 = beta/(2 rho sqrt(Ad)) = 2Eh/(3 rho rd) with
+# Ad = pi rd^2: this paper's Eq. 3 with rd = Rd. Units: a (this record) cgs; b SI. Eh = Rd[...] g/s^2 = 1e-3 Rd[...]
+# N/m, folded into E with h = 1 m; Ad = pi (Rd/100)^2 m^2; rho kg/m^3 = 1000 rho g/cm^3.
+- id: rel_wave_speed_boileau2015
+  kind: same_as
+  a: charlton2019/wave_speed_eq3
+  b: boileau2015/pwv_eq5_reference
+  mapping:
+    Ad: "pi*(Rd/100)**2"
+    E: "1e-3*Rd*(k1*exp(k2*Rd) + c0 + c1*age + c2*age**2)"
+    h: "1"
+    rho: "1000*rho"
+  output_map: {c: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    Rd: [0.05, 1.8]
+    age: [25, 75]
+  provenance: proposed
+  reason: >
+    Neither paper cites the other: this paper cites its Eq. 3 to Alastruey et al. 2012 (ref-2), and boileau2015 is
+    not in its reference list. Both give the wave speed of the same thin-walled tube law at the diastolic (reference)
+    state: boileau2015's Eq. 5 at A = Ad with beta = (4/3) sqrt(pi) E h (pp. 3-4) is sqrt(2Eh/(3 rho rd)), which is
+    this paper's Eq. 3 with rd = Rd. The relation joins the formulas only; this paper's Eh comes from the empirical
+    Eq. 2 with the k3 age polynomial, boileau2015's from a stated Young's modulus and wall thickness per segment.
+  assumptions:
+    - "only the product E h enters either formula; h = 1 m is an arbitrary split and E carries this paper's whole Eh, so it is not a Young's modulus"
+    - "boileau2015's diastolic area Ad = pi Rd^2, with Rd this paper's diastolic radius"
+# boileau2015's wave speed at a pressure P (Eq. 3 solved for A, then Eq. 5) becomes its reference wave speed as
+# P -> Pd, which is the diastolic wave speed this paper plots against diameter (Fig. 2). Units: a SI; b cgs and mm.
+# D = 2 rd in mm = 2000 sqrt(Ad/pi); Eh/Rd in g/s^2/cm = 1000 E h / (100 sqrt(Ad/pi)), carried by k1 with k2 = 0
+# and the k3 polynomial set to zero; age then does not enter.
+- id: rel_wave_speed_diameter_boileau2015
+  kind: reduces_to
+  a: boileau2015/pwv_at_pressure
+  b: charlton2019/wave_speed_diameter
+  mapping:
+    k1: "10*E*h/sqrt(Ad/pi)"
+    k2: "0"
+    c0: "0"
+    c1: "0"
+    c2: "0"
+    rho: "rho/1000"
+    D: "2000*sqrt(Ad/pi)"
+    age: "50"
+  output_map: {cd: c}
+  limit: {P: "10666"}
+  regime:
+    P: [10666, 16000]
+    Pd: [10666, 10666]
+    Ad: [3.0e-5, 5.0e-4]
+    E: [3.0e+5, 2.0e+6]
+    h: [5.0e-4, 2.0e-3]
+    rho: [1000, 1100]
+  provenance: proposed
+  reason: >
+    Neither paper cites the other. This paper's Fig. 2 wave speed is the diastolic wave speed sqrt(2Eh/(3 rho Rd))
+    of each segment (Eqs. 2-3); boileau2015's wave speed at mean pressure (Table III footnote, p. 9) uses the same
+    tube law about the diastolic state, and as the pressure falls to the diastolic pressure (P -> Pd, here fixed at
+    10666 Pa = 80 mmHg) its area returns to Ad and its wave speed to sqrt(2Eh/(3 rho rd)), this paper's diastolic
+    wave speed at D = 2 rd. Away from that limit boileau2015's wave speed rises with pressure, which this paper's
+    diastolic plot does not show.
+  assumptions:
+    - "the mapping joins the forms: this paper's empirical stiffness Eh/Rd = k1 exp(k2 Rd) + k3 is made to carry boileau2015's E h / rd by k1 alone (k2 = 0, k3 polynomial zero); k1 is then not this paper's k1"
+    - "the plotted diameter D is the diastolic diameter 2 rd, with Ad = pi rd^2"
+# With mynard2015_data (ModelAtlas job, 2026-12-03). mynard2015_data/wave_speed_eq3 is our re-entry of mynard2015's
+# Eq. 3, run on the released diameters. This paper's Fig. 2 wave speed against diameter (Eqs. 2-3 with the k3 age
+# polynomial, D = 2 Rd in mm) is that equation with k3 the polynomial's value at the given age and D0 = D/10 cm.
+# Units: a cgs with D in mm; b cgs with D0 in cm. The k1 = 3 x 10^6 this paper takes from ref. 107 is a printed
+# Table 2 value of the article, already linked to mynard2015 in cited.yaml; the release holds no stiffness
+# coefficients, wave speeds, LVET or peripheral compliances of its own, so no value is linked to it.
+- id: rel_wave_speed_diameter_mynard2015_data
+  kind: same_as
+  a: charlton2019/wave_speed_diameter
+  b: mynard2015_data/wave_speed_eq3
+  mapping:
+    rho: "rho"
+    k1: "k1"
+    k2: "k2"
+    k3: "c0 + c1*age + c2*age**2"
+    D0: "D/10"
+  output_map: {c0: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    D: [1, 36]
+    age: [25, 75]
+  provenance: proposed
+  reason: >
+    This paper states that its stiffness law follows Mynard and Smolich ("Following studies (107, 113, 169)", p. 5;
+    rel_wave_speed_mynard2015), but it cites the article, not the released supplemental files, so the relation to
+    the release's re-entered Eq. 3 is proposed. With Eh = Rd[k1 exp(k2 Rd) + k3] and Rd = D/2, cd^2 = 2Eh/(3 rho Rd)
+    = (2/(3 rho))[k1 exp(k2 D/2) + k3], which is c0^2 of mynard2015's Eq. 3 with D0 = D. It joins the formulas only:
+    this paper's k2 (-13.5 cm^-1) and age-dependent k3 differ from the released network's Table 2 coefficients.
+  assumptions:
+    - "the plotted diameter D is the diastolic (reference) diameter, standing where mynard2015's D0 stands"
+# Checked with reymond2009 (ModelAtlas job, 2026-12-03): no relation. This paper does not cite reymond2009 (Reymond
+# appears only as a coauthor of ref. 156, Trachet et al., a PWV method study), and reymond2009 predates it; neither
+# states a relation and no value is taken from one by the other. The pairing co_product / arterial_tree_1d shares only
+# a port shape: co_product is the product HR x SV over age curves, arterial_tree_1d a non-runnable 1-D tree. pwdb_1d
+# and arterial_tree_1d are both non-runnable 1-D arterial networks of different lineage (mynard2015 against
+# stergiopulos1992) with different inflow (prescribed against varying elastance); a relation would rest on nothing
+# either paper says. The two empirical wave-speed laws differ in form: reymond2009's Eq. 22, PWV = a2/d^b2, a power
+# law, against this paper's Eqs. 2-3, cd^2 = (2/(3 rho))[k1 exp(k2 D/2) + k3]; no mapping of inputs makes one the
+# other, and comparing them at each paper's own fitted values would compare data, not models.
+# Checked with westerhof2009 (ModelAtlas job, 2026-12-03): no relation. This paper does not cite westerhof2009 (its
+# Westerhof references are ref. 94, Maksuti et al., and ref. 150, Stergiopulos et al., neither in this pair), and
+# westerhof2009 predates it; neither states a relation, and no value of one is taken from the other (no from_source
+# names it). The pairing map_sd_age / decay_intercept shares only a port shape (a pressure from a pressure and a
+# time-like input): map_sd_age is the Table A2 linear age trend of the SD of MAP across virtual subjects, with age in
+# years, while decay_intercept is the diastolic exponential decay P0 e^(-t/RC) + Pi within one beat. No mapping of
+# inputs makes one the other. pwdb_1d ends each branch in a three-element (RCR) windkessel, the circuit of
+# westerhof2009/wk3_impedance, but pwdb_1d is not runnable and its ports (HR, SV, LVET, ..., SBP, DBP, PP) are whole-
+# network inputs and outputs, not the windkessel's R, C, Zc and frequency, so no mapping can be written; the paper
+# gives the outlet model only as "terminal three-element windkessel boundary conditions" (p. 2), with no citation to
+# westerhof2009.
+# With pwdb_code, the paper's released input code (ref. 33; ModelAtlas job, 2026-12-04). The Appendix (p. 16) says the
+# Eq. 2 stiffness law "was adjusted for each virtual subject ... This was performed using the
+# calculate_pwdb_input_parameters.m script", whose function empirical_wave_speed (lines 1939-1945) evaluates Eqs. 2-3
+# per segment: c0^2 = (2/3)(k1 exp(k2 r) + k3)/rho. Units: a cgs (Rd cm, rho g/cm^3, cd cm/s); b r in cm, rho in
+# kg/m^3, wave_speed in m/s (the build converts the output).
+- id: rel_wave_speed_pwdb_code
+  kind: same_as
+  a: charlton2019/wave_speed_eq3
+  b: pwdb_code/empirical_wave_speed
+  mapping:
+    ave_radius_cm: "Rd"
+    k1: "k1"
+    k2: "k2"
+    k3: "c0 + c1*age + c2*age**2"
+    rho: "1000*rho"
+  output_map: {wave_speed: cd}
+  regime:
+    k1: [1.0e+6, 1.0e+7]
+    k2: [-20, -5]
+    c0: [3.0e+5, 5.0e+5]
+    c1: [-3000, -1000]
+    c2: [100, 300]
+    rho: [1.0, 1.1]
+    Rd: [0.05, 1.8]
+    age: [25, 75]
+  provenance: stated
+  citation: {page: 16, printed_page: H1077, quote: "This was performed using the calculate_pwdb_input_", where: "Appendix, Arterial stiffness"}
+  assumptions:
+    - "the code takes a segment's mean radius (inlet and outlet averaged, lines 1894-1895) where Eq. 3 has the diastolic radius Rd"
+    - "the code receives k3 as a number per subject (the optimised value); the paper's k3 age polynomial stands for it here"
+- id: rel_stiffness_k3_pwdb_code
+  kind: derived_from
+  a: charlton2019/wave_speed_eq3
+  b: pwdb_code/stiffness_k3
+  mapping: {}
+  steps:
+    - "Eq. 2-3 per segment, cd^2 = (2/(3 rho))[k1 exp(k2 Rd) + k3] (rel_wave_speed_pwdb_code)"
+    - "k1 = 3 x 10^6 g s^-2 cm^-1 following Mynard and Smolich; k2 = -13.5 cm^-1 (p. 16)"
+    - "k3 optimized for each virtual subject by minimizing the absolute difference between the desired and expected carotid-femoral PWV (p. 16)"
+    - "the desired values depend on age and on normal variation in MAP and PWV (p. 16)"
+    - "for the baseline subject of each age, k3 ≈ 430,118 - 1871.3 age + 244.11 age^2 (p. 16)"
+  provenance: stated
+  citation: {page: 16, printed_page: H1077, quote: "virtual subject by minimizing the absolute difference between the", where: "Appendix, Arterial stiffness"}
+  assumptions:
+    - >
+      stiffness_k3 sums Eq. 3 along the carotid-femoral path of the age-scaled network and solves for k3; its inputs
+      (age, curves of geometry and pressure, the Mattace-Raso table) cannot be written in wave_speed_eq3's symbols and
+      it takes curves, so the relation is unverifiable as entered. The paper says first that Eq. 2 was adjusted for PWV
+      along three paths (carotid-femoral, brachial-radial, femoral-ankle); the code fits the carotid-femoral PWV only
+      (pwdb_code q_k3_paths). The k3 values and the age polynomial are compared as data (pwdb_code validations).
+# Not entered with pwdb_code:
+# - The Table A2 models (sv_age, hr_design, lvet_design, map_sd_age, length_age, length_shape, diameter_age,
+#   diameter_shape, pvc_age, pvc_factor_age, lvet_band, pft_band, rfv_band) take the printed coefficients as inputs;
+#   pwdb_code's pwdb_inputs, cardiac_inputs, geometry_inputs and pressure_inputs produce those coefficients and
+#   levels from literature curves. That is one model feeding another's parameters, not two forms of one model, and
+#   every pwdb_code model there takes whole curves, which a relation cannot test; the values are compared instead
+#   (pwdb_code data from_datum and validations).
+# - co_product (CO = HR x SV) and pwdb_inputs share only a port shape; pwdb_inputs computes no cardiac output.
+#   pvr_inputs divides by HR x SV, a product too plain to relate, and takes curves.
+# - pwdb_1d is not runnable and the solver (Nektar1D) is not in the code; the code only sets its inputs.
+# - No value of this record names pwdb_code as its source.

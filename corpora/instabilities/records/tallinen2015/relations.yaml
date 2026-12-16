@@ -510,3 +510,41 @@
 # - cao2011's post-bifurcation, imperfection and N-mode models (Eqs. 3.7-4.10, Table 1) concern a homogeneous
 #   half-space. tallinen2015 has no post-bifurcation analysis of a half-space and no imperfection amplitude, and its
 #   finite-element folding (fe_folding) cannot be run.
+#
+# Against hutchinson2013 (ref-27). tallinen2015 cites hutchinson2013 once, with refs 26 and 28, for studies that
+# "considered post-bifurcation behavior when approaching this transition from the stiff-layer smooth wrinkling side"
+# (p. 1). It states no relation between its models and hutchinson2013's and takes no value from it (no datum has a
+# from_source pointing to ref-27), so no cited.yaml line is added. hutchinson2013 (2013) cannot cite tallinen2015.
+# The one relation below is proposed. Not entered:
+# - Biot root: hutchinson2013's biot_condition 1 + r + 3r^2 - r^3 = 0 (r = lambda2/lambda1) is tallinen2015's
+#   biot_polynomial g^6 - 3g^4 - g^2 - 1 = 0 with r = g^2, since uniaxial growth G = diag(g, 1, 1/g) puts the layer in
+#   plane strain at lambda1 = 1/g, lambda2 = g (r_Biot = 3.383 = 1.839^2). Both models have no inputs, and their outputs
+#   are a ratio and its square root, which an output_map cannot convert.
+# - Threshold: hutchinson2013's bilayer eps_C and tallinen2015's g (first_unstable_mode, stiff_threshold_asymptote) are
+#   linked by g = 1/(1 - eps), not expressible as an output_map.
+# - hutchinson2013's exact bilayer against tallinen2015's exact first_unstable_mode: the kinematics differ (hutchinson2013
+#   compresses film and substrate together, tallinen2015's substrate is unstrained), and hutchinson2013's l_F/h is in the
+#   reference configuration while tallinen2015's l/a is deformed. Within tallinen2015's wavelength search range
+#   (eta <= 40) the two differ by 11% (eta = 40) to 30% (eta = 10), so they are not related as an approximation.
+# - hutchinson2013's post-bifurcation coefficient b, pre-stretched substrates (r0S != 1) and half-space traction
+#   relations (Eq. 2.17) have no counterpart among tallinen2015's models (fe_folding cannot be run).
+# mapping: eta is tallinen2015's layer/substrate shear-modulus ratio, hutchinson2013's 1/mu_R = muF/muS at lambda3 = 1.
+- id: rel_stiff_wavelength_asymptote_approximates_hutchinson_bilayer
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: tallinen2015/stiff_wavelength_asymptote
+  mapping: {eta: "inv_muR"}
+  output_map: {l_over_a: lF_over_h}
+  regime: {r0S: [1, 1], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    tallinen2015's stiff-layer asymptote l/a = (8 pi^3 eta/3)^(1/3) = 2 pi (eta/3)^(1/3) is hutchinson2013's Eq. 3.1
+    l_C = 2 pi h (3 muS/(2 lambda3 muF) (1 + 1/r))^(-1/3) without substrate pre-stretch (r = 1, lambda3 = 1), which
+    hutchinson2013 states (p. 8) accurately captures its exact neo-Hookean bilayer bifurcation for lambda3 muF/muS >= 100.
+    The exact model exceeds the asymptote by finite strain (about 4% at 1/mu_R = 100, under 1% at 1000), hence
+    approximated_by with tolerance 0.05 over 1/mu_R = 100 to 1000.
+  assumptions:
+    - "incompressible neo-Hookean film and substrate in both papers, so eta = muF/muS = 1/mu_R at lambda3 = 1"
+    - "r0S = 1: hutchinson2013's substrate carries no pre-stretch; its joint compression differs from tallinen2015's unstrained substrate only by the threshold strain, which vanishes in the stiff limit"
+    - "hutchinson2013's reference l_F/h is compared with tallinen2015's deformed l/a; the difference is of order eps_C"

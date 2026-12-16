@@ -1,0 +1,29 @@
+# Validation job fearon2003+xaplanteris2018 (2026-12-02).
+# Fearon's TMR (distal pressure over absolute hyperemic flow) run on Xaplanteris's measured hyperemic mean Pd and
+# mean Q (Table 2) predicts Xaplanteris's measured microvascular resistance R of the same group. Nothing here was
+# fitted to Xaplanteris's data. The model takes group means; Xaplanteris prints R as a median of per-artery
+# values (q_xaplanteris_tmr_group_statistics).
+- id: val_tmr_xaplanteris_table2
+  model: tmr
+  inputs: {Pd: xaplanteris2018/t2_Pd, Q: xaplanteris2018/t2_Q}
+  output: TMR
+  against: xaplanteris2018/t2_R
+  purpose: validation
+  quantities:
+    xaplanteris2018/mean_distal_coronary_pressure: distal_coronary_pressure
+    xaplanteris2018/coronary_blood_flow: hyperemic_coronary_flow
+    xaplanteris2018/microvascular_resistance: true_microcirculatory_resistance
+  conditions_ok: >-
+    Fearon measures TMR in open-chest swine with papaverine hyperemia and a flow probe; Xaplanteris measures R in
+    patients (duplicate subgroup, 129 arteries, Table 2, p. 4) under saline-induced hyperemia, with flow from
+    continuous thermodilution. The model is the definition Pd/Q at hyperemia, which does not depend on species,
+    hyperemic agent or how the absolute flow is measured. Inputs and measurement are the same group and state,
+    each the average of the two repeat measurements. Pd and Q are means, R is a median (25th-75th 367-561): the
+    ratio of mean Pd to mean Q is not the median of the per-artery ratios, so agreement is expected only within
+    the spread of the distribution. Units differ (mmHg min/mL here, mmHg/(L/min) there); the build converts.
+  basis: >-
+    Fearon defines TMR as "distal pressure divided by absolute coronary flow" at hyperemia (p. 2, Methods,
+    Protocol: "sure divided by absolute coronary flow"); Xaplanteris's absolute R "is calculated in analogy to
+    Ohm's law", R = Pd/Q (xaplanteris2018, p. 2), from hyperemic Pd and absolute hyperemic Q. The two are the same
+    index (proposed relation xaplanteris2018/rel_resistance_same_fearon2003_tmr). Neither paper cites the other
+    for it. Run on Xaplanteris's measured hyperemic Pd and Q, TMR gives the resistance Xaplanteris measured.

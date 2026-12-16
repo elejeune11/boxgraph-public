@@ -7,7 +7,7 @@
 #   TreeQ.SE.VVoronoi, .PerfBranchID        Voronoi volumes and perfusion branches (for perfusion)
 # Conductance of each segment: Eq. 5, G = pi d^4 / (128 mu l), with mu = mu_p * mu_rel(d in um, Hd) by
 # Eq. 3 (Pries et al. 1994 in vivo). A sink element drains through its segment and its distal tree in
-# series, 1/G = 1/Gseg + 1/Gdist (TreeQ.SE.G, line 145 of the guide), to P_cap; the two inlets
+# series, 1/G = 1/Gseg + 1/Gdist (TreeQ.SE.G, line 144 of the guide), to P_cap; the two inlets
 # (isinlet) are held at P_in through their own segment. Kirchhoff at every internal node gives a sparse
 # linear system in the internal node pressures, solved with scipy.sparse.linalg.spsolve.
 # Derived per segment, as the release's fields define them (checked against them in this record):
@@ -19,9 +19,9 @@
 # Power laws y = a d^b (d in m): non-linear least squares in linear space (scipy curve_fit), started
 # from the log-log line; r2 = 1 - SSres/SStot in linear space.
 # Perfusion per perfusion branch: the outflow of its sink elements over the weight of its territory,
-# W * f_tree * V_branch / sum(V) (guide line 163; W the heart weight, f_tree the tree's share of all
+# W * f_tree * V_branch / sum(V) (guide line 162; W the heart weight, f_tree the tree's share of all
 # Voronoi volumes).
-# Not a port: the authors' hemodynamics code is not released (guide line 34). The release's own
+# Not a port: the authors' hemodynamics code is not released (guide line 32). The release's own
 # solution fields (TreeQ.IN.P, SE.Q, SE.Gseg, IE.G, IE.WSS) are not read here; a few are data of the
 # record that the runs are compared with. Pressures go to mmHg (class tables, pressure law) with
 # 133.32 Pa/mmHg, the factor of the release's workbooks. Loading the file takes about 20 s.
@@ -172,7 +172,7 @@ def run(inputs, settings):
         "v_class": float(np.median(sol["v"][c])),
     }
     out.update(_fits(net, sol, (P_in, P_cap, Hd, mu_p), inputs["d_fit_lo"] * 1e-6, inputs["d_fit_hi"] * 1e-6))
-    inl = np.where(net["se_inlet"])[0]            # SE 100960 (LCX) and 100961 (LAD), guide line 142
+    inl = np.where(net["se_inlet"])[0]            # SE 100960 (LCX) and 100961 (LAD), guide line 141
     out["Q_total"] = float(sol["q_se"][inl].sum())
     out["Q_LCX"], out["Q_LAD"] = float(sol["q_se"][inl[0]]), float(sol["q_se"][inl[1]])
     out["G_LCX"], out["G_LAD"] = float(sol["g_seg"][inl[0]]), float(sol["g_seg"][inl[1]])
@@ -193,7 +193,7 @@ def run(inputs, settings):
             if w > best:
                 best, best_d = w, float(np.median(d[s]) * 1e6)
     out["d_wss_peak"] = best_d
-    # perfusion (guide lines 98-101, 163-168)
+    # perfusion (guide lines 97-101, 162-168)
     br, V, qs = net["se_branch"], net["se_V"], sol["q_se"]
     okv = np.isfinite(V)
     ids = np.unique(br[np.isfinite(br)])

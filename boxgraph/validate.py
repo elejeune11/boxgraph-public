@@ -56,6 +56,9 @@ _OCR_MAP = str.maketrans({
 })
 
 
+
+CATEGORY = "category"  # the unit and dimension of a label (DECISIONS, Categorical results)
+
 def _norm(s: str) -> str:
     s = unicodedata.normalize("NFKD", s).lower().translate(_OCR_MAP)
     return re.sub(r"[^a-z0-9]", "", s)
@@ -99,9 +102,9 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     # ---- ids --------------------------------------------------------------
     ids: dict[str, str] = {}
     groups = [("quantity", rec.quantities), ("datum", rec.data), ("added", rec.added), ("model", rec.models),
-              ("run", rec.runs), ("comparison", rec.comparisons), ("refinement", rec.refinements),
-              ("question", rec.questions), ("reference", rec.references), ("relation", rec.relations),
-              ("figure", rec.figures)]
+              ("pipeline", rec.pipelines), ("run", rec.runs), ("comparison", rec.comparisons),
+              ("refinement", rec.refinements), ("question", rec.questions), ("reference", rec.references),
+              ("relation", rec.relations), ("figure", rec.figures)]
     for kind, items in groups:
         for it in items:
             key = it.id if kind != "quantity" else "quantity:" + it.id
@@ -117,6 +120,8 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
 
     # ---- quantities ---------------------------------------------------------
     for q in rec.quantities:
+        if q.dimension == CATEGORY:  # a quantity whose values are labels (DECISIONS, Categorical results)
+            continue
         try:
             U.parse_dimension(q.dimension)
         except U.UnitError as e:
@@ -125,6 +130,12 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     def check_unit(where: str, unit: str, qid: str):
         if qid not in quantities:
             E(f"{where}: unknown quantity {qid!r}")
+            return
+        if (quantities[qid].dimension == CATEGORY) != (unit == CATEGORY):
+            E(f"{where}: a label is written with unit {CATEGORY!r} and a quantity of dimension {CATEGORY!r}, "
+              f"but unit {unit!r} and quantity {qid!r} ({quantities[qid].dimension}) do not match")
+            return
+        if unit == CATEGORY:
             return
         try:
             if not U.unit_matches_dimension(unit, quantities[qid].dimension):
@@ -214,6 +225,10 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     for d in rec.data:
         where = f"datum {d.id}"
         check_unit(where, d.unit, d.quantity)
+        if d.category is not None and d.category not in d.categories:
+            E(f"{where}: label {d.category!r} is not one of its categories {d.categories}")
+        if (d.category is not None) != (d.unit == CATEGORY):
+            E(f"{where}: a label (`category`) and the unit {CATEGORY!r} go together")
         check_citation(where, d.citation)
         check_cells(where, d)
         if d.origin not in AUTHORED_ORIGINS:
@@ -231,6 +246,8 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
         if d.table is not None:
             check_unit(where + " (index)", d.table.index_unit, d.table.index_quantity)
             texts += d.table.index
+            if d.table.spread is not None:
+                texts += d.table.spread
         for t in texts:
             try:
                 P.parse(t)
@@ -336,6 +353,10 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
         check_citation(where, m.stated)
         for sym, port in {**m.inputs, **m.outputs}.items():
             check_unit(f"{where} port {sym}", port.unit, port.quantity)
+            if (port.categories is not None) != (port.unit == CATEGORY):
+                E(f"{where} port {sym}: a port that gives a label declares its `categories` and has unit {CATEGORY!r}")
+            elif port.categories is not None and sym in m.inputs:
+                E(f"{where} port {sym}: only an output may be a label")
         for b in m.built_from:
             if b not in ids or ids[b] != "model":
                 E(f"{where}: built_from refers to unknown model {b!r}")
@@ -370,16 +391,34 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     for c in sorted(cycles):
         E(f"model {c[0]}: built_from forms a cycle: {' -> '.join([*c, c[0]])}")
 
-    # ---- runs, comparisons, refinements --------------------------------------
+    # ---- runs, pipelines, comparisons, refinements ---------------------------
+    from .pipelines import validate_pipeline
+
     node_ids = {k for k, v in ids.items() if v in ("datum", "added", "output")}
     model_ids = {m.id for m in rec.models}
-    # which nodes are curves: a table or figure datum, a swept run's outputs, a curve port's output
     models_by_id = {m.id: m for m in rec.models}
+    pipelines_by_id = {p.id: p for p in rec.pipelines}
+    quantity_ids = {q.id for q in rec.quantities}
+    # which nodes are curves: a table or figure datum, a swept run's outputs, a curve port's output
     is_curve = {d.id: d.table is not None or d.figure is not None for d in rec.data}
     for r in rec.runs:
-        m = models_by_id.get(r.model)
-        for sym, port in (m.outputs.items() if m else ()):
-            is_curve[r.outputs.get(sym, f"{r.id}.{sym}")] = bool(r.sweep) or port.curve is not None
+        m = models_by_id.get(r.model) if r.model else None
+        p = pipelines_by_id.get(r.pipeline) if r.pipeline else None
+        if m is not None:
+            for sym, port in m.outputs.items():
+                oid = r.outputs.get(sym, f"{r.id}.{sym}")
+                node_ids.add(oid)
+                node_ids.add(f"{r.id}.{sym}")
+                is_curve[oid] = bool(r.sweep) or port.curve is not None
+        elif p is not None:
+            for sym in p.outputs:
+                oid = r.outputs.get(sym, f"{r.id}.{sym}")
+                node_ids.add(oid)
+                node_ids.add(f"{r.id}.{sym}")
+
+    for pipe in rec.pipelines:
+        for err in validate_pipeline(pipe, lr, node_ids, quantity_ids, check_unit):
+            E(err)
 
     def check_curve_ports(where, m, inputs):
         for sym, vid in inputs.items():
@@ -392,20 +431,79 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
                 E(f"{where}: input {sym} takes one number; {vid} is a curve "
                   "(sweep over its x values, or give the model a curve port)")
 
+    produced_by: dict[str, str] = {}
     for r in rec.runs:
-        if r.model not in model_ids:
+        if bool(r.model) == bool(r.pipeline):
+            E(f"run {r.id}: name exactly one of `model` or `pipeline`")
+        elif r.model and r.model not in model_ids:
             E(f"run {r.id}: unknown model {r.model!r}")
+        elif r.pipeline and r.pipeline not in pipelines_by_id:
+            E(f"run {r.id}: unknown pipeline {r.pipeline!r}")
         for sym, vid in {**r.inputs, **r.sweep}.items():
             if vid not in node_ids:
                 E(f"run {r.id}: input {sym} refers to unknown {vid!r}")
-        check_curve_ports(f"run {r.id}", models_by_id.get(r.model), r.inputs)
+        check_curve_ports(f"run {r.id}", models_by_id.get(r.model) if r.model else None, r.inputs)
+        m = models_by_id.get(r.model) if r.model else None
+        p = pipelines_by_id.get(r.pipeline) if r.pipeline else None
+        out_syms = list(m.outputs) if m else (list(p.outputs) if p else list(r.outputs))
+        for sym in out_syms:
+            produced_by[r.outputs.get(sym, f"{r.id}.{sym}")] = r.id
+            produced_by[f"{r.id}.{sym}"] = r.id
+
+    run_dag = nx.DiGraph()
+    for r in rec.runs:
+        run_dag.add_node(r.id)
+        for vid in {**r.inputs, **r.sweep}.values():
+            if vid in produced_by:
+                run_dag.add_edge(produced_by[vid], r.id)
+    run_cycles = {tuple(c[c.index(min(c)):] + c[:c.index(min(c))]) for c in nx.simple_cycles(run_dag)}
+    for c in sorted(run_cycles):
+        E(f"run {c[0]}: runs form a cycle: {' -> '.join([*c, c[0]])}")
+
+    from .align import parse_max_shift
+
+    def _check_align_x(where_: str, ax, index_unit: str | None = None) -> None:
+        if ax is None:
+            return
+        if not (ax.basis or "").strip():
+            E(f"{where_}: align_x needs a non-empty `basis`")
+        if index_unit is not None:
+            try:
+                parse_max_shift(ax.max_shift, index_unit)
+            except ValueError as e:
+                E(f"{where_}: {e}")
+        else:
+            # Verify max_shift parses as a non-negative Pint quantity even when x unit lives in another record
+            try:
+                q = U.ureg.Quantity(U._clean(ax.max_shift))
+                val = float(q) if isinstance(q, (int, float)) else float(q.magnitude)
+                if val < 0:
+                    E(f"{where_}: align_x max_shift must be non-negative (got {ax.max_shift!r})")
+            except Exception as e:  # noqa: BLE001
+                E(f"{where_}: align_x max_shift {ax.max_shift!r} cannot be parsed: {e}")
+
+    figs_by_id = {f.id: f for f in rec.figures}
     for c in rec.comparisons:
         for side in (c.computed, c.printed):
             if side not in node_ids:
                 E(f"comparison {c.id}: refers to unknown {side!r}")
+        if c.align_x is not None:
+            pd = data_by_id.get(c.printed)
+            idx_u = (
+                pd.table.index_unit if (pd and pd.table is not None)
+                else (figs_by_id[pd.figure].x.unit if (pd and pd.figure in figs_by_id) else None)
+            )
+            if pd is not None and pd.table is None and pd.figure is None:
+                E(f"comparison {c.id}: align_x applies only to curve comparisons, not scalar {c.printed!r}")
+            else:
+                _check_align_x(f"comparison {c.id}", c.align_x, idx_u)
     # ---- models against another record's measurements --------------------------
-    quantity_ids = {q.id for q in rec.quantities}
     seen_v: set[str] = set()
+
+    def _check_ext_ref(where_: str, field_name: str, ref: str) -> None:
+        if ref.count("/") != 1 or ref.split("/")[0] in ("", rec.source.id) or not ref.split("/")[1]:
+            E(f"{where_}: {field_name} must name a datum of another record, as '<record>/<datum>' (got {ref!r})")
+
     for v in rec.validations:
         where = f"validation {v.id}"
         if v.id in seen_v or v.id in {c.id for c in rec.comparisons}:
@@ -413,24 +511,136 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
         seen_v.add(v.id)
         if not v.basis.strip():
             E(f"{where}: say why the model is expected to predict the measurement (basis)")
-        if v.purpose not in (ComparisonPurpose.validation, ComparisonPurpose.fit_quality):
-            E(f"{where}: purpose must be validation, or fit_quality for a model fitted to that measurement")
-        m = models_by_id.get(v.model)
-        if m is None:
+        if v.purpose not in (ComparisonPurpose.validation, ComparisonPurpose.fit_quality, ComparisonPurpose.prediction):
+            E(f"{where}: purpose must be validation, fit_quality, or prediction")
+        if bool(v.model) == bool(v.pipeline):
+            E(f"{where}: name exactly one of `model` or `pipeline`")
+            continue
+        is_contrast = (
+            v.baseline is not None
+            or v.perturbed is not None
+            or bool(v.baseline_settings)
+            or bool(v.perturbed_settings)
+            or v.operator is not None
+        )
+        m = models_by_id.get(v.model) if v.model else None
+        p = pipelines_by_id.get(v.pipeline) if v.pipeline else None
+        if v.model and m is None:
             E(f"{where}: unknown model {v.model!r}")
+        if v.pipeline and p is None:
+            E(f"{where}: unknown pipeline {v.pipeline!r}")
+        expected_inputs = set(m.inputs) if m is not None else (set(p.inputs) if p is not None else None)
+        expected_outputs = set(m.outputs) if m is not None else (set(p.outputs) if p is not None else None)
+        expected_settings = set(m.settings) if m is not None else set()
+
+        def _check_input_ref(sym_: str, vid_: object, where_: str = where) -> None:
+            if not isinstance(vid_, str):
+                E(f"{where_}: input {sym_} must name a datum or added id (got {vid_!r})")
+                return
+            if "/" not in vid_ and vid_ not in node_ids:
+                E(f"{where_}: input {sym_} refers to unknown {vid_!r}")
+
+        if is_contrast:
+            if v.perturbed is None and not v.perturbed_settings:
+                E(f"{where}: a paired contrast needs `perturbed` (or `perturbed_settings`)")
+            if v.operator is None and (not v.targets or any(t.operator is None for t in v.targets)):
+                E(f"{where}: a paired contrast needs `operator` (ratio, difference, relative_change, sign, or invariance)")
+            base_in: dict[str, object] = dict(v.inputs)
+            if v.baseline:
+                for k, val in v.baseline.items():
+                    if expected_inputs is not None and k in expected_inputs:
+                        base_in[k] = val
+                    elif k in expected_settings:
+                        continue
+                    elif expected_inputs is not None:
+                        E(f"{where}: baseline key {k!r} is neither an input nor a setting")
+                    else:
+                        base_in[k] = val
+            if v.perturbed:
+                for k, val in v.perturbed.items():
+                    if expected_inputs is not None and k in expected_inputs:
+                        _check_input_ref(k, val)
+                    elif k in expected_settings:
+                        continue
+                    elif expected_inputs is not None:
+                        E(f"{where}: perturbed key {k!r} is neither an input nor a setting")
+            if expected_inputs is not None:
+                given = set(base_in) | set(v.sweep)
+                missing, unknown = sorted(expected_inputs - given), sorted(given - expected_inputs)
+                if missing or unknown:
+                    E(f"{where}: baseline inputs do not match: missing {missing}, unknown {unknown}")
+            for sym, vid in {**base_in, **v.sweep}.items():
+                _check_input_ref(sym, vid)
+            if m is not None:
+                check_curve_ports(where, m, {s: i for s, i in base_in.items() if isinstance(i, str) and "/" not in i})
+                if v.perturbed:
+                    pert_in = {s: i for s, i in v.perturbed.items() if s in m.inputs and isinstance(i, str) and "/" not in i}
+                    check_curve_ports(where, m, pert_in)
         else:
-            if v.output not in m.outputs:
-                E(f"{where}: model {m.id} has no output {v.output!r}")
-            given = set(v.inputs) | set(v.sweep)
-            missing, unknown = sorted(set(m.inputs) - given), sorted(given - set(m.inputs))
-            if missing or unknown:
-                E(f"{where}: inputs do not match model {m.id}: missing {missing}, unknown {unknown}")
-        for sym, vid in {**v.inputs, **v.sweep}.items():
-            if "/" not in vid and vid not in node_ids:
-                E(f"{where}: input {sym} refers to unknown {vid!r}")
-        check_curve_ports(where, models_by_id.get(v.model), {s: i for s, i in v.inputs.items() if "/" not in i})
-        if v.against.count("/") != 1 or v.against.split("/")[0] in ("", rec.source.id):
-            E(f"{where}: against must name a datum of another record, as '<record>/<datum>' (got {v.against!r})")
+            if expected_inputs is not None:
+                given = set(v.inputs) | set(v.sweep)
+                missing, unknown = sorted(expected_inputs - given), sorted(given - expected_inputs)
+                if missing or unknown:
+                    target_name = f"model {m.id}" if m is not None else f"pipeline {p.id}"
+                    E(f"{where}: inputs do not match {target_name}: missing {missing}, unknown {unknown}")
+            for sym, vid in {**v.inputs, **v.sweep}.items():
+                _check_input_ref(sym, vid)
+            if m is not None:
+                check_curve_ports(where, m, {s: i for s, i in v.inputs.items() if "/" not in i})
+
+        # Outputs and targets
+        if v.targets:
+            for idx_t, t in enumerate(v.targets):
+                t_where = f"{where} target[{idx_t}] ({t.output})"
+                if expected_outputs is not None and t.output not in expected_outputs:
+                    E(f"{t_where}: unknown output {t.output!r}")
+                if (t.baseline_against is None) != (t.perturbed_against is None):
+                    E(f"{t_where}: baseline_against and perturbed_against must be given together")
+                if t.against is not None:
+                    _check_ext_ref(t_where, "against", t.against)
+                if t.baseline_against is not None:
+                    _check_ext_ref(t_where, "baseline_against", t.baseline_against)
+                if t.perturbed_against is not None:
+                    _check_ext_ref(t_where, "perturbed_against", t.perturbed_against)
+                if t.tolerance is not None:
+                    try:
+                        parse_tolerance(t.tolerance)
+                    except ValueError as e:
+                        E(f"{t_where}: {e}")
+                if t.align_x is not None:
+                    port = m.outputs.get(t.output) if m is not None else None
+                    idx_u = port.curve.unit if (port and port.curve) else None
+                    _check_align_x(t_where, t.align_x, idx_u)
+                if v.purpose != ComparisonPurpose.prediction:
+                    if t.against is None and t.baseline_against is None and t.expected_sign is None:
+                        E(f"{t_where}: needs against, (baseline_against & perturbed_against), or expected_sign")
+        else:
+            if not v.output:
+                E(f"{where}: needs `output` (or a non-empty `targets` list)")
+            elif expected_outputs is not None and v.output not in expected_outputs:
+                target_name = f"model {m.id}" if m is not None else f"pipeline {p.id}"
+                E(f"{where}: {target_name} has no output {v.output!r}")
+            if (v.baseline_against is None) != (v.perturbed_against is None):
+                E(f"{where}: baseline_against and perturbed_against must be given together")
+            if v.against is not None:
+                _check_ext_ref(where, "against", v.against)
+            if v.baseline_against is not None:
+                _check_ext_ref(where, "baseline_against", v.baseline_against)
+            if v.perturbed_against is not None:
+                _check_ext_ref(where, "perturbed_against", v.perturbed_against)
+            if v.tolerance is not None:
+                try:
+                    parse_tolerance(v.tolerance)
+                except ValueError as e:
+                    E(f"{where}: {e}")
+            if v.align_x is not None:
+                port = m.outputs.get(v.output) if (m is not None and v.output) else None
+                idx_u = port.curve.unit if (port and port.curve) else None
+                _check_align_x(where, v.align_x, idx_u)
+            if v.purpose != ComparisonPurpose.prediction:
+                if v.against is None and v.baseline_against is None and v.expected_sign is None:
+                    E(f"{where}: against must name a datum of another record, as '<record>/<datum>' (or supply baseline_against/perturbed_against or expected_sign)")
+
         for there, here in v.quantities.items():
             if there.count("/") != 1:
                 E(f"{where}: quantities: {there!r} must be '<record>/<quantity>'")

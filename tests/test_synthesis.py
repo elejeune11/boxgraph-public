@@ -363,3 +363,58 @@ def test_complex_roots_of_a_mapping_are_skipped(monkeypatch):
     monkeypatch.setattr(syn.sp, "solve", lambda *a, **k: [{x: 1 + 2 * sp.I}, {x: sp.Integer(3)}])
     vals, free = syn._solve_inputs(NS(mapping={"y": "x**3"}), NS(inputs={"x": None}), None, {"y": 27.0}, None)
     assert vals == {"x": 3.0} and free == []
+
+
+def test_triangular_mapping_peels_nonlinear_system_fast():
+    """Triangular mappings with chained radicals solve directly by 1-variable peeling."""
+    import time
+    from types import SimpleNamespace as NS
+
+    import boxgraph.synthesis as syn
+
+    mapping = {
+        "m1": "a1",
+        "m2": "a2",
+        "n1": "k1",
+        "n2": "k2",
+        "s1": "b1 / sqrt(k1)",
+        "s2": "b2 / sqrt(k2)",
+    }
+    ma = NS(inputs={k: None for k in ("a1", "a2", "b1", "b2", "k1", "k2")})
+    b_vals = {"m1": 1.25, "m2": 2.75, "n1": 16.0, "n2": 9.0, "s1": 0.5, "s2": 0.25}
+    t0 = time.monotonic()
+    vals, free = syn._solve_inputs(NS(mapping=mapping), ma, None, b_vals, None)
+    assert time.monotonic() - t0 < 2.0
+    assert free == []
+    assert vals is not None
+    assert abs(vals["a1"] - 1.25) < 1e-9
+    assert abs(vals["b1"] - 2.0) < 1e-9
+    assert abs(vals["b2"] - 0.75) < 1e-9
+
+
+def test_inconsistent_overdetermined_mapping_rejects_fast():
+    """Overdetermined nonlinear mappings with conflicting pinned values return (None, None) without timing out."""
+    import time
+    from types import SimpleNamespace as NS
+
+    import boxgraph.synthesis as syn
+
+    mapping = {
+        "y1": "u1",
+        "y2": "v1 / sqrt(w)",
+        "y3": "w",
+        "y4": "u2",
+        "y5": "v2 / sqrt(w)",
+        "y6": "w",
+        "y7": "u3",
+        "y8": "v3 / sqrt(w)",
+        "y9": "w",
+    }
+    ma = NS(inputs={k: None for k in ("u1", "u2", "u3", "v1", "v2", "v3", "w")})
+    b_vals = {"y1": 1.2, "y2": 0.3, "y3": 5.0, "y4": 2.3, "y5": 0.4, "y6": 7.0, "y7": 3.4, "y8": 0.5, "y9": 9.0}
+    a_own = {k: 2.0 for k in ma.inputs}
+    t0 = time.monotonic()
+    vals, free = syn._solve_inputs(NS(mapping=mapping), ma, None, b_vals, a_own)
+    assert time.monotonic() - t0 < 2.0
+    assert vals is None and free is None
+

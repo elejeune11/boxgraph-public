@@ -1,0 +1,39 @@
+# Eq. 4 at the cohort mean 13N-ammonia flows (Table 3) -> 82Rb K1 (Table 2)
+- {id: run_K1_rest_hv, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit, MBF: mbf_nh3_rest_hv}, outputs: {K1: K1_eq4_rest_hv}}
+- {id: run_K1_stress_hv, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit, MBF: mbf_nh3_stress_hv}, outputs: {K1: K1_eq4_stress_hv}}
+# inverse Eq. 4 on the cohort mean 82Rb K1 -> 82Rb MBF (Table 3)
+- {id: run_flow_rest_hv, model: flow_from_K1, inputs: {a: a_fit, b: b_fit, K1: K1_rb_rest_hv}, outputs: {MBF: mbf_from_K1_rest_hv}}
+- {id: run_flow_stress_hv, model: flow_from_K1, inputs: {a: a_fit, b: b_fit, K1: K1_rb_stress_hv}, outputs: {MBF: mbf_from_K1_stress_hv}}
+# extraction at 3 ml/min/g and the correction factors (p. 8)
+- {id: run_E_at3, model: extraction_eq4, inputs: {a: a_fit, b: b_fit, MBF: mbf_3}, outputs: {E: E_eq4_at3}}
+- {id: run_factor_onecomp, model: correction_factor, inputs: {E: E_onecomp_at3}, outputs: {factor: factor_onecomp_calc}}
+- {id: run_factor_onecomp_eq4, model: correction_factor, inputs: {E: E_eq4_at3}, outputs: {factor: factor_onecomp_from_eq4}}
+- {id: run_factor_retention, model: correction_factor, inputs: {E: E_retention_at3}, outputs: {factor: factor_retention_calc}}
+# flow reserve from the cohort mean flows
+- {id: run_reserve_nh3_hv, model: flow_reserve, inputs: {stress: mbf_nh3_stress_hv, rest: mbf_nh3_rest_hv}, outputs: {reserve: reserve_nh3_hv_calc}}
+- {id: run_reserve_rb_hv, model: flow_reserve, inputs: {stress: mbf_rb_stress_hv, rest: mbf_rb_rest_hv}, outputs: {reserve: reserve_rb_hv_calc}}
+- {id: run_reserve_nh3_cad, model: flow_reserve, inputs: {stress: mbf_nh3_stress_cad, rest: mbf_nh3_rest_cad}, outputs: {reserve: reserve_nh3_cad_calc}}
+- {id: run_reserve_rb_cad, model: flow_reserve, inputs: {stress: mbf_rb_stress_cad, rest: mbf_rb_rest_cad}, outputs: {reserve: reserve_rb_cad_calc}}
+# rate-pressure product from the cohort mean heart rate and systolic pressure
+- {id: run_rpp_rest_nh3_hv, model: rate_pressure_product, inputs: {HR: hr_rest_nh3_hv, SBP: sbp_rest_nh3_hv}, outputs: {RPP: rpp_rest_nh3_hv_calc}}
+- {id: run_rpp_rest_rb_hv, model: rate_pressure_product, inputs: {HR: hr_rest_rb_hv, SBP: sbp_rest_rb_hv}, outputs: {RPP: rpp_rest_rb_hv_calc}}
+- {id: run_rpp_stress_nh3_hv, model: rate_pressure_product, inputs: {HR: hr_stress_nh3_hv, SBP: sbp_stress_nh3_hv}, outputs: {RPP: rpp_stress_nh3_hv_calc}}
+- {id: run_rpp_stress_rb_hv, model: rate_pressure_product, inputs: {HR: hr_stress_rb_hv, SBP: sbp_stress_rb_hv}, outputs: {RPP: rpp_stress_rb_hv_calc}}
+- {id: run_rpp_rest_nh3_cad, model: rate_pressure_product, inputs: {HR: hr_rest_nh3_cad, SBP: sbp_rest_nh3_cad}, outputs: {RPP: rpp_rest_nh3_cad_calc}}
+- {id: run_rpp_rest_rb_cad, model: rate_pressure_product, inputs: {HR: hr_rest_rb_cad, SBP: sbp_rest_rb_cad}, outputs: {RPP: rpp_rest_rb_cad_calc}}
+- {id: run_rpp_stress_nh3_cad, model: rate_pressure_product, inputs: {HR: hr_stress_nh3_cad, SBP: sbp_stress_nh3_cad}, outputs: {RPP: rpp_stress_nh3_cad_calc}}
+- {id: run_rpp_stress_rb_cad, model: rate_pressure_product, inputs: {HR: hr_stress_rb_cad, SBP: sbp_stress_rb_cad}, outputs: {RPP: rpp_stress_rb_cad_calc}}
+# added in audit: 13N-ammonia MBF taken as K1 (Table 2 -> Table 3)
+- {id: run_nh3_flow_rest_hv, model: nh3_flow_from_K1, inputs: {K1: K1_nh3_rest_hv}, outputs: {MBF: mbf_nh3_from_K1_rest_hv}}
+- {id: run_nh3_flow_stress_hv, model: nh3_flow_from_K1, inputs: {K1: K1_nh3_stress_hv}, outputs: {MBF: mbf_nh3_from_K1_stress_hv}}
+# added in audit: frame schedule totals (p. 2)
+- {id: run_scan_total_nh3, model: frame_schedule_total, inputs: {frames: frames_nh3}, outputs: {total: scan_total_nh3_calc}}
+- {id: run_scan_total_rb, model: frame_schedule_total, inputs: {frames: frames_rb}, outputs: {total: scan_total_rb_calc}}
+# figure readings: Eq. 4 and its extraction over the plotted curves and points
+- {id: run_E_fig7, model: extraction_eq4, inputs: {a: a_fit, b: b_fit}, sweep: {MBF: E_fig7_red}, outputs: {E: E_fig7_eq4}}
+- {id: run_K1_fig4_curve, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit}, sweep: {MBF: K1_fig4_fit}, outputs: {K1: K1_fig4_curve_eq4}}
+- {id: run_K1_fig6_curve, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit}, sweep: {MBF: K1_fig6_fit}, outputs: {K1: K1_fig6_curve_eq4}}
+- {id: run_K1_fig6_cad, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit}, sweep: {MBF: K1_fig6_cad_fit}, outputs: {K1: K1_fig6_cad_eq4}}
+- {id: run_K1_fig4_points, model: renkin_crone_eq4, inputs: {a: a_fit, b: b_fit}, sweep: {MBF: K1_fig4_stress}, outputs: {K1: K1_fig4_stress_eq4}}
+# total dose
+- {id: run_dose, model: total_dose, inputs: {d_nh3: dose_nh3_scan, d_rb: dose_rb_scan}, outputs: {total: dose_total_calc}}

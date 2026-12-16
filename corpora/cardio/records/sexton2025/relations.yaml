@@ -40,3 +40,120 @@
     tube laws agree for any value of the stiffness, Eq. 15's form included. Eq. S26 keeps S0 and r0 as
     separate symbols; S0 = pi r0^2 as in Eq. 14. sexton2025 cites ref. 75 (olufsen1999) for Eq. S26, not
     olufsen2000. Both ports are CGS (dyne/cm^2 = g/(s^2 cm)).
+# olufsen2000 (ModelAtlas job, 2026-12-04, batch 20, rebuilt PDF): re-checked; ref. 19 is still cited only on p. 1,
+# so the two relations above stay proposed and still verify. Added: olufsen2000's Eq. 22 and Eq. S6 here are the same
+# radius power law at a bifurcation solved for the daughter/parent radius ratios. With olufsen2000's gamma =
+# (r_d2/r_d1)^2 and sexton2025's ratio = r_j/r_i, ratio = sqrt(gamma) and xi plays the part of sexton2025's gamma;
+# then beta_i = alpha and beta_j = alpha sqrt(gamma) = beta. One output pair per relation, so two entries.
+# No datum of either record takes a value from the other, so no cited.yaml line.
+- id: rel_murray_beta_i_olufsen2000_eq22
+  kind: same_as
+  a: olufsen2000/scaling_eq22
+  b: sexton2025/murray_beta
+  mapping: {gamma: "xi", ratio: "sqrt(gamma)"}
+  output_map: {beta_i: alpha}
+  regime: {xi: [2.0, 3.0], gamma: [0.05, 1.0]}
+  provenance: proposed
+  reason: >
+    olufsen2000 Eq. 22 (p. 7) gives the structured tree's scaling factors alpha = (1 + gamma^(xi/2))^(-1/xi),
+    beta = alpha sqrt(gamma), from the radius exponent xi and asymmetry ratio gamma = ((r0)_d2/(r0)_d1)^2;
+    sexton2025 Eq. S6 (p. 12) gives beta_i = r_i/r_p = (1 + (r_j/r_i)^gamma)^(-1/gamma) from its Murray
+    exponent gamma. Both follow from r_p^xi = r_d1^xi + r_d2^xi; with ratio = sqrt(gamma_olufsen) the larger
+    daughter's factor alpha is beta_i. Neither paper states the link (sexton2025 cites olufsen2000 only on p. 1).
+- id: rel_murray_beta_j_olufsen2000_eq22
+  kind: same_as
+  a: olufsen2000/scaling_eq22
+  b: sexton2025/murray_beta
+  mapping: {gamma: "xi", ratio: "sqrt(gamma)"}
+  output_map: {beta_j: beta}
+  regime: {xi: [2.0, 3.0], gamma: [0.05, 1.0]}
+  provenance: proposed
+  reason: >
+    The companion of rel_murray_beta_i_olufsen2000_eq22: the smaller daughter's factor, olufsen2000's
+    beta = alpha sqrt(gamma) (Eq. 22), is sexton2025's beta_j = (1 + (r_i/r_j)^gamma)^(-1/gamma) (Eq. S6)
+    with ratio = r_j/r_i = sqrt(gamma_olufsen), since q (1 + q^g)^(-1/g) = (1 + q^(-g))^(-1/g).
+# --- pfaller2022 (ref. 40; ModelAtlas job, 2026-12-03). The PDF of sexton2025 is not on this machine, so where and
+# how it cites ref. 40 cannot be quoted: no relation is entered as stated. Both papers close their 1D equations with
+# the Olufsen pressure-area law (sexton2025 Eq. S26, pfaller2022 Eq. 11), each citing olufsen1999; the relation
+# below between the two helper models is proposed. Not proposed: pfaller2022/poiseuille_N_eq10 (N = 8 pi mu/rho)
+# and kinematic_viscosity (nu = mu/rho) differ only by the constant 8 pi: a form too plain to relate, and the output
+# quantities differ (a friction coefficient of the 1D momentum equation against a fluid property). sexton2025's
+# reduced resistance (Eq. S10) is a tree recursion; pfaller2022 has no tree or bare Poiseuille-resistance model to
+# set beside it (its 0D Poiseuille resistance is only part of stenosis_dp_0d). No datum in sexton2025/data.yaml takes
+# a value from ref. 40 (its only from_source is ref-34), so no value is linked.
+- id: rel_olufsen_material_pfaller2022
+  kind: same_as
+  a: pfaller2022/olufsen_law_eq11
+  b: sexton2025/olufsen_material_s26
+  mapping: {k1: "10000*k1", k2: "k2", k3: "10000*k3", r0: "r0", P0: "10000*P0", S0: "S0", S: "S"}
+  output_map: {P: P}
+  regime: {k1: [100, 5000], k2: [-30, -5], k3: [10, 1000], r0: [0.02, 1.5], P0: [0, 15], S0: [0.001, 7], S: [0.001, 10]}
+  provenance: proposed
+  reason: >
+    Both papers print the same Olufsen pressure-area law for their 1D models, P = P0 + (4/3)(k1 exp(k2 r0) + k3)
+    (1 - sqrt(S0/S)): pfaller2022 Eq. 11 (p. 5) with the stiffness written out, sexton2025 Eq. S26 (p. 22) through
+    Yh/r0 = k1 exp(k2 r0) + k3. Both cite olufsen1999 for it, and sexton2025's networks run in svOneDSolver, the
+    solver of pfaller2022. pfaller2022's ports are in kPa, sexton2025's in dyn/cm^2 (1 kPa = 1.0e4 dyn/cm^2), so
+    b's k1, k3 and P0 are 10000 times a's. The relation joins the models; it does not say the two papers' k1, k2,
+    k3 take the same values.
+# pfaller2022 re-checked (ModelAtlas job, 2026-12-05, batch 22, rebuilt PDF now on this machine): ref. 40 is cited
+# once, p. 4 ("well described by simplified, low-fidelity simulations (40)"), for 0D/1D models in general; p. 22
+# names svOneDSolver and cites only ref. 75 for Eq. S26. No model relation is stated, so the relation above stays
+# proposed; it verifies (max relative difference ~1e-15). Not proposed either: sexton2025/speedup and
+# curve_time_ratio against pfaller2022/runtime_ratio are bare ratios of two times (too plain, different quantities).
+# sexton2025's only from_source datum names ref-34, so still no cited.yaml line.
+# --- kassab1993 (ModelAtlas job, 2026-12-04, batch 20): no relation. Neither paper cites the other (sexton2025's
+# morphometric reference is ref. 41, p. 4), and no two models share a form: kassab1993's are Horton fits and
+# per-order area/volume sums of the pig casts, sexton2025's are tree recursions (Eqs. S1-S10, S6), a tube law
+# (Eq. S26), timing ratios and the svv generator. svv_tree's Horton ratios, computed by kassab1993's ordering rule,
+# are tested against kassab1993 Table 4 in validations.yaml (q_validation_kassab, q_validation_kassab_scope), not
+# as a relation. No datum of either record takes a value from the other, so no cited.yaml line.
+# --- olufsen1999 (ref. 75; ModelAtlas job, 2026-12-04, batch 20, rebuilt PDF): re-checked. The paper cites ref. 75
+# once, on p. 22 (Eq. S26), so rel_olufsen_material_olufsen1999 above stays the one stated relation; it verifies
+# exactly. Not proposed: murray_beta (Eq. S6, sum beta_k^gamma = 1) and olufsen1999's Eq. 21 (area_ratio_eq21,
+# asymmetry_eq21) both rest on a radius power law at a bifurcation, but murray_beta outputs the radius ratios and
+# Eq. 21's models the area ratio eta = beta_i^2 + beta_j^2 or the asymmetry: no output of one is an output of the
+# other, and no paper states the link. The tree recursions (Eq. S10, the svv generator) compute resistances of a
+# grown tree, the structured tree an input impedance of a self-similar one: no shared output either. No datum of
+# sexton2025 takes a value from ref. 75 (Eq. S26 prints no k1, k2, k3), so no cited.yaml line.
+# --- schwarz_data (ModelAtlas job, 2026-12-04, batch 20, rebuilt PDF): no relation. The paper does not cite
+# Schwarz et al. or its released data (no Schwarz in the text; ref. 13, Goyal et al., is another study), so none
+# is stated. None proposed: the shared shape of schwarz_data/network_solution and olufsen_material_s26 (a pressure
+# from lengths and a pressure) is only the port dimensions. network_solution solves steady Poiseuille-Kirchhoff flow
+# on the fixed released human network and returns class medians and power-law fits; Eq. S26 is a wall law giving
+# lumen pressure from area for one compliant vessel; neither output is a quantity of the other, and no limit or
+# mapping takes one to the other. The tree recursions here (Eq. S10, bifurcation_network, murray_beta) give a
+# reduced resistance R r_p^4 or radius ratios of a two-daughter bifurcation; schwarz_data's tree models
+# (tree_effective_resistance, bifurcation_workbook) give a per-100 g resistance and measured diameter ratios of the
+# released network: no shared output. The two records' area-growth and symmetry link is a validation
+# (val_A_large_schwarz, val_S_large_schwarz against schwarz2020), not a model relation. No datum of either record
+# takes a value from the other, so no cited.yaml line.
+# Re-checked (ModelAtlas job, 2026-12-05, batch 22, after schwarz_data's batch-21 reading of the complete release):
+# still none. The 81 pages name no Schwarz, Siebes, VanBavel or DataverseNL; sexton2025's only from_source datum is
+# ref-34 (Talou et al.). schwarz_data's batch-21 models (element_total, territory_density, network_pressure_share,
+# tree_lumen_volume_fraction) are counts and statistics of the released network: no output is a quantity of a
+# sexton2025 model (reduced resistance, radius ratios, lumen pressure from area, times). network_solution's ports
+# are unchanged, so the reasons above hold.
+# --- polacheck2019 (ModelAtlas job, 2026-12-05, batch 22): no relation. The paper does not cite Polacheck et al.
+# (no Polacheck, Chen lab or Nature Protocols reference in the 81 pages or in references.yaml), so none is stated.
+# None proposed: polacheck2019's Eq. 1 (flow_rate_eq1, Q = pi r^3 tau0/(4 mu)) and the Poiseuille resistance
+# R = 8 mu l/(pi r^4) inside bifurcation_network (Eq. S1) both come from Poiseuille flow in a tube, but one gives a
+# flow rate from a wall shear stress and the other a reduced resistance R r_p^4 of a bifurcation: no output of one is
+# an output of the other, and no mapping of inputs takes one to the other. rocker_shear_eq2 (gravity-driven wall
+# shear stress), permeability_eqS7 and polacheck2019's figure-statistics models have no counterpart here, and
+# kinematic_viscosity, olufsen_material_s26, murray_beta and the tree and timing models have none in polacheck2019.
+# No datum of either record takes a value from the other (polacheck2019's only from_source is ref-14, sexton2025's
+# ref-34), so no cited.yaml line.
+# --- rota2023 (ModelAtlas job, 2026-12-05, batch 22): no relation. Neither paper cites the other (no Rota, Possenti,
+# Kamm or muVES in sexton2025's 81 pages or references.yaml; rota2023 predates it and cites no Sexton or Marsden), so
+# none is stated. None proposed: the shared shape of rota2023/dwss_uncertainty and olufsen_material_s26 (a pressure-
+# like output from lengths and a pressure) is only the port dimensions. dWSS = Delta p dr/(2 l) propagates a radius
+# uncertainty to the wall shear stress of one rigid Poiseuille vessel; Eq. S26 is a wall law giving lumen pressure
+# from area for one compliant vessel; neither output is a quantity of the other and no mapping takes one to the
+# other. rota2023's Poiseuille models (poiseuille_vessel, poiseuille_network, dp_for_velocity, dv_uncertainty,
+# wss_mc_vessel) use the same resistance R = 128 mu L/(pi D^4) = 8 mu l/(pi r^4) as Eq. S1 inside bifurcation_network,
+# but they output velocities, wall shear stresses or a pressure difference, and sexton2025's tree models a reduced
+# resistance R r_p^4 or radius ratios: no shared output. The Bland-Altman, curve-moment and time-reduction models of
+# rota2023 have no counterpart here (sexton2025's speedup and curve_time_ratio are ratios of times, rota2023's
+# time_reduction a signed relative change: different quantities, a form too plain to relate). No datum of either
+# record takes a value from the other (sexton2025's only from_source is ref-34), so no cited.yaml line.

@@ -1,0 +1,23 @@
+# Notes: ports the FIR design of archive/PulseAnalyse10.m lines 345-348 (elim_vhfs2, the single-pulse
+# low-pass), identical in lines 273-276 (elim_vlfs) and 307-310 (elim_vhfs), and PulseAnalyse.m lines
+# 380-384 (create_lpf): MATLAB kaiserord and fir1(..., kaiser(N+1, BETA), 'scale'), restated with
+# scipy.signal.firwin. The code finds the -3 dB point from a freqz plot of the single-pass filter
+# (commented lines 350-354); the port finds it by root-finding on |H|. f3db_filtfilt is the -3 dB point of
+# the filter applied forwards and backwards, as filtfilt (line 358) applies it.
+id: lpf_cutoff
+name: "-3 dB cutoff of PulseAnalyse's Kaiser-window FIR low-pass (Python port)"
+role: processing
+stated: {file: archive/PulseAnalyse10.m, lines: "346", quote: "kaiserord([up.paramSet.elim_vhf.Fstop up.paramSet.elim_vhf.Fpass]/(s.fs/2), [1 0]"}
+equation: "[N,Wn,BETA,TYPE] = kaiserord([Fstop Fpass]/(fs/2), [1 0], [Dstop Dpass]); b = fir1(N, Wn, TYPE, kaiser(N+1, BETA), 'scale')"
+inputs:
+  fs:    {quantity: sampling_frequency, unit: Hz}
+  Fpass: {quantity: filter_band_edge, unit: Hz}
+  Fstop: {quantity: filter_band_edge, unit: Hz}
+  Dpass: {quantity: filter_ripple, unit: dimensionless}
+  Dstop: {quantity: filter_ripple, unit: dimensionless}
+outputs:
+  f3db:          {quantity: filter_cutoff_3db, unit: Hz, description: "single pass, as read from freqz"}
+  f3db_norm:     {quantity: filter_cutoff_3db_normalised, unit: dimensionless}
+  f3db_filtfilt: {quantity: filter_cutoff_3db, unit: Hz, description: "forward-backward (filtfilt) response |H|^2"}
+  order:         {quantity: filter_order, unit: dimensionless}
+settings: {}

@@ -1,0 +1,390 @@
+# Relations the paper states between its own models (p. 5 and p. 6), tested on the equations as printed;
+# the same relations for the corrected variant of Eq. 14 are the reader's (provenance proposed).
+- id: rel_eq14_reduces_to_eq10
+  kind: reduces_to
+  a: pfaller2022/stenosis_N_eq14
+  b: pfaller2022/poiseuille_N_eq10
+  mapping: {mu: mu, rho: rho}
+  output_map: {N: N}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.0, 4.0], L: [0.5, 3.0], Q0: [10, 10], Q1: [10, 10]}
+  limit: {r: "1"}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "recovers the Poiseuille solution (10), which we also use as a lower bound", where: "text after Eq. 14"}
+  assumptions:
+    - "Steady flow, the same in the proximal and the stenosed segment (Q0 = Q1), held fixed so that only the area ratio moves."
+    - "Re = rho (Q0/S0) D0/mu and S0 = pi D0^2/4: the paper does not define Re (q_eq14_re)."
+- id: rel_eq14_corrected_reduces_to_eq10
+  kind: reduces_to
+  a: pfaller2022/stenosis_N_eq14_corrected
+  b: pfaller2022/poiseuille_N_eq10
+  mapping: {mu: mu, rho: rho}
+  output_map: {N: N}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.0, 4.0], L: [0.5, 3.0], Q0: [10, 10], Q1: [10, 10]}
+  limit: {r: "1"}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: "The paper's statement that Ss = S0 recovers Eq. 10 (p. 5), tested on the corrected variant of Eq. 14."
+  assumptions:
+    - "As rel_eq14_reduces_to_eq10."
+- id: rel_dp_1d_same_as_0d
+  kind: same_as
+  a: pfaller2022/stenosis_dp_1d
+  b: pfaller2022/stenosis_dp_0d
+  mapping: {rho: rho, mu: mu, Kt: Kt, S0: "pi*D0**2/4", Ss: "pi*D0**2/(4*r)", l: L, Q: Q}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.2, 4.0], L: [0.5, 3.0], Q: [1, 100]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 6, printed_page: "6", quote: "Note that the 1D pressure drop modeled by (14) is equivalent to the 0D pressure drop in (17)", where: text}
+  assumptions:
+    - "Steady positive flow through one stenosed segment of uniform area Ss and length L; the 1D drop follows from Eq. 8 (stenosis_dp_1d, reconstructed)."
+    - "The 0D element is the paper's stenosis element: Poiseuille resistance of Eq. 16 at the stenosis radius plus the expansion resistance of Eq. 17 ('can be augmented', p. 6). Eq. 14's Kv/Re term is the 1D counterpart of that Poiseuille resistance."
+- id: rel_dp_1d_corrected_same_as_0d
+  kind: same_as
+  a: pfaller2022/stenosis_dp_1d_corrected
+  b: pfaller2022/stenosis_dp_0d
+  mapping: {rho: rho, mu: mu, Kt: Kt, S0: "pi*D0**2/4", Ss: "pi*D0**2/(4*r)", l: L, Q: Q}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.2, 4.0], L: [0.5, 3.0], Q: [1, 100]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: "The paper's statement that the 1D drop of Eq. 14 equals the 0D drop of Eq. 17 (p. 6), tested on the corrected variant of Eq. 14."
+  assumptions:
+    - "As rel_dp_1d_same_as_0d."
+# Checked with mynard2015 (ModelAtlas job, 2026-12-03): no relation entered and no value linked. pfaller2022's ref. 32
+# (p. 2, p. 16; reference list p. 22) is Mynard and Valen-Sendstad 2015, "A unified method for estimating pressure losses
+# at vascular junctions" (IJNMBE 31(7)), a different paper from the mynard2015 record (Mynard and Smolich 2015, Ann.
+# Biomed. Eng. 43(6)). pfaller2022 cites ref. 32 only for total-pressure junction models and junction-loss estimates,
+# which it says it tried and did not use (p. 16); none of its models is a junction model. pfaller2022 does not cite
+# Mynard and Smolich, and mynard2015 predates pfaller2022, so nothing is stated, and no datum in either data.yaml takes a
+# value from the other. Not proposed: the only shared form is the viscous friction of the 1D momentum equation
+# (pfaller2022 Eq. 10, N = 8 pi mu/rho for a Poiseuille profile; mynard2015 T2, xi pi mu/rho with xi = 22 for a
+# boundary-layer profile), but in mynard2015 that term is only part of the non-runnable circulation_1d_0d, and a helper
+# model for a constant times mu/rho would be a form too plain to relate. wall_stiffness_k0 (E h/r) and wave_speed_eq3
+# differ in output quantity (a wall stiffness against a wave speed), and the remaining models of both records are
+# arithmetic on unrelated quantities.
+# Checked with mynard2015_data (ModelAtlas job, 2026-12-03): no relation entered and no value linked. mynard2015_data is
+# the released supplemental spreadsheets of Mynard and Smolich 2015, which pfaller2022 does not cite (its ref. 32 is
+# Mynard and Valen-Sendstad 2015, junction losses, p. 16). No pfaller2022 datum takes a value from the release. The
+# release's models are adapters on its network and beds plus our re-entry of the paper's Eq. 3 (c0 from D0); the only
+# near form in pfaller2022 is the Olufsen pressure-area law (Eq. 11), which is not a model in this record, and
+# wall_stiffness_k0 (E h/r, kPa) differs from wave_speed_eq3 in output quantity. Nothing stated, nothing proposed.
+# Re-checked (ModelAtlas job, 2026-12-03): Eq. 11 has since been entered as the helper olufsen_law_eq11 (for the
+# olufsen1999 relation below). wave_speed_eq3 follows from it as c0^2 = (S/rho) dP/dS at S = S0 with r0 = D0/2, but
+# neither paper states that, and testing it would need a further helper (the derivative of Eq. 11), which this job
+# may add only for a stated relation. Both forms come from olufsen1999; that link is the olufsen1999 jobs' work.
+# Still nothing stated, proposed or linked between these two records.
+# --- olufsen1999 (ref. 23; ModelAtlas job, 2026-12-03). The paper names its nonlinear wall law of Eq. 11 after
+# Olufsen and cites ref. 23 for the material constants (p. 5). Eq. 11 is entered as the helper model
+# olufsen_law_eq11 (kPa, cm). Units: 1 kPa = 1.0e4 g/s^2/cm. No pfaller2022 datum takes a value from
+# olufsen1999: its k1 = k3 = 1000 kPa, k2 = -20/cm (p. 9) are its own rigid-wall settings, not Olufsen's fit.
+# The other models of the two records share no form (pfaller2022's are stenosis and Poiseuille friction terms,
+# E h/r, run-time arithmetic; olufsen1999's structured tree, windkessel, wave speed, tree counts).
+- id: rel_olufsen_law_olufsen1999
+  kind: same_as
+  a: olufsen1999/pressure_area_eq5
+  b: pfaller2022/olufsen_law_eq11
+  mapping: {k1: "k1/10000", k2: "k2", k3: "k3/10000", r0: "r0", P0: "p0/10000", S0: "pi*r0**2", S: "A"}
+  output_map: {P: p}
+  regime: {k1: [1.0e+6, 5.0e+7], k2: [-30, -5], k3: [1.0e+5, 1.0e+7], r0: [0.1, 1.5], p0: [0, 1.5e+5], A: [0.02, 10]}
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "we use both a linear and nonlinear (Olufsen) constitutive material model", where: "Eq. 11"}
+  assumptions:
+    - "Eq. 11's reference area S0 is olufsen1999's A0 = pi r0^2 (stated after its Eq. 5); pfaller2022 gives S0 and r0 separately and does not say S0 = pi r0^2."
+    - "Eq. 11's reference pressure P0 is olufsen1999's p0, the pressure at which A = A0."
+# Checked with reymond2009 (ref. 42; ModelAtlas job, 2026-12-03): no relation entered and no value linked.
+# pfaller2022 cites ref. 42 three times: as a 1D-to-3D whole-arterial-tree comparison (p. 3, "Several studies
+# compared 1D solutions to a 3D whole arterial tree model"), as a 1D model checked against PC-MRI (p. 3, "Further
+# studies compared the whole human arterial tree"), and for its junction condition (p. 16, "static pressure is
+# conserved in 1D and 0D junctions, similar to previous studies"). The last matches reymond2009's "continuity of
+# pressure and flow across each branching point" (p. 3), but neither record has a junction model, and a helper for
+# p_out = p_in would be a form too plain to relate. Not proposed: pfaller2022's Poiseuille friction (Eq. 10,
+# N = 8 pi mu/rho) is the steady part of reymond2009's Witzig-Womersley wall shear (Eq. 12, tau = -4 mu Q1/(pi R^3)),
+# but that term exists only inside reymond2009's non-runnable arterial_tree_1d; pfaller2022's Olufsen law (Eq. 11)
+# and reymond2009's Cpe(P) wall law (Eqs. 3-6) are different laws, the latter not a model of its own. The other
+# models are stenosis losses, E h/r, run-time and curve arithmetic (pfaller2022) against PWV/distensibility fits,
+# windkessel terminals and discrepancy arithmetic (reymond2009). No datum in either data.yaml takes a value from
+# the other (pfaller2022's from_source are ref-36 and ref-47; reymond2009 predates pfaller2022).
+# Checked with stergiopulos1992 (ref. 84; ModelAtlas job, 2026-12-03): no relation entered and no value linked.
+# pfaller2022 cites ref. 84 once, for its junction condition (p. 16, "static pressure is conserved in 1D and 0D
+# junctions, similar to previous studies"); neither record has a junction model, and p_out = p_in is too plain a form
+# to relate. pfaller2022's stenosis loss (Eq. 14 in 1D, Eq. 17 in 0D, Kt = 1.52) is cited to refs 36, 65, 35, 47, not
+# to ref. 84. It shares the Young-Tsai form with stergiopulos1992's Eq. 8 (4 Kv mu/(pi D^3) Q + Kt rho/(2 A0^2)
+# (A0/As - 1)^2 Q|Q| + inertance), but there Eq. 8 exists only inside arterial_tree_1d, a 55-segment tree whose
+# outputs are pressure and flow ratios, not a stenosis pressure drop; no mapping can relate its outputs to
+# stenosis_dp_0d's dp, and no paper states the relation, so no helper model was added. The rest of the records
+# share no form (pfaller2022: Olufsen law, E h/r, run-time and curve arithmetic; stergiopulos1992: windkessel
+# terminals, compliance sums, PI and length ratios). No pfaller2022 datum has from_source ref-84, and
+# stergiopulos1992 predates pfaller2022.
+# --- svoned_code (ModelAtlas job, 2026-12-03). The paper names svOneDSolver as "our open-source implementation of
+# the 1D solver" (p. 5), right after the 1D model of Eqs. 8-14, so the paper states that the code implements Eqs. 10,
+# 11 and 14. a = the port of the release (svoned_code), b = the paper's equation, except for the stenosis drop, where
+# a is the paper's (its inputs are D0 and the area ratio). No value links: pfaller2022 takes its Kt = 1.52 from
+# ref. 36 (wan2002), not from the release, and its k1, k2, k3 (p. 9) are its own rigid-wall settings; the release
+# takes nothing from pfaller2022. Not related: the release's RCR outlet (rcr_impedance_*) has no model in this
+# record, and wall_stiffness_k0 (E h/r) has no counterpart port (the release's LINEAR material is not ported).
+- id: rel_olufsen_law_svoned_code
+  kind: same_as
+  a: svoned_code/olufsen_law_code
+  b: pfaller2022/olufsen_law_eq11
+  mapping: {k1: "k1/10000", k2: k2, k3: "k3/10000", r0: r0, P0: "p_ref/10000", S0: "pi*r0**2", S: S}
+  output_map: {P: p}
+  regime: {k1: [1.0e+7, 3.0e+7], k2: [-30, -15], k3: [5.0e+5, 1.2e+6], r0: [0.2, 1.5], p_ref: [0, 1.5e+5], S: [0.1, 8]}
+  tolerance: 1.0e-9
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "Our open-source implementation of the 1D solver can be found at", where: "text after Eq. 14"}
+  assumptions:
+    - "Eq. 11's S0 is the code's So_ = pi ro^2 (cvOneDMaterialOlufsen.cxx line 150); the paper gives S0 and r0 separately."
+    - "Eq. 11's P0 is the code's reference pressure p1_ from the MATERIAL card. Units: 1 kPa = 1.0e4 g/s^2/cm."
+    - "A uniform segment: the code's radius ro is interpolated between inlet and outlet radii; with equal areas it is r0."
+- id: rel_poiseuille_N_svoned_code
+  kind: same_as
+  a: svoned_code/profile_terms_code
+  b: pfaller2022/poiseuille_N_eq10
+  mapping: {mu: mu, rho: rho}
+  output_map: {N: N}
+  regime: {mu: [0.03, 0.05], rho: [1.0, 1.1], n: [2, 2]}
+  tolerance: 1.0e-9
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "Our open-source implementation of the 1D solver can be found at", where: "text after Eq. 14"}
+  assumptions:
+    - "The paper's quadratic (Poiseuille) profile of Eq. 10 is the code's profile exponent n = 2 (the theory notes give delta = 1/3, N = -8 pi nu for Poiseuille, theory.rst line 31); the release's examples set n = 1 (svoned_code q_profile_exponent_examples)."
+    - "The two N have opposite sign conventions: Eq. 8 subtracts N Q/S with Eq. 10's positive N, the code computes N = -2 pi nu (n + 2) < 0. The relation is entered as the forms are, so the test is expected to find a = -1 x b: the same friction term written with opposite signs, not a difference in the physics."
+- id: rel_stenosis_dp_1d_svoned_code
+  kind: same_as
+  a: pfaller2022/stenosis_dp_1d
+  b: svoned_code/stenosis_code
+  mapping: {rho: rho, nu: "mu/rho", Q: Q, S0: "pi*D0**2/4", S1: "pi*D0**2/(4*r)", L: L}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.2, 4.0], L: [0.5, 3.0], Q: [1, 100]}
+  tolerance: 0.001
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "Our open-source implementation of the 1D solver can be found at", where: "text after Eq. 14"}
+  assumptions:
+    - "As rel_dp_1d_same_as_0d: steady positive flow, the same in the proximal and the stenosed segment, through one uniform stenosed segment; Kt fixed at the printed 1.52, which the code hard-codes (cvOneDMthSegmentModel.cxx line 174)."
+    - "Eq. 14 as printed (leading minus, (S0/Ss - 1) not squared) and with L where the code puts La = 0.83 L + 1.64 D1 (line 178): the relation is expected to fail, and records how far the printed formula is from what the cited implementation computes (q_eq14_sign, q_eq14_square; svoned_code q_stenosis_effective_length)."
+- id: rel_stenosis_dp_1d_corrected_svoned_code
+  kind: same_as
+  a: pfaller2022/stenosis_dp_1d_corrected
+  b: svoned_code/stenosis_code
+  mapping: {rho: rho, nu: "mu/rho", Q: Q, S0: "pi*D0**2/4", S1: "pi*D0**2/(4*r)", L: L}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], D0: [0.3, 2.0], r: [1.2, 4.0], L: [0.5, 3.0], Q: [1, 100]}
+  tolerance: 0.001
+  provenance: proposed
+  reason: >
+    The paper's statement that svOneDSolver implements its 1D model (p. 5), tested on the corrected variant of Eq. 14
+    (sign and square corrected). With those corrections the two forms differ only in the length entering Kv: the
+    paper's L against the code's effective length La = 0.83 L + 1.64 D1 (line 178), so the relation is expected to
+    hold only where the viscous term is small or La is close to L.
+  assumptions:
+    - "As rel_stenosis_dp_1d_svoned_code."
+# Re-checked (ModelAtlas job pfaller2022+svoned_code, 2026-12-04): nothing added. Statuses as expected: the Olufsen law
+# verified; the Poiseuille N differs by the constant factor -1 (the two sign conventions, kept as a finding; a mapping of
+# inputs cannot flip an output's sign); the stenosis drop refuted as printed and, corrected, still ~16% off through the
+# code's effective length La. No pfaller2022 datum names svoned_code or the 1D solver as from_source: its 1D figure
+# readings are outputs of its own patient models run with the solver, which the release does not print.
+# --- wan2002 (ref. 36; ModelAtlas job, 2026-12-03). The paper states Eq. 14 as "the heuristic formula 36" (p. 5):
+# it is wan2002's Eq. 17 (the N that wan2002's Eqs. 15-16 give), written with Ss for S1, D0 for 2 (S0/pi)^(1/2),
+# mu/rho for nu. a = wan2002/stenosis_dp_eq17 (Q0 = Q1 = Q there), b = Pfaller's form. As printed, Eq. 14 keeps
+# wan2002's leading minus (wan2002's friction enters as + N Q/S) but drops the square of (S0/Ss - 1), so the stated
+# relation is expected to fail on the expansion term (q_eq14_square). The corrected variant squares the term but
+# takes the plus sign of Pfaller's own Eq. 8 convention (- N Q/S), so its N is expected to be -1 x wan2002's N:
+# the same friction under opposite sign conventions. The pressure drops, which do not depend on the sign
+# convention, are related through stenosis_dp_1d(_corrected), each the steady Eq. 8 over the stenosis as wan2002's
+# Eq. 17 is the steady Eq. 2. Value linked: Kt = 1.52 (cited.yaml). Pfaller's 0D Kt (Eq. 17, p. 6) is cited to
+# ref. 47 (Steele et al. 2003), not to wan2002, and stays unlinked. Pfaller's Poiseuille N (Eq. 10, 8 pi mu/rho)
+# and wan2002's profile_terms_eq6 (N for a profile exponent n) share a form, but Pfaller does not cite wan2002
+# for Eq. 10, and the sign conventions differ; the Olufsen law (Eq. 11) is cited to ref. 23
+# (olufsen1999), to which both records are already related. Pfaller's bifurcation, aorta, aorto-iliac and bypass
+# mention of ref. 36 (p. 3) names wan2002's examples only as prior 1D work, not as models Pfaller reruns.
+- id: rel_stenosis_N_eq14_wan2002_eq17
+  kind: same_as
+  a: wan2002/stenosis_dp_eq17
+  b: pfaller2022/stenosis_N_eq14
+  mapping: {rho: rho, mu: "nu*rho", Kt: Kt, D0: "2*sqrt(S0/pi)", r: "S0/S1", L: L, Q0: Q, Q1: Q}
+  output_map: {N: N}
+  regime: {rho: [1.0, 1.1], nu: [0.03, 0.05], Q: [1, 100], S0: [0.5, 5.0], S1: [0.05, 0.4], L: [0.5, 5.0], Kt: [1.52, 1.52], cv: [32, 32]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 5, printed_page: "5", quote: "We incorporate pressure losses across stenoses via the heuristic formula", where: "Eq. 14"}
+  assumptions:
+    - "Re in Eq. 14 is wan2002's Re0 = V0 D0/nu with V0 = Q/S0 and D0 = 2 (S0/pi)^(1/2): Pfaller does not define Re (q_eq14_re)."
+    - "Steady flow, the same proximal and in the stenosis (Q0 = Q1 = Q), as wan2002's stenosis_dp_eq17 takes it; Kv's 32 is wan2002's cv."
+    - "Eq. 14 as printed: the relation is expected to fail, because (S0/Ss - 1) is not squared as in wan2002's Eq. 17 (q_eq14_square)."
+- id: rel_stenosis_N_eq14_corrected_wan2002_eq17
+  kind: same_as
+  a: wan2002/stenosis_dp_eq17
+  b: pfaller2022/stenosis_N_eq14_corrected
+  mapping: {rho: rho, mu: "nu*rho", Kt: Kt, D0: "2*sqrt(S0/pi)", r: "S0/S1", L: L, Q0: Q, Q1: Q}
+  output_map: {N: N}
+  regime: {rho: [1.0, 1.1], nu: [0.03, 0.05], Q: [1, 100], S0: [0.5, 5.0], S1: [0.05, 0.4], L: [0.5, 5.0], Kt: [1.52, 1.52], cv: [32, 32]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: >
+    The paper's statement that Eq. 14 is wan2002's formula (p. 5), tested on the corrected variant (square restored,
+    sign of Pfaller's Eq. 8). The two N enter their momentum equations with opposite signs (Pfaller - N Q/S,
+    wan2002 + N Q/S), so the test is expected to find b = -1 x a: the same friction under opposite sign
+    conventions, not a difference in the physics. rel_stenosis_dp_1d_corrected_wan2002_eq17 compares the drops,
+    which carry no sign convention.
+  assumptions:
+    - "As rel_stenosis_N_eq14_wan2002_eq17."
+- id: rel_stenosis_dp_1d_wan2002_eq17
+  kind: same_as
+  a: wan2002/stenosis_dp_eq17
+  b: pfaller2022/stenosis_dp_1d
+  mapping: {rho: rho, mu: "nu*rho", Kt: Kt, D0: "2*sqrt(S0/pi)", r: "S0/S1", L: L, Q: Q}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], nu: [0.03, 0.05], Q: [1, 100], S0: [0.5, 5.0], S1: [0.05, 0.4], L: [0.5, 5.0], Kt: [1.52, 1.52], cv: [32, 32]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: >
+    Both are the steady momentum equation integrated over a uniform stenosis of length L with the N of the same
+    formula (Pfaller's Eq. 8 with Eq. 14, wan2002's Eq. 2 with Eq. 17), and Pfaller states Eq. 14 is wan2002's
+    formula (p. 5). With Eq. 14 as printed (leading minus in Pfaller's - N Q/S convention, expansion term not
+    squared) the drop has the wrong sign and form, so the relation is expected to fail.
+  assumptions:
+    - "As rel_stenosis_N_eq14_wan2002_eq17; units dyne/cm^2 = g/s^2/cm."
+- id: rel_stenosis_dp_1d_corrected_wan2002_eq17
+  kind: same_as
+  a: wan2002/stenosis_dp_eq17
+  b: pfaller2022/stenosis_dp_1d_corrected
+  mapping: {rho: rho, mu: "nu*rho", Kt: Kt, D0: "2*sqrt(S0/pi)", r: "S0/S1", L: L, Q: Q}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], nu: [0.03, 0.05], Q: [1, 100], S0: [0.5, 5.0], S1: [0.05, 0.4], L: [0.5, 5.0], Kt: [1.52, 1.52], cv: [32, 32]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: >
+    As rel_stenosis_dp_1d_wan2002_eq17, on the corrected variant of Eq. 14: with the square restored and the sign of
+    Pfaller's own Eq. 8, the steady drop over the stenosis should equal wan2002's, rho N Q L / S1^2 against
+    -rho N Q L / S1^2 with wan2002's negative N.
+  assumptions:
+    - "As rel_stenosis_N_eq14_wan2002_eq17; units dyne/cm^2 = g/s^2/cm."
+# Re-checked (ModelAtlas job pfaller2022+wan2002, 2026-12-04): statuses as recorded above (Eq. 14 refuted as printed;
+# corrected, its N is -1 x wan2002's and its drop verified). Added the proposed Poiseuille relation below. Not related:
+# olufsen_law_eq11 and wan2002/bifurcation_svoned share only the shape of their ports (k1, k2, k3, r0 -> pressure);
+# bifurcation_svoned is a whole network simulation (pulsatile inflow, resistance outlets, junction) that uses
+# Olufsen's law inside, so no mapping takes its outputs (peak and mean pressures and flows) to a pressure-area law.
+# The Olufsen law itself is wan2002/pressure_area_eq11, and both it and olufsen_law_eq11 verify as same_as
+# olufsen1999/pressure_area_eq5, so they already share a family; no direct relation is added.
+- id: rel_poiseuille_N_wan2002_eq6
+  kind: same_as
+  a: wan2002/profile_terms_eq6
+  b: pfaller2022/poiseuille_N_eq10
+  mapping: {mu: "nu", rho: "1"}
+  output_map: {N: N}
+  regime: {n: [2, 2], nu: [0.03, 0.05]}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >
+    Pfaller obtains Eq. 8 by integrating over an axisymmetric velocity profile and solves it with the method of ref. 36
+    (wan2002, p. 5); wan2002's Eq. 6 is that integration for the power-law profile of its Eq. 5, and Pfaller's
+    "quadratic, i.e., Poiseuille" profile is its n = 2 (Pfaller's advection factor 4/3 is wan2002's 1 + delta at n = 2).
+    The mapping takes rho = 1 g/cm^3, so mu in g/cm/s equals nu in cm^2/s, because Eq. 10 depends on mu/rho only.
+    The two N enter their momentum equations with opposite signs (Pfaller - N Q/S, wan2002 + N Q/S), so the test is
+    expected to find b = -1 x a: the same friction under opposite sign conventions, as rel_poiseuille_N_svoned_code.
+  assumptions:
+    - "Pfaller's Poiseuille profile is wan2002's power-law profile with n = 2 (Pfaller does not cite wan2002 for Eq. 10)."
+# --- svzerod_code (ModelAtlas job, 2026-12-03): no relation entered and no value linked. The paper states that its
+# 0D elements (Eqs. 15-17: Poiseuille R, C, L and the expansion resistance Kt rho/(2 S0^2) (S0/Ss - 1)^2 |Q|) "have
+# been implemented as an open-source Python package" svZeroDSolver (p. 6), and Appendix A gives the resistor's local
+# equations (Eqs. A4-A6); the release cites the paper (svzerod_code ref-pfaller22, docs/references.bib). The block
+# that would carry that relation, the release's blood-vessel element (R + stenosis coefficient |Q|, with C and L), is
+# not a model in svzerod_code: that record ports only the coronary, time-varying coronary, impedance and RCR blocks,
+# and checks the vessel element only through the release's test cases (release_case, steadyFlow_stenosis_R), which
+# take no inputs and so admit no mapping from stenosis_dp_0d's rho, mu, Kt, S0, Ss, l, Q. The code is not on this
+# machine, so no helper port of the vessel block could be written from it; a relation to be entered when it is:
+# pfaller2022/stenosis_dp_0d same_as a port of the vessel block with R = 8 mu l/(pi (Ss/pi)^2) and stenosis
+# coefficient Kt rho/(2 S0^2) (S0/Ss - 1)^2 (provenance stated, p. 6). Pfaller's Appendix A also describes the
+# solver (generalized-alpha, Newton), which is numerics, not a model in either record. No datum in either data.yaml
+# takes a value from the other: pfaller2022's from_source are ref-36 and ref-47 (Kt = 1.52), and its 0D results
+# (e.g. dp_coarct_0d) are outputs of its own 3D-derived models run with the solver, not values the release prints.
+# --- alastruey2011 (ref. 49; ModelAtlas job, 2026-12-03). pfaller2022 cites ref. 49 only as prior work (p. 3): the
+# 37-branch in vitro network "compared at 70 locations to simulations using an elastic 48 and visco-elastic tube law. 49",
+# with RMS errors of 2.5% (pressure) and 10.8% (flow). Those two numbers are alastruey2011's EP_visc_tab4 and
+# EQ_visc_tab4 (Table 4, row All, visc), but pfaller2022's data.yaml does not record them as data, so nothing is
+# linked in cited.yaml. pfaller2022 states no relation of its models to alastruey2011's. The shape match
+# network_1d / stenosis_dp_0d is not a relation: network_1d is the whole 37-segment network simulation (midpoint
+# waveforms), stenosis_dp_0d the steady drop over one stenosed 0D element; no mapping takes one to the other.
+# Pfaller's Poiseuille friction (Eq. 10, N = 8 pi mu/rho) and Alastruey's f = -22 mu pi U (Eq. 1) are different
+# profile assumptions, and the latter exists only inside network_1d. Pfaller's linear law (Eq. 11, P0 + k0 (sqrt(S/S0)
+# - 1)) has Alastruey's Eq. 5 elastic form with k0 = (4/3) E h/r0, but it is not a model in this record (and Pfaller's
+# k0 = E h/r of Section 3.5 differs by the 4/3); no paper states that relation, so no helper was added. Proposed below:
+# the two pressure-area closures that are models in both records.
+- id: rel_alastruey_eq5_approximated_by_olufsen_eq11
+  kind: approximated_by
+  a: alastruey2011/tube_law_eq5_elastic
+  b: pfaller2022/olufsen_law_eq11
+  mapping: {k1: "0", k2: "0", k3: "E*h/(1000*r0)", r0: "100*r0", P0: "Pext/1000", S0: "10000*pi*r0**2", S: "10000*A"}
+  output_map: {P: P}
+  regime: {A: [3.2047e-4, 3.4636e-4], r0: [0.010, 0.0101], E: [1.0e+5, 2.0e+6], h: [5.0e-4, 1.5e-3], Pext: [0, 1.07e+4]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    Both are the pressure-area closure of a 1D blood-flow model (alastruey2011 Eq. 5, elastic part; pfaller2022
+    Eq. 11, Olufsen), and pfaller2022 cites alastruey2011's 1D tube-law simulations (p. 3). With the stiffness
+    (4/3)(k1 e^(k2 r0) + k3) of Eq. 11 set to Alastruey's beta/(sqrt(pi) r0) = (4/3) E h/r0 (k1 = 0, as Pfaller
+    itself sets for its rigid walls, p. 5), and s = r/r0, Alastruey's P - Pext is (4/3)(E h/r0)(s - 1) and Pfaller's
+    P - P0 is (4/3)(E h/r0)(1 - 1/s): the same to first order in the strain, differing by the factor s. No limit
+    makes them equal, so the relation is an approximation. The regime keeps r between r0 and 1.05 r0 (A from
+    pi (1.01 cm)^2 to pi (1.05 cm)^2, r0 in [1.0, 1.01] cm), the few-per-cent strains of such networks, and Pext up
+    to about 80 mmHg; the relative error is largest at Pext = 0, where it is 1 - 1/s, at most 0.048.
+  assumptions:
+    - "Eq. 11's S0 is pi r0^2 and its P0 stands where Alastruey's Pext stands (the pressure at which A = A0); pfaller2022 gives S0 and r0 separately."
+    - "Units: a in SI (m, m^2, Pa), b in cm, cm^2, kPa; 1 m = 100 cm, 1 m^2 = 1.0e4 cm^2, 1 kPa = 1000 Pa."
+    - "The correspondence k3 = E h/r0 is a mapping of forms only: Pfaller's k1, k2, k3 are Olufsen's empirical fit constants, not Alastruey's silicone E and h."
+# --- boileau2015 (ref. 44; ModelAtlas job, 2026-12-03). pfaller2022 cites ref. 44 once, in a list of studies that
+# "compared 1D solutions to a 3D whole arterial tree model. 42,43,44,45,46" (p. 3); it states no relation of its models
+# to Boileau's, and no pfaller2022 datum takes a value from Boileau (its from_source are ref-36 and ref-47), so nothing
+# is stated and nothing is linked in cited.yaml. The shape match tube_law_eq3 / stenosis_dp_0d is not a relation: one is
+# a wall law (pressure from lumen area), the other the steady pressure drop over a stenosed 0D element; no mapping takes
+# one to the other. Pfaller's linear law (Eq. 11, P0 + k0 (sqrt(S/S0) - 1)) has Boileau's Eq. 3 form, but it is not a
+# model in this record and no paper states the relation, so no helper was added. Boileau's other models (CFL, Gaussian
+# inflow, windkessel, impedance, PWV, wavelength, circle area) share no form with Pfaller's stenosis, Poiseuille, E h/r
+# and run-time models. Proposed below: the two pressure-area closures that are models in both records, as for
+# alastruey2011 above (Boileau's Eq. 3 is Alastruey's Eq. 5 written about the diastolic state).
+- id: rel_boileau_eq3_approximated_by_olufsen_eq11
+  kind: approximated_by
+  a: boileau2015/tube_law_eq3
+  b: pfaller2022/olufsen_law_eq11
+  mapping: {k1: "0", k2: "0", k3: "E*h/(1000*sqrt(Ad/pi))", r0: "100*sqrt(Ad/pi)", P0: "(Pext + Pd)/1000", S0: "10000*Ad", S: "10000*A"}
+  output_map: {P: P}
+  regime: {A: [3.2047e-4, 3.4636e-4], Ad: [3.1416e-4, 3.2047e-4], Pd: [0, 1.3e+4], E: [1.0e+5, 2.0e+6], h: [5.0e-4, 1.5e-3], Pext: [0, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    Both are the pressure-area closure of a 1D blood-flow model (boileau2015 Eq. 3, the benchmark's elastic tube law;
+    pfaller2022 Eq. 11, Olufsen), and pfaller2022 cites boileau2015 among its 1D-against-3D studies (p. 3). With
+    Ad = pi rd^2 and the stiffness (4/3)(k1 e^(k2 r0) + k3) of Eq. 11 set to Boileau's beta/(sqrt(pi) rd) = (4/3) E h/rd
+    (k1 = 0), and s = sqrt(A/Ad), Boileau's P - Pext - Pd is (4/3)(E h/rd)(s - 1) and Pfaller's P - P0 is
+    (4/3)(E h/rd)(1 - 1/s), with P0 = Pext + Pd the pressure at the reference area: the same to first order in the
+    strain, differing by the factor s. No limit makes them equal, so the relation is an approximation. The regime keeps
+    rd in [1.0, 1.01] cm and r between rd and 1.05 rd (A from pi (1.01 cm)^2 to pi (1.05 cm)^2); the relative error is
+    largest at Pd = Pext = 0, where it is 1 - 1/s, at most 0.048.
+  assumptions:
+    - "Eq. 11's S0 is pi r0^2 with r0 Boileau's rd, and its P0 is Boileau's Pext + Pd, the pressure at A = Ad; pfaller2022 gives S0 and r0 separately."
+    - "Units: a in SI (m^2, m, Pa), b in cm, cm^2, kPa; 1 m = 100 cm, 1 m^2 = 1.0e4 cm^2, 1 kPa = 1000 Pa."
+    - "The correspondence k3 = E h/rd is a mapping of forms only: Pfaller's k1, k2, k3 are Olufsen's empirical fit constants, not Boileau's Young's modulus and wall thickness."
+# --- svzerod_code, re-checked (ModelAtlas job pfaller2022 + svzerod_code, 2026-12-04). The released code is now on this
+# machine (corpus/cardio/code/svzerod_code, commit 87bbadc), so the relation the note above left "to be entered when it
+# is" is entered: the helper svzerod_code/vessel_stenosis_released runs the release's BloodVessel block (R + S|Q| in
+# series, C and L) under a steady inflow. The block takes R_poiseuille and stenosis_coefficient as user inputs; the
+# mapping is pfaller2022's Eq. 16 (R at the stenosis radius r = sqrt(Ss/pi)) and Eq. 17's coefficient, which is the
+# formula the block's header prints for S (BloodVessel.h lines 90-91). Still no value linked: no datum in either
+# data.yaml takes a value from the other. Not related: the paper's 1D, Olufsen, E h/r and run-time models have no
+# block in svZeroDSolver; Appendix A's generalized-alpha and Newton scheme is numerics, not a model in either record.
+- id: rel_stenosis_dp_0d_svzerod_vessel
+  kind: same_as
+  a: pfaller2022/stenosis_dp_0d
+  b: svzerod_code/vessel_stenosis_released
+  mapping: {R: "8*pi*mu*l/Ss**2", S: "Kt*rho/(2*S0**2)*(S0/Ss - 1)**2", Q: Q}
+  output_map: {dp: dp}
+  regime: {rho: [1.0, 1.1], mu: [0.03, 0.05], Kt: [1.52, 1.52], S0: [0.5, 3.0], Ss: [0.05, 0.4], l: [0.5, 3.0], Q: [1, 100]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {page: 6, printed_page: "6", quote: "The 0D simulation methods discussed above have been implemented as an open-source Python package", where: "text after Eq. 17"}
+  assumptions:
+    - "The 0D element of Eqs. 15-17 is the release's BloodVessel block: Poiseuille R (Eq. 16, r = sqrt(Ss/pi), so 8 mu l/(pi r^4) = 8 pi mu l/Ss^2) plus the expansion resistance of Eq. 17 as the block's S|Q|, S = Kt rho/(2 S0^2)(S0/Ss - 1)^2. Units: cgs on both sides (g/cm^4/s, g/cm^7, dyne/cm^2)."
+    - "Steady positive inflow: C and L of Eq. 16 do not act, and are left at the block's default."
+    - "The paper describes a Python package; the release read here (commit 87bbadc) is the later C++ rewrite of the same svZeroDSolver. The relation joins the paper's element to the block as released, not to the 2022 Python code."

@@ -1,0 +1,101 @@
+- id: rel_li2000_critical_ss_fe_HH
+  kind: approximated_by
+  a: li2000/critical_linear
+  b: gupta2009/fe_slender
+  mapping: {N: "32", a_r: "1"}
+  output_map: {lamL: tau_cr_ss}
+  regime: {}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    Neither paper cites the other. Both nondimensionalize the axial load the same way: Li & Cheng's
+    p = P l^2/EI with tau = lambda^2 alpha T = alpha T l^2 A/I (critical tau_cr = p_cr), and Gupta et
+    al.'s lambda = P L^2/EI, with P = EA alpha dT for immovable ends. Li's critical value of the
+    linearized problem for a rod simply supported at immovable ends (theta'' + p theta = 0, giving
+    pi^2) is the eigenvalue Gupta's FE step (i) approximates for the H-H column (the model's default
+    bc). The FE value converges to it with the mesh, so the relation is approximated_by, tested at
+    N = 32 (the finest mesh of Table 3) within the printed precision of five digits. lambda_L does not
+    depend on a/r; a_r = 1 only lets the model run. Li's clamped value (4 pi^2) would pair with
+    Gupta's C-C column, which this model reaches only through its bc setting, so it is not related here.
+- id: rel_solano2006_bipinned_fe_HH
+  kind: approximated_by
+  a: solano2006/bipinned_postbuckling
+  b: gupta2009/fe_slender
+  mapping: {N: "32", a_r: "2*lam*sqrt(strain)/pi"}
+  output_map: {lamNL: dt}
+  regime: {lam: [50, 200], strain: [1.0e-5, 1.0e-3]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    Neither paper cites the other (Gupta et al. 2009 do not list Solano & Vaz 2006). Both solve the
+    thermal post-buckling of a column between axially immovable hinged ends, with the same load
+    parameter: Gupta's lambda_NL = P L^2/EI with P = E alpha dT A (Eq. 5), i.e. alpha dT L^2/r^2, and
+    Solano's Delta t = lambda^2 alpha Delta T with lambda^2 = L^2 A/I = L^2/r^2. Solano's bi-pinned
+    model is the exact extensible elastica (Eqs. 15-19), Gupta's FE model (default bc H-H) a
+    von Karman (moderate rotation) beam, so they can agree only for small rotations: approximated_by.
+    The models are keyed differently (Solano by the total deformation l* - 1, Gupta by the central
+    deflection a/r), so the mapping uses the small-rotation link between them: with c = sin(beta/2),
+    Eqs. 15 and 16.2 give l* - 1 = c^2 + O(c^4) and y_max = 2c/pi + O(c^3), so
+    a/r = lambda y_max = 2 lambda sqrt(l* - 1)/pi to leading order. Both sides then reduce to
+    lambda = pi^2 (1 + (a/r)^2/4). The regime keeps the end slope small (strain <= 1e-3, beta <= 3.6 deg;
+    a/r <= 4, within the a/r range of Gupta's tables) for Solano's slenderness values 50-200; the
+    tolerance of 1% covers the O(c^2) terms of the mapping and of the elastica. N = 32 is the finest
+    mesh of Gupta's Table 3. Solano's bi-clamped rod would pair with Gupta's C-C column, which fe_slender
+    reaches only through its bc setting, so it is not related here.
+- id: rel_rao2002_intuitive_pp_gamma
+  kind: approximated_by
+  a: rao2002/intuitive_pp
+  b: gupta2009/intuitive_slender
+  mapping: {N: "32", a_r: "1"}
+  output_map: {bI: gamma}
+  regime: {}
+  tolerance: 1.0e-4
+  provenance: stated
+  citation: {page: 5, printed_page: "208", quote: "earlier work on this intuitive formulation [10] lTa is calculated"}
+  reason: >
+    Gupta et al. present their intuitive formulation (Eqs. 16-19) as the one of Venkateswara Rao and Raju
+    [10] (p. 4: "The same can be evaluated following Woinowsky-Krieger [21] and Venkateswara Rao and Raju
+    [10] as" Eq. 16), with one change they state on p. 5: in [10] lambda_Ta comes from an accurate
+    single-term admissible function, here from the FE linear buckling eigenvector. Both define
+    lambda_NL/lambda_L = 1 + b (a/r)^2, so Gupta's bI corresponds to Rao's gamma. For the hinged-hinged
+    column (the model's default bc H-H) the FE mode converges to Rao's sin(pi x/L), so the relation is
+    approximated_by. It is tested at N = 32, the finest mesh of Gupta's Table 3. bI does not depend on a/r,
+    and a_r = 1 only lets the model run. Rao's clamped-clamped and pinned-clamped models
+    (intuitive_cc, intuitive_pc) would pair with Gupta's C-C and C-H columns, which intuitive_slender
+    reaches only through its bc setting, so they are not related here.
+- id: rel_rao2002_intuitive_pp_lamL
+  kind: approximated_by
+  a: rao2002/intuitive_pp
+  b: gupta2009/intuitive_slender
+  mapping: {N: "32", a_r: "1"}
+  output_map: {lamL: lambda_L}
+  regime: {}
+  tolerance: 1.0e-4
+  provenance: stated
+  citation: {page: 5, printed_page: "208", quote: "displacement and lL taken from the open literature. However, in"}
+  reason: >
+    The same stated relation for the second quantity of the intuitive formulation: Gupta et al. say that
+    in [10] lambda_L is taken from the open literature (pi^2 for the pinned-pinned column, Rao's Eq. 9),
+    while they obtain it from the FE linear eigenvalue problem. The FE eigenvalue for the H-H column
+    converges to pi^2 with the mesh; tested at N = 32 (Table 3's finest mesh).
+- id: rel_rao2002_rr_pp_fe_bR
+  kind: approximated_by
+  a: rao2002/rayleigh_ritz_pp
+  b: gupta2009/fe_slender_b
+  mapping: {N: "32"}
+  output_map: {bR: gamma}
+  regime: {a_over_r: [0.25, 4]}
+  tolerance: 1.0e-3
+  provenance: stated
+  citation: {page: 2, printed_page: "205", quote: "both the versatile FE [9] and R–R"}
+  reason: >
+    Gupta et al. (p. 2) name the Rayleigh-Ritz formulation of [10] (Rao's Eqs. 1-4, with an assumed axial
+    displacement u compatible with w) as the energy-method counterpart of their rigorous FE formulation,
+    which avoids choosing u ("Note that in the R-R [10] method it is necessary to ensure that the assumed
+    displacement distribution for the axial displacement (u) must be compatible"). Both minimize the same
+    von Karman energy for a column with axially immovable ends and give lambda_NL/lambda_L = 1 + b (a/r)^2
+    (Gupta's Eq. 26 with cR almost zero), so Gupta's least-squares bR corresponds to Rao's gamma. Rao's
+    R-R exists only for the pinned-pinned column, which pairs with fe_slender_b's default bc H-H. The FE
+    value converges with the mesh (tested at N = 32, Table 3's finest), and Gupta's bR is a fit over a/r
+    while Rao's gamma is evaluated at each a/r, so the relation is approximated_by; the regime of a/r
+    spans the central deflections of Gupta's tables. Tolerance 1e-3 is about the printed precision of b.

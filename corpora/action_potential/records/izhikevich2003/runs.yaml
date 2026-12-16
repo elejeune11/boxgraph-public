@@ -1,0 +1,128 @@
+# Resting potential for every value of b the paper prints
+- id: run_rest_typical
+  model: rest_eq1_2
+  inputs: {b: b_typical, I: I_rest}
+  outputs: {v_rest: rest_typical_pred}
+- id: run_rest_lts
+  model: rest_eq1_2
+  inputs: {b: b_lts, I: I_rest}
+  outputs: {v_rest: rest_lts_pred}
+- id: run_rest_rz
+  model: rest_eq1_2
+  inputs: {b: b_rz, I: I_rest}
+  outputs: {v_rest: rest_rz_pred}
+- id: run_rest_tc
+  model: rest_eq1_2
+  inputs: {b: b_tc, I: I_rest}
+  outputs: {v_rest: rest_tc_pred}
+
+# Static threshold (reconstructed), typical b
+- id: run_threshold_typical
+  model: saddle_threshold
+  inputs: {b: b_typical, I: I_rest}
+  outputs: {v_thr: threshold_typical_pred}
+
+# The printed network program
+- id: run_network
+  model: network_pcnn
+  inputs: {Ne: Ne, Ni: Ni, a_e: a_exc, b_e: b_exc, c_e: c_exc, c_e_span: c_exc_span, d_e: d_exc, d_e_span: d_exc_span,
+           a_i: a_inh, a_i_span: a_inh_span, b_i: b_inh, b_i_span: b_inh_span, c_i: c_inh, d_i: d_inh,
+           w_e: w_exc, v0: v0_net, v_peak: v_peak, noise_e: noise_exc, noise_i: noise_inh}
+  settings: {dt_v: 0.5, dt_u: 1.0, t_max: 1000, seed: 1}
+  replicates: 5
+  outputs: {rate: net_rate_pred}
+  note: >
+    Settings as printed: v advanced by two 0.5 ms steps and u by one 1 ms step per loop step,
+    1000 loop steps ("simulation of 1000 ms"). Seeds are numpy's, not MATLAB's.
+
+# One neuron under the Fig. 2 protocol (I = 10, time resolution 0.1 ms); no printed counterpart
+- id: run_rs_step
+  model: neuron_dc_step
+  inputs: {a: a_typical, b: b_typical, c: c_rs, d: d_rs, I: I_fig2, v_peak: v_peak}
+  settings: {dt: 0.1, t_max: 500.0}
+  outputs: {rate_final: rs_rate_final_pred, rate_first: rs_rate_first_pred}
+  note: t_max = 500 ms is the reader's choice; the paper does not print the duration of the Fig. 2 runs.
+# Fig. 2 TC panels: one neuron held flat at the labelled potential, then stepped
+- id: run_tc_left_times
+  model: step_spike_times
+  inputs: {a: a_tc, b: b_tc, c: c_tc, d: d_tc, v_hold: tc_label_63, I: I_fig2, v_peak: v_peak}
+  sweep: {n: tc_left_spike_times_fig}
+  settings: {dt: 0.1, t_max: 400.0}
+  outputs: {t_spike: tc_left_spike_times_pred}
+  note: The caption's step I = 10 from the -63 mV baseline; dt is the caption's 0.1 ms.
+- id: run_tc_right_times
+  model: step_spike_times
+  inputs: {a: a_tc, b: b_tc, c: c_tc, d: d_tc, v_hold: tc_label_87, I: I_rest, v_peak: v_peak}
+  sweep: {n: tc_right_spike_times_fig}
+  settings: {dt: 0.1, t_max: 400.0}
+  outputs: {t_spike: tc_right_spike_times_pred}
+  note: Held flat at the labelled -87 mV, the current steps back to the dashed line (I = 0, added).
+- id: run_tc_right_tail
+  model: step_trace
+  inputs: {a: a_tc, b: b_tc, c: c_tc, d: d_tc, v_hold: tc_label_87, I: I_rest, v_peak: v_peak}
+  sweep: {t: tc_right_tail_fig}
+  settings: {dt: 0.1}
+  outputs: {v: tc_right_tail_pred}
+- id: run_tc_left_apex
+  model: spike_apex_drawn
+  inputs: {v_peak: v_peak}
+  sweep: {n: tc_left_apex_fig}
+  outputs: {apex: tc_left_apex_pred}
+- id: run_tc_right_apex
+  model: spike_apex_drawn
+  inputs: {v_peak: v_peak}
+  sweep: {n: tc_right_apex_fig}
+  outputs: {apex: tc_right_apex_pred}
+- id: run_fs_step
+  model: neuron_dc_step
+  inputs: {a: a_fs, b: b_typical, c: c_typical, d: d_typical, I: I_fig2, v_peak: v_peak}
+  settings: {dt: 0.1, t_max: 500.0}
+  outputs: {rate_final: fs_rate_final_pred, rate_first: fs_rate_first_pred}
+  note: t_max = 500 ms is the reader's choice; the paper does not print the duration of the Fig. 2 runs.
+
+# Revision, batch 2: the Fig. 2 cortical patterns with the shared spike code (neuron_step_shared).
+# Parameters the text does not give for a type are taken where Fig. 2's parameter panels place it
+# (a = 0.02 and b = 0.2 for RS, IB, CH; b = 0.2, c = -65, d = 2 for FS; a = 0.02, c = -65, d = 2 for LTS).
+- id: run_rs_pattern
+  model: neuron_step_shared
+  inputs: {a: a_typical, b: b_typical, c: c_rs, d: d_rs, I: I_fig2, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+  outputs: {pattern: rs_pattern_pred, rate_first: rs_rate_first_shared_pred, rate_steady: rs_rate_steady_shared_pred, adaptation: rs_adaptation_pred, n_spikes: rs_n_spikes_pred}
+  note: t_max = 500 ms as in run_rs_step (added); the rule's thresholds are the reader's (q_pattern_rule).
+- id: run_ib_pattern
+  model: neuron_step_shared
+  inputs: {a: a_typical, b: b_typical, c: c_ib, d: d_ib, I: I_fig2, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+  outputs: {pattern: ib_pattern_pred, rate_steady: ib_rate_steady_pred, n_spikes: ib_n_spikes_pred}
+- id: run_ch_pattern
+  model: neuron_step_shared
+  inputs: {a: a_typical, b: b_typical, c: c_ch, d: d_ch, I: I_fig2, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+  outputs: {pattern: ch_pattern_pred, n_spikes: ch_n_spikes_pred}
+- id: run_fs_pattern
+  model: neuron_step_shared
+  inputs: {a: a_fs, b: b_typical, c: c_typical, d: d_typical, I: I_fig2, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+  outputs: {pattern: fs_pattern_pred, rate_first: fs_rate_first_shared_pred, rate_steady: fs_rate_steady_shared_pred, adaptation: fs_adaptation_pred, n_spikes: fs_n_spikes_pred}
+- id: run_lts_pattern
+  model: neuron_step_shared
+  inputs: {a: a_typical, b: b_lts, c: c_typical, d: d_typical, I: I_fig2, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 500.0, gap_ratio: 3.0, adapt_ratio: 2.0, fast_rate_hz: 50.0, min_spikes: 3}
+  outputs: {pattern: lts_pattern_pred, rate_steady: lts_rate_steady_pred, adaptation: lts_adaptation_pred, n_spikes: lts_n_spikes_pred}
+
+# Revision, batch 2: Hodgkin's class from the model's own f-I sweep (fi_class_shared)
+- id: run_class_rs_alt
+  model: fi_class_shared
+  inputs: {a: a_typical, b: b_class1, c: c_rs, d: d_rs, v_peak: v_peak, k1: k1_class1, k0: k0_class1}
+  settings: {dt: 0.1, t_max: 2000.0, currents: [0, 1, 2, 2.3, 2.5, 3, 4, 6, 8, 10, 15, 20]}
+  outputs: {excitability: class_rs_alt_pred, onset_rate: rs_alt_onset_rate_pred, max_rate: rs_alt_max_rate_pred}
+  note: >
+    The paper prints no range of currents; the sweep (0 to 20, through the Fig. 2 step of 10, denser near
+    the saddle-node at I = 2.25 of this quadratic with b = -0.1) and t_max = 2000 ms are the reader's
+    (q_class_sweep). a, c, d are the RS values the alternative is offered for.
+- id: run_class_rs_printed
+  model: fi_class_shared
+  inputs: {a: a_typical, b: b_typical, c: c_rs, d: d_rs, v_peak: v_peak, k1: k1_eq1, k0: k0_eq1}
+  settings: {dt: 0.1, t_max: 2000.0, currents: [0, 1, 2, 2.3, 2.5, 3, 4, 6, 8, 10, 15, 20]}
+  outputs: {excitability: class_rs_printed_pred, onset_rate: rs_printed_onset_rate_pred, max_rate: rs_printed_max_rate_pred}
+  note: The contrast, with the printed quadratic of Eq. (1); the paper states no class for it, so it is not compared (q_class_sweep).

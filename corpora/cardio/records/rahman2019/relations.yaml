@@ -1,0 +1,200 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+# Nothing here is stated by Rahman et al.: they cite ref. 12 (Williams 2018, Doppler vs thermodilution MR) for the
+# 2.5 mmHg/cm/s threshold and ref. 21 (Ng, Yeung, Fearon 2006) for IMR, but relate no equation to another model.
+- id: rel_mr_scales_as_imr
+  kind: scales_as
+  a: rahman2019/mr_pd_over_apv
+  b: fearon2003/imr
+  mapping: {Pd: "Pd", Tmn: "1/APV"}
+  regime: {Pd: [40, 140], APV: [5, 80]}
+  provenance: proposed
+  reason: >
+    Doppler MR (Pd / APV, this paper, p. 3) and IMR (Pd x hyperemic Tmn, fearon2003) are both distal pressure over a
+    surrogate of flow; the mean transit time of a bolus over a fixed distance is inversely proportional to velocity,
+    so at hyperemia IMR is proportional to hyperemic MR. The constant (a transit length) is not known, so only the
+    scaling is related. This paper classes structural MVD by hyperemic MR >= 2.5 mmHg/cm/s, citing the
+    Doppler-thermodilution comparison of ref. 12, the counterpart of an IMR threshold.
+  assumptions:
+    - "Tmn = L/APV with a fixed transit length L between rest and patients (L = 1 cm used; Tmn in s for APV in cm/s); only the scaling is compared"
+    - "both evaluated at maximal (adenosine) hyperemia, no collateral correction"
+- id: rel_mr_scales_as_rm_hyper
+  kind: scales_as
+  a: rahman2019/mr_pd_over_apv
+  b: debruyne2021/rm_hyper_eq2
+  mapping: {Pd_hyper: "Pd", Qmax: "APV"}
+  regime: {Pd: [40, 140], APV: [5, 80]}
+  provenance: proposed
+  reason: >
+    De Bruyne's hyperemic microvascular resistance is Pd over absolute hyperemic flow; flow is cross-sectional area
+    times mean velocity, and the Doppler APV is proportional to mean velocity for a fixed profile, so hyperemic MR
+    is proportional to Rm,hyper at fixed vessel area. Neither paper states this.
+  assumptions:
+    - "Q = A x k x APV with a fixed area A and profile factor k (only the scaling is compared; A k = 1 used)"
+- id: rel_cfr_velocity_same_as_flow
+  kind: same_as
+  a: rahman2019/cfr_velocity_ratio
+  b: debruyne2021/cfr_flow_ratio
+  mapping: {Qmax: "APV_hyp", Qrest: "APV_rest"}
+  regime: {APV_hyp: [10, 100], APV_rest: [5, 40]}
+  provenance: proposed
+  reason: >
+    The Doppler CFR used here (hyperemic over resting velocity) equals the absolute-flow CFR of De Bruyne (Qmax/Qrest)
+    when the vessel's cross-section and velocity profile do not change between rest and hyperemia; the area cancels
+    in the ratio. debruyne2021 itself states this for CFVR (its rel_mrr_doppl_cfvr_for_cfr).
+  assumptions:
+    - "the same lumen area and velocity profile at the Doppler sample volume at rest and at hyperemia"
+- id: rel_mpr_same_form_as_cfr
+  kind: same_as
+  a: rahman2019/mpr_ratio
+  b: debruyne2021/cfr_flow_ratio
+  mapping: {Qmax: "MBF_stress", Qrest: "MBF_rest"}
+  regime: {MBF_stress: [1, 5], MBF_rest: [0.5, 2]}
+  provenance: proposed
+  reason: >
+    Myocardial perfusion reserve (stress over rest MBF per gram, CMR) has the form of CFR (hyperemic over resting
+    flow); for a fixed perfused mass the per-gram flows give the same ratio as the absolute flows. The paper measures
+    them in different territories and methods (global myocardium by CMR vs the LAD by Doppler) and does not equate
+    them; the relation joins the forms only.
+  assumptions:
+    - "the same perfused mass at rest and at stress; global myocardium vs one artery's territory, so values differ"
+# kobayashi2015: nothing stated. Rahman et al. do not cite Kobayashi et al. 2015 (which predates it), and neither paper
+# takes a value from the other, so there is no cited.yaml line. The two relations below are proposed.
+- id: rel_cfr_velocity_same_as_kobayashi2015_cfr_thermo
+  kind: same_as
+  a: rahman2019/cfr_velocity_ratio
+  b: kobayashi2015/cfr_thermo
+  mapping: {Tmn_rest: "10/APV_rest", Tmn_hyp: "10/APV_hyp"}
+  regime: {APV_hyp: [10, 100], APV_rest: [5, 40]}
+  provenance: proposed
+  reason: >
+    Rahman's Doppler CFR is hyperemic over resting average peak velocity; Kobayashi's thermodilution CFR is resting
+    over hyperemic mean transit time (p. 3). Both stand for hyperemic over resting flow: Tmn = V/Q and APV = Q/(0.5 A),
+    so Tmn = L/APV with L = 2V/A, and L cancels in the ratio. Kobayashi names CFRthermo and Doppler CFR as two
+    measurements of CFR; the relation holds only under the assumptions below.
+  assumptions:
+    - "Tmn = V/Q with a fixed distribution volume V, and APV = Q/(0.5 A) with a fixed lumen area A and velocity profile, at rest and at hyperemia; L = 2V/A = 10 cm is used and cancels"
+    - "hyperemia by i.v. adenosine 140 ug/kg/min in both papers; the same vessel for both measurements"
+- id: rel_mr_scales_as_kobayashi2015_imr
+  kind: scales_as
+  a: rahman2019/mr_pd_over_apv
+  b: kobayashi2015/imr
+  mapping: {Pd: "Pd", Tmn: "10/APV"}
+  regime: {Pd: [40, 140], APV: [5, 80]}
+  provenance: proposed
+  reason: >
+    At hyperemia Doppler MR (Pd / APV, p. 3) and IMR (Pd x hyperemic Tmn, kobayashi2015 p. 3) are both distal pressure
+    over a surrogate of flow; with Tmn = L/APV, IMR = L x hyperemic MR. L is not known and varies between vessels and
+    patients, so only the scaling is related (as in rel_mr_scales_as_imr with fearon2003/imr).
+  assumptions:
+    - "Tmn = V/Q and APV = Q/(0.5 A), so Tmn = L/APV with L = 2V/A; L = 10 cm is used"
+    - "both at maximal hyperemia, no collateral correction in either"
+# Not entered: rahman2019 has no FFR model (FFR enters only its t-tests), and its MPR, wave-intensity, rate-pressure
+# product and statistics models have no counterpart among kobayashi2015's models.
+# ---- fearon2003 (ModelAtlas job, 2026-12-02) ----
+# Nothing stated: Rahman et al. do not cite Fearon et al. 2003 (their only Fearon reference is ref. 21, Ng, Yeung,
+# Fearon 2006), and the text never names IMR or thermodilution outside that reference. No value in either data.yaml
+# is taken from the other, so there is no cited.yaml line. rel_mr_scales_as_imr above already joins MR to
+# fearon2003/imr; the relations below are proposed and complete the pair.
+- id: rel_cfr_velocity_same_as_fearon2003_cfr_thermo
+  kind: same_as
+  a: rahman2019/cfr_velocity_ratio
+  b: fearon2003/cfr_thermo
+  mapping: {Tmn_rest: "10/APV_rest", Tmn_hyp: "10/APV_hyp"}
+  regime: {APV_hyp: [10, 100], APV_rest: [5, 40]}
+  provenance: proposed
+  reason: >
+    Rahman's Doppler CFR is hyperemic over resting average peak velocity; Fearon's thermodilution CFR is resting over
+    hyperemic mean transit time. Both stand for hyperemic over resting flow: Tmn = V/Q and APV = Q/(0.5 A), so
+    Tmn = L/APV with L = 2V/A, and L cancels in the ratio. Neither paper says so; it holds only under the assumptions.
+  assumptions:
+    - "Tmn = V/Q with a fixed distribution volume V, and APV = Q/(0.5 A) with a fixed lumen area A and velocity profile, at rest and at hyperemia; L = 2V/A = 10 cm is used and cancels"
+    - "the same vessel and a maximal hyperemic state in both (intracoronary papaverine in fearon2003, pigs; i.v. adenosine in rahman2019, patients)"
+- id: rel_cfr_velocity_same_as_fearon2003_cfr_flow
+  kind: same_as
+  a: rahman2019/cfr_velocity_ratio
+  b: fearon2003/cfr_flow
+  mapping: {Q_hyp: "2.1*APV_hyp", Q_rest: "2.1*APV_rest"}
+  regime: {APV_hyp: [10, 100], APV_rest: [5, 40]}
+  provenance: proposed
+  reason: >
+    Fearon's flow-probe CFR is the ratio of hyperemic to resting absolute LAD flow; Rahman's is the Doppler velocity
+    ratio. With a fixed cross-section and velocity profile at the Doppler sample volume, flow is proportional to APV and
+    the two ratios are equal (as rel_cfr_velocity_same_as_flow with debruyne2021).
+  assumptions:
+    - "Q [mL/min] = 60 x 0.5 x A [cm^2] x APV [cm/s] with A = 0.07 cm^2 (3 mm lumen): Q = 2.1 APV; the constant cancels in the ratio"
+    - "the lumen and velocity profile do not change between rest and hyperemia"
+- id: rel_mr_scales_as_fearon2003_tmr
+  kind: scales_as
+  a: rahman2019/mr_pd_over_apv
+  b: fearon2003/tmr
+  mapping: {Pd: "Pd", Q: "2.1*APV"}
+  regime: {Pd: [40, 140], APV: [5, 80]}
+  provenance: proposed
+  reason: >
+    At hyperemia Fearon's TMR is distal pressure over absolute flow and Rahman's MR is distal pressure over APV. With
+    flow proportional to APV, TMR = MR / (30 A); the lumen area A at the sample volume is not known and differs between
+    vessels, so only the scaling is related.
+  assumptions:
+    - "Q = 0.5 A APV with a fixed lumen area A (0.07 cm^2 used: Q [mL/min] = 2.1 APV [cm/s])"
+    - "both at maximal hyperemia; venous pressure and collateral flow neglected in both"
+# Not entered with fearon2003: rahman2019's MPR, wave-intensity, rate-pressure-product and statistics models, and
+# fearon2003's statistics and Fig. 1 regression models, have no counterpart in the other paper.
+# ---- kellman2017 (ModelAtlas job, 2026-12-03) ----
+# Nothing stated: Rahman et al. do not cite Kellman et al. 2017 (their CMR perfusion references are refs. 11, 14, 15
+# and 19: Panting, Plein, Ishida, Schuster), and Kellman et al. predate Rahman et al. No rahman2019 datum takes a value
+# from kellman2017 or the reverse, so there is no cited.yaml line. Both papers quantify myocardial blood flow per gram
+# by first-pass perfusion CMR at adenosine stress and rest, but neither record has the tissue-model fit (BTEX/Fermi)
+# as a runnable model, so only the reserve ratio is related. Not entered: the two count_sum helpers (subject counts
+# of different cohorts), kellman2017's sequence timing, B1/saturation, T2*, PSF, phantom and extraction models, and
+# rahman2019's MR, CFR, wave-intensity, RPP and statistics models, which have no counterpart in the other paper.
+- id: rel_mpr_same_as_kellman2017_flow_reserve
+  kind: same_as
+  a: kellman2017/flow_reserve
+  b: rahman2019/mpr_ratio
+  mapping: {MBF_stress: "F_stress", MBF_rest: "F_rest"}
+  regime: {F_stress: [1, 6], F_rest: [0.4, 2]}
+  provenance: proposed
+  reason: >
+    Rahman et al. define MPR as the ratio between stress and rest perfusion (p. 4), with MBF per gram in ml/min/g from
+    3-T adenosine perfusion CMR; Kellman et al. speak of myocardial flow reserve as stress over rest flow from their
+    adenosine stress/rest CMR perfusion estimates in ml/min/g (p. 13, from words). The two models are the same ratio
+    of the same quantities in the same units. The cohorts (healthy volunteers vs patients with angina and NOCAD), field
+    strengths and tissue models differ, so their printed reserves are not expected to agree.
+  assumptions:
+    - "both reserves are the ratio of global stress to rest myocardial blood flow per gram, without RPP correction"
+# ---- lortie2007 (ModelAtlas job, 2026-12-03) ----
+# Nothing stated: Rahman et al. do not cite Lortie et al. 2007 (no 82Rb or 13N-ammonia PET reference), and no datum in
+# either record takes a value from the other, so there is no cited.yaml line. Both records define a stress/rest flow
+# reserve and a rate-pressure product in words; those are the relations proposed below. Not entered: lortie2007's
+# kinetic, extraction, dose and frame models and rahman2019's MR, CFR, wave-intensity and statistics models, which have
+# no counterpart in the other paper.
+- id: rel_mpr_same_as_lortie2007_flow_reserve
+  kind: same_as
+  a: lortie2007/flow_reserve
+  b: rahman2019/mpr_ratio
+  mapping: {MBF_stress: "stress", MBF_rest: "rest"}
+  regime: {stress: [1, 6], rest: [0.4, 2]}
+  provenance: proposed
+  reason: >
+    Lortie et al. compute flow reserve as the ratio of stress and rest flow estimates (p. 6), MBF in ml/min/g by 82Rb
+    and 13N-ammonia PET; Rahman et al. define MPR as the ratio between stress and rest perfusion (p. 4), MBF in ml/min/g
+    by CMR. Same ratio of the same quantity in the same units. Modalities (PET vs CMR), stressors (dipyridamole vs
+    adenosine) and cohorts differ, so their printed reserves are not expected to agree.
+  assumptions:
+    - "both reserves are global (or per-segment) stress over rest myocardial blood flow per gram, without RPP correction"
+- id: rel_rpp_same_as_lortie2007_rate_pressure_product
+  kind: same_as
+  a: lortie2007/rate_pressure_product
+  b: rahman2019/rpp_hr_sbp
+  mapping: {HR: "HR", SBP: "SBP"}
+  output_map: {RPP_rest: RPP}
+  regime: {HR: [40, 180], SBP: [80, 220]}
+  provenance: proposed
+  reason: >
+    Both papers report the rate-pressure product as heart rate times systolic blood pressure (bpm.mmHg) without
+    printing an equation: Lortie et al. in Table 1 at rest and stress, Rahman et al. at rest and peak exercise (Fig. 5).
+    The product is the same; rahman2019's model reads HR and SBP as curves over a categorical condition axis and
+    picks categories 1 (rest) and 4 (peak), so the relation joins its rest output to lortie2007's single-value model.
+    The atlas tests relations on single values only, so this one is not numerically testable as recorded.
+  assumptions:
+    - "HR and SBP at the same condition (rest) in both; the same holds for rahman2019's RPP_peak at peak exercise"

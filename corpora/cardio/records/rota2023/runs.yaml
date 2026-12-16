@@ -1,0 +1,84 @@
+# Single-vessel radius-uncertainty analysis (p. 8, Fig. S2)
+- id: run_dp_s2
+  model: dp_for_velocity
+  inputs: {v: v_target_s2, r: r_nominal_s2, l: l_s2, mu: mu_medium_added}
+  outputs: {dp: dp_s2_pred}
+  note: the pressure difference Fig. S2 fixes so that the nominal vessel carries 500 um/s
+- id: run_vessel_s2
+  model: poiseuille_vessel
+  inputs: {dp: dp_s2_pred, r: r_nominal_s2, l: l_s2, mu: mu_medium_added}
+  outputs: {v: v_s2_pred, tau: wss_s2_nominal_pred}
+- id: run_dv_s2
+  model: dv_uncertainty
+  inputs: {dp: dp_s2_pred, mu: mu_medium_added, l: l_s2, r: r_nominal_s2, dr: dr_s2}
+  outputs: {dv: dv_pred}
+- id: run_dwss_s2
+  model: dwss_uncertainty
+  inputs: {dp: dp_s2_pred, l: l_s2, dr: dr_s2}
+  outputs: {dwss: dwss_pred}
+- id: run_wss_mc_s2
+  model: wss_mc_vessel
+  inputs: {dp: dp_s2_pred, r0: r_nominal_s2, dr: dr_s2, l: l_s2, mu: mu_medium_added}
+  settings: {n_samples: 1000000, seed: 0}
+  outputs: {wss_mean: wss_mc_mean_pred, wss_sd: wss_mc_sd_pred}
+  note: the caption prints the number of scenarios as "106" (read as 10^6, q_n_scenarios)
+
+# Bland-Altman limits of agreement (pp. 2, 5)
+- id: run_ba2d_radius
+  model: bland_altman_loa
+  inputs: {bias: ba2d_radius_bias, sd: ba2d_radius_sd, k: loa_multiplier_added}
+  outputs: {lo: ba2d_radius_lo_pred, hi: ba2d_radius_hi_pred}
+- id: run_ba2d_length
+  model: bland_altman_loa
+  inputs: {bias: ba2d_length_bias, sd: ba2d_length_sd, k: loa_multiplier_added}
+  outputs: {lo: ba2d_length_lo_pred, hi: ba2d_length_hi_pred}
+- id: run_badl_radius
+  model: bland_altman_loa
+  inputs: {bias: badl_radius_bias, sd: badl_radius_sd, k: loa_multiplier_added}
+  outputs: {lo: badl_radius_lo_pred, hi: badl_radius_hi_pred}
+- id: run_badl_length
+  model: bland_altman_loa
+  inputs: {bias: badl_length_bias, sd: badl_length_sd, k: loa_multiplier_added}
+  outputs: {lo: badl_length_lo_pred, hi: badl_length_hi_pred}
+
+# Computation time (p. 4)
+- id: run_time_reduction
+  model: time_reduction
+  inputs: {t_full: time_full_3d, t_reduced: time_downsampled}
+  outputs: {reduction: time_reduction_pred}
+
+# Linearity of the network solution in the applied pressure difference (p. 7)
+- id: run_scale_200
+  model: network_pressure_scaling
+  inputs: {v_ref: vmed_comp_100, wss_ref: wssmed_comp_100, dp_ref: dp_100, dp: dp_200}
+  outputs: {v: vmed_scaled_200, wss: wssmed_scaled_200}
+- id: run_scale_400
+  model: network_pressure_scaling
+  inputs: {v_ref: vmed_comp_100, wss_ref: wssmed_comp_100, dp_ref: dp_100, dp: dp_400}
+  outputs: {v: vmed_scaled_400, wss: wssmed_scaled_400}
+
+# ---- Figure pass (2026-12-03): statistics recomputed from calibrated figure readings ----
+- id: run_ba_fig1d
+  model: ba_points_total_length
+  inputs: {P: totlen_fig1d, k: loa_multiplier_added}
+  outputs: {bias: ba_fig1d_bias, sd: ba_fig1d_sd, lo: ba_fig1d_lo, hi: ba_fig1d_hi, rmse: ba_fig1d_rmse, n: ba_fig1d_n}
+  note: the 30 per-image points of Fig. 1(d); differences muVES2D - REAVER (y - x)
+- id: run_ba_fig4c_radius
+  model: ba_points_mean_radius
+  inputs: {P: rnet_fig4c, k: loa_multiplier_added}
+  outputs: {bias: ba_fig4c_r_bias, sd: ba_fig4c_r_sd, lo: ba_fig4c_r_lo, hi: ba_fig4c_r_hi, rmse: ba_fig4c_r_rmse, n: ba_fig4c_r_n}
+  note: the 30 per-network points of Fig. 4(c), left; differences DL - AC (y - x)
+- id: run_ba_fig4c_length
+  model: ba_points_mean_vessel_length
+  inputs: {P: lnet_fig4c, k: loa_multiplier_added}
+  outputs: {bias: ba_fig4c_l_bias, sd: ba_fig4c_l_sd, lo: ba_fig4c_l_lo, hi: ba_fig4c_l_hi, rmse: ba_fig4c_l_rmse, n: ba_fig4c_l_n}
+  note: the 30 per-network points of Fig. 4(c), right; differences DL - AC (y - x)
+- id: run_seg_reduction_fig4d
+  model: seg_time_reduction
+  inputs: {AC: t_ac_seg_fig4d, DL: t_dl_seg_fig4d}
+  outputs: {R: seg_reduction_fig4d}
+- id: run_moments_s2c
+  model: curve_moments_radius
+  inputs: {P: p_r_s2c}
+  outputs: {mean: r_mean_s2c, sd: r_sd_s2c}
+  note: the plotted radius distribution read from 10.25 to 19.75 um (beyond +/- 3 SD the tails lie on the axis)

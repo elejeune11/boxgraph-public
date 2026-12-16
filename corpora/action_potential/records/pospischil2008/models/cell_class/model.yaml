@@ -1,0 +1,33 @@
+id: cell_class
+name: cell class (FS or RS) of the Na/Kd/M cell by the presence or absence of spike-frequency adaptation
+role: model
+stated: {page: 2, printed_page: "428", quote: "presence or absence of spike-frequency adaptation", where: "Sect. 2.1, criterion (1); Eqs. 1-4"}
+equation: >
+  The cell of cell_pulse (Cm dV/dt = -gleak (V - Eleak) - INa - IKd - IM + I/A, Eq. 4 and Sect. 2.2.1-2.2.2,
+  A = pi d L), integrated from rest under a step of I for t_pulse ms. Spikes by spikes.spike_times (defaults:
+  threshold 0 mV, hysteresis 10 mV); adaptation by spikes.adaptation_index (default). Label by the paper's
+  criterion (1), "the presence or absence of spike-frequency adaptation", with the reader's numbers:
+  index <= a_fs -> "FS", index >= a_rs -> "RS", otherwise (or fewer than three spikes) None. The cell has
+  no Ca2+ current and cannot burst (criteria 2 and 3), so "IB" and "LTS" are never returned.
+from_words: true
+inputs:
+  L: {quantity: cell_length, unit: um}
+  d: {quantity: cell_diameter, unit: um}
+  Cm: {quantity: specific_capacitance, unit: uF/cm^2}
+  gleak: {quantity: leak_conductance_density, unit: mS/cm^2}
+  Eleak: {quantity: leak_reversal_potential, unit: mV}
+  gNa: {quantity: na_conductance_density, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gKd: {quantity: kd_conductance_density, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  VT: {quantity: threshold_shift, unit: mV}
+  gM: {quantity: m_conductance_density, unit: mS/cm^2}
+  tau_max: {quantity: adaptation_tau_max, unit: ms}
+  I: {quantity: injected_current, unit: nA}
+outputs:
+  cls: {quantity: cell_class, unit: category, categories: ["FS", "RS", "IB", "LTS"]}
+# a_fs, a_rs: the reader's numbers for "little or no" and "present" adaptation (q_class_rule); t_pulse as
+# cell_pulse (q_fi_pulse); spike detection and adaptation index at the shared defaults
+settings: {dt: 0.025, t_pulse: 500.0, a_fs: 0.001, a_rs: 0.005}
+built_from: [cell_pulse]
+stochastic: false

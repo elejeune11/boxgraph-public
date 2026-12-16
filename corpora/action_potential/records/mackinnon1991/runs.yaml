@@ -1,0 +1,137 @@
+# Table 1: the Eq. 5 expression from the measured unblocked fractions
+- id: run_eq5_lhs_09
+  model: stoichiometry_eq5_lhs
+  inputs: {fmut: fmut_09, Umix: Umix_09, Umut: Umut_400}
+  outputs: {n_est: nest_09_pred}
+- id: run_eq5_lhs_08
+  model: stoichiometry_eq5_lhs
+  inputs: {fmut: fmut_08, Umix: Umix_08, Umut: Umut_400}
+  outputs: {n_est: nest_08_pred}
+
+# p. 4: the subunit number if the one-wild-type hybrid were weakly sensitive
+- id: run_two_weak_09
+  model: stoichiometry_two_weak
+  inputs: {fmut: fmut_09, Umix: Umix_09, Umut: Umut_400}
+  outputs: {n: n_alt_09_pred}
+- id: run_two_weak_08
+  model: stoichiometry_two_weak
+  inputs: {fmut: fmut_08, Umix: Umix_08, Umut: Umut_400}
+  outputs: {n: n_alt_08_pred}
+
+# Eq. 4 with the fitted mutant constant, at the Table 1 concentration
+- id: run_eq4_400
+  model: mutant_eq4
+  inputs: {Kn: K_mut_fig1, T: T_400}
+  outputs: {Umut: Umut_400_pred}
+
+# Eqs. 1-2 with the Fig. 1 constants, at the Table 1 mixtures
+- id: run_eq1_fig1K_09
+  model: mixture_eq1_n4
+  inputs: {n: n_fig1, fmut: fmut_09, K0: K_wt_fig1, K1: K1_fig1, K2: K2_fig1, K3: K3_fig1, K4: K_mut_fig1, T: T_400}
+  outputs: {Umix: Umix_09_eq1_pred}
+- id: run_eq1_fig1K_08
+  model: mixture_eq1_n4
+  inputs: {n: n_fig1, fmut: fmut_08, K0: K_wt_fig1, K1: K1_fig1, K2: K2_fig1, K3: K3_fig1, K4: K_mut_fig1, T: T_400}
+  outputs: {Umix: Umix_08_eq1_pred}
+
+# Eq. 3 and Eq. 5 with the Fig. 3a fit parameters, at 400 nM
+- id: run_eq3_fig3_400
+  model: mixture_eq3_fig3
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3, T: T_400}
+  outputs: {Umix: Umix_09_eq3_pred, R: R_09_eq3_pred}
+- id: run_eq5_theory_400
+  model: stoichiometry_eq5_theory
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3, T: T_400}
+  outputs: {n_est: nest_09_theory_pred}
+
+# Fig. 3a legend: share of channels with at least n-2 mutant subunits at f_mut = 0.9
+- id: run_tail_n3
+  model: binomial_tail
+  inputs: {n: n_3, fmut: fmut_fig3}
+  outputs: {F_tail: tail_n3_pred}
+- id: run_tail_n4
+  model: binomial_tail
+  inputs: {n: n_fig3, fmut: fmut_fig3}
+  outputs: {F_tail: tail_n4_pred}
+- id: run_tail_n5
+  model: binomial_tail
+  inputs: {n: n_5, fmut: fmut_fig3}
+  outputs: {F_tail: tail_n5_pred}
+
+# p. 4: one quarter of the affinity
+- id: run_fourfold
+  model: hybrid_fourfold
+  inputs: {n: n_fig3, Kwt: K_wt_fig1}
+  outputs: {K: K_one_wt_pred}
+
+# Fig. 1: Eq. 4 and Eq. 1 with the legend's constants, at the read curve and point positions
+- id: run_f1_wt_curve
+  model: mutant_eq4
+  inputs: {Kn: K_wt_fig1}
+  sweep: {T: U_wt_curve_fig1}
+  outputs: {Umut: U_wt_curve_fig1_pred}
+- id: run_f1_wt_points
+  model: mutant_eq4
+  inputs: {Kn: K_wt_fig1}
+  sweep: {T: U_wt_fig1}
+  outputs: {Umut: U_wt_fig1_pred}
+- id: run_f1_mut_curve
+  model: mutant_eq4
+  inputs: {Kn: K_mut_fig1}
+  sweep: {T: U_mut_curve_fig1}
+  outputs: {Umut: U_mut_curve_fig1_pred}
+- id: run_f1_mut_points
+  model: mutant_eq4
+  inputs: {Kn: K_mut_fig1}
+  sweep: {T: U_mut_fig1}
+  outputs: {Umut: U_mut_fig1_pred}
+- id: run_f1_mix_curve
+  model: mixture_eq1_n4
+  inputs: {n: n_fig1, fmut: fmut_fig1, K0: K_wt_fig1, K1: K1_fig1, K2: K2_fig1, K3: K3_fig1, K4: K_mut_fig1}
+  sweep: {T: U_mix11_curve_fig1}
+  outputs: {Umix: U_mix11_curve_fig1_pred}
+- id: run_f1_mix_points
+  model: mixture_eq1_n4
+  inputs: {n: n_fig1, fmut: fmut_fig1, K0: K_wt_fig1, K1: K1_fig1, K2: K2_fig1, K3: K3_fig1, K4: K_mut_fig1}
+  sweep: {T: U_mix11_fig1}
+  outputs: {Umix: U_mix11_fig1_pred}
+
+# Fig. 3a: the legend's transformation, at the read U*[CTX] positions
+- id: run_f3a_mut_line
+  model: mixture_fig3a_transform
+  inputs: {n: n_fig3, fmut: fmut_one_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {X: U_mut_line_fig3a}
+  outputs: {U: U_mut_line_fig3a_pred}
+- id: run_f3a_mut_points
+  model: mixture_fig3a_transform
+  inputs: {n: n_fig3, fmut: fmut_one_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {X: U_mut_fig3a}
+  outputs: {U: U_mut_fig3a_pred}
+- id: run_f3a_mix_curve
+  model: mixture_fig3a_transform
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {X: U_mix91_curve_fig3a}
+  outputs: {U: U_mix91_curve_fig3a_pred}
+- id: run_f3a_mix_points
+  model: mixture_fig3a_transform
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {X: U_mix91_fig3a}
+  outputs: {U: U_mix91_fig3a_pred}
+
+# Fig. 3b: the right-hand side of Eq. 5 with the Fig. 3a parameters
+- id: run_f3b_curve
+  model: stoichiometry_eq5_theory
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {T: nest_curve_fig3b}
+  outputs: {n_est: nest_curve_fig3b_pred}
+- id: run_f3b_points
+  model: stoichiometry_eq5_theory
+  inputs: {n: n_fig3, fmut: fmut_fig3, Kn: Kn_fig3, Kn1: Kn1_fig3, Kn2: Kn2_fig3}
+  sweep: {T: nest_fig3b}
+  outputs: {n_est: nest_fig3b_pred}
+
+# p. 2: around 250-fold
+- id: run_ratio
+  model: inhibition_ratio
+  inputs: {Kmut: K_mut_fig1, Kwt: K_wt_fig1}
+  outputs: {ratio: ratio_pred}

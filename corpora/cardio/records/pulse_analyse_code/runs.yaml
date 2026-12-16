@@ -1,0 +1,56 @@
+# ---- the low-pass filter's -3 dB cutoff ---------------------------------------------------------------
+- id: run_lpf_single_pulse
+  model: lpf_cutoff
+  inputs: {fs: fs_paper, Fpass: vhf_fpass_v010, Fstop: vhf_fstop_v010, Dpass: vhf_dpass_v010, Dstop: vhf_dstop_v010}
+  outputs: {f3db: lpf_f3db_pred, f3db_norm: lpf_f3db_norm_pred, f3db_filtfilt: lpf_f3db_filtfilt_pred, order: lpf_order_pred}
+  note: "the single-pulse low-pass of PulseAnalyse10.m (elim_vhfs2) at the database's 500 Hz"
+- id: run_lpf_35hz
+  model: lpf_cutoff
+  inputs: {fs: fs_comment_added, Fpass: vhf35_fpass_v1, Fstop: vhf35_fstop_v1, Dpass: vhf_dpass_v010, Dstop: vhf_dstop_v010}
+  outputs: {f3db: lpf35_f3db_pred, f3db_norm: lpf35_f3db_norm_pred, f3db_filtfilt: lpf35_f3db_filtfilt_pred, order: lpf35_order_pred}
+  note: "PulseAnalyse.m lines 208-213 (Dpass 0.05, Dstop 0.01 as in PulseAnalyse10.m lines 241-242)"
+- id: run_lpf_vlf
+  model: lpf_cutoff
+  inputs: {fs: fs_comment_added, Fpass: vlf_fpass_v010, Fstop: vlf_fstop_v010, Dpass: vhf_dpass_v010, Dstop: vhf_dstop_v010}
+  outputs: {f3db: vlf_f3db_pred, f3db_norm: vlf_f3db_norm_pred, f3db_filtfilt: vlf_f3db_filtfilt_pred, order: vlf_order_pred}
+  note: "archive/PulseAnalyse10.m lines 231-234 (Dpass 0.05, Dstop 0.01 at lines 233-234, the same values as the VHF pair)"
+
+# ---- the index definitions, on the database's own fiducial-point values (subject 1, carotid) ---------
+- id: run_ai_db
+  model: aug_index_def
+  inputs: {P2pk: db_p2pk_v, P1in: db_p1in_v, Ps: db_psys_v, Pf1: db_dbp}
+  outputs: {AI: ai_from_db_points, AP: ap_from_db_points}
+- id: run_ri_si_db
+  model: ri_si_def
+  inputs: {xdia: db_ppg_dia_v, xf1: ppg_f1_added, xs: db_ppg_sys_v, ht: ht_paper, tdia: db_ppg_dia_t, ts: db_ppg_sys_t}
+  outputs: {RI: ri_from_db_points, SI: si_from_db_points}
+
+# ---- the port on the code's own example wave ----------------------------------------------------------
+- id: run_example_wave
+  model: example_wave
+  inputs: {fs: fs_example}
+  outputs: {P: example_wave_P}
+- id: run_port_v010
+  model: pulse_analyse_port
+  inputs: {P: example_wave_P, ht: ht_paper, win: sg_win_v010, win4: sg_win4_v010, n_repeat: n_rep_deriv_v010,
+           buf_a: buf_a_v010, buf_end: buf_end_v010, buf_p1_lo: buf_p1_lo_v010, buf_p1_hi: buf_p1_hi_v010,
+           b_up: b_up_v010, e_up: e_up_v010}
+  settings: {version: "0.10"}
+  outputs: {t_s: ex_t_s_v010, P_s: ex_P_s_v010, P_f1: ex_P_f1_v010, t_ms: ex_t_ms_v010, dPdt_ms: ex_dPdt_ms_v010,
+            t_p1in: ex_t_p1in_v010, P_p1in: ex_P_p1in_v010, t_p2in: ex_t_p2in_v010, P_p2in: ex_P_p2in_v010,
+            t_p1pk: ex_t_p1pk_v010, P_p1pk: ex_P_p1pk_v010, t_p2pk: ex_t_p2pk_v010, P_p2pk: ex_P_p2pk_v010,
+            t_dic: ex_t_dic_v010, t_dia: ex_t_dia_v010, AI: ex_AI_v010, AP: ex_AP_v010, RI: ex_RI_v010,
+            SI: ex_SI_v010, AGI_mod: ex_AGImod_v010}
+  note: "PulseAnalyse10.m as pwdb_pwa.m calls it (sig.ht = 1.75), on the example wave of PulseAnalyse.m line 159"
+- id: run_port_v1
+  model: pulse_analyse_port
+  inputs: {P: example_wave_P, ht: ht_paper, win: sg_win_v1, win4: sg_win4_v1, n_repeat: n_rep_v1,
+           buf_a: buf_a_v1, buf_end: buf_end_v1, buf_p1_lo: buf_p1_lo_v1, buf_p1_hi: buf_p1_hi_v1,
+           b_up: b_up_v1, e_up: e_up_v1}
+  settings: {version: "1.0"}
+  outputs: {t_s: ex_t_s_v1, P_s: ex_P_s_v1, P_f1: ex_P_f1_v1, t_ms: ex_t_ms_v1, dPdt_ms: ex_dPdt_ms_v1,
+            t_p1in: ex_t_p1in_v1, P_p1in: ex_P_p1in_v1, t_p2in: ex_t_p2in_v1, P_p2in: ex_P_p2in_v1,
+            t_p1pk: ex_t_p1pk_v1, P_p1pk: ex_P_p1pk_v1, t_p2pk: ex_t_p2pk_v1, P_p2pk: ex_P_p2pk_v1,
+            t_dic: ex_t_dic_v1, t_dia: ex_t_dia_v1, AI: ex_AI_v1, AP: ex_AP_v1, RI: ex_RI_v1,
+            SI: ex_SI_v1, AGI_mod: ex_AGImod_v1}
+  note: "PulseAnalyse.m as its pressure example runs (line 73: no filtering, no normalisation), with S.ht = 1.75 m"

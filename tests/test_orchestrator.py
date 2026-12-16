@@ -273,6 +273,22 @@ def test_jobs_that_share_a_lock_never_overlap(env):
     assert span["de"]["start"] < span[second]["start"]  # the unlocked job did not wait
 
 
+def test_a_job_waiting_for_a_lock_holds_none_meanwhile(env):
+    """A job waiting for one of its locks holds none of the others, so a job needing only those runs at once."""
+    tmp, fake, val, log = env
+    o = Orchestrator(tmp / "state.db", agent_bin=str(fake), concurrency=3, logs=tmp / "logs")
+    busy, waiting, free = (make_job(tmp, val, n, "SLOW") for n in ("busy", "waiting", "free"))
+    busy.locks, waiting.locks, free.locks = ["c"], ["b", "c"], ["b"]
+    res = asyncio.run(o.run([busy, waiting, free]))
+    assert all(r["status"] == "passed" for r in res.values())
+    span = {}
+    for line in Path(str(log) + ".times").read_text().splitlines():
+        what, target, t = line.split()
+        span.setdefault(Path(target).stem, {})[what] = float(t)
+    assert span["free"]["start"] < span["busy"]["end"]  # it did not queue behind "waiting"
+    assert span["waiting"]["start"] >= max(span["busy"]["end"], span["free"]["end"])
+
+
 def test_a_job_whose_dependency_did_not_pass_is_blocked_not_run(env):
     """A job waits for its dependencies to pass; if one is parked, the job is blocked and its agent never starts."""
     tmp, fake, val, log = env

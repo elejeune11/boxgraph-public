@@ -44,6 +44,8 @@ def main():
             import os
 
             os.environ["BOXGRAPH_SOURCE"] = req["source"]
+        if req.get("shared"):  # the corpus's shared code, importable by name
+            sys.path.insert(0, req["shared"])
         mod = _load(req["model_path"])
         if req.get("want") == "figure":
             import numpy as np

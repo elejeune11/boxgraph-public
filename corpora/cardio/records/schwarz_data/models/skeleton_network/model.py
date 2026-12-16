@@ -1,5 +1,5 @@
 # Our code (software: true only to read the release from $BOXGRAPH_SOURCE): the raw skeleton
-# 'Human Left Coronary skeleton.txt' (guide lines 36-56) checked against the network graph
+# 'Human Left Coronary skeleton.txt' (guide lines 34-54) checked against the network graph
 # 'Human Left Coronary graph.mat'. The skeleton (440 MB) is streamed in blocks of lines and parsed
 # with numpy; only the columns used are kept. Its layout as the file holds it:
 #   line 2 the number of centre points, line 4 the number of segments, line 5 the column header,
@@ -12,9 +12,9 @@
 #     of the skeleton's segments are not in the network (RCA, loose and removed segments)
 #   whether each element's two nodes (TreeQ.IN/SN.IDsegfile) are the segment's two end points
 #   element diameter from the skeleton: the mean of 2 * radius * pixel over the segment's centre points
-#     with radius > 0 and Stddev / Radius <= CVlim (TreeQ.settings.CVlim = 1, guide line 224; a setting,
+#     with radius > 0 and Stddev / Radius <= CVlim (TreeQ.settings.CVlim = 1, guide line 223; a setting,
 #     not an input, since it is a stated switch whose printed '1' is exact); an element
-#     with no such point gets diam_if_all_0 (line 225). Compared with TreeQ.IE.d / SE.d.
+#     with no such point gets diam_if_all_0 (line 224). Compared with TreeQ.IE.d / SE.d.
 import importlib.util
 import os
 

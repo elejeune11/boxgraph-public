@@ -1,0 +1,45 @@
+# moulton2012 (relation job 2026-12-16): no relation entered. Neither paper cites the other and neither takes a
+# value from the other. rao2002's models are the thermal postbuckling coefficient gamma and lambda_L of a column
+# with immovable ends and no foundation (intuitive_pp/cc/pc take no inputs; rayleigh_ritz_pp takes only a/r).
+# moulton2012's are the growth-feedback rib laws (Eqs. 2-6) and a reconstructed rod-on-Winkler wavelength
+# 2 pi (EI/k_s)^(1/4). A foundation-free column has no wavelength set by EI/k_s, and none of moulton2012's inputs
+# has a counterpart in rao2002, so there is no mapping between them to test.
+#
+# li2000 (relation job 2026-12-16): neither paper cites the other, so both relations below are proposed.
+# The two papers use the same load parameter: li2000's tau = lambda^2 alpha T with lambda = l/r (Eq. 7) is
+# rao2002's lambda = alpha T L^2/r^2, and both treat immovable ends. Pinned-pinned is li2000's simply supported
+# rod (m = 0), clamped-clamped its clamped rod (beta = 0). li2000 has no pinned-clamped case.
+# Not entered: rao2002's gamma (lambda_NL/lambda_L = 1 + gamma a^2/r^2) against li2000's exact branch
+# (a/r = f lambda, lambda_NL/lambda_L = tau/tau_cr). gamma is not an output of any li2000 model and li2000's
+# deflection f is an output, not an input, so no mapping between ports exists without a helper model, which no
+# paper's statement calls for. That comparison belongs to a synthesis run on li2000's printed tables.
+# Also not entered: reduces_to from li2000/postbuckling_ss (beta -> 0) and postbuckling_clamped (m -> 0) to
+# rao2002's lambda_L (the exact branch starts at the linear critical load). Tested in this job, both were
+# unverifiable: li2000's shooting solver does not converge at the end rotations and moments (<= 1e-2 of the
+# regime) that the limit test approaches. The two relations below cover the same point through li2000's
+# linearized problem. Both are constants (pi^2, 4 pi^2), so the atlas flags them as too plain to join a family.
+- id: rel_li2000_critical_ss_rao_pp
+  kind: same_as
+  a: li2000/critical_linear
+  b: rao2002/intuitive_pp
+  mapping: {}
+  output_map: {lambda_L: tau_cr_ss}
+  regime: {}
+  provenance: proposed
+  reason: >
+    Both are the linear critical load of a pinned (simply supported) column with immovable ends, in the same
+    parameter (li2000's tau = lambda^2 alpha T with lambda = l/r, Eq. 7; rao2002's lambda = alpha T L^2/r^2).
+    li2000 takes the smallest eigenvalue of its linearized Eqs. 8-12 with m = 0; rao2002 uses the exact shape
+    sin(pi x/L) (Eqs. 8-9). Both give pi^2.
+- id: rel_li2000_critical_cl_rao_cc
+  kind: same_as
+  a: li2000/critical_linear
+  b: rao2002/intuitive_cc
+  mapping: {}
+  output_map: {lambda_L: tau_cr_clamped}
+  regime: {}
+  provenance: proposed
+  reason: >
+    Both are the linear critical load of a clamped column with immovable ends, in the same parameter
+    alpha T L^2/r^2. li2000 takes the smallest eigenvalue of its linearized Eqs. 8-12 with beta = 0; rao2002
+    uses the exact shape (1 - cos(2 pi x/L))/2 (Eqs. 12-13). Both give 4 pi^2.

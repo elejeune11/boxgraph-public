@@ -1,0 +1,35 @@
+id: hh_membrane_stim_sign
+name: "HH (1952d) membrane of Appendix A with the stimulus current depolarizing (C dV/dt = -(I_K + I_Na + I_L) + I_stim)"
+role: model
+stated: {page: 6, printed_page: "1426", quote: "The HH (1952d ) model is given by", where: "Appendix A, Eq. A1"}
+equation: >
+  C dV/dt = -(I_K + I_Na + I_L) + I_stim; everything else as in hh_membrane (Appendix A).
+inputs:
+  C: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gK: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK: {quantity: k_reversal_potential, unit: mV}
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa: {quantity: na_reversal_potential, unit: mV}
+  gL: {quantity: leak_conductance, unit: mS/cm^2}
+  EL: {quantity: leak_reversal_potential, unit: mV}
+  Vo: {quantity: beta_n_voltage_constant, unit: mV}
+  I: {quantity: stimulus_current_density, unit: uA/cm^2}
+  dur: {quantity: pulse_duration, unit: ms}
+  Vx: {quantity: membrane_potential, unit: mV, description: "level whose first upward crossing after the first spike gives t_cross"}
+outputs:
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+  V_rest: {quantity: resting_potential, unit: mV}
+  V_peak: {quantity: spike_peak_potential, unit: mV}
+  V_undershoot: {quantity: undershoot_potential, unit: mV}
+  V_steady: {quantity: steady_pulse_potential, unit: mV}
+  t_cross: {quantity: crossing_time, unit: ms}
+  peak_times: {quantity: peak_time_after_first, unit: ms, curve: {quantity: spike_ordinal, unit: dimensionless}}
+  V_after_peak: {quantity: membrane_potential, unit: mV, curve: {quantity: time_after_first_peak, unit: ms}}
+settings: {dt: 0.01, spike_threshold: 0.0, steady_window: 10.0, t_after: [10, 20, 30, 40, 50, 60, 70]}
+built_from: [hh_membrane]
+variant_of: hh_membrane
+corrections:
+  - equation: "Eq. A1"
+    change: "I_stim enters with the opposite sign, depolarizing for a positive amplitude: C dV/dt = -(I_K + I_Na + I_L) + I_stim instead of the printed -(I_K + I_Na + I_L + I_stim)"
+    evidence: "The paper applies 'a sustained current pulse' of positive amplitude (10 uA cm^-2, Fig. 6; 15 uA cm^-2, Fig. 1) that depolarizes the membrane and fires spikes (Figs 6, 7); with the printed sign, with I_K, I_Na and I_L outward positive, a positive I_stim hyperpolarizes and no spike can fire."
+stochastic: false

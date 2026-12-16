@@ -1,0 +1,98 @@
+# Values written in the code, as written. Paths are relative to the code folder.
+# The mass transport parameters (AngioMT_Main.m lines 7-13: Flux, s1, s2, D1, D2, phi, C_in) are left blank
+# in the release ("Flux = ;"), so the code holds none of Table 1 (q_parameters_blank).
+
+# ---------------------------------------------------------------- img_bin.m: binarization and cleaning
+- id: bin_threshold_code
+  quantity: binarization_threshold
+  unit: dimensionless
+  origin: reported
+  printed: "0.1"
+  citation: {file: img_bin.m, lines: "4", quote: "im_nb = imbinarize(im2gray(im),0.1);"}
+  note: "the comment on line 3 says 'binarizaing the image with 0.1 threshold value'; mathur2024 p. 3 says 0.2 (q_threshold)"
+- {id: close_disk_code, quantity: closing_disk_radius, unit: dimensionless, origin: reported, printed: "1", citation: {file: img_bin.m, lines: "7", quote: "se = strel('disk',1);"}, note: "used by imclose (line 8), 'filling holes in the vessel region'; not in the paper"}
+- {id: min_area_code, quantity: min_component_area, unit: dimensionless, origin: reported, printed: "100", citation: {file: img_bin.m, lines: "11", quote: "im_nb3 = bwareaopen(im_nb2, 100);"}, note: "white regions under 100 pixels are removed; not in the paper"}
+- {id: dilate_length_code, quantity: dilation_line_length, unit: dimensionless, origin: reported, printed: "5", citation: {file: img_bin.m, lines: "14", quote: "se2 = strel('line',5,180);"}}
+- {id: dilate_angle_code, quantity: dilation_line_angle, unit: dimensionless, origin: reported, printed: "180", citation: {file: img_bin.m, lines: "14", quote: "se2 = strel('line',5,180);"}, note: "a horizontal line: the dilation (line 15) widens vessels in x only, not in y"}
+- {id: window_code, quantity: smoothing_window, unit: dimensionless, origin: reported, printed: "10", citation: {file: img_bin.m, lines: "18", quote: "windowSize=10;  % Decide as per your requirements"}}
+- {id: keep_fraction_code, quantity: smoothing_keep_fraction, unit: dimensionless, origin: reported, printed: "0.5", citation: {file: img_bin.m, lines: "21", quote: "result=result>0.5;"}}
+
+# ---------------------------------------------------------------- AngioMT_Main.m: segmentation levels (lines 48-56)
+- id: gray_levels_code
+  quantity: grayscale_level
+  unit: dimensionless
+  origin: reported
+  citation: {file: AngioMT_Main.m, lines: "48-56", quote: "im2(L==labels(i)) = 0.5;"}
+  table: {index_quantity: domain_index, index_unit: dimensionless, index: ["0", "1", "2"], values: ["0", "0.5", "1"]}
+  from_source: mathur2024
+  from_datum: gray_levels_N3
+  note: >
+    Background (label 0, line 50) gets 0, a region touching the first or last image column (labels_inlet, line 43;
+    line 52) gets 1, every other region (line 54) gets 0.5; the index is the position in that list, as in
+    mathur2024's gray_levels_N3. These three levels are written in the code; there is no general 1/(N-1) rule and
+    no fourth level (q_066_answered).
+
+# ---------------------------------------------------------------- AngioMT_Main.m: Im2mesh settings (lines 73-78)
+- {id: mesh_tol_code, quantity: mesh_tolerance, unit: dimensionless, origin: reported, printed: "1", citation: {file: AngioMT_Main.m, lines: "74", quote: "tolerance = 1;"}}
+- {id: hmax_code, quantity: mesh_max_edge, unit: dimensionless, origin: reported, printed: "500", citation: {file: AngioMT_Main.m, lines: "75", quote: "hmax = 500;"}}
+- id: grad_limit_code
+  quantity: mesh_gradient_limit
+  unit: dimensionless
+  origin: reported
+  printed: "1"
+  citation: {file: AngioMT_Main.m, lines: "77", quote: "grad_limit = 1;"}
+  note: "mathur2024 p. 6 says average qualities above 0.9 were obtained 'when a gradient limit of 0.2 was chosen' (q_grad_limit)"
+
+# ---------------------------------------------------------------- AngioMT_Main.m: tissue solve (lines 287-298)
+- {id: pcg_tol_code, quantity: solver_tolerance, unit: dimensionless, origin: reported, printed: "1 x 10^-11", citation: {file: AngioMT_Main.m, lines: "287", quote: "tol = 1e-11;"}, note: "MATLAB's pcg without a preconditioner (line 289); the vessel domain is solved directly (line 240). Written 1e-11 in the code: 1 x 10^-11"}
+- {id: pcg_maxit_code, quantity: solver_max_iterations, unit: dimensionless, origin: reported, printed: "1000", citation: {file: AngioMT_Main.m, lines: "288", quote: "maxit = 1000;"}}
+- id: tissue_cutoff_code
+  quantity: tissue_concentration_cutoff
+  unit: mol/m^3
+  origin: reported
+  printed: "8.6"
+  citation: {file: AngioMT_Main.m, lines: "295", quote: "elseif C2(i)>8.6"}
+  note: >
+    A tissue concentration above 8.6 is set to zero (line 296). The code gives no unit for concentration; mol/m^3 is
+    taken from its comments on the flux (mol/s/m2, line 7) and the consumption (mol/s/m3, line 8), which make
+    concentration mol/m^3 in a consistent SI set. Not in the paper (q_cutoff_86).
+
+# ---------------------------------------------------------------- values mathur2024 prints, set beside the code
+- id: p_gray_levels_N3
+  quantity: grayscale_level
+  unit: dimensionless
+  origin: predicted
+  citation: {none: "printed in mathur2024 p. 3: 'AngioMT assigned 3 grayscale values in the range [0, 0.5, 1]'"}
+  table: {index_quantity: domain_index, index_unit: dimensionless, index: ["0", "1", "2"], values: ["0", "0.5", "1"]}
+  from_source: mathur2024
+  from_datum: gray_levels_N3
+- id: p_quality_equilateral
+  quantity: element_quality
+  unit: dimensionless
+  origin: predicted
+  printed: "1"
+  citation: {none: "printed in mathur2024 p. 6 in words: 'a perfect triangular element (equilateral triangle) is valued at unity'"}
+  from_source: mathur2024
+  from_datum: quality_equilateral
+- id: p_bin_threshold
+  quantity: binarization_threshold
+  unit: dimensionless
+  origin: reported
+  printed: "0.2"
+  citation: {none: "printed in mathur2024 p. 3: 'binarized using a threshold value of 0.2 for all images'; not a datum of mathur2024's record"}
+  from_source: mathur2024
+- id: p_grad_limit
+  quantity: mesh_gradient_limit
+  unit: dimensionless
+  origin: reported
+  printed: "0.2"
+  citation: {none: "printed in mathur2024 p. 6: 'average quality scores were greater than 0.9 when a gradient limit of 0.2 was chosen for meshing'; a setting of mathur2024's angiomt_fem, not a datum"}
+  from_source: mathur2024
+- id: p_D_vessel
+  quantity: o2_diffusivity_vessel
+  unit: m^2/s
+  origin: reported
+  printed: "3 x 10^-9"
+  citation: {none: "printed in mathur2024 p. 3, Table 1: 'D_O2^vessel 3 x 10-9 m2/s'; the code's D1 (line 10) is blank"}
+  from_source: mathur2024
+  from_datum: D_vessel

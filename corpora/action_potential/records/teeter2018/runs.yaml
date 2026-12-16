@@ -1,0 +1,176 @@
+# --- printed derived values ------------------------------------------------
+- id: run_avoi_bound
+  model: avoi_bound
+  inputs: {N: n_cells_avoi}
+  outputs: {bound: avoi_bound_pred}
+- id: run_basis_pairs
+  model: basis_pairs
+  inputs: {n: n_basis, k: n_chosen}
+  outputs: {pairs: n_pairs_pred}
+- id: run_count_excitatory
+  model: count_total
+  inputs: {counts: n_lines_excitatory}
+  outputs: {total: n_excitatory_sum}
+- id: run_count_inhibitory
+  model: count_total
+  inputs: {counts: n_lines_inhibitory}
+  outputs: {total: n_inhibitory_sum}
+- id: run_count_all
+  model: count_total
+  inputs: {counts: n_groups}
+  outputs: {total: n_all_sum}
+- id: run_tau_groups
+  model: tau_rc
+  inputs: {R: R_groups, C: C_groups}
+  outputs: {tau: tau_groups_rc}
+- id: run_tau_clusters
+  model: tau_rc
+  inputs: {R: R_clusters, C: C_clusters}
+  outputs: {tau: tau_clusters_rc}
+- id: run_dtheta_groups
+  model: threshold_above_rest
+  inputs: {theta_inf: thinf_groups, EL: EL_groups}
+  outputs: {dtheta: dthinf_groups_diff}
+- id: run_dtheta_clusters
+  model: threshold_above_rest
+  inputs: {theta_inf: thinf_clusters, EL: EL_clusters}
+  outputs: {dtheta: dthinf_clusters_diff}
+
+# --- the GLIF ladder on the median inhibitory and excitatory parameters ------
+- id: run_params_inh
+  model: glif_params
+  inputs: {Q1: Q1_inh, Q2: Q2_inh, tau1: tau_asc1_added, tau2: tau_asc2_added, inv_bs: inv_bs_inh, av_over_bv: avbv_inh, b_v: log10bv_inh}
+  outputs: {dI1: dI1_inh, k1: k1_inh, dI2: dI2_inh, k2: k2_inh, b_s: bs_inh, a_v: av_inh}
+- id: run_params_exc
+  model: glif_params
+  inputs: {Q1: Q1_exc, Q2: Q2_exc, tau1: tau_asc1_added, tau2: tau_asc2_added, inv_bs: inv_bs_exc, av_over_bv: avbv_exc, b_v: log10bv_exc}
+  outputs: {dI1: dI1_exc, k1: k1_exc, dI2: dI2_exc, k2: k2_exc, b_s: bs_exc, a_v: av_exc}
+- id: run_glif1_inh
+  model: glif1
+  inputs: {I_e: I_step_added, R: R_inh, C: C_inh, EL: EL_inh, theta_inf: thinf_inh, delta_t: cut_si_inhibitory, V_r: Vr_inh_added}
+  outputs: {n_spikes: glif1_inh_n, t_first: glif1_inh_t1, rate: glif1_inh_rate}
+- id: run_glif2_inh
+  model: glif2
+  inputs: {I_e: I_step_added, R: R_inh, C: C_inh, EL: EL_inh, theta_inf: thinf_inh, delta_t: cut_si_inhibitory, fv: fv_inh, dV: dV_inh, dTheta_s: aspike_inh, b_s: bs_inh}
+  outputs: {n_spikes: glif2_inh_n, t_first: glif2_inh_t1, rate: glif2_inh_rate}
+- id: run_glif3_inh
+  model: glif3
+  inputs: {I_e: I_step_added, R: RASC_inh, C: C_inh, EL: EL_inh, theta_inf: thinf_inh, delta_t: cut_si_inhibitory, V_r: Vr_inh_added, dI1: dI1_inh, k1: k1_inh, dI2: dI2_inh, k2: k2_inh}
+  outputs: {n_spikes: glif3_inh_n, t_first: glif3_inh_t1, rate: glif3_inh_rate}
+- id: run_glif4_inh
+  model: glif4
+  inputs: {I_e: I_step_added, R: RASC_inh, C: C_inh, EL: EL_inh, theta_inf: thinf_inh, delta_t: cut_si_inhibitory, fv: fv_inh, dV: dV_inh, dTheta_s: aspike_inh, b_s: bs_inh, dI1: dI1_inh, k1: k1_inh, dI2: dI2_inh, k2: k2_inh}
+  outputs: {n_spikes: glif4_inh_n, t_first: glif4_inh_t1, rate: glif4_inh_rate}
+- id: run_glif5_inh
+  model: glif5
+  inputs: {I_e: I_step_added, R: RASC_inh, C: C_inh, EL: EL_inh, theta_inf: thinf_inh, delta_t: cut_si_inhibitory, fv: fv_inh, dV: dV_inh, dTheta_s: aspike_inh, b_s: bs_inh, dI1: dI1_inh, k1: k1_inh, dI2: dI2_inh, k2: k2_inh, a_v: av_inh, b_v: log10bv_inh}
+  outputs: {n_spikes: glif5_inh_n, t_first: glif5_inh_t1, rate: glif5_inh_rate}
+- id: run_glif1_exc
+  model: glif1
+  inputs: {I_e: I_step_added, R: R_exc, C: C_exc, EL: EL_exc, theta_inf: thinf_exc, delta_t: cut_si_excitatory, V_r: Vr_exc_added}
+  outputs: {n_spikes: glif1_exc_n, t_first: glif1_exc_t1, rate: glif1_exc_rate}
+- id: run_glif2_exc
+  model: glif2
+  inputs: {I_e: I_step_added, R: R_exc, C: C_exc, EL: EL_exc, theta_inf: thinf_exc, delta_t: cut_si_excitatory, fv: fv_exc, dV: dV_exc, dTheta_s: aspike_exc, b_s: bs_exc}
+  outputs: {n_spikes: glif2_exc_n, t_first: glif2_exc_t1, rate: glif2_exc_rate}
+- id: run_glif3_exc
+  model: glif3
+  inputs: {I_e: I_step_added, R: RASC_exc, C: C_exc, EL: EL_exc, theta_inf: thinf_exc, delta_t: cut_si_excitatory, V_r: Vr_exc_added, dI1: dI1_exc, k1: k1_exc, dI2: dI2_exc, k2: k2_exc}
+  outputs: {n_spikes: glif3_exc_n, t_first: glif3_exc_t1, rate: glif3_exc_rate}
+- id: run_glif4_exc
+  model: glif4
+  inputs: {I_e: I_step_added, R: RASC_exc, C: C_exc, EL: EL_exc, theta_inf: thinf_exc, delta_t: cut_si_excitatory, fv: fv_exc, dV: dV_exc, dTheta_s: aspike_exc, b_s: bs_exc, dI1: dI1_exc, k1: k1_exc, dI2: dI2_exc, k2: k2_exc}
+  outputs: {n_spikes: glif4_exc_n, t_first: glif4_exc_t1, rate: glif4_exc_rate}
+- id: run_glif5_exc
+  model: glif5
+  inputs: {I_e: I_step_added, R: RASC_exc, C: C_exc, EL: EL_exc, theta_inf: thinf_exc, delta_t: cut_si_excitatory, fv: fv_exc, dV: dV_exc, dTheta_s: aspike_exc, b_s: bs_exc, dI1: dI1_exc, k1: k1_exc, dI2: dI2_exc, k2: k2_exc, a_v: av_exc, b_v: log10bv_exc}
+  outputs: {n_spikes: glif5_exc_n, t_first: glif5_exc_t1, rate: glif5_exc_rate}
+  note: "t_max = 1000 ms (the step length) is an added choice; dt = 0.2 ms is the paper's."
+
+# --- Figure pass: SI Eq. 42 on the Fig. 4b lines, as printed and with the label-offset variant ---
+- id: run_ev_ratio_htr3a_g1
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_htr3a_g1_pair, EV_D: ev4b_htr3a_g1_data}
+  outputs: {ratio: ev4b_htr3a_g1_ratio_eq42}
+- id: run_ev_ratio_offset_htr3a_g1
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_htr3a_g1_pair, EV_D: ev4b_htr3a_g1_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_htr3a_g1_ratio_offset}
+- id: run_ev_ratio_htr3a_g2
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_htr3a_g2_pair, EV_D: ev4b_htr3a_g2_data}
+  outputs: {ratio: ev4b_htr3a_g2_ratio_eq42}
+- id: run_ev_ratio_offset_htr3a_g2
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_htr3a_g2_pair, EV_D: ev4b_htr3a_g2_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_htr3a_g2_ratio_offset}
+- id: run_ev_ratio_htr3a_g3
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_htr3a_g3_pair, EV_D: ev4b_htr3a_g3_data}
+  outputs: {ratio: ev4b_htr3a_g3_ratio_eq42}
+- id: run_ev_ratio_offset_htr3a_g3
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_htr3a_g3_pair, EV_D: ev4b_htr3a_g3_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_htr3a_g3_ratio_offset}
+- id: run_ev_ratio_htr3a_g4
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_htr3a_g4_pair, EV_D: ev4b_htr3a_g4_data}
+  outputs: {ratio: ev4b_htr3a_g4_ratio_eq42}
+- id: run_ev_ratio_offset_htr3a_g4
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_htr3a_g4_pair, EV_D: ev4b_htr3a_g4_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_htr3a_g4_ratio_offset}
+- id: run_ev_ratio_htr3a_g5
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_htr3a_g5_pair, EV_D: ev4b_htr3a_g5_data}
+  outputs: {ratio: ev4b_htr3a_g5_ratio_eq42}
+- id: run_ev_ratio_offset_htr3a_g5
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_htr3a_g5_pair, EV_D: ev4b_htr3a_g5_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_htr3a_g5_ratio_offset}
+- id: run_ev_ratio_ctgf_g1
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_ctgf_g1_pair, EV_D: ev4b_ctgf_g1_data}
+  outputs: {ratio: ev4b_ctgf_g1_ratio_eq42}
+- id: run_ev_ratio_offset_ctgf_g1
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_ctgf_g1_pair, EV_D: ev4b_ctgf_g1_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_ctgf_g1_ratio_offset}
+- id: run_ev_ratio_ctgf_g2
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_ctgf_g2_pair, EV_D: ev4b_ctgf_g2_data}
+  outputs: {ratio: ev4b_ctgf_g2_ratio_eq42}
+- id: run_ev_ratio_offset_ctgf_g2
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_ctgf_g2_pair, EV_D: ev4b_ctgf_g2_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_ctgf_g2_ratio_offset}
+- id: run_ev_ratio_ctgf_g3
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_ctgf_g3_pair, EV_D: ev4b_ctgf_g3_data}
+  outputs: {ratio: ev4b_ctgf_g3_ratio_eq42}
+- id: run_ev_ratio_offset_ctgf_g3
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_ctgf_g3_pair, EV_D: ev4b_ctgf_g3_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_ctgf_g3_ratio_offset}
+- id: run_ev_ratio_ctgf_g4
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_ctgf_g4_pair, EV_D: ev4b_ctgf_g4_data}
+  outputs: {ratio: ev4b_ctgf_g4_ratio_eq42}
+- id: run_ev_ratio_offset_ctgf_g4
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_ctgf_g4_pair, EV_D: ev4b_ctgf_g4_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_ctgf_g4_ratio_offset}
+- id: run_ev_ratio_ctgf_g5
+  model: ev_ratio
+  inputs: {EV_DM: ev4b_ctgf_g5_pair, EV_D: ev4b_ctgf_g5_data}
+  outputs: {ratio: ev4b_ctgf_g5_ratio_eq42}
+- id: run_ev_ratio_offset_ctgf_g5
+  model: ev_ratio_axis_offset
+  inputs: {EV_DM: ev4b_ctgf_g5_pair, EV_D: ev4b_ctgf_g5_data, offset: fig4b_label_offset}
+  outputs: {ratio: ev4b_ctgf_g5_ratio_offset}
+
+# --- rheobase of the GLIF model on the GLIF4 cluster medians (revision, batch 2)
+- id: run_rheobase_clusters
+  model: glif_rheobase
+  inputs: {R: R_clusters, C: C_clusters, EL: EL_clusters, theta_inf: thinf_clusters}
+  outputs: {I_rheo: rheobase_clusters_glif}

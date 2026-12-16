@@ -1,0 +1,62 @@
+id: coronary_network
+name: coronary arterial tree with myogenic, flow-dependent and metabolic tone (as printed)
+role: model
+stated: {page: 5, printed_page: "H2228", quote: "The iterative procedure used for the network simulations", where: "Algorithm for Network Simulations; Eqs. 1-7, A1-A7; Fig. 2"}
+equation: >
+  R_i = 128 eta_i L_i/(N_i pi d_i^4) (Eq. 1), eta_i = {1 + [1.6e-3(6e^-0.085d_i + 3.2 - 2.44e^-0.06d_i^0.645) - 1]
+  (d_i/(d_i-1.1))^2}(d_i/(d_i-1.1))^2 (Eq. 2); T*pas + Tone T*max = (P/100) d* with T*pas = 0.227 (d*-0.705)/(1.07-d*) d* (Eq. 3),
+  T*max = Tmaxtop (e^-b(d*-dm)^2 - e^-b dm^2)/(1 - e^-b dm^2) (Eq. 4), Tone_myo = y0 + P^HS/(P50^HS + P^HS) (Eq. 5),
+  TRF = 1 - [NO]^HS/([NO]50^HS + [NO]^HS) (Eq. 6), [NO] = [NO]max tau^HSNO/(tau50^HSNO + tau^HSNO) (Eq. 7) with tau50 divided by A,
+  tau = 32 Q eta/[pi (d* danat)^3] (Fig. 2); Tone = Tone_myo x TRF, or Tone_meta in the distal compartments;
+  parameters from Eqs. A1-A7 with the anatomic diameter
+inputs:
+  danat: {quantity: anatomic_diameter, unit: um, curve: {quantity: compartment_index, unit: dimensionless}}
+  L: {quantity: vessel_unit_length, unit: um, curve: {quantity: compartment_index, unit: dimensionless}}
+  N: {quantity: parallel_vessel_count, unit: dimensionless, curve: {quantity: compartment_index, unit: dimensionless}}
+  R10: {quantity: compartment_resistance, unit: mmHg*s/ml}
+  Pp: {quantity: perfusion_pressure, unit: mmHg}
+  P_norm: {quantity: perfusion_pressure, unit: mmHg, description: "perfusion pressure of the fully dilated flow that normalizes Qn"}
+  Pout: {quantity: blood_pressure, unit: mmHg}
+  A: {quantity: attenuation_factor, unit: dimensionless}
+  n_meta: {quantity: compartment_count, unit: dimensionless}
+  eta_c: {quantity: viscosity_prefactor, unit: dimensionless}
+  b: {quantity: tmax_width, unit: dimensionless}
+  dm: {quantity: tmax_optimal_diameter, unit: dimensionless}
+  aT: {quantity: tmaxtop_amplitude, unit: dimensionless}
+  bT: {quantity: tmaxtop_lognormal_width, unit: dimensionless}
+  x0T: {quantity: tmaxtop_center_diameter, unit: um}
+  S_hs: {quantity: myo_hill_slope_slope, unit: 1/um}
+  O_hs: {quantity: myo_hill_slope_offset, unit: dimensionless}
+  a_hs: {quantity: myo_hill_slope_amplitude, unit: dimensionless}
+  b_hs: {quantity: myo_hill_slope_width, unit: dimensionless}
+  x0_hs: {quantity: myo_hill_slope_center, unit: um}
+  S_p50: {quantity: p50_slope, unit: mmHg/um}
+  O_p50: {quantity: p50_offset, unit: mmHg}
+  a_p50: {quantity: p50_amplitude, unit: mmHg}
+  b_p50: {quantity: p50_width, unit: dimensionless}
+  x0_p50: {quantity: p50_center, unit: um}
+  a_y0: {quantity: y0_amplitude, unit: dimensionless}
+  b_y0: {quantity: y0_width, unit: dimensionless}
+  x0_y0: {quantity: y0_center, unit: um}
+  hs_trf: {quantity: trf_hill_slope, unit: dimensionless}
+  no50: {quantity: no_concentration, unit: mol/m^3}
+  hs_hsno: {quantity: hsno_exponent, unit: dimensionless}
+  d50: {quantity: hsno_half_diameter, unit: um}
+  hs_nomax: {quantity: hsno_max, unit: dimensionless}
+  S_tau50: {quantity: tau50_slope, unit: dyne/cm^2/um}
+  O_tau50: {quantity: shear_stress, unit: dyne/cm^2}
+  O_nomax: {quantity: log10_nomax_offset, unit: dimensionless}
+  a_nomax: {quantity: log10_nomax_amplitude, unit: dimensionless}
+  b_nomax: {quantity: nomax_width, unit: um}
+  x0_nomax: {quantity: nomax_center, unit: um}
+outputs:
+  Q: {quantity: coronary_flow, unit: ml/s}
+  Qn: {quantity: normalized_flow, unit: dimensionless}
+  tone_meta: {quantity: metabolic_tone, unit: dimensionless}
+settings:
+  case: myo_flow      # dilated | myo | myo_flow | meta_dilate | meta_dilate_no_block | meta_restore
+  flow_tol: 1.0e-10   # the paper's stop criterion on the relative flow error (p. 6)
+  relax: 0.3          # added: under-relaxation of the diameter update (the paper does not say how it iterates)
+  max_iter: 20000
+  tone_tol: 1.0e-6    # added: bisection tolerance on Tone_meta
+stochastic: false

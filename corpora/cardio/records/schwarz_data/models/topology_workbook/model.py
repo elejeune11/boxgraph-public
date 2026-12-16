@@ -1,4 +1,4 @@
-# Adapter (software: true): 'Topology data.xlsx' (guide lines 229-233), read by our own code (streaming
+# Adapter (software: true): 'Topology data.xlsx' (guide lines 228-232), read by our own code (streaming
 # reader in ../stochastic_table2/_xlsx_stream.py), and Table 1's and the branching numbers recomputed from
 # it, independently of the network file:
 #   diameter-length  A element number (TreeQ.IE; + 1,000,000 for the source elements), B diameter (m),

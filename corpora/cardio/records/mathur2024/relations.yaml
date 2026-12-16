@@ -1,0 +1,44 @@
+# Relations between this paper's models and its released code (angiomt_code, AngioMT commit 6144d01).
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units.
+- id: rel_quality_code_eq8
+  kind: same_as
+  a: angiomt_code/element_quality_code
+  b: mathur2024/element_quality_eq8
+  mapping:
+    a: "sqrt((x2 - x1)**2 + (y2 - y1)**2)"
+    b: "sqrt((x3 - x2)**2 + (y3 - y2)**2)"
+    c: "sqrt((x1 - x3)**2 + (y1 - y3)**2)"
+  regime: {x1: [0, 1], y1: [0, 1], x2: [3, 4], y2: [0, 1], x3: [1, 3], y3: [3, 4]}
+  provenance: stated
+  citation: {page: 6, quote: "lated the Element Quality parameter for each element according to the following relation", where: "Eq 8"}
+  assumptions:
+    - >
+      The paper says AngioMT computes Eq 8 for each element of its Im2mesh mesh, and (Data Availability, p. 1) that
+      the GitHub AngioMT repository holds AngioMT's source code; element_quality.m is that computation. Eq 8's
+      edges a, b, c are the distances between the code's vertices.
+    - >
+      The code's coordinates are pixels and Eq 8's edges are in um; the factor (the pixel size) is taken as 1,
+      which does not matter because the quality is scale-free.
+    - >
+      The regime keeps the vertices counter-clockwise (vertex 1 lower left, 2 lower right, 3 on top: the cross
+      product (x2-x1)(y3-y1) - (y2-y1)(x3-x1) is at least 4 - 3 > 0 on the whole box). For clockwise vertices the
+      code's signed determinant gives minus the paper's quality (angiomt_code q_signed_area), so the two are the
+      same only up to the orientation of the vertices.
+- id: rel_levels_code_N3
+  kind: reduces_to
+  a: mathur2024/segmentation_grayscale
+  b: angiomt_code/segmentation_levels_code
+  mapping: {k: "k"}
+  limit: {N: "3"}
+  regime: {N: [3, 4], k: [1, 1]}
+  provenance: stated
+  citation: {page: 3, quote: "AngioMT calculated and assigned unique grayscale values to these", where: "Image processing, text"}
+  assumptions:
+    - >
+      The paper says AngioMT gives N domains levels in increments of 1/(N-1), and for N = 3 the levels [0, 0.5, 1]
+      (p. 3). The code has no N: it writes the three levels of N = 3 by hand (AngioMT_Main.m lines 43-56;
+      angiomt_code q_066_answered), so only the N = 3 case of the stated rule is tested, as the limit N -> 3. The
+      general rule (e.g. N = 4, [0, 0.33, 0.66, 1]) has no counterpart in the code.
+    - >
+      The domain index is discrete and the code rounds it, so the regime holds k at 1, the one level that is not an
+      end of [0, 1]; k = 0 and k = 2 give 0 and 1 in both (cmp_levels_code checks all three against the paper).

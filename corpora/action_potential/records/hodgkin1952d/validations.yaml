@@ -1,0 +1,458 @@
+# Models of this record judged against measurements printed in other records.
+
+# --- cross-validation job with hodgkin1952_na_k (Hodgkin & Huxley 1952a in this paper's list) ---
+# Part I's Boltzmann argument: six singly charged particles all at the inside give a conductance
+# that rises e-fold per (kT/e)/6 = 25/6 mV. The paper picked the six to explain the 4 mV e-fold of
+# peak g_Na that hodgkin1952_na_k measured (its p. 15, from Fig. 9), so this is a fit, not a test.
+- id: val_efold_charge_vs_na_k_gNa
+  model: efold_charge
+  inputs: {kTe: kTe_25, z: z_six}
+  output: Ee
+  against: 'hodgkin1952_na_k/efold_gNa'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_na_k/conductance_efold_step': efold_voltage}
+  conditions_ok: >
+    kT/e is taken here as 25 mV "at room temperature" (p. 504), while the e-fold of hodgkin1952_na_k
+    is the limiting slope of peak g_Na at small depolarizations on axons at about 3-11 degC (its Fig. 9),
+    where kT/e is about 24 mV. Both describe how steeply the sodium conductance rises with depolarization,
+    and the paper itself sets the two side by side (p. 503-504).
+  basis: >
+    This paper, p. 503: "gNa may be increased e-fold by a reduction of only 4 mV ... (Hodgkin & Huxley,
+    1952 a, figs. 9, 10)"; p. 504: "In order to explain our results z must be about -6 since kT/e is
+    25 mV at room temperature and gNa oc exp - E/4 for E large", and "the proportion of sites at which all
+    six are at the inside is exp - E/4.17". The charge number six was chosen to match the measured 4 mV,
+    so the comparison is reported as fit quality. hodgkin1952_na_k p. 463 prints the 4 mV as its own
+    measurement ("increase e-fold for an increase of 4 mV").
+
+# The steady-state h of eqns. (23)-(25) predicts the constant factors f of hodgkin1952_na_k Fig. 13,
+# the excess of the peak sodium current in low-sodium solutions over the independence principle (its
+# Eq. 12). hodgkin1952_na_k attributes them (its p. 469) to the rise of the resting potential in the
+# low-sodium solution, which raises h at rest; the predicted factor is h_oo at the raised resting
+# potential over h_oo at the sea-water rest. This paper treats that rise as a displacement of V
+# itself (p. 510: "displacing the origin for values in choline sea water by + 4 mV"), and a rise of
+# the resting potential is a hyperpolarization, positive V in this paper's convention. The rate
+# constants of h were fitted to other data (Table 2 here and the two-pulse runs of hodgkin1952_inact),
+# not to Fig. 13, so these are validations.
+- id: val_hinf_f13a_30pct_na
+  model: hh_rates
+  baseline: {V: V_rest}
+  perturbed: {V: 'hodgkin1952_na_k/dEr_30pct'}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13a_f'
+  purpose: validation
+  quantities: {'hodgkin1952_na_k/resting_potential_change': membrane_potential_displacement}
+  conditions_ok: >
+    Fig. 13(a) is axon 20 at 6 degC in 30 % sodium sea water; eqns. (23)-(25) are for 6.3 degC, and h_oo,
+    a ratio of rate constants, does not depend on the temperature factor. The 2.8 mV rise is the value
+    hodgkin1952_na_k takes for 30 % sodium (its p. 455), and the resting h of axon 20 is not printed: the
+    model's own h_oo(0) = 0.6 stands for it.
+  basis: >
+    hodgkin1952_na_k, p. 469: the factors f "appear at first sight to indicate a disagreement with the
+    theory, but they are explained quantitatively by an effect which is described in the fourth paper of
+    this series", the rise of h with the resting potential, which this paper's eqns. (23)-(25) put in
+    formal terms. This paper, p. 510, shifts V by the rise of the resting potential in choline sea water.
+    The ratio h_oo(+2.8 mV) / h_oo(0) is then the predicted f.
+- id: val_hinf_f13b_10pct_na
+  model: hh_rates
+  baseline: {V: V_rest}
+  perturbed: {V: 'hodgkin1952_na_k/t1_r3_dEr'}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13b_f'
+  purpose: validation
+  quantities: {'hodgkin1952_na_k/resting_potential_change': membrane_potential_displacement}
+  conditions_ok: >
+    Fig. 13(b) is axon 21 at 8.5 degC in 10 % sodium sea water; the rise is Table 1's +4 mV for axon 21 in
+    10 % sodium (both axon 21 rows print +4). h_oo does not depend on the temperature factor; the resting h
+    of axon 21 is not printed and the model's own is used.
+  basis: As val_hinf_f13a_30pct_na (hodgkin1952_na_k p. 469; this paper p. 510).
+- id: val_hinf_f13c_choline
+  model: hh_rates
+  baseline: {V: V_rest}
+  perturbed: {V: 'hodgkin1952_na_k/dEr_choline'}
+  operator: ratio
+  output: h_inf
+  against: 'hodgkin1952_na_k/f13c_f'
+  purpose: validation
+  quantities: {'hodgkin1952_na_k/resting_potential_change': membrane_potential_displacement}
+  conditions_ok: >
+    Fig. 13(c) is axon 21 in choline sea water, later than (b); hodgkin1952_na_k says the fibre was then in
+    poorer condition (its p. 469), so its resting h was probably below the model's 0.6, and a lower resting h
+    gives a larger ratio for the same shift. The 4 mV is the average rise over axons (its p. 455), the value
+    this paper also uses for choline sea water (p. 510), not one measured on axon 21. See
+    q_val_na_k_f13c_fibre.
+  basis: >
+    As val_hinf_f13a_30pct_na. This paper, p. 510, displaces the origin for choline sea water by +4 mV, the
+    same rise hodgkin1952_na_k measured on average.
+
+# --- cross-validation job with hodgkin1952_inact (Hodgkin & Huxley 1952c, ref-hh1952c) ---
+# Eqns. (23)-(25) were fitted to Table 1 of hodgkin1952_inact: p. 517 says the points of Fig. 9 for
+# V > -30 mV "were obtained from the results given in a previous paper (Hodgkin & Huxley, 1952 c)"
+# (method B, axons 37, 38, 39, 39*), and the Fig. 10 points "are those given in Table 1 of Hodgkin &
+# Huxley (1952c)". So h_oo and tau_h of hh_rates against those axons' h and tau_h are fit quality.
+# Both papers use the same convention: V is the displacement from rest, a depolarization negative.
+# Axon 31's two-pulse estimates (Table 1 foot, Figs. 6-7 of hodgkin1952_inact) are not among the
+# axons of Figs. 9 and 10, so tau_h against them is a validation.
+- id: val_hinf_fit_inact_h38
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/h_star_38'}
+  output: h_inf
+  against: 'hodgkin1952_inact/h_star_38'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: >
+    Axon 38 is at 5 degC and eqns. (23)-(25) are for 6.3 degC; h_oo is a ratio of rate constants and does
+    not depend on the temperature factor. This paper plots axon 38 "as measured" (Fig. 10 caption, p. 518).
+  basis: >
+    Fig. 10 (p. 518): "The experimental points are those given in Table 1 of Hodgkin & Huxley (1952c).
+    Axon 38 (5 C) as measured." Eqn. (25) was drawn through them, so this is fit quality. The h* row is
+    taken (the Fig. 5 points of hodgkin1952_inact, the same nine potentials as Fig. 10); see
+    q_val_inact_unused for the h-double-dagger rows.
+- id: val_hinf_fit_inact_h39
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/h_star_39'}
+  output: h_inf
+  against: 'hodgkin1952_inact/h_star_39'
+  purpose: fit_quality
+  align_x: {max_shift: "1.5 mV", basis: "Fig. 10 caption (p. 518): Axon 39 (19 C) displaced - 1-5 mV, to give h_oo = 0.6 at V = 0 (p. 517)"}
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: >
+    Axon 39 is at 19 degC; h_oo does not depend on the temperature factor, and hodgkin1952_inact finds
+    temperature has little effect on the steady-state h (its p. 6). This paper moved the axon's origin by
+    1.5 mV before fitting; the shift is bounded by that printed displacement.
+  basis: Fig. 10 (p. 518), axon 39 from Table 1 of Hodgkin & Huxley (1952c), fitted by eqn. (25).
+- id: val_hinf_fit_inact_h39t
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/h_star_39t'}
+  output: h_inf
+  against: 'hodgkin1952_inact/h_star_39t'
+  purpose: fit_quality
+  align_x: {max_shift: "12 mV", basis: "Fig. 10 caption (p. 518): Axon 39* (3 C, fibre in derelict state) displaced - 12 mV, to give h_oo = 0.6 at V = 0 (p. 517)"}
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/h_steady': h_inf}
+  conditions_ok: >
+    The fibre had been used for some time (resting h about 0.25, hodgkin1952_inact p. 6); this paper fits it
+    only after moving its origin by 12 mV. The unshifted verdict tests the fresh-fibre curve on a used fibre.
+  basis: Fig. 10 (p. 518), axon 39* from Table 1 of Hodgkin & Huxley (1952c), fitted by eqn. (25) after a -12 mV displacement.
+- id: val_tauh_fit_inact_tau38
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/tau_s_38'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_s_38'
+  purpose: fit_quality
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    The tau_h row of hodgkin1952_inact reduced to 6 degC with its Q10 of 3 (the section-sign row); hh_rates
+    is for 6.3 degC, a factor 3^0.03 = 1.03 shorter, inside the precision of the printed values (one or
+    two digits). This paper also scaled with a Q10 of 3 (Fig. 9 caption).
+  basis: >
+    Fig. 9 (p. 517): alpha_h and beta_h for V > -30 mV were obtained "from the values of tau_h and h_oo given
+    in Table 1 of Hodgkin & Huxley (1952c) (method B)", axons 37, 38, 39, 39*; eqns. (23)-(24) were drawn
+    through them, and tau_h = 1/(alpha_h + beta_h). Fit quality.
+- id: val_tauh_fit_inact_tau39
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/tau_s_39'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_s_39'
+  purpose: fit_quality
+  align_x: {max_shift: "1.5 mV", basis: "Fig. 10 caption displaces axon 39 by -1.5 mV (Fig. 9 caption names axon 37 instead); see q_val_inact_axon_shift"}
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    Axon 39 was at 19 degC; the values are hodgkin1952_inact's reduction to 6 degC with a Q10 of 3, the same
+    scaling this paper used (Fig. 9 caption); 6 against 6.3 degC is a 3 % difference.
+  basis: Fig. 9 (p. 517), method B, axon 39 from Table 1 of Hodgkin & Huxley (1952c). Fit quality.
+- id: val_tauh_fit_inact_tau37
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/tau_s_37'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_s_37'
+  purpose: fit_quality
+  align_x: {max_shift: "1.5 mV", basis: "Fig. 9 caption (p. 517): the values for axon 37 were displaced by - 1-5 mV to give h_oo = 0.6 at V = 0"}
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    Axon 37 was at 3 degC; the values are hodgkin1952_inact's reduction to 6 degC with a Q10 of 3, as this
+    paper scaled them; 6 against 6.3 degC is a 3 % difference.
+  basis: Fig. 9 (p. 517), method B, axon 37 from Table 1 of Hodgkin & Huxley (1952c). Fit quality.
+- id: val_tauh_fit_inact_tau39t
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/tau_s_39t'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_s_39t'
+  purpose: fit_quality
+  align_x: {max_shift: "12 mV", basis: "Fig. 9 caption (p. 517): the values for axon 39* were displaced by - 12 mV to give h_oo = 0.6 at V = 0"}
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    Axon 39* (3 degC, a used fibre) reduced to 6 degC with a Q10 of 3 by hodgkin1952_inact; this paper fits
+    it only after moving its origin by 12 mV.
+  basis: Fig. 9 (p. 517), method B, axon 39* from Table 1 of Hodgkin & Huxley (1952c). Fit quality.
+- id: val_tauh_inact_two_pulse
+  model: hh_rates
+  sweep: {V: 'hodgkin1952_inact/tau_tp_6'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_tp_6'
+  purpose: validation
+  quantities: {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    Axon 31 at 4.5 degC, reduced to 6 degC by hodgkin1952_inact with a Q10 of 3 (Table 1 foot); hh_rates is
+    for 6.3 degC, 3 % faster. The -44 mV value is from the fraction of the system left after a 1.8 msec pulse
+    and the 0 mV value from the recovery curve of its Fig. 7. Axon 31's resting h is not printed, so its
+    origin may differ from the h_oo = 0.6 origin of eqns. (23)-(25) by a few mV; no shift is applied, since
+    neither paper prints one for this axon.
+  basis: >
+    tau_h = 1/(alpha_h + beta_h) of eqns. (23)-(24) is this paper's prediction of the inactivation time
+    constant at any V (p. 517). The axons of Fig. 9 (method B) are 37, 38, 39 and 39*; axon 31's two-pulse
+    estimates were not among the points fitted, so they test the fitted curve.
+
+# --- cross-validation job with armstrong1977 (which cites this paper as Hodgkin and Huxley 1952b) ---
+# tau_h = 1/(alpha_h + beta_h) of eqns. (23)-(24) against the time constant of I_Na decay during a
+# depolarizing pulse that armstrong1977 measured (Table V A, 8 degC). The potential mapping is added
+# (added.yaml, V_armstrong_*); see q_val_armstrong1977_mapping.
+- id: val_tauh_armstrong1977_AU276C_m10
+  model: hh_rates
+  inputs: {V: V_armstrong_m10}
+  output: tau_h
+  against: 'armstrong1977/tauh_AU276C_m10'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (AU276C, pulse to -10 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_SE016C_0
+  model: hh_rates
+  inputs: {V: V_armstrong_0}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE016C_0'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (SE016C, pulse to 0 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_SE036A_0
+  model: hh_rates
+  inputs: {V: V_armstrong_0}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE036A_0'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (SE036A, pulse to 0 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+    At +40 mV tau_h is close to 1/beta_h whatever the offset, about 1.0 ms at 6.3 degC against 1.1 ms
+    measured. At 8 degC it would be about 0.83 ms, so a close verdict here holds only at 6.3 degC.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_fig8_axon
+  model: hh_rates
+  inputs: {V: V_armstrong_0}
+  output: tau_h
+  against: 'armstrong1977/tauh_fig8_axon'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (the Fig. 8 axon, pulse to 0 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_SE016C_p10
+  model: hh_rates
+  inputs: {V: V_armstrong_p10}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE016C_p10'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (SE016C, pulse to +10 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_AU276C_p10
+  model: hh_rates
+  inputs: {V: V_armstrong_p10}
+  output: tau_h
+  against: 'armstrong1977/tauh_AU276C_p10'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (AU276C, pulse to +10 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+- id: val_tauh_armstrong1977_SE036A_p40
+  model: hh_rates
+  inputs: {V: V_armstrong_p40}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE036A_p40'
+  purpose: validation
+  quantities: {'armstrong1977/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    armstrong1977 measured at 8 degC in an internally perfused axon (SE036A, pulse to +40 mV absolute from
+    a holding potential of -70 mV). hh_rates is for 6.3 degC. With this paper's Q10 of 3 its tau_h at
+    8 degC would be shorter by a factor of 3^0.17 (about 0.83). hh_rates at 6.3 degC is already shorter
+    than every Table V A value under all four resting-potential readings, so the temperature
+    correction left out here can only widen a miss, not close it. The absolute potential is mapped to
+    this paper's displacement V through an added resting potential (V_armstrong_*), with alternatives.
+  basis: >
+    Eqns. (23)-(24) and tau_h = 1/(alpha_h + beta_h) are this paper's prediction of the inactivation
+    time constant at any V (p. 517). During a depolarizing step m relaxes fast, so I_Na decays with tau_h.
+    armstrong1977 measures the same thing: the time constant of the decay of I_Na during the pulse
+    (Table V A). It uses Hodgkin and Huxley's (1952b) h as its reference description of inactivation
+    (p. 1, and p. 23: "in their model the inactivation gates open and close with a time constant tau_h").
+    The axons are not those this paper fitted, so this is a test, not a fit.
+
+# --- cross-validation job with clay2008 (which cites this paper as HH 1952d, ref-hh1952d) ---
+# The membrane action potential of eqn. (26) at the temperature of clay2008's Fig. 1 axon (8 degC),
+# its spike height (peak depolarization from rest) against the action potential amplitude clay2008
+# prints for that axon. The stimulus is an added shock standing for the onset of clay2008's sustained
+# pulse (dep_clay2008_fig1); see q_val_clay2008 for what was not used.
+- id: val_height_clay2008_fig1
+  model: hh_membrane
+  inputs:
+    CM: CM_chosen
+    gNa: gNa_chosen
+    gK: gK_chosen
+    gl: gl_chosen
+    VNa: VNa_chosen
+    VK: VK_chosen
+    Vl: Vl_chosen
+    Q10: Q10_3
+    T: 'clay2008/T_fig1'
+    dep0: dep_clay2008_fig1
+  output: height
+  against: 'clay2008/amp_exp_fig1'
+  purpose: validation
+  quantities: {'clay2008/temperature': temperature, 'clay2008/spike_amplitude': spike_height}
+  conditions_ok: >
+    clay2008's axon (Fig. 1, 8 degC, resting potential -61 mV) fired its single spike on a sustained
+    15 uA/cm2 pulse; eqn. (26) here is run with I = 0 after a short shock. The pulse moves the resting level
+    by only about 3 mV (-61 to -58 mV, clay2008 p. 2) and the spike rises within a few msec of its onset, so
+    the height of the first spike is expected to be set by the membrane, not by the way it was started; the
+    added shock (dep_clay2008_fig1) carries alternatives over this paper's own range of shocks (7-90 mV),
+    and Table 4 shows the computed height going from 102.1 to 108.8 mV over 7-100 mV at 6.3 degC. Both
+    papers measure from the resting potential: clay2008's amplitude is peak minus rest (its quantity), this
+    paper's spike height is the peak depolarization from rest (Table 4). The temperature is clay2008's
+    printed 8 degC, applied through this paper's Q10 of 3. The axons are different squid giant axons, as
+    in every comparison of this paper's model with its own tracings (Figs. 12-14).
+  basis: >
+    clay2008 (p. 1-2) tests the HH (1952d) model against its own squid axons, and its Discussion (p. 6)
+    gives the Fig. 1 axon "an action potential amplitude of 100 mV (figure 1), or higher". This paper's
+    eqn. (26) with Table 3's constants is its prediction of the membrane action potential of a squid
+    giant axon at any temperature (p. 525-527, Table 4 spike height). Nothing in eqn. (26) was fitted to
+    clay2008's axon, so this is a test.
+
+# --- cross-validation job with hodgkin1952_hhk (Hodgkin, Huxley & Katz 1952, ref-hhk1952) ---
+# The propagated action potential of eqn. (29) at 22 degC, its spike height (peak depolarization from
+# rest), against the amplitudes of the propagated action potentials of axons 17 and 18 that
+# hodgkin1952_hhk measured at 22 degC (its p. 441). No constant of eqn. (29) was fitted to these
+# amplitudes, so these are tests. See q_val_hhk_unused for the measurements not used.
+- id: val_prop_height_hhk_axon17
+  model: hh_cable
+  inputs:
+    CM: CM_chosen
+    gNa: gNa_chosen
+    gK: gK_chosen
+    gl: gl_chosen
+    VNa: VNa_chosen
+    VK: VK_chosen
+    Vl: Vl_chosen
+    Q10: Q10_3
+    T: T_hhk_22
+    a: a_hhk_axon17
+    R2: R2_hhk_22
+  output: height
+  against: 'hodgkin1952_hhk/ap_amp_axon17'
+  purpose: validation
+  joint_envelope: true
+  quantities: {'hodgkin1952_hhk/action_potential_amplitude': spike_height}
+  conditions_ok: >
+    Both are propagated action potentials of squid giant axons, measured from the resting potential (55 mV
+    in axon 17, hodgkin1952_hhk p. 441; this paper's V is the displacement from rest). The model is run at
+    the printed 22 degC through this paper's Q10 of 3, with Table 3's standard constants, which describe
+    axons at 6.3 degC in general, not axon 17 in particular; this is how this paper compares eqn. (29) with
+    its own 18.5 degC fibre (p. 528). The radius is axon 17's (Table 1 of hodgkin1952_hhk); R2 is added.
+  basis: >
+    This paper, p. 527-528 and Table 5: eqn. (29) is its prediction of the propagated action potential of
+    a squid giant axon, its spike height included, at any temperature through the Q10 of 3 (p. 519). It
+    names hodgkin1952_hhk as the first paper of the series whose results it puts into mathematical form
+    (p. 500: "Hodgkin, Huxley & Katz, 1952"). hodgkin1952_hhk p. 441: "the two axons gave propagated
+    action potentials of amplitude 107 and 103 mV. respectively, both measured at 22 C."
+- id: val_prop_height_hhk_axon18
+  model: hh_cable
+  inputs:
+    CM: CM_chosen
+    gNa: gNa_chosen
+    gK: gK_chosen
+    gl: gl_chosen
+    VNa: VNa_chosen
+    VK: VK_chosen
+    Vl: Vl_chosen
+    Q10: Q10_3
+    T: T_hhk_22
+    a: a_hhk_axon18
+    R2: R2_hhk_22
+  output: height
+  against: 'hodgkin1952_hhk/ap_amp_axon18'
+  purpose: validation
+  joint_envelope: true
+  quantities: {'hodgkin1952_hhk/action_potential_amplitude': spike_height}
+  conditions_ok: >
+    As val_prop_height_hhk_axon17, for axon 18 (resting potential 55 mV, 22 degC; hodgkin1952_hhk says its
+    condition was likely "less normal" than axon 17's, p. 441). The radius is axon 18's.
+  basis: As val_prop_height_hhk_axon17.

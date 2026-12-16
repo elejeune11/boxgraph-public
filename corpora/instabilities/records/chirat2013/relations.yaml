@@ -85,3 +85,29 @@
   assumptions:
     - "Chirat's length scale L0 taken as Moulton's nondimensional unit of length"
     - "Moulton's k_s and Chirat's Kf are both spring stiffness per unit length of rod; the mapping relates forms, not the two papers' parameter values"
+# Against li2000. Neither paper cites the other; this relation is proposed. Both linear buckling problems are a
+# rod clamped at both ends of a span taken as the unit of length, with the axial load in units of EI/L^2
+# (Chirat: P L0^2/EI with kf = Kf L0^4/EI; Li: p = P l^2/EI, Eq. 7). Without the foundation, Chirat's
+# linearized Eq. 4, y'''' + P y'' = 0, y = y' = 0 at both ends, is clamped Euler buckling, P = 4 pi^2, which is
+# Li's critical value of the linearized clamped problem (theta'' + p theta = 0, theta(0) = theta(1/2) = 0).
+- id: rel_clamped_rod_kf0_reduces_to_li_clamped_critical
+  kind: reduces_to
+  a: chirat2013/clamped_rod_buckling
+  b: li2000/critical_linear
+  mapping: {}
+  limit: {kf: "0"}
+  output_map: {tau_cr_clamped: P}
+  regime: {kf: [0, 10]}
+  tolerance: 1.0e-4
+  provenance: proposed
+  reason: >
+    Chirat's clamped mantle rod on its adhesion foundation and Li's heated rod with immovable clamped ends
+    buckle, at onset, from the straight state under a uniform axial compression between clamped ends. With
+    the foundation removed (kf -> 0) Chirat's linearized Eq. 4 is the clamped Euler problem, whose lowest
+    load P L0^2/EI = 4 pi^2 is Li's critical p_cr = tau_cr for the clamped rod (39.478, p. 5). The tolerance
+    1e-4 allows for the second-order finite-difference error of Chirat's reconstructed solver at its n_grid.
+  assumptions:
+    - "Chirat's span L0 and Li's rod length l are each taken as the unit of length; both loads are then in units of EI/L^2"
+    - "Li's output is tau_cr, which equals p_cr in the linearized problem (p = tau in the straight state, p. 5); it is compared with Chirat's critical load P"
+    - "Li's rod is extensible and thermally loaded, but at onset R = 1 and theta = 0, so its linearized problem is the inextensible Euler problem Chirat's rod obeys"
+    - "the clamped_rod_buckling model is the reader's reconstruction of Chirat's linear buckling analysis, not a model the paper prints"

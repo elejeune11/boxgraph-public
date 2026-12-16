@@ -1,0 +1,88 @@
+# Safety factor (model safety_factor), Table 2 and text
+- id: run_sf_table_3h
+  model: safety_factor
+  inputs: {V_ap: t2_ap_3h, V_crit: t2_vcrit_3h}
+  outputs: {S: sf_table_3h_pred}
+- id: run_sf_table_6h
+  model: safety_factor
+  inputs: {V_ap: t2_ap_6h, V_crit: t2_vcrit_6h}
+  outputs: {S: sf_table_6h_pred}
+- id: run_sf_text_3h
+  model: safety_factor
+  inputs: {V_ap: text_ap_3h, V_crit: text_vcrit_3h}
+  outputs: {S: sf_text_3h_pred}
+- id: run_sf_end_start
+  model: safety_factor
+  inputs: {V_ap: end_ap_start, V_crit: end_vcrit_start}
+  outputs: {S: sf_end_start_pred}
+- id: run_sf_end_end
+  model: safety_factor
+  inputs: {V_ap: end_ap_end, V_crit: end_vcrit_end}
+  outputs: {S: sf_end_end_pred}
+
+# Membrane capacity (Table 2)
+- id: run_cm_3h
+  model: membrane_capacity
+  inputs: {tau: t2_tau_3h, R: t2_rm_3h}
+  outputs: {C: cm_3h_pred}
+- id: run_cm_6h
+  model: membrane_capacity
+  inputs: {tau: t2_tau_6h, R: t2_rm_6h}
+  outputs: {C: cm_6h_pred}
+
+# Refractory-only repetition frequency from the recovery curves of Text-fig. 2 (pp. 8, 13)
+- id: run_refr_fig2a_curve
+  model: refractory_only_frequency
+  inputs: {E: fig2a_recovery_curve, excess: current_excess_5pct}
+  outputs: {f: refr_freq_fig2a_curve_pred}
+- id: run_refr_fig2a_points
+  model: refractory_only_frequency
+  inputs: {E: fig2a_recovery_points, excess: current_excess_5pct}
+  outputs: {f: refr_freq_fig2a_points_pred}
+- id: run_refr_fig2b_curve
+  model: refractory_only_frequency
+  inputs: {E: fig2b_recovery_curve, excess: current_excess_rheobasic}
+  outputs: {f: refr_freq_fig2b_curve_pred}
+- id: run_refr_fig2b_points
+  model: refractory_only_frequency
+  inputs: {E: fig2b_recovery_points, excess: current_excess_rheobasic}
+  outputs: {f: refr_freq_fig2b_points_pred}
+
+# Supernormal phase of curve b (p. 13)
+- id: run_supernormal_fig2b
+  model: supernormal_features
+  inputs: {E: fig2b_recovery_curve}
+  outputs: {increase: supernormal_increase_fig2b_pred, t_peak: supernormal_peak_fig2b_pred, t_end: supernormal_end_fig2b_pred}
+
+# Class labels by the paper's definitions (revision, batch 2)
+- id: run_class_pl2
+  model: class_by_lowest_rate
+  inputs: {f_low: class1_freq_pl2_1_05}
+  outputs: {cls: class_pl2_pred}
+- id: run_class_fig6
+  model: class_by_lowest_rate
+  inputs: {f_low: class2_freq_rheobase}
+  outputs: {cls: class_fig6_pred}
+- id: run_class_t2_3h
+  model: class_by_lowest_rate
+  inputs: {f_low: t2_lowest_freq_3h}
+  outputs: {cls: class_t2_3h_pred}
+- id: run_class3_t2_6h
+  model: class3_by_failure
+  inputs: {n: t2_impulses_2x_6h, I_rel: t2_current_2x}
+  outputs: {cls: class_t2_6h_pred}
+# the shared rule on the same printed rates (q_class_shared_rule)
+- id: run_class_shared_fig6
+  model: class_shared_rule
+  inputs: {f_onset: class2_freq_rheobase, f_strong: class2_freq_2_41}
+  outputs: {cls: class_fig6_shared_pred}
+- id: run_class_shared_t2_3h
+  model: class_shared_rule
+  inputs: {f_onset: t2_lowest_freq_3h, f_strong: t2_initial_freq_2x_3h}
+  outputs: {cls: class_t2_3h_shared_pred}
+
+# Correlation of the logarithms in Table 1
+- id: run_table1_corr
+  model: log_correlation
+  inputs: {T: table1_longest_intervals}
+  outputs: {r: table1_corr_pred}

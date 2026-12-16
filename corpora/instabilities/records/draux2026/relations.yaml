@@ -1,0 +1,126 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units (SI both sides)
+- id: rel_static_wavelength_cerda_eq6
+  kind: scales_as
+  a: draux2026/static_wavelength
+  b: cerda2003/wrinkle_eq6_scaling
+  mapping:
+    B: "E*h**3/(12*(1 - nu**2))"
+    K: "rho*g"
+    Delta: "1e-3"
+    W: "1e-2"
+  output_map: {lam: lamS}
+  regime: {E: [1.0e6, 5.0e9], nu: [0.3, 0.5], h: [3.0e-6, 7.5e-5], rho: [900, 1500], g: [9.7, 9.9]}
+  provenance: stated
+  citation: {page: 1, quote: "with a wavelength given by", where: "text, p. 1, citing refs [9-11], ref [10] being Cerda & Mahadevan 2003"}
+  reason: >
+    Draux et al. give the quasistatic wavelength lambda_S = 2 pi (B/rho g)^(1/4) on a liquid and cite
+    refs [9-11] for it, ref [10] being cerda2003, whose Eq. 6 is lambda ~ (B/K)^(1/4) for an effective
+    foundation stiffness K. A liquid foundation has K = rho g (hydrostatic restoring pressure per unit
+    deflection); Cerda's B = E t^3/12(1 - nu^2) is the same as Draux's. Cerda's law has no prefactor,
+    so only the scaling is claimed. Delta and W enter only Cerda's amplitude output, which is not
+    mapped; they are held at arbitrary constants.
+- id: rel_coarsening_eq14_stafford_eq1
+  kind: same_as
+  a: draux2026/coarsening_eq14_dim
+  b: stafford2004/wavelength_eq1
+  mapping:
+    h: "h*1e9"
+    Ef: "E/1e9"
+    nu_f: "nu"
+    Es: "mu/t/1e6"
+    nu_s: "0.5"
+  output_map: {d: lam}
+  regime: {t: [1.0, 1.0e4], E: [1.0e6, 5.0e9], nu: [0.3, 0.5], h: [3.0e-6, 7.5e-5], mu: [0.1, 100.0]}
+  provenance: proposed
+  reason: >
+    Neither paper states this relation: draux2026 cites stafford2004 (ref [14]) only as an example of
+    wrinkling used to measure properties of very thin films (p. 1). Formally, Draux's Eq. 14,
+    lambda = 2 pi h [E t / (4 (1 - nu^2) mu)]^(1/3), is Stafford's Eq. 1 for a film on a thick elastic
+    substrate, d = 2 pi h [(1 - nu_s^2) E_f / (3 (1 - nu_f^2) E_s)]^(1/3), with an incompressible
+    substrate (nu_s = 1/2, so 3/(1 - nu_s^2) = 4) whose Young's modulus is replaced by the effective
+    value mu/t of the viscous liquid at time t. The coarsening wavelength is thus the elastic-substrate
+    wavelength of a substrate that softens as 1/t. Units: h m -> nm (1e9), E Pa -> GPa (1e-9),
+    mu/t Pa -> MPa (1e-6). Note the effective modulus is mu/t, not the shear-modulus analogue 3 mu/t
+    of the usual viscoelastic correspondence; a 3 mu/t reading would differ by 3^(1/3).
+
+# Against wang2023 (ref-30). Draux et al. cite Wang et al. only in the introduction (p. 1), to say that
+# "different scalings have been proposed" for the initial wavelength: lambda_0 ~ V^-1/6 [30], against which
+# Draux's own lambda_0 ~ (mu V)^-1/3 (p. 2) is set. That is a stated contrast, not a stated relation between
+# models, so both relations below are proposed. Draux takes no value from Wang.
+- id: rel_static_wavelength_wang_equilibrium
+  kind: scales_as
+  a: draux2026/static_wavelength
+  b: wang2023/equilibrium_wavelength
+  mapping:
+    h: "h/0.02"
+    nu: "nu"
+    K: "rho*g*0.02/E"
+  output_map: {lam_eq: lamS}
+  regime: {E: [1.0e6, 5.0e9], nu: [0.3, 0.5], h: [3.0e-6, 7.5e-5], rho: [900, 1500], g: [9.7, 9.9]}
+  provenance: proposed
+  reason: >
+    Both give the quasistatic wrinkle wavelength of a sheet floating on a liquid as 2 pi (B/K)^(1/4) with
+    B = E h^3/12(1 - nu^2): Draux writes lambda_S = 2 pi (B/rho g)^(1/4) (p. 1), and Wang writes
+    lambda_eq = 2 pi (B/K)^(1/4) (text after Eq. 23, p. 4) with K = rho g, the fluid substrate stiffness
+    (p. 3). Wang's model is normalized (Eqs. 8-9): lengths over x0, B over E x0^3, K as K x0/E, so Wang's
+    lambda_eq is Draux's lambda_S/x0. The two are therefore the same law up to the length unit; since one
+    output is a length and the other a ratio, the relation is entered as scales_as.
+  assumptions:
+    - "Wang's length scale x0 is taken as 0.02 m, the value Wang uses to normalize the experiments (p. 8-9); log-slopes do not depend on it"
+    - "Wang's K is identified with rho g, as Wang states (p. 3)"
+- id: rel_lam0_muV_wang_eq36
+  kind: scales_as
+  a: draux2026/scaling_lam0_muV
+  b: wang2023/critical_wavelength_scaling_eq36
+  mapping:
+    eta: "muV/3150"
+    V: "1/1.5"
+  output_map: {lam_c: lam0}
+  regime: {muV: [1.0e-3, 10.0]}
+  provenance: proposed
+  reason: >
+    Both laws give the wavelength that first appears when a floating sheet is compressed at speed V on a
+    liquid of viscosity mu: Draux, lambda_0 ~ (mu V)^(-1/3) (p. 2); Wang, lambda_c ~ eta^(-1/6) V^(-1/6)
+    (Eq. 36). Draux states that these scalings differ (p. 1: "lambda_0 ~ V^-1/6 [30]"), and the relation is
+    entered to test that contrast: it is expected not to hold, the exponents being -1/3 and -1/6 in the
+    product mu V. The difference comes from the drag: Wang uses a resistive-force drag with a constant
+    coefficient (Eq. 4, growth rate (p k^2 - B k^4 - K)/eta), Draux the Stokes flow of a deep layer (Eq. 5,
+    growth rate over 2 mu k).
+  assumptions:
+    - "Wang's viscosity eta is the fluid's dynamic viscosity, Draux's mu, normalized by eta0 = 3150 Pa s, and Wang's V is normalized by V0 = 1.5 m/s (Fig. 8-9 captions)"
+    - "Wang's law depends on eta and V only through their product, so mu V is put entirely in eta with V held at 1 m/s"
+# Against huang2005 (Huang, Hong & Suo, JMPS 53, 2101). Draux et al. do not cite this paper: their ref [31]
+# is Im & Huang, J. Appl. Mech. 72, 955 (2005), a different work on a viscous substrate that is not in the
+# corpus. Neither paper states a relation, so both below are proposed. Draux takes no value from huang2005.
+- id: rel_coarsening_eq14_huang_eq17
+  kind: same_as
+  a: draux2026/coarsening_eq14
+  b: huang2005/thick_substrate_eq17
+  mapping:
+    Ebar_over_Esbar: "3*Et_over_mu/(4*(1 - nu**2))"
+  output_map: {lam_over_h: lam_over_h}
+  regime: {Et_over_mu: [10, 1.0e6], nu: [0.3, 0.5]}
+  provenance: proposed
+  reason: >
+    Draux's Eq. 14, lambda/h = 2 pi [E t/(4 (1 - nu^2) mu)]^(1/3) (p. 4), is Huang's thick-substrate
+    wavelength, Eq. 17, lambda_eq/h = 2 pi (E_bar/(3 Es_bar))^(1/3), for an incompressible substrate
+    (nu_s = 1/2, Es_bar = 4 Es/3) whose Young's modulus is the effective value mu/t of the viscous liquid
+    at time t: then E_bar/(3 Es_bar) = E t/(4 (1 - nu^2) mu), i.e. E_bar/Es_bar = 3 (E t/mu)/(4 (1 - nu^2)).
+    The coarsening wavelength is thus the elastic thick-substrate wavelength of a substrate that softens
+    as 1/t. Only the wavelength is related; Draux's Eq. 14 gives no force or amplitude.
+  assumptions:
+    - "the liquid layer is deep against the wavelength (Draux's deep-layer analysis), matching Huang's thick-substrate limit H/h -> oo"
+    - "the effective substrate Young's modulus is mu/t with nu_s = 1/2; a 3 mu/t (shear-analogue) reading would differ by 3^(1/3)"
+- id: rel_coarsening_eq14_dim_huang_eq17_length
+  kind: same_as
+  a: draux2026/coarsening_eq14_dim
+  b: huang2005/thick_substrate_wavelength
+  mapping:
+    h: "h*1e9"
+    Ebar_over_Esbar: "3*E*t/(4*(1 - nu**2)*mu)"
+  regime: {t: [1.0, 1.0e4], E: [1.0e6, 5.0e9], nu: [0.3, 0.5], h: [3.0e-6, 7.5e-5], mu: [0.1, 100.0]}
+  provenance: proposed
+  reason: >
+    The same identification as rel_coarsening_eq14_huang_eq17, in length units: Huang's Eq. 17 times h
+    (helper thick_substrate_wavelength, h in nm, lambda in um) against Draux's Eq. 14 in metres, with
+    E_bar/Es_bar = 3 E t/(4 (1 - nu^2) mu). Unit factor: h m -> nm (1e9); the outputs are converted by the build.

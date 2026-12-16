@@ -1,0 +1,62 @@
+id: muves_code
+kind: software
+title: "muVES: MATLAB code of rota2023 for segmenting, skeletonizing and measuring 2D and 3D microvascular networks and estimating their flow, with the paper's figure script, SVG exports of its figures and released test results"
+authors: [Alberto Rota, Luca Possenti]
+year: 2021
+url: https://github.com/alberto-rota/muVES
+version: "sha256:ac0c244aa7fb24107277dc5ff3a4a4e5efe081dbad10f92423403906371eaf5a"
+licence: BSD-2-Clause
+language: matlab
+file: corpus/cardio/code/muves_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-04"}
+notes: >
+  What the code is. The release of rota2023 (commit e6284c4; BSD 2-clause licence, copyright 2021 A. Rota and
+  L. Possenti; year from licence.txt and the file headers; README.md asks to cite rota2023). Entry points:
+  muVES_3D.m (one 3D stack: z interpolation to cubic voxels, optional downsampling, deep-learning segmentation
+  with mVN_DLN.mat on 128 x 128 x 8 patches or active contour, plane alignment, Skeleton3D, Skel2Graph3D,
+  spline branches, per-branch length, tortuosity, radius and eccentricity from oblique sections, lateral area,
+  S/V, PCR, and the .pts input of the 3D-1D CFD), muVES_2D.m (the paper's muVES2D), the batch and visualize
+  scripts, muVES_Velocity.m (the Poiseuille network solve) and Immagini_per_Paper.m (the paper's figures, from
+  results in the authors' folders, not released). Data released with it: 'muVES settings.txt', Test Images/
+  (test3D, Test2D and muvesbug results as .mat with their .pts), high_quality_images/ (SVG exports of the
+  paper's plots), mVN_DLN.mat. Third-party, not rota2023's own work: BioFormats/ (image reader),
+  SKELETON3D/ and 'Skel2graph 3D/' (P. Kollmannsberger, BSD). Untitled.m is unrelated. Nothing of the code is
+  copied here; MATLAB is not installed and nothing is run (q_not_run).
+
+  What is entered. The code's parameter values (data.yaml, by file and line) beside the paper's; the values saved
+  in the released results (by field); Python ports of short formulas run on the released files (software: true
+  only to reach them): the plot-title statistic of Immagini_per_Paper.m on the SVG exports (svg_scatter_stats),
+  mRad_REAVER (reaver_radius_as_coded, with an aligned-mask variant), volFrac, realAlat, S/V and PCR
+  (volume_metrics_as_coded), the .pts radius scaling (pts_radius_scale); and the paper's single-vessel WSS with
+  the code's viscosity (wss_code_viscosity).
+
+  What the code reproduces. From the exact marker positions of the released SVGs of Figs. 1d and 4c: the three
+  plot titles 'RMSE' 1.1596 mm, 3.8217 um, 9.1902 um, to every digit, as the mean absolute difference the
+  script computes, not the root mean square (q_rmse_is_mae, answering rota2023/q_fig_rmse_titles); the
+  Bland-Altman limits of all three tests and their SDs (two printed truncated, q_ba_orders). The biases of the
+  two deep-learning tests come out negative: both tests are deep learning minus active contour with the minus
+  sign of the bias lost, and the Fig. 4c length panel plots its axes the other way round from its labels
+  (q_fig4c_length_axes, revising rota2023/q_badl_bias_sign_figure). The code's viscosity 1e-3 Pa s gives the
+  paper's 133 mPa and about 14 mPa (q_viscosity_code, answering rota2023/q_viscosity). The code's eccentricity is
+  the printed formula, 0 for a circle, so the paper's 'close to 1 (perfect circle)' is the reversed statement
+  (q_eccentricity_code). The 128 x 128 x 8 patches, the 800-pixel images and the 5 um step of the released test
+  stack agree with the paper. The ports reproduce the saved volFrac, realAlat, S/V, PCR and mRad_REAVER of the
+  released results, and the .pts radius scaling.
+
+  What it does not reproduce, and differences from the paper. Pixel size: settings 1.612 um and z 1 um, test stack
+  and REAVER conversion 1.59 um, paper 0.98 um (q_pixel_size). Tortuosity is length over end-to-end distance in
+  the code and the paper's results, the inverse in the paper's definition (q_tortuosity_definition). The
+  'length-weighted' radius of Fig. 1e (mRad_REAVER), behind the paper's 2D radius test, samples the distance map
+  on a flipped (2D) or transposed (3D) skeleton and omits the downsampling factor (q_reaver_radius_mask). Lateral
+  area is divided by n_r for n_r > 1 (q_lateral_area_nr). S/V is over the whole aligned volume, padding included,
+  not over the extra-vascular volume (q_s_over_v_volume). The .pts radii are pxdens x downfactor^2 too large for
+  their coordinates (q_pts_radius_units). The released flow script has no WSS, an example 50 Pa boundary and no
+  central-region selection; the Fig. 5 network is not released, so the network medians remain unchecked
+  (q_no_wss_in_code). Length is summed over skeleton pixels, not the interpolation the paper gives as the cause
+  of Fig. 1d's scatter (q_length_from_skeleton). Hidden choices: the 384 x 384 x 16 resize before deep learning
+  and the 5% fallback to active contour (q_dl_rescale), seeds, thresholds, iterations, pruning of terminal
+  branches only, the 2D segmentation chain (q_hidden_choices); means plotted after rmoutliers, explaining two
+  markers of rota2023/q_fig_means_vs_text (q_plot_means); the active-contour timing overlap of Fig. 4d
+  (q_chrono_bars); downsampling skipped for cubic voxels (q_downsampling_skipped); minor defects (q_minor_bugs).
+  The released Fig. 1e SVG is another version of the plot, so the 2D radius test is not recomputed
+  (q_fig1e_svg_other_version). rota2023's record is unchanged; relations.yaml is empty.

@@ -1,0 +1,451 @@
+- id: rel_eq21_to_eq23
+  kind: reduces_to
+  a: shen2024/asym_strain_eq21
+  b: shen2024/asym_strain_eq23
+  mapping: {rm: rm}
+  limit: {nu: "0.5"}
+  regime: {rm: [0.02, 0.5], nu: [0.45, 0.5]}
+  provenance: stated
+  citation: {page: 5, quote: "In the limit of incompressibility (𝜈 → 0.5), the expressions (19) and (21) reduce to", where: "Eqs. 21, 23"}
+- id: rel_eq19_to_eq24
+  kind: reduces_to
+  a: shen2024/asym_kh_eq19
+  b: shen2024/asym_kh_eq24
+  mapping: {rm: rm}
+  limit: {nu: "0.5"}
+  regime: {rm: [0.02, 0.5], nu: [0.45, 0.5]}
+  provenance: stated
+  citation: {page: 5, quote: "In the limit of incompressibility (𝜈 → 0.5), the expressions (19) and (21) reduce to", where: "Eqs. 19, 24"}
+- id: rel_eq26_to_eq19
+  kind: reduces_to
+  a: shen2024/asym_kh_eq26
+  b: shen2024/asym_kh_eq19
+  mapping: {rm: rm, nu: nu}
+  limit: {rg: "1"}
+  regime: {rm: [0.02, 0.5], nu: [0.45, 0.49], rg: [0.5, 1]}
+  provenance: stated
+  citation: {page: 5, quote: "Note that in the limit 𝑟g → 1 (uniform growth), Eq. (26) reduces to Eq. (19).", where: "Eqs. 19, 26"}
+- id: rel_exact_approximated_by_eq21
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: shen2024/asym_strain_eq21
+  mapping: {rm: "1/mu_ratio", nu: nu}
+  output_map: {eps: eps_f}
+  regime: {mu_ratio: [50, 500], rg: [1, 1], nu: [0.49, 0.49]}
+  provenance: stated
+  citation: {page: 4, quote: "We first present the asymptotic solutions of the exact bifurcation condition", where: "Sec. 2.2, Eqs. 16, 21"}
+  assumptions:
+    - "the exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+    - "uniform growth, r_g = 1, nu = 0.49 (Table 1); Eq. 21 is an expansion in small r_m, so the regime is mu_f/mu_s >= 50"
+  tolerance: 0.01
+#
+# Relations to cao2011. shen2024 cites Cao and Hutchinson (p. 8) only for first-order asymptotic solutions of
+# film/substrate wrinkling at mu_f/mu_s >> 1; cao2011's record has no film/substrate model (it treats a
+# neo-Hookean half-space), so no stated relation can be entered. Proposed: in the Biot mode (kh_f = 0) the
+# critical state of shen2024's exact condition is set by the substrate alone, a compressible neo-Hookean
+# half-space in plane strain, whose surface instability is Biot's: cao2011/biot_eq28 at l3 = 1.
+- id: rel_exact_biot_mode_approximated_by_cao_biot
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: cao2011/biot_eq28
+  mapping: {lam3: "1"}
+  output_map: {eps_W: eps_s}
+  regime: {mu_ratio: [1, 2.5], rg: [3, 5], nu: [0.49, 0.499]}
+  tolerance: 0.005
+  provenance: proposed
+  reason: >
+    Where the Biot mode is critical (beyond the Biot threshold growth ratio, and always at mu_f/mu_s = 1,
+    p. 8: "the critical strain of the Biot mode (Biot, 1963)"), shen2024's substrate nominal strain at
+    bifurcation is the surface-instability strain of the substrate half-space. cao2011's Eq. 2.8 is that
+    strain for an incompressible neo-Hookean half-space, eps_W = 1 - 0.5437/sqrt(l3); shen2024's FE and
+    analysis are plane strain (p. 2), so l3 = 1. shen2024's substrate is slightly compressible (nu = 0.49,
+    Table 1), so the two agree only approximately.
+  assumptions:
+    - "shen2024's nominal strain eps = g/(1 + g) = 1 - 1/(1 + g) is one minus the elastic in-plane stretch, as cao2011's eps_W = 1 - lambda_W"
+    - "plane strain in shen2024 (p. 2, '(2D) plane strain'), i.e. cao2011's lambda_3 = 1"
+    - "regime: mu_f/mu_s 1-2.5 with r_g 3-5 lies past the Biot threshold growth ratio (2.065 at mu_f/mu_s = 2.5, p. 9), so the Biot mode is critical; nu 0.49-0.499 is near incompressibility"
+    - "tolerance 0.5%: the compressibility at nu = 0.49 shifts the strain by about 0.2%"
+#
+# Relations to cao2012 (Cao and Hutchinson, J. Appl. Mech. 79, 031019, "Wrinkling phenomena in neo-Hookean
+# film/substrate bilayers"). shen2024 does not cite this paper: its "Cao and Hutchinson, 2012" (p. 8, ref-cao2012)
+# is the Proc. R. Soc. A paper, record cao2011. So both relations are proposed. cao2012 solves the same exact
+# plane-strain bifurcation of an incompressible neo-Hookean film on a deep neo-Hookean substrate, loaded by
+# compression with an optional substrate prestretch; under uniform growth (r_g = 1) shen2024's two layers carry
+# the same elastic compression, which is cao2012's case without prestretch (lambda0_1s = 1). No value in
+# shen2024's data.yaml is taken from cao2012, so no cited.yaml line is added. The wavelength outputs are not
+# related: shen2024 prints 2 pi/(k h_f), cao2012 k h, reciprocal quantities that an output_map cannot express.
+- id: rel_exact_uniform_approximated_by_cao2012_bilayer
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: cao2012/bilayer_plane_strain
+  mapping: {mu_ratio: "mu_ratio", lam01: "1"}
+  output_map: {eW: eps_f}
+  regime: {mu_ratio: [1.5, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    Under uniform growth (r_g = 1) film and substrate grow alike and the lateral constraint compresses both
+    elastically by the same stretch 1/(1 + g), in plane strain (p. 2). That is cao2012's bilayer compressed in
+    plane strain without substrate prestretch (Eqs. 1, 3 with lambda0_1s = 1), the same neo-Hookean film on a
+    deep neo-Hookean substrate. shen2024's film nominal strain eps_f = g/(1 + g) = 1 - 1/(1 + g) is one minus the
+    film's elastic in-plane stretch, as cao2012's eW = 1 - lambda_1f (Eq. 4). shen2024's layers are slightly
+    compressible (nu = 0.49, Table 1), cao2012's incompressible, so the two agree only approximately.
+  assumptions:
+    - "uniform growth r_g = 1: the substrate's elastic stretch equals the film's, cao2012's lambda_1s = lambda_1f (lambda0_1s = 1)"
+    - "plane strain in both papers (shen2024 p. 2, '(2D) plane strain'; cao2012 Eq. 3, lambda_3 = 1)"
+    - "shen2024's exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+    - "regime: mu_f/mu_s from 1.5 (away from the homogeneous limit, where cao2012's kh is arbitrary) to 30; nu 0.49-0.499 near incompressibility"
+    - "tolerance 1%: shen2024 gives 0.458 at mu_f/mu_s = 1 and nu = 0.49 (p. 8) against the incompressible 0.456, about 0.5%"
+- id: rel_eq23_approximated_by_cao2012_eq5
+  kind: approximated_by
+  a: shen2024/asym_strain_eq23
+  b: cao2012/simple_formula_plane
+  mapping: {mu_ratio: "1/rm", lam01: "1"}
+  output_map: {e0: eps}
+  regime: {rm: [0.001, 0.02]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    shen2024's Eq. 23, the incompressible asymptotic critical strain for uniform growth, has as its leading term
+    (1/4)(3 r_m)^(2/3), which is cao2012's Eq. 5, e0 = (1/4)(Lambda 3 mu_s/mu_f)^(2/3), without substrate prestretch
+    (Lambda = 1) and with r_m = mu_s/mu_f. The higher terms of Eq. 23 make the relative difference grow as about
+    0.57 r_m^(2/3): about 3% at r_m = 0.02.
+  assumptions:
+    - "r_m = mu_s/mu_f (shen2024 p. 4), so cao2012's mu_f/mu_s = 1/r_m"
+    - "no substrate prestretch: lambda0_1s = 1, Lambda = 1; uniform growth compresses film and substrate alike"
+    - "both strains are nominal, one minus the film's in-plane stretch (shen2024 eps = g/(1 + g); cao2012 Eq. 4)"
+    - "tolerance 5% is added: the size of the O(r_m) correction terms of Eq. 23 at the top of the regime"
+#
+# Relations to biot1963. shen2024 states (p. 8) that its critical strain at mu_f/mu_s = 1 is "the critical
+# strain of the Biot mode (Biot, 1963)", and (p. 4) that the k h_f -> 0 mode is a Biot mode of a homogeneous
+# half-space. It states the Biot strain as a nominal strain, eps = 1 - lambda, so a helper model
+# (biot_mode_strain) restates Biot's Eqs. 2.9 and 4.2 in that form; the first two relations tie the helper to
+# biot1963's own models, the last two tie shen2024's exact condition to it.
+- id: rel_biot_cubic_same_as_helper
+  kind: same_as
+  a: biot1963/char_cubic
+  b: shen2024/biot_mode_strain
+  output_map: {zeta: zeta}
+  regime: {}
+  tolerance: 1.0e-9
+  provenance: proposed
+  reason: >
+    The helper biot_mode_strain takes Biot's load parameter from the cubic of Biot's Eq. 2.9; this checks that
+    it is the same root as biot1963's own model.
+- id: rel_biot_stretch_same_as_helper
+  kind: same_as
+  a: biot1963/crit_stretch_plane
+  b: shen2024/biot_mode_strain
+  output_map: {lam: lam}
+  regime: {zeta: [0.8392867, 0.8392868]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: >
+    The helper's critical stretch is Biot's Eq. 4.2 solved for lambda at the root of Eq. 2.9; biot1963's
+    crit_stretch_plane takes that root as its input, so the regime is the root itself.
+- id: rel_exact_uniform_mu1_approximated_by_biot
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: shen2024/biot_mode_strain
+  output_map: {eps_s: eps_s}
+  regime: {mu_ratio: [1, 1], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.01
+  provenance: stated
+  citation: {page: 8, quote: "the nominal critical strain is 0.458, i.e. the critical strain of the Biot mode", where: "Sec. 3.1"}
+  assumptions:
+    - "at mu_f/mu_s = 1 and r_g = 1 the bilayer is one homogeneous half-space, Biot's problem in plane strain (shen2024 p. 2, '(2D) plane strain')"
+    - "Biot's half-space is incompressible; shen2024's is slightly compressible (nu = 0.49, Table 1), so the two agree only approximately: tolerance 1%"
+    - "the exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+- id: rel_exact_biot_mode_approximated_by_biot
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: shen2024/biot_mode_strain
+  output_map: {eps_s: eps_s}
+  regime: {mu_ratio: [1, 2.5], rg: [3, 5], nu: [0.49, 0.499]}
+  tolerance: 0.01
+  provenance: stated
+  citation: {page: 4, quote: "bilayer reduces to a homogeneous half-space and so it is appropriate to refer to the associated buckling mode as a Biot mode", where: "Sec. 2.2"}
+  assumptions:
+    - "where the Biot mode (k h_f = 0) is critical, the substrate's nominal strain at bifurcation is the surface-instability strain of the substrate half-space"
+    - "regime: mu_f/mu_s 1-2.5 with r_g 3-5 lies past the Biot threshold growth ratio (2.065 at mu_f/mu_s = 2.5, p. 9), so the Biot mode is critical"
+    - "Biot's half-space is incompressible; shen2024's substrate has nu = 0.49 (Table 1): tolerance 1%"
+#
+# Relations to jin2015 (ref-jin2015a). shen2024 cites it once, on p. 2, in a list of works on the subcritical crease of
+# a compressed solid ("reminiscent of the surface instability of a compressed solid block (... Jin et al., 2015a; ...)"):
+# no model relation is stated and no value is taken from it (no datum of shen2024 has from_source), so cited.yaml gains
+# nothing. Both relations below are proposed. Under uniform growth (r_g = 1) the lateral constraint compresses film and
+# substrate elastically by the same stretch 1/(1 + g) from a common stress-free grown state, which is jin2015's bilayer
+# compressed in plane strain without prestretch; jin2015's substrate is finite (Hs/Hf), shen2024's infinitely deep, so
+# jin2015 is run at Hs/Hf = 1000. The wavelengths are the same quantity: shen2024's 2 pi/(k h_f) uses the ungrown film
+# thickness and a k that is the same in every configuration (total stretch 1 along X1); jin2015's nominal Lm/Hf refers
+# lengths to its stress-free state, shen2024's grown state, where both the film thickness and the length along X1 are
+# (1 + g) times the ungrown ones, so the factor cancels.
+# Test note (relate job, 2026-12-16): the wavelength relation is verified (max relative error 7.1e-3); the strain
+# relation is not_verified at 1.25e-2 against the stated 1%, as rel_exact_uniform_approximated_by_cao2012_bilayer
+# (1.16e-2): shen2024's compressibility (nu = 0.49) shifts the strain by more than 1% at larger mu_f/mu_s than at the
+# homogeneous point the tolerance was set from. The status is left as the test gives it.
+- id: rel_shen_exact_uniform_approximated_by_jin_plane_strain_em
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: jin2015/wrinkle_eigen_plane_strain
+  mapping: {Gf_Gs: "mu_ratio", Hs_Hf: "1000"}
+  output_map: {em: eps_f}
+  regime: {mu_ratio: [1.5, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    Under uniform growth shen2024's exact condition (Eq. 16) is the plane-strain wrinkling of a neo-Hookean film on a
+    deep neo-Hookean substrate compressed together from a stress-free state, which is jin2015's plane-strain eigenvalue
+    problem (Eqs. B7-B15) with a deep substrate. shen2024's film nominal strain eps_f = g/(1 + g) = 1 - 1/(1 + g) is one
+    minus the film's elastic in-plane stretch, as jin2015's e = 1 - lambda1. shen2024's layers are slightly compressible
+    (nu = 0.49, Table 1), jin2015's incompressible, so they agree only approximately. Neither paper says so.
+  assumptions:
+    - "uniform growth r_g = 1: film and substrate carry the same elastic compression from a common stress-free (grown) state, as jin2015's bilayer without prestretch"
+    - "plane strain in both papers (shen2024 p. 2, '(2D) plane strain'; jin2015 lambda3 = 1)"
+    - "jin2015's substrate at Hs/Hf = 1000 (slip bottom) acts as shen2024's infinitely deep substrate: the wrinkle wavelengths here are below 20 Hf"
+    - "shen2024's exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+    - "regime: mu_f/mu_s from 1.5 (away from the homogeneous limit) to 30; tolerance 1%: shen2024 gives 0.458 at mu_f/mu_s = 1, nu = 0.49 (p. 8) against the incompressible 0.456, about 0.5%"
+- id: rel_shen_exact_uniform_approximated_by_jin_plane_strain_Lm
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: jin2015/wrinkle_eigen_plane_strain
+  mapping: {Gf_Gs: "mu_ratio", Hs_Hf: "1000"}
+  output_map: {Lm: wavelength}
+  regime: {mu_ratio: [3, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.03
+  provenance: proposed
+  reason: >
+    The wavelength counterpart of rel_shen_exact_uniform_approximated_by_jin_plane_strain_em: the same bifurcation
+    problem minimized over the wavenumber, with shen2024's 2 pi/(k h_f) on the ungrown film thickness equal to jin2015's
+    nominal Lm/Hf on the stress-free (grown) one, since growth scales film thickness and length alike. The minimum over
+    the wavenumber is flat, so both numerical minimizers locate it less precisely than the strain; with the compressibility
+    the tolerance is 3% (ours). The regime starts at mu_f/mu_s = 3, where the minimum is at a finite wavelength well away
+    from the Biot (kh -> 0) mode.
+  assumptions:
+    - "as rel_shen_exact_uniform_approximated_by_jin_plane_strain_em"
+    - "shen2024's k is the same in every configuration (total stretch 1 along X1), so 2 pi/(k h_f) with the ungrown h_f equals the current wavelength over the ungrown thickness, which is jin2015's nominal wavelength over its stress-free thickness"
+#
+# Relations to tallinen2015. Neither paper cites the other (tallinen2015 is earlier; shen2024's reference list does
+# not name it), so both relations are proposed, and no value is linked in cited.yaml. Both papers treat a growing
+# neo-Hookean layer on a deep neo-Hookean substrate in plane strain; tallinen2015's layer is incompressible, shen2024's
+# compressible with Poisson ratio nu. Only the stiff-layer wavelength asymptote can be related as the models stand:
+# tallinen2015's l/a = (8 pi^3 eta/3)^(1/3) = 2 pi (eta/3)^(1/3) is the leading term of shen2024's Eq. 19,
+# 2 pi/(g1 r_m^(1/3)), at nu = 1/2 (g1 = 3^(1/3)) with eta = mu_f/mu_s = 1/r_m. Not entered, since an output_map
+# cannot carry the transforms: (i) tallinen2015's threshold asymptote g = 1 + (3/(8 eta))^(2/3) against shen2024's
+# leading strain (1/4)(3 r_m)^(2/3) (Eq. 23): tallinen2015's g is the inverse elastic stretch, shen2024's eps one minus
+# it, so g - 1 and eps share their leading term only; (ii) shen2024's exact condition at r_g = 0 (only the film grows,
+# substrate stress-free, as tallinen2015) against tallinen2015's first_unstable_mode, which would need g = 1/(1 - eps_f)
+# and l/a = (L/h_f)(1 - eps_f)^2; (iii) tallinen2015's Biot root gb = 1/lambda against shen2024's biot_mode_strain,
+# whose stretch output is lambda itself.
+- id: rel_shen_first_order_wavelength_reduces_to_tallinen_stiff
+  kind: reduces_to
+  a: shen2024/asym_uniform_first_mu
+  b: tallinen2015/stiff_wavelength_asymptote
+  mapping: {eta: "mu_ratio"}
+  output_map: {l_over_a: wavelength}
+  limit: {nu: "0.5"}
+  regime: {mu_ratio: [10, 1000], nu: [0.3, 0.5]}
+  provenance: proposed
+  reason: >
+    shen2024's first-order wavelength L_crw/h_f = 2 pi/(g1 r_m^(1/3)), g1 = (12 (1 - nu)^2/(3 - 4 nu))^(1/3) (Eq. 20),
+    becomes 2 pi (mu_f/mu_s/3)^(1/3) at nu = 1/2, which is tallinen2015's stiff-layer asymptote l/a = (8 pi^3 eta/3)^(1/3)
+    (Fig. 1(b)) with eta the layer/substrate shear-modulus ratio. Neither paper says so.
+  assumptions:
+    - "eta (tallinen2015) = mu_f/mu_s (shen2024) = 1/r_m: both are film-to-substrate shear-modulus ratios"
+    - "tallinen2015's layer is incompressible: shen2024's nu -> 1/2"
+    - "shen2024's wavelength is over the ungrown film thickness, tallinen2015's over the deformed one; in the stiff-layer limit the threshold strain vanishes and the two thicknesses coincide"
+- id: rel_shen_higher_order_wavelength_reduces_to_tallinen_stiff
+  kind: reduces_to
+  a: shen2024/asym_uniform_higher_mu
+  b: tallinen2015/stiff_wavelength_asymptote
+  mapping: {eta: "mu_ratio"}
+  output_map: {l_over_a: wavelength}
+  limit: {mu_ratio: "oo", nu: "0.5"}
+  regime: {mu_ratio: [10, 1000], nu: [0.45, 0.5]}
+  provenance: proposed
+  reason: >
+    shen2024's higher-order wavelength 2 pi/(kh_f)_cr with (kh_f)_cr from Eq. 19 (terms to r_m^(4/3)) tends, for a stiff
+    film (mu_f/mu_s -> oo) of an incompressible bilayer (nu -> 1/2), to its leading term, which is tallinen2015's
+    stiff-layer asymptote l/a = (8 pi^3 eta/3)^(1/3). Neither paper says so.
+  assumptions:
+    - "as rel_shen_first_order_wavelength_reduces_to_tallinen_stiff"
+    - "tallinen2015's asymptote is a stiff-layer (eta >> 1) limit, so the comparison is taken as mu_f/mu_s -> oo"
+#
+# Relations to wang2014 (ref-wang2014). shen2024 cites it once, on p. 2, in a list of numerical studies of growing
+# bilayers ("numerical approaches (Wang and Zhao, 2014; ...)"): no model relation is stated, and no value is taken
+# from it (the crease strain 0.350 on p. 12 is attributed to Wang and Zhao, 2015, record wang2015), so cited.yaml
+# gains nothing. Both relations are proposed. wang2014's prestretch lambda_p cannot stand for shen2024's growth
+# ratio r_g != 1: the substrate/film elastic-stretch ratio (1 + g_f)/(1 + g_s) changes with the load, whereas
+# lambda_p is fixed, so only uniform growth (r_g = 1, lambda_p = 1) is related. The wavelength outputs are not
+# related: shen2024 prints 2 pi/(k h_f), wang2014 k H_f, reciprocal quantities an output_map cannot express.
+- id: rel_shen_exact_uniform_approximated_by_wang2014_wrinkle
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: wang2014/wrinkle_linear_stability
+  mapping: {mu_ratio: "mu_ratio", lam_p: "1"}
+  output_map: {e_wrinkle: eps_f}
+  regime: {mu_ratio: [1.5, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.02
+  provenance: proposed
+  reason: >
+    Under uniform growth (r_g = 1) the lateral constraint compresses film and substrate elastically by the same
+    stretch 1/(1 + g) from a common stress-free grown state, in plane strain (p. 2). That is wang2014's linear
+    stability problem (neo-Hookean film on a deep neo-Hookean substrate, plane strain, film stretch 1 - e,
+    substrate stretch lambda_p (1 - e), p. 3) without prestretch, lambda_p = 1. shen2024's film nominal strain
+    eps_f = g/(1 + g) = 1 - 1/(1 + g) is wang2014's e. shen2024's layers are slightly compressible (nu = 0.49,
+    Table 1), wang2014's incompressible, so they agree only approximately. Neither paper says so.
+  assumptions:
+    - "uniform growth r_g = 1: both layers carry the same elastic compression, wang2014's lambda_p = 1"
+    - "plane strain in both papers (shen2024 p. 2; wang2014 p. 3)"
+    - "shen2024's exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+    - "regime: mu_f/mu_s from 1.5 (away from the homogeneous limit, where wang2014's kh is arbitrary) to 30; nu 0.49-0.499"
+    - "tolerance 2% (ours): a probe at nu = 0.49 gave relative differences of 1.1-1.2% at mu_f/mu_s = 2, 5, 10, the compressibility shift also seen against cao2012 and jin2015"
+- id: rel_eq23_approximated_by_wang2014_eq5
+  kind: approximated_by
+  a: shen2024/asym_strain_eq23
+  b: wang2014/eq5_stiff_film_half
+  mapping: {mu_ratio: "1/rm", lam_p: "1"}
+  output_map: {e_wrinkle: eps}
+  regime: {rm: [0.001, 0.02]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    shen2024's Eq. 23, the incompressible asymptotic critical strain for uniform growth, has as its leading term
+    (1/4)(3 r_m)^(2/3), which is wang2014's Eq. 5, e = (1/4)(Lambda 3 mu_s/mu_f)^(2/3), without prestretch, in its
+    corrected form Lambda = (1 + lambda_p^2)/2 = 1 (the printed Lambda = 1 + lambda_p^2 gives 2 at lambda_p = 1;
+    see wang2014's questions). The higher terms of Eq. 23 make the relative difference grow as about
+    0.57 r_m^(2/3): about 3% at r_m = 0.02. Neither paper says so.
+  assumptions:
+    - "r_m = mu_s/mu_f (shen2024 p. 4), so wang2014's mu_f/mu_s = 1/r_m"
+    - "no prestretch: lambda_p = 1; uniform growth compresses film and substrate alike"
+    - "both strains are nominal, one minus the film's in-plane stretch (shen2024 eps = g/(1 + g); wang2014 film stretch 1 - e)"
+    - "tolerance 5% is added: the size of the O(r_m) correction terms of Eq. 23 at the top of the regime"
+#
+# Relations to wang2015 (ref-wang2015, "Wang and Zhao, 2015"). shen2024 cites it on p. 2 for the morphologies of
+# growing bilayers and its Maxwell-energy phase diagram (film compressed on a substrate carrying an embedded mismatch
+# strain), on p. 12 for the crease strain 0.350, and on p. 13 among works on post-wrinkling up to period doubling. No
+# model relation is stated: shen2024's own phase diagram is a finite-element result with no model in its record, and
+# wang2015's is a non-runnable finite-element model. The crease strain 0.350 is not a datum of shen2024 (it is quoted
+# only in the text), so cited.yaml gains nothing. Both relations below are proposed. wang2015's loading (film
+# compressed by the mismatch strain eM, substrate stress-free at the end) differs from shen2024's uniform growth (both
+# layers compressed alike), but for a stiff film the onset strain is small and the substrate's strain hardly changes
+# the bifurcation (cao2012's Lambda factor), so the onset strain is related only on Eq. 4's upper branch.
+- id: rel_shen_first_order_wavelength_reduces_to_wang2015_eq8
+  kind: reduces_to
+  a: shen2024/asym_uniform_first_mu
+  b: wang2015/eq8_initial_wrinkle_wavelength
+  mapping: {mu_ratio: "mu_ratio"}
+  output_map: {lamC_over_H: wavelength}
+  limit: {nu: "0.5"}
+  regime: {mu_ratio: [1000, 100000], nu: [0.3, 0.5]}
+  provenance: proposed
+  reason: >
+    shen2024's first-order wavelength L_crw/h_f = 2 pi/(g1 r_m^(1/3)), g1 = (12 (1 - nu)^2/(3 - 4 nu))^(1/3) (Eq. 20),
+    becomes 2 pi (mu_f/(3 mu_s))^(1/3) at nu = 1/2, which is wang2015's Eq. 8 for the wavelength of wrinkles at
+    initiation, lambda^C_wrinkle/H_f = 2 pi (mu_f/(3 mu_s))^(1/3). Neither paper says so.
+  assumptions:
+    - "r_m = mu_s/mu_f (shen2024 p. 4): both mu_ratio inputs are mu_f/mu_s"
+    - "wang2015's film and substrate are incompressible neo-Hookean solids: shen2024's nu -> 1/2"
+    - "regime: wang2015 states Eq. 8 for mu_f/mu_s > 10^3; at onset the strain is then below 1%, so the reference thickness (ungrown, H_f) does not matter"
+- id: rel_shen_exact_uniform_approximated_by_wang2015_eq4
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: wang2015/eq4_wrinkle_onset
+  mapping: {mu_ratio: "mu_ratio"}
+  output_map: {eC: eps_f}
+  regime: {mu_ratio: [20, 300], rg: [1, 1], nu: [0.49, 0.49]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >
+    wang2015's Eq. 4 upper branch, eC_wrinkle = 0.50 (mu_f/mu_s)^-0.66 for mu_f/mu_s > 16, approximates its computed
+    flat-wrinkle boundary, the onset of wrinkling of a neo-Hookean film on a deep neo-Hookean substrate in plane strain.
+    shen2024's exact bifurcation condition under uniform growth gives the onset of the same mode, with eps_f one minus
+    the film's elastic in-plane stretch, as wang2015's mismatch strain eM is the film's compressive strain with the
+    substrate relaxed. Neither paper says so.
+  assumptions:
+    - "uniform growth r_g = 1; shen2024's exact condition is run with -mu log(J) in Eq. 6 (the corrected variant)"
+    - "the substrate's strain at onset (shen2024: equal to the film's; wang2015: none) changes a stiff film's onset strain little at onset strains below 0.1"
+    - "wang2015's Maxwell flat-wrinkle boundary coincides with the bifurcation for a stiff film (supercritical wrinkling)"
+    - "shen2024's nu = 0.49 (Table 1) against wang2015's incompressible layers"
+    - "tolerance 10% is added, as for the other relations to Eq. 4: it is a two-figure power-law fit (0.50, -0.66) to a finite-element boundary"
+
+# Against wang2023 (Wang, Sun, He and Ni 2023, IJSS 281, 112434: wrinkling dynamics of floating sheets on a viscous
+# liquid). shen2024 does not cite this paper. Its "Wang et al. (2023)" (ref-wang2023, p. 5) is Wang, Liu and Fu,
+# Math. Mech. Solids 28, 313-330, a refined film/substrate buckling model, and its "Fu et al., 2023" (ref-fu2023,
+# p. 6) is Fu, Wang and Fu, Math. Mech. Solids 29: both are different works. No relation is stated and none is
+# proposed: shen2024's models are static bifurcations of a growing film bonded to an elastic half-space with
+# comparable moduli, whereas wang2023's are the time-dependent wrinkling of a sheet on a viscous liquid with a
+# gravity (Winkler) foundation. No plate-on-Winkler-foundation limit of shen2024's models exists to compare with
+# wang2023's equilibrium wavelength. No value is taken from one paper by the other, so cited.yaml is unchanged.
+
+#
+# Relations to hutchinson2013 (ref-hutchinson2013). shen2024 cites it on p. 2 (substrate nonlinearity complicates
+# wrinkling), p. 7 and p. 9. The one model relation it states is on p. 7: its weakly nonlinear (Mathematica) analysis,
+# for uniform growth and neo-Hookean layers, "reproduces the previously known result (Cai and Fu, 1999; Hutchinson,
+# 2013; ...)" that the bifurcation changes character at r_m = 0.57045. In hutchinson2013 that result is the boundary
+# b = 0 between stable and unstable bifurcation, lambda0_3 muF/muS = 1.73 with no pre-stretch (p. 11, model
+# stability_boundary_b0 at r0S = 1). Since shen2024's c1 is not written out (weakly_nonlinear_c1 is not runnable) and
+# its transition is an r_m = mu_s/mu_f while hutchinson2013's is a mu_f/mu_s, the relation is entered against the
+# helper c1_transition_mu_ratio (the same transition as mu_f/mu_s, as shen2024 also states it on p. 2); it is
+# unverifiable and the quote stands as the evidence. The p. 9 citation says only that shen2024's differential growth,
+# unlike hutchinson2013's substrate pre-stretch, admits no closed-form effective-stiffness factor: no relation.
+# No datum of shen2024 has from_source, and rm_transition_uniform (r_m = 0.57045) is the reciprocal of
+# hutchinson2013's boundary_no_prestretch (1.73) in a different quantity, so cited.yaml gains nothing; the two are
+# compared only through the stated relation. Proposed: under uniform growth shen2024's exact condition is
+# hutchinson2013's exact bilayer without pre-stretch, approximately (compressible against incompressible).
+# Test note (relate job, 2026-12-16): the stated c1/b = 0 relation is unverifiable (c1 is not printed); the wavelength
+# relation is verified (max relative error 8.9e-3); the strain relation is not_verified at 1.20e-2 against 1%, as for
+# cao2012 and jin2015 (compressibility nu = 0.49). Statuses are left as the test gives them.
+- id: rel_hutchinson_b0_same_as_shen_c1_transition
+  kind: same_as
+  a: hutchinson2013/stability_boundary_b0
+  b: shen2024/c1_transition_mu_ratio
+  mapping: {rg: "1", nu: "1/2"}
+  output_map: {mu_ratio_transition: inv_muR_b0}
+  regime: {r0S: [1, 1]}
+  provenance: stated
+  citation: {page: 7, quote: "the code reproduces the previously known result (Cai and Fu, 1999; Hutchinson, 2013", where: "after Eq. 49"}
+  assumptions:
+    - "uniform growth r_g = 1 compresses film and substrate alike from a common stress-free state: hutchinson2013's bilayer without substrate pre-stretch, r0S = 1"
+    - "plane strain in both (lambda0_3 = 1), so hutchinson2013's lambda0_3 muF/muS = mu_f/mu_s = 1/r_m"
+    - "the known result is for incompressible neo-Hookean layers (hutchinson2013 Sec. 4; Cai and Fu 1999), so nu = 1/2; shen2024 does not say which nu its p. 7 check used"
+    - "the change of character at c1 = 0 is hutchinson2013's b = 0: both are the sign of the cubic term of the amplitude equation of the first bifurcation"
+- id: rel_shen_exact_uniform_approximated_by_hutchinson_bilayer_strain
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1", inv_muR: "mu_ratio"}
+  output_map: {eps_C: eps_f}
+  regime: {mu_ratio: [1.5, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    Under uniform growth (r_g = 1) film and substrate are compressed elastically by the same stretch 1/(1 + g) in plane
+    strain from a common stress-free (grown) state, which is hutchinson2013's neo-Hookean film on a deep neo-Hookean
+    substrate compressed in plane strain without substrate pre-stretch (r0S = 1, 1/mu_R = muF/muS). shen2024's
+    eps_f = 1 - 1/(1 + g) is one minus the film's elastic stretch, as hutchinson2013's nominal eps_C. shen2024's layers
+    are slightly compressible (nu = 0.49), hutchinson2013's incompressible, so they agree only approximately. Neither
+    paper says so for this model (shen2024 states agreement with hutchinson2013 only for the c1 transition, p. 7).
+  assumptions:
+    - "uniform growth r_g = 1: no substrate pre-stretch relative to the film, r0S = 1"
+    - "plane strain in both papers, lambda0_3 = 1, so 1/mu_R = mu_f/mu_s"
+    - "shen2024's exact condition is run with -mu log(J) in Eq. 6 (the corrected variant); as printed, Eq. 6 gives no bifurcation"
+    - "regime and tolerance as for the relations to cao2012 and jin2015: mu_f/mu_s from 1.5 to 30, nu 0.49-0.499; 1% from shen2024's 0.458 at mu_f/mu_s = 1, nu = 0.49 (p. 8) against the incompressible 0.456"
+- id: rel_shen_exact_uniform_approximated_by_hutchinson_bilayer_wavelength
+  kind: approximated_by
+  a: shen2024/exact_bifurcation_corrected
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1", inv_muR: "mu_ratio"}
+  output_map: {lF_over_h: wavelength}
+  regime: {mu_ratio: [3, 30], rg: [1, 1], nu: [0.49, 0.499]}
+  tolerance: 0.03
+  provenance: proposed
+  reason: >
+    The wavelength counterpart of rel_shen_exact_uniform_approximated_by_hutchinson_bilayer_strain. hutchinson2013's
+    l_F/h is the period in the film's Lagrangian coordinates over its unstretched thickness (p. 9); shen2024's
+    2 pi/(k h_f) uses the ungrown thickness and a k that is the same in every configuration, and growth scales the
+    film's thickness and length alike, so both are the wavelength over the thickness in the stress-free state. The
+    minimum over the wavenumber is flat; with the compressibility the tolerance is 3% (ours), as for jin2015. The regime
+    starts at mu_f/mu_s = 3, well away from the Biot (kh -> 0) mode.
+  assumptions:
+    - "as rel_shen_exact_uniform_approximated_by_hutchinson_bilayer_strain"

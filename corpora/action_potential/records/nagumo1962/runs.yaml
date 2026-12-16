@@ -1,0 +1,62 @@
+- id: run_leak_rest
+  model: leak_rest_eq1
+  inputs: {gNa: gNa_printed, gK: gK_printed, gL: gL_printed, VNa: VNa_printed, VK: VK_printed}
+  outputs: {VL: VL_rest_pred}
+- id: run_wave_stable
+  model: asymptotic_wave_eq25
+  inputs: {mu: mu_case, eps: eps_case}
+  settings: {beta_lo: 0.437, beta_hi: 0.4457, delta: 0.001}
+  outputs: {beta: beta_stable_pred, theta: theta_stable_pred}
+  note: >
+    Bracket: the paper's own trial values of Fig. 13 (curve 1, beta = 0.437, escapes upward; curve 2,
+    beta = 0.4457, downward). Delta (Eq. 29) is not printed: 0.001 is an added choice, with escape
+    thresholds, tau_max and the integration tolerance (refined in refinements.yaml).
+- id: run_wave_unstable
+  model: asymptotic_wave_eq25
+  inputs: {mu: mu_case, eps: eps_case}
+  settings: {beta_lo: 0.9, beta_hi: 1.01, delta: 0.001}
+  outputs: {beta: beta_unstable_pred, theta: theta_unstable_pred}
+  note: >
+    Bracket: upper end the paper's trial value of Fig. 14 (curve 1, beta = 1.01, escapes upward);
+    lower end 0.9 is an added choice (the second trial value of Fig. 14 is illegible), checked to
+    escape downward. Delta = 0.001 is an added choice.
+- id: run_merge
+  model: branch_merge_eq25
+  inputs: {eps: eps_fig15}
+  outputs: {mu_merge: mu_merge_pred}
+  note: >
+    Bisection on mu in [1.5, 3.0] and the beta grid [0.3, 1.2] are added numerical choices; Delta = 0.001 added.
+
+# Figure readings (figures.yaml). Fig. 15: both branches at the mu of the plotted dots.
+- id: run_branches_fig15
+  model: wave_branches_eq25
+  inputs: {eps: eps_fig15}
+  sweep: {mu: theta_stable_fig15a}
+  outputs: {theta_stable: theta_stable_fig15_pred, theta_unstable: theta_unstable_fig15_pred, height_stable: height_stable_fig15_pred, height_unstable: height_unstable_fig15_pred}
+  note: >
+    mu takes the positions read from Fig. 15(a) (3, 4, 5, 10, the plotted dots); all four readings of
+    Fig. 15 are at the same mu. Beta grid, bisection depth and Delta = 0.001 are added numerical choices.
+# Figs. 13 and 14: one trajectory per printed trial beta.
+- {id: run_traj_fig13_c1, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig13_c1}, outputs: {xi: xi_c1_fig13_pred}}
+- {id: run_traj_fig13_c2, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig13_c2}, outputs: {xi: xi_c2_fig13_pred}}
+- {id: run_traj_fig13_c3, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig13_c3}, outputs: {xi: xi_c3_fig13_pred}}
+- {id: run_traj_fig13_c4, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig13_c4}, outputs: {xi: xi_c4_fig13_pred}}
+- {id: run_traj_fig13_c5, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_stable_fig13}, outputs: {xi: xi_c5_fig13_pred}}
+- {id: run_traj_fig14_c1, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig14_c1}, outputs: {xi: xi_c1_fig14_pred}}
+- {id: run_traj_fig14_c3, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_trial_fig14_c3}, outputs: {xi: xi_c3_fig14_pred}}
+- {id: run_traj_fig14_c5, model: trajectory_eq29, inputs: {mu: mu_case, eps: eps_case, beta: beta_unstable_fig14}, outputs: {xi: xi_c5_fig14_pred}}
+
+# Figs. 8-10: the boundary input (Eq. 24) and the line (Eq. 23) at the t positions read from each curve.
+# The paper's integration method, step and line length are not printed (q_pde_numerics): dx = 0.02,
+# BDF with rtol 1e-6 and the line cut at x = 10 (v = 0 there) are added choices, refined in refinements.yaml.
+- {id: run_F_fig8, model: boundary_input_eq24, inputs: {t0: t0_fig8, z0: z0_fig8}, sweep: {t: z_x0_fig8}, outputs: {z: z_x0_fig8_pred}}
+- {id: run_F_fig9, model: boundary_input_eq24, inputs: {t0: t0_fig9, z0: z0_fig9}, sweep: {t: z_x0_fig9}, outputs: {z: z_x0_fig9_pred}}
+- {id: run_F_fig10, model: boundary_input_eq24, inputs: {t0: t0_fig10, z0: z0_fig10}, sweep: {t: z_x0_fig10}, outputs: {z: z_x0_fig10_pred}}
+- {id: run_line_fig8_x02, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig8, z0: z0_fig8, x: x_fig8_02}, sweep: {t: z_x02_fig8}, outputs: {z: z_x02_fig8_pred}}
+- {id: run_line_fig8_x08, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig8, z0: z0_fig8, x: x_fig8_08}, sweep: {t: z_x08_fig8}, outputs: {z: z_x08_fig8_pred}}
+- {id: run_line_fig8_x28, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig8, z0: z0_fig8, x: x_fig8_28}, sweep: {t: z_x28_fig8}, outputs: {z: z_x28_fig8_pred}}
+- {id: run_line_fig9_x02, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig9, z0: z0_fig9, x: x_fig9_02}, sweep: {t: z_x02_fig9}, outputs: {z: z_x02_fig9_pred}}
+- {id: run_line_fig9_x08, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig9, z0: z0_fig9, x: x_fig9_08}, sweep: {t: z_x08_fig9}, outputs: {z: z_x08_fig9_pred}}
+- {id: run_line_fig10_x02, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig10, z0: z0_fig10, x: x_fig10_02}, sweep: {t: z_x02_fig10}, outputs: {z: z_x02_fig10_pred}}
+- {id: run_line_fig10_x04, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig10, z0: z0_fig10, x: x_fig10_04}, sweep: {t: z_x04_fig10}, outputs: {z: z_x04_fig10_pred}}
+- {id: run_line_fig10_x10, model: bvp_line_eq23, inputs: {mu: mu_pde, eps: eps_pde, t0: t0_fig10, z0: z0_fig10, x: x_fig10_10}, sweep: {t: z_x10_fig10}, outputs: {z: z_x10_fig10_pred}}

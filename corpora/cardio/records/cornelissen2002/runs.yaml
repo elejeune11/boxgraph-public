@@ -1,0 +1,4845 @@
+# ---- Table 1, the tenth compartment and the Stepp flow law (p. 2)
+- id: run_table1
+  model: table1_geometry
+  inputs: {danat: danat_table1, P_in: P_in_design, P_out9: P_out9_design, Q_total: Q_dilated_90_printed, q_exp: Q_exp_printed, eta_c: eta_prefactor_eq2}
+  outputs: {N: N_table1_pred, L: L_table1_pred}
+  note: "Q_total is the fully dilated flow at 90 mmHg printed in the Fig. 5 legend: the total flow Q_i N_i of the design"
+- id: run_table1_corrected
+  model: table1_geometry_corrected
+  inputs: {danat: danat_table1, P_in: P_in_design, P_out9: P_out9_design, Q_total: Q_dilated_90_printed, q_exp: Q_exp_printed, eta_plasma: eta_plasma_added}
+  outputs: {N: N_table1_pred_corrected, L: L_table1_pred_corrected}
+- id: run_r10
+  model: r10_constant
+  inputs: {P_out9: P_out9_design, Pout: Pout_0, Q_total: Q_dilated_90_printed}
+  outputs: {R10: R10_pred}
+- id: run_stepp_flow_law
+  model: stepp_flow_law
+  inputs: {v_coef: v_coef_stepp, v_exp: v_exp_stepp}
+  outputs: {q_coef: Q_coef_pred, q_exp: Q_exp_pred}
+
+# ---- the network as printed (Eq. 2 and Eq. A3 as printed)
+- id: run_net_dilated
+  model: coronary_network
+  inputs: &net_printed
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_c: eta_prefactor_eq2
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  settings: {case: dilated}
+  outputs: {Q: Q_dilated_net}
+- id: run_net_myo
+  model: coronary_network
+  inputs: *net_printed
+  settings: {case: myo}
+  outputs: {Qn: Qn_myo_net}
+- id: run_net_flow_A1
+  model: coronary_network
+  inputs: {<<: *net_printed, A: A_1}
+  settings: {case: myo_flow}
+  outputs: {Qn: Qn_flow_A1_net}
+- id: run_net_distal_dilation
+  model: coronary_network
+  inputs: *net_printed
+  settings: {case: meta_dilate}
+  outputs: {Qn: Qn_distal_dilation_net}
+- id: run_net_no_block
+  model: coronary_network
+  inputs: *net_printed
+  settings: {case: meta_dilate_no_block}
+  outputs: {Qn: Qn_no_block_net}
+- id: run_net_meta1
+  model: coronary_network
+  inputs: {<<: *net_printed, n_meta: n_meta_1}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_net}
+- id: run_net_meta1_A001
+  model: coronary_network
+  inputs: {<<: *net_printed, n_meta: n_meta_1, A: A_001}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_A001_net}
+
+# ---- variant: Eq. 2 and Eq. A3 corrected
+- id: run_corr_dilated
+  model: coronary_network_corrected
+  inputs: &net_corr
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  settings: {case: dilated}
+  outputs: {Q: Q_dilated_corr}
+- id: run_corr_myo
+  model: coronary_network_corrected
+  inputs: *net_corr
+  settings: {case: myo}
+  outputs: {Qn: Qn_myo_corr}
+- id: run_corr_flow_A1
+  model: coronary_network_corrected
+  inputs: {<<: *net_corr, A: A_1}
+  settings: {case: myo_flow}
+  outputs: {Qn: Qn_flow_A1_corr}
+- id: run_corr_distal_dilation
+  model: coronary_network_corrected
+  inputs: *net_corr
+  settings: {case: meta_dilate}
+  outputs: {Qn: Qn_distal_dilation_corr}
+- id: run_corr_no_block
+  model: coronary_network_corrected
+  inputs: *net_corr
+  settings: {case: meta_dilate_no_block}
+  outputs: {Qn: Qn_no_block_corr}
+- id: run_corr_meta1
+  model: coronary_network_corrected
+  inputs: {<<: *net_corr, n_meta: n_meta_1}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_corr}
+- id: run_corr_meta1_A001
+  model: coronary_network_corrected
+  inputs: {<<: *net_corr, n_meta: n_meta_1, A: A_001}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_A001_corr}
+
+# ---- variant: Eq. 2 and Eq. A3 corrected, T*max at the size of Fig. 3A
+- id: run_f3a_dilated
+  model: coronary_network_fig3a
+  inputs: *net_corr
+  settings: {case: dilated}
+  outputs: {Q: Q_dilated_f3a}
+- id: run_f3a_myo
+  model: coronary_network_fig3a
+  inputs: *net_corr
+  settings: {case: myo}
+  outputs: {Qn: Qn_myo_f3a}
+- id: run_f3a_flow_A1
+  model: coronary_network_fig3a
+  inputs: {<<: *net_corr, A: A_1}
+  settings: {case: myo_flow}
+  outputs: {Qn: Qn_flow_A1_f3a}
+- id: run_f3a_distal_dilation
+  model: coronary_network_fig3a
+  inputs: *net_corr
+  settings: {case: meta_dilate}
+  outputs: {Qn: Qn_distal_dilation_f3a}
+- id: run_f3a_no_block
+  model: coronary_network_fig3a
+  inputs: *net_corr
+  settings: {case: meta_dilate_no_block}
+  outputs: {Qn: Qn_no_block_f3a}
+- id: run_f3a_meta1
+  model: coronary_network_fig3a
+  inputs: {<<: *net_corr, n_meta: n_meta_1}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_f3a}
+- id: run_f3a_meta1_A001
+  model: coronary_network_fig3a
+  inputs: {<<: *net_corr, n_meta: n_meta_1, A: A_001}
+  settings: {case: meta_restore}
+  outputs: {tone_meta: tone_meta1_A001_f3a}
+
+# ---- discussion arithmetic (pp. 11-12)
+- id: run_poiseuille
+  model: poiseuille_scaling
+  inputs: {r: d_reduction_10}
+  outputs: {dR: R_increase_pred}
+- id: run_stepp_diameter
+  model: stepp_diameter_change
+  inputs: {v_ratio: v_ratio_stepp, tau_ratio: tau_ratio_stepp}
+  outputs: {dd: d_increase_pred}
+
+# ---- runs on the figure readings (sweeps over the read x positions)
+- id: run_fig1_sum
+  model: vessel_tension
+  inputs: &id001
+    danat: danat_fig1
+    P: P_fig1
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+  sweep:
+    dstar: fig1_sum_data
+  outputs:
+    T_sum: run_fig1_sum_pred
+- id: run_fig1_sum_f3a
+  model: vessel_tension_fig3a
+  inputs: *id001
+  sweep:
+    dstar: fig1_sum_data
+  outputs:
+    T_sum: run_fig1_sum_f3a_pred
+- id: run_fig1_pas
+  model: vessel_tension
+  inputs: *id001
+  sweep:
+    dstar: fig1_pas_data
+  outputs:
+    T_pas: run_fig1_pas_pred
+- id: run_fig1_pas_f3a
+  model: vessel_tension_fig3a
+  inputs: *id001
+  sweep:
+    dstar: fig1_pas_data
+  outputs:
+    T_pas: run_fig1_pas_f3a_pred
+- id: run_fig1_lap
+  model: vessel_tension
+  inputs: *id001
+  sweep:
+    dstar: fig1_lap_data
+  outputs:
+    T_lap: run_fig1_lap_pred
+- id: run_fig1_lap_f3a
+  model: vessel_tension_fig3a
+  inputs: *id001
+  sweep:
+    dstar: fig1_lap_data
+  outputs:
+    T_lap: run_fig1_lap_f3a_pred
+- id: run_fig3b_circle
+  model: tone_myo_eq5
+  inputs: &id002
+    danat: danat_255_lk
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+  sweep:
+    P: fig3b_circle_data
+  outputs:
+    tone: run_fig3b_circle_pred
+- id: run_fig3b_circle_corr
+  model: tone_myo_eq5_corrected
+  inputs: *id002
+  sweep:
+    P: fig3b_circle_data
+  outputs:
+    tone: run_fig3b_circle_corr_pred
+- id: run_fig3b_square
+  model: tone_myo_eq5
+  inputs: &id003
+    danat: danat_165_lk
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+  sweep:
+    P: fig3b_square_data
+  outputs:
+    tone: run_fig3b_square_pred
+- id: run_fig3b_square_corr
+  model: tone_myo_eq5_corrected
+  inputs: *id003
+  sweep:
+    P: fig3b_square_data
+  outputs:
+    tone: run_fig3b_square_corr_pred
+- id: run_fig3b_up
+  model: tone_myo_eq5
+  inputs: &id004
+    danat: danat_100_lk
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+  sweep:
+    P: fig3b_up_data
+  outputs:
+    tone: run_fig3b_up_pred
+- id: run_fig3b_up_corr
+  model: tone_myo_eq5_corrected
+  inputs: *id004
+  sweep:
+    P: fig3b_up_data
+  outputs:
+    tone: run_fig3b_up_corr_pred
+- id: run_fig3b_down
+  model: tone_myo_eq5
+  inputs: &id005
+    danat: danat_65_lk
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+  sweep:
+    P: fig3b_down_data
+  outputs:
+    tone: run_fig3b_down_pred
+- id: run_fig3b_down_corr
+  model: tone_myo_eq5_corrected
+  inputs: *id005
+  sweep:
+    P: fig3b_down_data
+  outputs:
+    tone: run_fig3b_down_corr_pred
+- id: run_fig4a_line
+  model: trf_eq6
+  inputs:
+    hs_trf: hs_trf
+    no50: no50
+  sweep:
+    log10_no: fig4a_line_data
+  outputs:
+    trf: run_fig4a_line_pred
+- id: run_fig4b_circle
+  model: flow_dilation
+  inputs:
+    danat: danat_255_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4b_circle_data
+  outputs:
+    trf: run_fig4b_circle_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4b_down
+  model: flow_dilation
+  inputs:
+    danat: danat_165_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4b_down_data
+  outputs:
+    trf: run_fig4b_down_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4b_square
+  model: flow_dilation
+  inputs:
+    danat: danat_100_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4b_square_data
+  outputs:
+    trf: run_fig4b_square_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4b_diamond
+  model: flow_dilation
+  inputs:
+    danat: danat_65_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4b_diamond_data
+  outputs:
+    trf: run_fig4b_diamond_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4c_circle
+  model: flow_dilation
+  inputs:
+    danat: danat_255_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4c_circle_data
+  outputs:
+    log10_no: run_fig4c_circle_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4c_down
+  model: flow_dilation
+  inputs:
+    danat: danat_165_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4c_down_data
+  outputs:
+    log10_no: run_fig4c_down_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4c_square
+  model: flow_dilation
+  inputs:
+    danat: danat_100_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4c_square_data
+  outputs:
+    log10_no: run_fig4c_square_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig4c_diamond
+  model: flow_dilation
+  inputs:
+    danat: danat_65_lk
+    A: A_1
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    tau: fig4c_diamond_data
+  outputs:
+    log10_no: run_fig4c_diamond_pred
+  note: 'in vitro relations: no attenuation (A = 1 leaves tau50 as Eq. A6 gives it)'
+- id: run_fig5a_notone
+  model: coronary_network
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_c: eta_prefactor_eq2
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_notone_data
+  settings:
+    case: dilated
+  outputs:
+    Qn: run_fig5a_notone_pred
+- id: run_fig5a_notone_corr
+  model: coronary_network_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_notone_data
+  settings:
+    case: dilated
+  outputs:
+    Qn: run_fig5a_notone_corr_pred
+- id: run_fig5a_notone_f3a
+  model: coronary_network_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_notone_data
+  settings:
+    case: dilated
+  outputs:
+    Qn: run_fig5a_notone_f3a_pred
+- id: run_fig5a_flow
+  model: coronary_network
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_c: eta_prefactor_eq2
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_flow_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5a_flow_pred
+- id: run_fig5a_flow_corr
+  model: coronary_network_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_flow_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5a_flow_corr_pred
+- id: run_fig5a_flow_f3a
+  model: coronary_network_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_flow_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5a_flow_f3a_pred
+- id: run_fig5a_myo
+  model: coronary_network
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_c: eta_prefactor_eq2
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_myo_data
+  settings:
+    case: myo
+  outputs:
+    Qn: run_fig5a_myo_pred
+- id: run_fig5a_myo_corr
+  model: coronary_network_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_myo_data
+  settings:
+    case: myo
+  outputs:
+    Qn: run_fig5a_myo_corr_pred
+- id: run_fig5a_myo_f3a
+  model: coronary_network_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    Pp: fig5a_myo_data
+  settings:
+    case: myo
+  outputs:
+    Qn: run_fig5a_myo_f3a_pred
+- id: run_fig5b
+  model: coronary_network
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    n_meta: n_meta_4
+    eta_c: eta_prefactor_eq2
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    A: fig5b_points_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5b_pred
+- id: run_fig5b_corr
+  model: coronary_network_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    A: fig5b_points_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5b_corr_pred
+- id: run_fig5b_f3a
+  model: coronary_network_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    A: fig5b_points_data
+  settings:
+    case: myo_flow
+  outputs:
+    Qn: run_fig5b_f3a_pred
+- id: run_fig6a_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_circle_data
+  settings:
+    case: dilated
+  outputs:
+    dstar: run_fig6a_circle_corr_pred
+- id: run_fig6a_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_circle_data
+  settings:
+    case: dilated
+  outputs:
+    dstar: run_fig6a_circle_f3a_pred
+- id: run_fig6a_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_square_data
+  settings:
+    case: myo
+  outputs:
+    dstar: run_fig6a_square_corr_pred
+- id: run_fig6a_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_square_data
+  settings:
+    case: myo
+  outputs:
+    dstar: run_fig6a_square_f3a_pred
+- id: run_fig6a_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    dstar: run_fig6a_up_corr_pred
+- id: run_fig6a_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6a_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    dstar: run_fig6a_up_f3a_pred
+- id: run_fig6b_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_circle_data
+  settings:
+    case: dilated
+  outputs:
+    tone: run_fig6b_circle_corr_pred
+- id: run_fig6b_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_circle_data
+  settings:
+    case: dilated
+  outputs:
+    tone: run_fig6b_circle_f3a_pred
+- id: run_fig6b_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_square_data
+  settings:
+    case: myo
+  outputs:
+    tone: run_fig6b_square_corr_pred
+- id: run_fig6b_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_square_data
+  settings:
+    case: myo
+  outputs:
+    tone: run_fig6b_square_f3a_pred
+- id: run_fig6b_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    tone: run_fig6b_up_corr_pred
+- id: run_fig6b_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6b_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    tone: run_fig6b_up_f3a_pred
+- id: run_fig6c_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6c_square_data
+  settings:
+    case: myo
+  outputs:
+    tone_myo: run_fig6c_square_corr_pred
+- id: run_fig6c_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6c_square_data
+  settings:
+    case: myo
+  outputs:
+    tone_myo: run_fig6c_square_f3a_pred
+- id: run_fig6c_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6c_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    tone_myo: run_fig6c_up_corr_pred
+- id: run_fig6c_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6c_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    tone_myo: run_fig6c_up_f3a_pred
+- id: run_fig6d_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6d_square_data
+  settings:
+    case: myo
+  outputs:
+    trf: run_fig6d_square_corr_pred
+- id: run_fig6d_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6d_square_data
+  settings:
+    case: myo
+  outputs:
+    trf: run_fig6d_square_f3a_pred
+- id: run_fig6d_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6d_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    trf: run_fig6d_up_corr_pred
+- id: run_fig6d_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig6d_up_data
+  settings:
+    case: myo_flow
+  outputs:
+    trf: run_fig6d_up_f3a_pred
+- id: run_fig8a_diamond_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_diamond_corr_pred
+- id: run_fig8a_diamond_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_diamond_f3a_pred
+- id: run_fig8a_down_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_down_corr_pred
+- id: run_fig8a_down_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_down_f3a_pred
+- id: run_fig8a_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_up_corr_pred
+- id: run_fig8a_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8a_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig8a_up_f3a_pred
+- id: run_fig8b_diamond_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_diamond_corr_pred
+- id: run_fig8b_diamond_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_diamond_f3a_pred
+- id: run_fig8b_down_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_down_corr_pred
+- id: run_fig8b_down_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_down_f3a_pred
+- id: run_fig8b_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_up_corr_pred
+- id: run_fig8b_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8b_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig8b_up_f3a_pred
+- id: run_fig8c_diamond_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_diamond_corr_pred
+- id: run_fig8c_diamond_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_diamond_f3a_pred
+- id: run_fig8c_down_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_down_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_down_corr_pred
+- id: run_fig8c_down_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_down_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_down_f3a_pred
+- id: run_fig8c_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_up_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_up_corr_pred
+- id: run_fig8c_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8c_up_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig8c_up_f3a_pred
+- id: run_fig8d_diamond_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_diamond_corr_pred
+- id: run_fig8d_diamond_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_120_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_diamond_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_diamond_f3a_pred
+- id: run_fig8d_down_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_down_corr_pred
+- id: run_fig8d_down_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_60_fig8
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_down_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_down_f3a_pred
+- id: run_fig8d_up_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_up_corr_pred
+- id: run_fig8d_up_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig8d_up_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig8d_up_f3a_pred
+- id: run_fig9a_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9a_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig9a_circle_corr_pred
+- id: run_fig9a_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9a_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone: run_fig9a_circle_f3a_pred
+- id: run_fig9a_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9a_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    tone: run_fig9a_square_corr_pred
+- id: run_fig9a_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9a_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    tone: run_fig9a_square_f3a_pred
+- id: run_fig9b_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9b_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig9b_circle_corr_pred
+- id: run_fig9b_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9b_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_myo: run_fig9b_circle_f3a_pred
+- id: run_fig9b_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9b_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    tone_myo: run_fig9b_square_corr_pred
+- id: run_fig9b_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9b_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    tone_myo: run_fig9b_square_f3a_pred
+- id: run_fig9c_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9c_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig9c_circle_corr_pred
+- id: run_fig9c_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9c_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    trf: run_fig9c_circle_f3a_pred
+- id: run_fig9c_square_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9c_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    trf: run_fig9c_square_corr_pred
+- id: run_fig9c_square_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9c_square_data
+  settings:
+    case: meta_dilate
+  outputs:
+    trf: run_fig9c_square_f3a_pred
+- id: run_fig9d_circle_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9d_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig9d_circle_corr_pred
+- id: run_fig9d_circle_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig9d_circle_data
+  settings:
+    case: meta_control
+  outputs:
+    tone_meta: run_fig9d_circle_f3a_pred
+- id: run_fig10a_open_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10a_open_data
+  settings:
+    case: meta_dilate
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10a_open_corr_pred
+- id: run_fig10a_open_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10a_open_data
+  settings:
+    case: meta_dilate
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10a_open_f3a_pred
+- id: run_fig10a_filled_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10a_filled_data
+  settings:
+    case: meta_dilate
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10a_filled_corr_pred
+- id: run_fig10a_filled_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10a_filled_data
+  settings:
+    case: meta_dilate
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10a_filled_f3a_pred
+- id: run_fig10b_open_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10b_open_data
+  settings:
+    case: meta_dilate_no_block
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10b_open_corr_pred
+- id: run_fig10b_open_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig10b_open_data
+  settings:
+    case: meta_dilate_no_block
+    x_from: ref
+    ref_case: meta_control
+  outputs:
+    dd: run_fig10b_open_f3a_pred
+- id: run_fig11a_basal_open_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_basal_open_data
+  settings:
+    case: meta_control
+    x_from: case
+  outputs:
+    v: run_fig11a_basal_open_corr_pred
+- id: run_fig11a_basal_open_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_basal_open_data
+  settings:
+    case: meta_control
+    x_from: case
+  outputs:
+    v: run_fig11a_basal_open_f3a_pred
+- id: run_fig11a_basal_filled_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_basal_filled_data
+  settings:
+    case: meta_control
+    x_from: case
+  outputs:
+    v: run_fig11a_basal_filled_corr_pred
+- id: run_fig11a_basal_filled_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_basal_filled_data
+  settings:
+    case: meta_control
+    x_from: case
+  outputs:
+    v: run_fig11a_basal_filled_f3a_pred
+- id: run_fig11a_aden_open_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_aden_open_data
+  settings:
+    case: meta_dilate
+    x_from: case
+  outputs:
+    v: run_fig11a_aden_open_corr_pred
+- id: run_fig11a_aden_open_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_aden_open_data
+  settings:
+    case: meta_dilate
+    x_from: case
+  outputs:
+    v: run_fig11a_aden_open_f3a_pred
+- id: run_fig11a_aden_filled_corr
+  model: network_profiles_corrected
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_aden_filled_data
+  settings:
+    case: meta_dilate
+    x_from: case
+  outputs:
+    v: run_fig11a_aden_filled_corr_pred
+- id: run_fig11a_aden_filled_f3a
+  model: network_profiles_fig3a
+  inputs:
+    danat: danat_table1
+    L: L_table1
+    N: N_table1
+    R10: R10_printed
+    Pp: Pp_90
+    P_norm: Pp_90
+    Pout: Pout_0
+    A: A_0046
+    n_meta: n_meta_4
+    eta_plasma: eta_plasma_added
+    b: b_tmax
+    dm: dm_tmax
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_trf: hs_trf
+    no50: no50
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    d_at: fig11a_aden_filled_data
+  settings:
+    case: meta_dilate
+    x_from: case
+  outputs:
+    v: run_fig11a_aden_filled_f3a_pred
+- id: run_fig12_a1_line
+  model: param_relations
+  inputs: &id006
+    aT: a_tmaxtop
+    bT: b_tmaxtop
+    x0T: x0_tmaxtop
+    S_hs: S_hsmyo
+    O_hs: O_hsmyo
+    a_hs: a_hsmyo
+    b_hs: b_hsmyo
+    x0_hs: x0_hsmyo
+    S_p50: S_p50
+    O_p50: O_p50
+    a_p50: a_p50
+    b_p50: b_p50
+    x0_p50: x0_p50
+    a_y0: a_y0
+    b_y0: b_y0
+    x0_y0: x0_y0
+    hs_hsno: hs_hsno
+    d50: d50_hsno
+    hs_nomax: hs_nomax
+    S_tau50: S_tau50
+    O_tau50: O_tau50
+    O_nomax: O_nomax
+    a_nomax: a_nomax
+    b_nomax: b_nomax
+    x0_nomax: x0_nomax
+  sweep:
+    danat: fig12_a1_line_data
+  outputs:
+    tmaxtop: run_fig12_a1_line_pred
+- id: run_fig12_a1_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a1_line_data
+  outputs:
+    tmaxtop: run_fig12_a1_line_corr_pred
+- id: run_fig12_a1_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a1_filled_data
+  outputs:
+    tmaxtop: run_fig12_a1_filled_pred
+- id: run_fig12_a1_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a1_filled_data
+  outputs:
+    tmaxtop: run_fig12_a1_filled_corr_pred
+- id: run_fig12_a2_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a2_line_data
+  outputs:
+    hs_myo: run_fig12_a2_line_pred
+- id: run_fig12_a2_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a2_line_data
+  outputs:
+    hs_myo: run_fig12_a2_line_corr_pred
+- id: run_fig12_a2_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a2_filled_data
+  outputs:
+    hs_myo: run_fig12_a2_filled_pred
+- id: run_fig12_a2_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a2_filled_data
+  outputs:
+    hs_myo: run_fig12_a2_filled_corr_pred
+- id: run_fig12_a3_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a3_line_data
+  outputs:
+    p50: run_fig12_a3_line_pred
+- id: run_fig12_a3_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a3_line_data
+  outputs:
+    p50: run_fig12_a3_line_corr_pred
+- id: run_fig12_a3_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a3_filled_data
+  outputs:
+    p50: run_fig12_a3_filled_pred
+- id: run_fig12_a3_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a3_filled_data
+  outputs:
+    p50: run_fig12_a3_filled_corr_pred
+- id: run_fig12_a4_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a4_line_data
+  outputs:
+    y0: run_fig12_a4_line_pred
+- id: run_fig12_a4_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a4_line_data
+  outputs:
+    y0: run_fig12_a4_line_corr_pred
+- id: run_fig12_a4_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a4_filled_data
+  outputs:
+    y0: run_fig12_a4_filled_pred
+- id: run_fig12_a4_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a4_filled_data
+  outputs:
+    y0: run_fig12_a4_filled_corr_pred
+- id: run_fig12_a5_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a5_line_data
+  outputs:
+    hs_no: run_fig12_a5_line_pred
+- id: run_fig12_a5_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a5_line_data
+  outputs:
+    hs_no: run_fig12_a5_line_corr_pred
+- id: run_fig12_a5_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a5_filled_data
+  outputs:
+    hs_no: run_fig12_a5_filled_pred
+- id: run_fig12_a5_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a5_filled_data
+  outputs:
+    hs_no: run_fig12_a5_filled_corr_pred
+- id: run_fig12_a6_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a6_line_data
+  outputs:
+    tau50: run_fig12_a6_line_pred
+- id: run_fig12_a6_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a6_line_data
+  outputs:
+    tau50: run_fig12_a6_line_corr_pred
+- id: run_fig12_a6_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a6_filled_data
+  outputs:
+    tau50: run_fig12_a6_filled_pred
+- id: run_fig12_a6_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a6_filled_data
+  outputs:
+    tau50: run_fig12_a6_filled_corr_pred
+- id: run_fig12_a7_line
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a7_line_data
+  outputs:
+    nomax: run_fig12_a7_line_pred
+- id: run_fig12_a7_line_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a7_line_data
+  outputs:
+    nomax: run_fig12_a7_line_corr_pred
+- id: run_fig12_a7_filled
+  model: param_relations
+  inputs: *id006
+  sweep:
+    danat: fig12_a7_filled_data
+  outputs:
+    nomax: run_fig12_a7_filled_pred
+- id: run_fig12_a7_filled_corr
+  model: param_relations_corrected
+  inputs: *id006
+  sweep:
+    danat: fig12_a7_filled_data
+  outputs:
+    nomax: run_fig12_a7_filled_corr_pred
+
+# ---- the profile model as printed, on Fig. 6A
+- id: run_fig6a_circle_printed
+  model: network_profiles
+  inputs: &prof_printed {danat: danat_table1, L: L_table1, N: N_table1, R10: R10_printed, Pp: Pp_90, P_norm: Pp_90, Pout: Pout_0, A: A_0046, n_meta: n_meta_4,
+    eta_c: eta_prefactor_eq2, b: b_tmax, dm: dm_tmax, aT: a_tmaxtop, bT: b_tmaxtop, x0T: x0_tmaxtop, S_hs: S_hsmyo, O_hs: O_hsmyo, a_hs: a_hsmyo,
+    b_hs: b_hsmyo, x0_hs: x0_hsmyo, S_p50: S_p50, O_p50: O_p50, a_p50: a_p50, b_p50: b_p50, x0_p50: x0_p50, a_y0: a_y0, b_y0: b_y0, x0_y0: x0_y0,
+    hs_trf: hs_trf, no50: no50, hs_hsno: hs_hsno, d50: d50_hsno, hs_nomax: hs_nomax, S_tau50: S_tau50, O_tau50: O_tau50, O_nomax: O_nomax, a_nomax: a_nomax,
+    b_nomax: b_nomax, x0_nomax: x0_nomax}
+  sweep: {d_at: fig6a_circle_data}
+  settings: {case: dilated}
+  outputs: {dstar: run_fig6a_circle_printed_pred}
+  note: 'the model as printed: Eq. 2 gives a negative viscosity and the tree no solution (q_eq2_bracket)'
+- id: run_fig6a_square_printed
+  model: network_profiles
+  inputs: *prof_printed
+  sweep: {d_at: fig6a_square_data}
+  settings: {case: myo}
+  outputs: {dstar: run_fig6a_square_printed_pred}
+  note: 'the model as printed: Eq. 2 gives a negative viscosity and the tree no solution (q_eq2_bracket)'
+- id: run_fig6a_up_printed
+  model: network_profiles
+  inputs: *prof_printed
+  sweep: {d_at: fig6a_up_data}
+  settings: {case: myo_flow}
+  outputs: {dstar: run_fig6a_up_printed_pred}
+  note: 'the model as printed: Eq. 2 gives a negative viscosity and the tree no solution (q_eq2_bracket)'

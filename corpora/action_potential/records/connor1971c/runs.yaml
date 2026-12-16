@@ -1,0 +1,74 @@
+- id: run_fI_model
+  model: cs_membrane
+  inputs: &params
+    C: C_text
+    gL: gL_table
+    VL: VL_table
+    VK: VK_table
+    VI: VI_table
+    VA: VA_table
+    gI: gI_table
+    tauAA: tauAA_table
+    tauBA: tauBA_table
+    tauAI: tauAI_fig1b
+    tauBI: tauBI_fig1a
+    AI3_inf: AI3_fig2
+    BI_inf: BI_fig2
+    tauAK: tauAK_fig4
+    tauBK: tauBK_fig4
+    gKA2_inf: gKA2_fig5
+    BK_inf: BK_fig5
+    BA_inf: BA_fig3a
+    gAA4_inf: gAA4_fig3b
+  sweep: {I: f_model_fig8}
+  outputs: {f_first: f_fI_model_pred}
+  note: >-
+    One run per stimulus current of the model's points in Fig. 8 (filled circles), at the currents
+    read from the figure. C is the text's 14 nF: Table 1 prints C = 14 pF (see the question).
+    dt = 0.02 msec is the reader's choice (the paper does not give its step); t_settle 5000 msec
+    and t_max 10000 msec are the reader's; feet: the ends of the lines of Figs. 2, 3A and 5 that
+    lie on the x axis are taken as 0 (see the questions).
+- id: run_fI_cell
+  model: cs_membrane
+  inputs: *params
+  sweep: {I: f_cell_fig8}
+  outputs: {f_first: f_fI_cell_pred}
+  note: "As run_fI_model, at the stimulus currents of the cell's own points in Fig. 8 (open circles)."
+- id: run_fig9
+  model: cs_membrane
+  inputs:
+    <<: *params
+    I: I_fig9
+  outputs: {V_rest: V_rest_pred, V_rest_stable: V_rest_stable_pred, f_first: f_fig9_pred, V_peak1: V_peak_pred,
+            peak_drop: peak_drop_pred}
+  note: "The stimulus of Fig. 9 (1.6 nA), from rest; same settings as run_fI_model."
+- id: run_fig9_hold
+  model: cs_membrane
+  inputs:
+    <<: *params
+    I: I_fig9
+  settings: {feet: {}}
+  outputs: {V_rest: V_rest_hold_pred, V_rest_stable: V_rest_stable_hold_pred, f_first: f_fig9_hold_pred,
+            V_peak1: V_peak_hold_pred, peak_drop: peak_drop_hold_pred}
+  note: >-
+    The alternative reading of the figures' ends: every line held at the value read at its end,
+    including the ends that lie on the x axis (the reading there is about half a line width above
+    0). With it the model fires spontaneously at I = 0, so V_rest is a snapshot of an oscillation.
+# ---- revision, batch 2: repetitive firing as a label ----
+- id: run_fig9_firing
+  model: cs_firing
+  inputs:
+    <<: *params
+    I: I_fig9
+  outputs: {firing: firing_fig9_pred}
+  note: "The stimulus of Fig. 9 (1.6 nA), from rest; same settings as run_fI_model."
+# ---- revision, batch 2: class of excitability from the model's own f-I sweep ----
+- id: run_fI_class
+  model: cs_fI_class
+  inputs: *params
+  outputs: {excitability: excitability_model_pred, onset_current: onset_current_model_pred, fI_slope: fI_slope_model_pred}
+  note: >-
+    Eqns. (9) run under steps of 0.2 to 8 nA (the abscissa of Fig. 8 runs from 0 to 8 nA; the
+    grid is the reviser's, finer near onset), same settings as run_fI_model. The paper names no
+    class (q_excitability), so the label has nothing printed to be compared with; it is reported
+    as produced (see q_class_unprinted).

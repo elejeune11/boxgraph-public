@@ -1,0 +1,246 @@
+# Table A2 prescriptions run over the Table 1 ages
+- id: run_sv_ages
+  model: sv_age
+  inputs: {a: sv_mean_a, b: sv_mean_b, c: sv_sd_c, d: sv_sd_d, k: sd_one}
+  sweep: {age: sv_mean_t1}
+  outputs: {sv: sv_age_pred, sd_db: sv_sd_db_pred}
+- id: run_sv_25
+  model: sv_age
+  inputs: {a: sv_mean_a, b: sv_mean_b, c: sv_sd_c, d: sv_sd_d, k: sd_one, age: age_25}
+  outputs: {sv: sv_25_pred, sv_hi: sv_25_hi_pred, sv_lo: sv_25_lo_pred}
+- id: run_hr_25
+  model: hr_design
+  inputs: {hr0: hr_25_t1, sd: hr_sd_a2, k: sd_one, age: age_25}
+  outputs: {hr_hi: hr_25_hi_pred, hr_lo: hr_25_lo_pred}
+- id: run_hr_sd_ages
+  model: hr_design
+  inputs: {hr0: hr_25_t1, sd: hr_sd_a2, k: sd_one}
+  sweep: {age: hr_sd_t1}
+  outputs: {sd_db: hr_sd_db_pred}
+- id: run_lvet_25
+  model: lvet_design
+  inputs: {lvet0: lvet_mean_a2, sd: lvet_sd_a2, k: sd_one, age: age_25}
+  outputs: {lvet_hi: lvet_25_hi_pred, lvet_lo: lvet_25_lo_pred}
+- id: run_lvet_sd_ages
+  model: lvet_design
+  inputs: {lvet0: lvet_mean_a2, sd: lvet_sd_a2, k: sd_one}
+  sweep: {age: lvet_sd_t1}
+  outputs: {sd_db: lvet_sd_db_pred}
+- id: run_map_sd_ages
+  model: map_sd_age
+  inputs: {c: map_sd_c, d: map_sd_d, k: sd_one}
+  sweep: {age: map_sd_aortic_t1}
+  outputs: {sd_db: map_sd_db_pred}
+- id: run_length_ages
+  model: length_age
+  inputs: {a: len_pct_a, b: len_pct_b, base: len_25_t1}
+  sweep: {age: len_t1}
+  outputs: {length: length_pred}
+- id: run_dia_asc
+  model: diameter_age
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one, base: dia_asc_25_t1}
+  sweep: {age: dia_asc_t1}
+  outputs: {dia: dia_asc_pred, sd_db: dia_asc_sd_pred}
+- id: run_dia_desc
+  model: diameter_age
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one, base: dia_desc_25_t1}
+  sweep: {age: dia_desc_t1}
+  outputs: {dia: dia_desc_pred, sd_db: dia_desc_sd_pred}
+- id: run_dia_abd
+  model: diameter_age
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one, base: dia_abd_25_t1}
+  sweep: {age: dia_abd_t1}
+  outputs: {dia: dia_abd_pred, sd_db: dia_abd_sd_pred}
+- id: run_pvc_ages
+  model: pvc_age
+  inputs: {a: pvc_pct_a, b: pvc_pct_b, base: pvc_25_t1}
+  sweep: {age: pvc_t1}
+  outputs: {pvc: pvc_pred}
+
+# arithmetic on Table 1 columns
+- id: run_co_product
+  model: co_product
+  inputs: {HR: hr_mean_t1, SV: sv_mean_t1}
+  outputs: {CO: co_product_pred}
+- id: run_pp_aortic
+  model: pp_difference
+  inputs: {SBP: sbp_aortic_t1, DBP: dbp_aortic_t1}
+  outputs: {PP: pp_aortic_pred}
+- id: run_pp_brachial
+  model: pp_difference
+  inputs: {SBP: sbp_brachial_t1, DBP: dbp_brachial_t1}
+  outputs: {PP: pp_brachial_pred}
+
+# design counts
+- id: run_design_counts
+  model: design_counts
+  inputs: {levels: levels_three, props: props_six, ages: ages_six, implausible: implausible_537}
+  outputs: {per_age: per_age_pred, total: total_pred, plausible: plausible_pred}
+- id: run_count_sum
+  model: count_sum
+  inputs: {n: plausible_by_age_t1}
+  outputs: {total: plausible_sum_pred}
+- id: run_implausible_25
+  model: implausible_fraction
+  inputs: {per_age: per_age_729, n_plausible: plausible_25_t1}
+  outputs: {pct: implausible_25_pred}
+- id: run_implausible_75
+  model: implausible_fraction
+  inputs: {per_age: per_age_729, n_plausible: plausible_75_t1}
+  outputs: {pct: implausible_75_pred}
+- id: run_share_25
+  model: implausible_share
+  inputs: {per_age: per_age_729, n_plausible: plausible_25_t1, implausible: implausible_537}
+  outputs: {pct: share_25_pred}
+- id: run_share_75
+  model: implausible_share
+  inputs: {per_age: per_age_729, n_plausible: plausible_75_t1, implausible: implausible_537}
+  outputs: {pct: share_75_pred}
+
+# added in audit: Table 1 'All subjects' column pooled from the per-age columns
+- id: run_pooled_hr
+  model: pooled_hr
+  inputs: {n: plausible_by_age_t1, m: hr_mean_t1, s: hr_sd_t1}
+  outputs: {mean_all: hr_all_pred, sd_all: hr_sd_all_pred}
+- id: run_pooled_sv
+  model: pooled_sv
+  inputs: {n: plausible_by_age_t1, m: sv_mean_t1, s: sv_sd_t1}
+  outputs: {mean_all: sv_all_pred, sd_all: sv_sd_all_pred}
+- id: run_pooled_co
+  model: pooled_co
+  inputs: {n: plausible_by_age_t1, m: co_mean_t1, s: co_sd_t1}
+  outputs: {mean_all: co_all_pred, sd_all: co_sd_all_pred}
+- id: run_pooled_len
+  model: pooled_len
+  inputs: {n: plausible_by_age_t1, m: len_t1, s: len_sd_t1}
+  outputs: {mean_all: len_all_pred, sd_all: len_sd_all_pred}
+- id: run_pooled_pvc
+  model: pooled_pvc
+  inputs: {n: plausible_by_age_t1, m: pvc_t1, s: pvc_sd_t1}
+  outputs: {mean_all: pvc_all_pred, sd_all: pvc_sd_all_pred}
+- id: run_pooled_map
+  model: pooled_map
+  inputs: {n: plausible_by_age_t1, m: map_aortic_t1, s: map_sd_aortic_t1}
+  outputs: {mean_all: map_all_pred, sd_all: map_sd_all_pred}
+# added in audit: the 99% plausibility interval (p. 5)
+- id: run_z_99
+  model: z_quantile
+  inputs: {level: ci_99}
+  outputs: {z: z_99_pred}
+
+# ---------------------------------------------------------------- figure readings (2026-12-03)
+- id: run_f2_sv_k1
+  model: sv_age
+  inputs: {a: sv_mean_a, b: sv_mean_b, c: sv_sd_c, d: sv_sd_d, k: sd_one}
+  sweep: {age: sv_mean_f2}
+  outputs: {sv: sv_f2_pred, sv_hi: sv_p1_f2_pred, sv_lo: sv_m1_f2_pred}
+- id: run_f2_sv_k2
+  model: sv_age
+  inputs: {a: sv_mean_a, b: sv_mean_b, c: sv_sd_c, d: sv_sd_d, k: sd_two}
+  sweep: {age: sv_p2_f2}
+  outputs: {sv_hi: sv_p2_f2_pred, sv_lo: sv_m2_f2_pred}
+- id: run_f2_lvet_k1
+  model: lvet_band
+  inputs: {m: lvet_mean_a2, s: lvet_sd_a2, k: sd_one}
+  sweep: {age: lvet_mean_f2}
+  outputs: {mean: lvet_f2_pred, hi: lvet_p1_f2_pred, lo: lvet_m1_f2_pred}
+- id: run_f2_lvet_k2
+  model: lvet_band
+  inputs: {m: lvet_mean_a2, s: lvet_sd_a2, k: sd_two}
+  sweep: {age: lvet_mean_f2}
+  outputs: {hi: lvet_p2_f2_pred, lo: lvet_m2_f2_pred}
+- id: run_f2_pft_k1
+  model: pft_band
+  inputs: {m: pft_a2, s: pft_sd_a2, k: sd_one}
+  sweep: {age: pft_mean_f2}
+  outputs: {mean: pft_f2_pred, hi: pft_p1_f2_pred, lo: pft_m1_f2_pred}
+- id: run_f2_pft_k2
+  model: pft_band
+  inputs: {m: pft_a2, s: pft_sd_a2, k: sd_two}
+  sweep: {age: pft_mean_f2}
+  outputs: {hi: pft_p2_f2_pred, lo: pft_m2_f2_pred}
+- id: run_f2_rfv_k1
+  model: rfv_band
+  inputs: {m: rfv_a2, s: rfv_sd_a2, k: sd_one}
+  sweep: {age: rfv_mean_f2}
+  outputs: {mean: rfv_f2_pred, hi: rfv_p1_f2_pred, lo: rfv_m1_f2_pred}
+- id: run_f2_rfv_k2
+  model: rfv_band
+  inputs: {m: rfv_a2, s: rfv_sd_a2, k: sd_two}
+  sweep: {age: rfv_mean_f2}
+  outputs: {hi: rfv_p2_f2_pred, lo: rfv_m2_f2_pred}
+- id: run_f2_lvet_gerst_k1
+  model: lvet_band
+  inputs: {m: lvet_gerst_mean, s: lvet_gerst_sd, k: sd_one}
+  sweep: {age: lvet_mean_f2}
+  outputs: {mean: lvet_gerst_f2_pred, hi: lvet_gerst_p1_f2_pred, lo: lvet_gerst_m1_f2_pred}
+- id: run_f2_pvc_k1
+  model: pvc_factor_age
+  inputs: {a: pvc_pct_a, b: pvc_pct_b, c: pvc_sd_pct_c, d: pvc_sd_pct_d, k: sd_one}
+  sweep: {age: pvc_mean_f2}
+  outputs: {pvc: pvc_f2_pred, hi: pvc_p1_f2_pred, lo: pvc_m1_f2_pred}
+- id: run_f2_lvet_gerst_k2
+  model: lvet_band
+  inputs: {m: lvet_gerst_mean, s: lvet_gerst_sd, k: sd_two}
+  sweep: {age: lvet_mean_f2}
+  outputs: {hi: lvet_gerst_p2_f2_pred, lo: lvet_gerst_m2_f2_pred}
+- id: run_f2_pvc_k2
+  model: pvc_factor_age
+  inputs: {a: pvc_pct_a, b: pvc_pct_b, c: pvc_sd_pct_c, d: pvc_sd_pct_d, k: sd_two}
+  sweep: {age: pvc_mean_f2}
+  outputs: {hi: pvc_p2_f2_pred, lo: pvc_m2_f2_pred}
+- id: run_f2_len
+  model: length_shape
+  inputs: {a: len_pct_a, b: len_pct_b, c: len_sd_pct_c, d: len_sd_pct_d, k: sd_one}
+  sweep: {age: len_mean_f2}
+  outputs: {length: len_f2_pred, hi: len_p1_f2_pred, lo: len_m1_f2_pred}
+- id: run_f2_asc
+  model: diameter_shape
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one}
+  sweep: {age: asc_mean_f2}
+  outputs: {dia: asc_f2_pred, hi: asc_p1_f2_pred, lo: asc_m1_f2_pred}
+- id: run_f2_desc
+  model: diameter_shape
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one}
+  sweep: {age: desc_mean_f2}
+  outputs: {dia: desc_f2_pred, hi: desc_p1_f2_pred, lo: desc_m1_f2_pred}
+- id: run_f2_abd
+  model: diameter_shape
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one}
+  sweep: {age: abd_mean_f2}
+  outputs: {dia: abd_f2_pred, hi: abd_p1_f2_pred, lo: abd_m1_f2_pred}
+- id: run_f2_car
+  model: diameter_shape
+  inputs: {a: dia_pct_a, b: dia_pct_b, c: dia_sd_pct_c, d: dia_sd_pct_d, k: sd_one}
+  sweep: {age: car_mean_f2}
+  outputs: {dia: car_f2_pred, hi: car_p1_f2_pred, lo: car_m1_f2_pred}
+- id: run_ws_75
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_75_f2legend}
+  sweep: {D: ws_75_f2}
+  outputs: {cd: ws_75_pred}
+- id: run_ws_65
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_65_f2legend}
+  sweep: {D: ws_65_f2}
+  outputs: {cd: ws_65_pred}
+- id: run_ws_55
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_55_f2legend}
+  sweep: {D: ws_55_f2}
+  outputs: {cd: ws_55_pred}
+- id: run_ws_45
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_45_f2legend}
+  sweep: {D: ws_45_f2}
+  outputs: {cd: ws_45_pred}
+- id: run_ws_35
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_35_f2legend}
+  sweep: {D: ws_35_f2}
+  outputs: {cd: ws_35_pred}
+- id: run_ws_25
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_25_f2legend}
+  sweep: {D: ws_25_f2}
+  outputs: {cd: ws_25_pred}

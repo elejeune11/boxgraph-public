@@ -1,0 +1,49 @@
+id: pulse_analyse_code
+kind: software
+title: "PulseAnalyse: a MATLAB tool for pulse wave analysis (PulseAnalyse.m v1.0, release v.0.1.1, with archive/PulseAnalyse10.m v.0.10)"
+authors: [Peter H. Charlton]
+year: 2019
+venue: GitHub peterhcharlton/pulse-analyse, release v.0.1.1 (Zenodo 10.5281/zenodo.3272123, charlton2019 ref. 26)
+url: https://github.com/peterhcharlton/pulse-analyse
+file: corpus/cardio/code/pulse_analyse_code
+version: "sha256:a14447c772bcaec9a9f5477f65f136164b7404cdd9165018c0dd982f4676fb26"
+licence: GPL-3.0-or-later
+language: matlab
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "read_code-1", date: "2026-12-04"}
+notes: >
+  The folder holds PulseAnalyse.m (Version 1.0, June 2019; the release v.0.1.1), README.md, the GPL-3.0
+  LICENSE (the archive header says "version 3 ... or any later version") and archive/PulseAnalyse10.m
+  (v.0.10, August 2017) with a README saying it was the version used for the pwdb article (charlton2019).
+  The entry point of each is one function, PulseAnalyse(S, options) / PulseAnalyse10(S, options), that takes
+  a pulse wave (S.v, S.fs, optional height S.ht) and returns fiducial points (s, ms, a-f, dic, dia, p1in,
+  p2in, p1pk, p2pk) and some 40 pulse wave indices (AI, AP, RI, SI, AGImod, ...); a signal longer than 2.5 s
+  is split into beats (Karlen's IMS detector) and scored for quality. pwdb_pwa.m in pwdb_code calls
+  PulseAnalyse10 for every pwdb pressure and PPG wave, so the record checks the paper and the database
+  against PulseAnalyse10.m and runs the released PulseAnalyse.m beside it (q_version_used). MATLAB cannot
+  run here: the single-pulse analysis (alignment, Savitzky-Golay derivatives, every fiducial-point rule,
+  the AI, AP, RI, SI and AGImod formulas) is ported line by line to Python in models/pulse_analyse_port
+  (setting version "0.10" or "1.0"), the FIR design of its filters in models/lpf_cutoff, and the AI/AP and
+  RI/SI formulas alone in aug_index_def and ri_si_def. models/example_wave is an adapter that only returns
+  the example carotid pressure wave written in PulseAnalyse.m (line 159), read from the released file; no
+  code or data of the folder is copied into the record. Beat detection, quality assessment and plotting
+  (multi-beat signals and figures only) were not ported.
+  Reproduced: every numerical setting of Table A3 and the Appendix (0.005 s, 25%, 0.1 s, 0.18 s, 60%,
+  80%, Savitzky-Golay windows of 5 and 9 samples, 500 Hz) is written in PulseAnalyse10.m; the paper's
+  16.75 Hz low-pass cutoff (it is the code comment's 0.067 x 250 Hz; the port gives 0.06707, 16.77 Hz) and
+  the code comments' 35 Hz and 0.0665 Hz; the database's AI, AP (subject 1, carotid) from its own P1in, P2pk,
+  Psys and DBP, and its SI from its PPG peak times with 1.75 m.
+  Not reproduced or different from the paper: (1) for a single pulse, PulseAnalyse10 computes the low-pass
+  and detrended wave but takes derivatives, fiducial points and indices from the unfiltered aligned wave,
+  so the preprocessing the paper describes has no effect on the database (q_filter_unused). (2) Table A3's
+  last p1in fallback (last minimum of x' before 0.18 s) is coded as the last minimum of x'''' at or before
+  0.1 s (q_p1_fallback). (3) p2in with three or more maxima, and e with several maxima, differ from or go
+  beyond Table A3 (q_p2_maxima, q_e_rule). (4) The second search for e is called with one argument
+  short (q_redo_e_argument). (5) The database's RI is that of the squared PPG, which pwdb_pwa.m passes to
+  PulseAnalyse10; the listed PPG values give 0.560, not 0.3132 (q_ppg_squared). (6) The released
+  PulseAnalyse.m differs from the version used: a nine-sample derivative window against the paper's five,
+  default filtering and normalisation, other baseline correction, extra fallbacks, other t_ratio and k
+  (q_v1_differences). (7) On the code's example wave, which is the database's subject-1 carotid wave
+  rounded to four significant figures, the port of PulseAnalyse10 finds DBP and ms where the database has
+  them but not p1in, p2in or p2pk, so AI is -13.9% against the database's -5.26% (-8.5% with the released
+  version); the rounding puts spurious extrema in the derivatives, and the unrounded waves are not in the
+  folders read, so the port is checked on this wave only (q_example_rounding).

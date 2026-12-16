@@ -1,0 +1,294 @@
+- id: q_laplace_factor
+  kind: possible_error
+  about: [theory_eq26, theory_eq26_evolution]
+  text: >
+    Applying Laplace's method to the integral of Eq. (25) over k from -infinity to +infinity, the exponent
+    has two equal maxima, at k = +k* and k = -k*, each contributing sqrt(pi eta P)/(4Bt) exp(...) times
+    w0^2/(4 pi); the sum gives a prefactor w0^2/(8B) sqrt(eta/pi), twice the printed w0^2/(16B) sqrt(eta/pi)
+    of Eq. (26) (and of Eqs. 27, 29, 31). The record uses the printed factor. The effect is only a shift of
+    ln 2 against an exponent of about 40, so t_c and lambda_c change by about 1%.
+  citation: {page: 4, quote: "Evaluating the integral in Eq. (25) in applying Laplace's method", where: "Eq. 26"}
+- id: q_time_discretization
+  kind: choice
+  about: [theory_eq26, theory_eq26_evolution]
+  text: >
+    The paper solves Eq. (26) 'by discretization in the time domain' without giving the scheme or step. The
+    record uses an implicit trapezoid rule for int_0^t p and solves Eq. (26) for p at each step, with a step
+    of 10^-3 of the time scale (16 eta B/(3 h^2 V^2))^(1/3); refinement (ref_theory_dt) shows the step does
+    not matter. t_c is the time of the maximum of p (Eq. 28) and lambda_c follows from Eq. (23).
+  citation: {page: 4, quote: "we can solve it by discretization in the time domain", where: text}
+- id: q_solver_tolerances
+  kind: numerics
+  about: [simulation_mol, simulation_mol_evolution]
+  text: >
+    The simulations use MATLAB ode15s with an initial white noise of amplitude 10^-10, but the solver
+    tolerances are not stated. Before p reaches the equilibrium force every mode decays (by a factor of
+    order e^-600 for eta = 10^-5), so the outcome depends on whether the solver follows that decay exactly
+    or keeps a noise floor of its own. The record uses BDF (scipy) with an absolute tolerance far below the
+    noise (atol_rel = 10^-280 of w0), i.e. it follows the stated equations; with an absolute tolerance of
+    10^-16 the sheet does not wrinkle at all by t_a for eta <= 10^-5. Neither reproduces lambda_c = 0.25
+    in the quasi-static regime (Figs. 6(a), 8): following the decay exactly, wrinkles appear late and with
+    a shorter wavelength (lambda_c = 0.2 at eta = 10^-5 and 3 x 10^-5, and at V = 3 x 10^-8 and 10^-7), and
+    for eta = 3 x 10^-6 or V <= 10^-8 the noise underflows to zero and the sheet never wrinkles before t_a.
+    The paper's quasi-static points (lambda_c = lambda_eq = 0.25) seem to rely on a numerical noise floor
+    that the paper does not describe. In the dynamic regime the simulation reproduces the printed points
+    within the reading precision or comes close.
+  citation: {page: 3, quote: "solved directly by the MATLAB routine ode15s", where: "Section 2.2"}
+- id: q_peak_counting
+  kind: choice
+  about: [simulation_mol, simulation_mol_evolution]
+  text: >
+    The numerical wavelength is lambda = 1/n(t), n the number of peaks of the profile, without a rule for
+    what counts as a peak. The record counts every interior local maximum of w (peak_fraction = 0); with a
+    threshold of 10% of max|w| it finds fewer peaks at t_c (e.g. 8 instead of 11 for Fig. 4), and the
+    printed Num point lambda_c = 1/11 of Fig. 4(d) is matched only without a threshold. The count at t_c
+    also varies with the random initial noise (seed), so lambda_c from the simulation is reported over 5 seeds.
+  citation: {page: 6, quote: "It is determined by counting the number of peaks", where: text}
+- id: q_grid
+  kind: numerics
+  about: [simulation_mol, simulation_mol_evolution]
+  text: >
+    The simulations use the paper's N = 128 nodes. A grid refinement is not part of the record because
+    one run with N = 256 takes about six minutes; a single check at the Fig. 4 parameters (seed 1) moved
+    t_c from 66.2 to 67.2 and the peak count at t_c from 11 to 10, so the simulated lambda_c carries a
+    discretization uncertainty of about one peak.
+- id: q_h_exp
+  kind: unexplained_difference
+  about: [cmp_h_exp, h_norm, h_exp, x0_exp]
+  text: >
+    The experimental sheet is 25 um thick and the experiments are normalized by x0 = 0.02 m, which gives a
+    normalized thickness of 1.25 x 10^-3, half the 2.5 x 10^-3 the paper says it uses throughout. The
+    experimental points of Figs. 6(a) and 8 are nevertheless plotted beside theory and simulations for
+    h = 2.5 x 10^-3; the paper does not say how the two are reconciled (only the shape of the scaling is
+    compared here).
+- id: q_exp_series
+  kind: reading
+  about: [fig6a_exp, fig2b_V250]
+  text: >
+    The four experimental points of Fig. 6(a) are the 250 mm/min series of Fig. 2(b) divided by x0 = 0.02 m
+    (2.62, 2.24, 1.66, 1.37 mm -> 0.131, 0.112, 0.083, 0.068) at eta/eta0 = 0.02, 0.04, 0.1, 0.2; the caption
+    of Fig. 6 gives V = 1 x 10^-4 for the plot, but the normalized rate of these points is not stated. The
+    other three series of Fig. 2(b) are not plotted in Fig. 6(a). Not compared formally because the two
+    figures index their points by different quantities (eta and eta/eta0).
+- id: q_fig8_exp_rate
+  kind: unstated_input
+  about: [fig8_exp]
+  text: >
+    The experimental rates of Fig. 8 are V_theta = 2 pi V_r normalized by V0 = 1.5 m/s, with V_r the radial
+    edge velocity measured by image analysis; the measured V_r and the viscosity of these points are not
+    printed, so the x positions of the Exp points cannot be checked against the indentation rates of Fig. 2.
+  citation: {page: 6, quote: "we measured the average radial velocity of sheet", where: text}
+- id: q_fig5_num_below
+  kind: unexplained_difference
+  about: [cmp_5a_sim, cmp_5b_sim, cmp_5a_eq32_num, fig5a_num, fig5b_num]
+  text: >
+    The printed numerical t_c of Fig. 5 lie up to about 10% below Eq. (32) at both ends of each panel
+    (6.1 against 6.9 at eta = 5 x 10^-5, 135 against 148 at eta = 0.5; 424 against 473 at V = 5 x 10^-6),
+    while the record's simulation of the stated equations, with K = 0, gives t_c on Eq. (32) (6.9, 15.1,
+    32.6, 70.0, 151 along panel (a)), so it comes close to the printed points but mostly outside their
+    reading interval. With the substrate stiffness of Fig. 4 the simulated t_c is larger still (15.9 at
+    eta = 5 x 10^-5). The paper does not give K, u_a or the solver tolerances of these simulations, nor how
+    t_c is taken from a simulation, which may account for the difference.
+- id: q_fig4b_agreement
+  kind: overstated_claim
+  about: [cmp_4b_theory_vs_num]
+  text: >
+    The caption of Fig. 4 calls the agreement of p(t) between simulation and theory 'excellent'; after t_c
+    the two printed curves differ by about 10% (e.g. 4.15 x 10^-6 against 4.62 x 10^-6 at t = 100 and
+    2.66 x 10^-6 against 2.38 x 10^-6 at t = 480), beyond the reading precision.
+  citation: {page: 7, quote: "in numerical simulation is in excellent agreement with theoretical results", where: "Fig. 4 caption"}
+- id: q_fig9_inputs
+  kind: unstated_input
+  about: [V_fig9a, eta_fig9b]
+  text: "Fig. 9 does not give the loading rate of panel (a) or the viscosity of panel (b); the record takes those of Figs. 6(a) and 8 (see added.yaml)."
+- id: q_fig5_K
+  kind: unstated_input
+  about: [K_fig5, ua_added]
+  text: "The substrate stiffness and the end displacement of the numerical points of Fig. 5 (and the end displacement of the simulations of Figs. 6 and 8) are not stated; the record takes K = 0 for Fig. 5 (as in Eq. 32) and u_a = 0.1 (see added.yaml)."
+- id: q_airy_sign
+  kind: possible_error
+  about: [airy_profile, airy_profile_downward]
+  text: >
+    The printed profile zeta(r) = delta Ai(r/l_curv)/Ai(0) is positive for delta = 5 mm, while Fig. 3(a)
+    plots zeta from -5 mm at the centre to 0 at the edge (and Fig. 3(b) a negative curvature). The record
+    keeps the printed form and adds a variant with the deflection taken downward.
+  citation: {page: 5, quote: "The average deflection profile is", where: "Section 2.4"}
+- id: q_curvature_def
+  kind: reading
+  about: [airy_profile, airy_profile_downward]
+  text: >
+    The 'curvature C' of Fig. 3(b) is not defined. The record takes the curvature of the plane curve
+    zeta(r), zeta''/(1 + zeta'^2)^(3/2); the second derivative zeta'' alone would have its minimum of
+    -0.26 mm^-1 at r = 2.4 mm, while the figure shows about -0.145 mm^-1 at r = 4 mm, which the full
+    curvature gives.
+- id: q_scaling_eq36
+  kind: overstated_claim
+  about: [critical_wavelength_scaling_eq36, cmp_6a_scaling_exp, cmp_8_scaling_exp]
+  text: >
+    The paper says the experiments verify lambda_c ~ eta^-1/6 V^-1/6. In Fig. 2(b) lambda_c of the 500 mm/min
+    series falls from 2.25 to 1.43 mm when eta doubles from 63 to 126 Pa s (a local exponent near -0.65) and
+    the four series fall by factors of 2.1 to 2.6 over a tenfold increase of eta (exponents -0.3 to -0.4),
+    steeper than -1/6 (a factor of 1.47). The comparisons of the scaling with the normalized Exp points of
+    Figs. 6(a) and 8 test this with one fitted constant.
+  citation: {page: 1, quote: "which is verified by our experiments", where: abstract}
+- id: q_fig10_claims
+  kind: reading
+  about: [theory_eq26_evolution, simulation_mol_evolution, lam_eq_017, lam_eq_025, K_35e3, K_69e4, ua_01]
+  text: >
+    (Audit.) Section 3 states that in Fig. 10(c) (eta = 0.04, V = 1 x 10^-4, u_a = 0.1, so t_a = 1000) the
+    wavelength reaches its equilibrium value 0.17 for K = 3.5 x 10^-3 but does not reach 0.25 for
+    K = 6.9 x 10^-4, and that in Figs. 10(a, b) it reaches lambda_eq for eta = 4 x 10^-3 and V = 1 x 10^-5
+    but not for eta = 4 x 10^-1 and V = 1 x 10^-3. These are claims about the curves of Fig. 10, which the
+    record does not read yet (figures.md); theory_eq26_evolution swept over the read curves would test them.
+    The parameters of Fig. 10 are now in data.yaml. Note also that Fig. 10(a) has three curves (eta = 4 x
+    10^-3, 4 x 10^-2, 4 x 10^-1 in its legend) while the text names two.
+  citation: {page: 9, quote: "which give the equilibrium wavelengths", where: text}
+- id: q_eq32_approx
+  kind: reading
+  about: [critical_time_eq32, critical_wavelength_eq23_30]
+  text: >
+    Eq. (32) rests on p(t) ~ hVt up to t_c (Eq. 30) and on K = 0; Fig. 5 plots it, and the numerical points
+    of Fig. 5 (with substrate stiffness) lie on it. Eqs. (23) and (30) then give lambda_c = 2 pi (2B/(hV t_c))^(1/2),
+    which the record compares with the K = 0 theory points of Fig. 9 as an approximation.
+- id: q_fig10_claims_read
+  kind: reading
+  about: [fig10a_num_eta4e3_d, fig10a_num_eta4e1_d, fig10b_num_V1e5_d, fig10b_num_V1e3_d, fig10c_num_K69e4_d,
+          fig10c_num_K35e3_d, fig10c_theory_K69e4_d, fig10c_theory_K35e3_d, cmp_10c_theory_K69e4, cmp_10c_theory_K35e3]
+  text: >
+    (Second figure pass, bearing on q_fig10_claims.) With Fig. 10 now read: the numerical wavelength reaches
+    0.25 (lambda_eq) for eta = 4 x 10^-3 in (a) and V = 1 x 10^-5 in (b), and ends at 0.125 for eta = 4 x 10^-1
+    and for V = 1 x 10^-3, as the text says. In (c) the numerical series end at 0.20 for K = 6.9 x 10^-4 (not
+    0.25) and at 1/6 = 0.167 for K = 3.5 x 10^-3 (the text's 0.17); the theory lines read 0.219 at t = 950 and
+    0.162 at t = 800, and theory_eq26_evolution reproduces every Fig. 10 theory point read. The claims hold
+    for the plotted series; that 0.17 is "reached" rests on the numerical level 1/6, which the theory
+    approaches from below.
+- id: q_fig10_num_timing
+  kind: unexplained_difference
+  about: [cmp_4d_sim, cmp_10a_sim_eta4e3, cmp_10b_sim_V1e4, cmp_10b_sim_V1e3, cmp_10c_sim_K69e4, cmp_10c_sim_K35e3, simulation_mol_evolution]
+  text: >
+    The record's simulation (seed 1, N = 128) gives the same sequence of wavelength levels 1/n as the
+    numerical circles of Figs. 4(d) and 10, but changes level at other times: at the middles of several
+    printed plateaus it is one level away (e.g. Fig. 10(c), K = 6.9 x 10^-4: 0.24 against the printed 0.20 at
+    t = 603; Fig. 10(b), V = 1 x 10^-4: 0.132 against 0.167 at t = 90). The timing of each coarsening step
+    depends on the random initial noise and on the solver's noise floor, which the paper does not give
+    (q_solver_tolerances, q_peak_counting); the theory (Eq. 26) does not depend on them and reproduces
+    every theory line read. Where a plateau is read at its middle and the simulation steps earlier or later,
+    the comparison says not reproduced; this is a difference of realization, not of the level values.
+- id: q_no_validation_huang2005
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, huang2005/thick_substrate_wavelength, huang2005/thin_compressible_eq18, huang2005/sinusoidal_finite_substrate]
+  text: >-
+    No validation between this record and huang2005 is entered, in either direction (cross-validation job
+    2026-12-16). This paper cites huang2005 only in its introduction, for wrinkling of films on solid
+    substrates, and takes no model or value from it. huang2005 prints no measurements, so this record's
+    models have nothing there to predict. huang2005's runnable models are equilibrium wrinkles of a film
+    bonded to an elastic layer, with no viscosity or loading rate, so they cannot give the measured
+    critical wavelengths of Fig. 2(b) (and Figs. 6(a), 8), which change with oil viscosity and indentation
+    rate; its rate-dependent spectral simulation is not runnable. See huang2005/q_no_validation_wang2023.
+  citation: {page: 1, printed_page: "1", quote: "Chen and Hutchinson, 2004; Huang et al., 2005", where: text}
+- id: q_no_validation_bowden1998
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, bowden1998/L_measured, bowden1998/depth_unheated, bowden1998/depth_300C, bowden1998/wavelength_eq3]
+  text: >-
+    No validation between this record and bowden1998 is entered, in either direction (cross-validation job
+    2026-12-16). This paper cites bowden1998 only in its introduction, for why sheets wrinkle under
+    compression, and takes no model or value from it. bowden1998's measurements (wavelengths 20-50 um,
+    depths 1.5-3.9 um) are of metal films bonded to an elastic PDMS solid; this record's models need a
+    liquid foundation stiffness K = rho g, a viscosity and a loading rate, none of which that system has or
+    prints, and an elastic half-space is not a Winkler foundation. bowden1998's models (its Eq. 3 and
+    relatives) are equilibrium wrinkles on an elastic half-space with no viscosity or rate; on a liquid
+    (substrate modulus zero) they give no finite wavelength, so they cannot give the rate- and
+    viscosity-dependent critical wavelengths of Fig. 2(b) (and Figs. 6(a), 8). See
+    bowden1998/q_no_validation_wang2023.
+  citation: {page: 1, printed_page: "1", quote: "when they are subjected to compressive loads (Allen, 1969; Bowden", where: text}
+- id: q_no_validation_cerda2003
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, critical_wavelength_scaling_eq36, cerda2003/wrinkle_eq6_scaling, cerda2003/L_fig1, cerda2003/W_fig1, cerda2003/t_fig1, cerda2003/gamma_fig1, cerda2003/two_Hs_hand]
+  text: >-
+    No validation between this record and cerda2003 is entered, in either direction (cross-validation job
+    2026-12-16). This paper cites cerda2003 (ref-cerda2003) only in its introduction, for the universal
+    law of the equilibrium wavelength (related in relations.yaml as rel_cerda_eq6_scales_as_equilibrium_wavelength),
+    and takes no value from it. cerda2003's measurements (the Fig. 1 polyethylene sheet's L, W, t and
+    strain, the pinched skin fold 2Hs ≈ 5 mm) are inputs of a stretched sheet or a skin layer, with no
+    liquid, viscosity or loading rate, and none is a wrinkle wavelength; no model here returns any of
+    them. cerda2003's static wavelength laws cannot give the measured lambda_c of Fig. 2(b) (and Figs.
+    6(a), 8): the experiments, at eta/eta0 = 0.02-0.2, lie far above the crossover eta_c ~ 10^-4 (p. 6),
+    so lambda_c is the dynamic critical wavelength that changes with viscosity and rate, not the
+    equilibrium one that Eq. 6 of cerda2003 describes. See cerda2003/q_no_validation_wang2023.
+  citation: {page: 1, printed_page: "1", quote: "rium wavelength of quasi-static wrinkling. A universal law proposed by", where: text}
+- id: q_no_validation_gosselin2014
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, critical_time_eq32, gosselin2014/extrusion_elastica_rft, gosselin2014/extrusion_curves, gosselin2014/C0_fig3a_U90, gosselin2014/K_fig3b_U90, gosselin2014/F_fig4a_U90]
+  text: >-
+    No validation between this record and gosselin2014 is entered, in either direction (cross-validation
+    job 2026-12-16). This paper cites gosselin2014 (ref-gosselin2014) once, on p. 5, only to motivate its
+    2D experiments: localized wrinkles may appear near the moving ends in very viscous fluid in 1D
+    experiments. It takes no value or model from it and compares nothing with it. gosselin2014's
+    measurements are the extrusion force and bending energy histories of a steel wire pushed into syrup at
+    seven speeds (Figs. 3, 4), and the wire, syrup and frame-time inputs; none is a wrinkle wavelength or a
+    critical time. The models here (Eqs. 10-36: a sheet compressed in-plane at rate V, floating on a liquid
+    film with viscous resistance eta and substrate stiffness K) have no port for an extrusion speed, a
+    resistive-force drag coefficient or an extruded length, and return a wavelength, a critical time or a
+    compressive force per width, not an axial extrusion force or a bending energy of a free elastica. In
+    the other direction, gosselin2014's lengthening elastica with resistive-force theory has no liquid
+    foundation (K), no film viscosity acting on the deflection and no in-plane loading rate, so it cannot
+    give the measured critical wavelengths of Figs. 2(b), 6(a) and 8. So no model of either record, run on
+    the other's conditions, gives a quantity the other measured. See gosselin2014/q_no_validation_wang2023.
+  citation: {page: 5, quote: "Localized wrinkles may appear near the moving ends in the case of", where: text}
+- id: q_no_validation_draux2026
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, theory_eq26, critical_wavelength_eq23_30, critical_wavelength_scaling_eq36, x0_exp, eta0_exp, V0_exp, draux2026/initial_wavelength_circ, draux2026/lam0_fig1e_rect, draux2026/lam0_fig1e_indented, draux2026/lam_fig1f_V200]
+  text: >-
+    No validation between this record and draux2026 is entered, in either direction (cross-validation job
+    2026-12-16). draux2026 (later than this paper) cites it as its ref. 30 for lambda_0 ~ V^(-1/6) and
+    compares no measurement with it. (1) The models here against draux2026's measurements (lambda_0 against
+    mu V in its Fig. 1(e), lambda(t) in Fig. 1(f), and its Fig. 3 points against V/Vc and E t/mu): every model
+    here takes normalized inputs (h/x0, K x0/E, eta/eta0, V t0/x0, w0), with t0 = mu0 x0/E and
+    mu0 = 2 pi eta0/(W log(L/W)) (p. 3) built on scales this paper sets for its own experiments (x0 = 0.02 m,
+    eta0 = 3150 Pa s, V0 = 1.5 m/s). draux2026 prints none of these scales for its sheets, and its measured
+    curves are indexed by mu V, V/Vc or E t/mu, which map onto no input here; running these models on them
+    would mean inventing x0, eta0 and W. (2) draux2026's indented-sheet model (Eq. 9 with Vc of Eq. 11)
+    describes the Fig. 2(b) experiment here, but takes the product mu V as its one dynamic input while
+    Fig. 2(b) is indexed by viscosity at fixed rate, so it cannot be swept over these curves without a
+    stage that forms mu V; see draux2026/q_no_validation_wang2023, which gives what it predicts here.
+- id: q_no_validation_stafford2004
+  kind: choice
+  about: [equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, critical_wavelength_scaling_eq36, stafford2004/d_fig2b, stafford2004/E_fig3_indentation, stafford2004/E_fig4_indentation]
+  text: >-
+    (Cross-validation against stafford2004, job 2026-12-16.) No validation entered, in either direction.
+    Neither paper cites the other. stafford2004 measures wrinkle wavelengths of glassy PS films bonded to
+    elastic PDMS (its Fig. 2b) and film moduli by nanoindentation (its Figs. 3, 4). Every model here
+    describes a sheet on a liquid: the substrate enters only as a Winkler stiffness K = rho g (p. 3) and a
+    viscosity eta, normalized by this paper's own scales (x0, eta0, t0). An elastic half-space is not a
+    Winkler foundation (its stiffness to a wrinkle depends on the wavenumber), so lambda_eq = 2 pi (B/K)^(1/4)
+    gives stafford2004's wavelengths only with an effective K invented from Es and the very wavelength being
+    predicted; the dynamic models would need a viscosity and a loading rate that stafford2004's elastic
+    substrate and quasi-static strain do not have; and no model here gives a film modulus. In the other
+    direction see stafford2004/q_no_validation_wang2023.
+  citation: {none: "a choice of this cross-validation job; neither paper's model describes the other's substrate"}
+- id: q_no_validation_shen2024
+  kind: choice
+  about: [equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, critical_wavelength_scaling_eq36]
+  text: >-
+    (Cross-validation with shen2024; job 2026-12-16.) No validation entered, in either direction.
+    shen2024 holds no measurement (its data are predicted, reported or derived values of its own
+    bifurcation analysis), so no model here has a measurement there to predict. shen2024's
+    "Wang et al., 2023" is Wang, Liu and Fu (Math. Mech. Solids 28), not this paper. In the other
+    direction see shen2024/q_no_validation_wang2023.
+  citation: {none: "a choice of this cross-validation job; shen2024 records no measurement"}
+- id: q_no_validation_wang2015
+  kind: choice
+  about: [fig2b_V500_d, fig2b_V250_d, fig2b_V125_d, fig2b_V31_d, fig6a_exp_d, fig8_exp_d, equilibrium_wavelength, theory_eq26, simulation_mol, critical_wavelength_eq23_30, critical_wavelength_scaling_eq36, wang2015/crease_onset_measured, wang2015/fold_onset_measured, wang2015/pd_onset_measured, wang2015/ridge_onset_measured, wang2015/wrinkle_wavelength_fig5a, wang2015/amplitude_fig5b_r9p8]
+  text: >-
+    (Cross-validation with wang2015; job 2026-12-16.) No validation is entered, in either direction. The
+    pair was proposed on ref-chatterjee2015, but that reference is Chatterjee et al., Soft Matter 11, 1814
+    (2015), not Wang and Zhao, Sci. Rep. 5, 8887 (2015); this paper does not cite wang2015. wang2015
+    measures onset mismatch strains of creases, folds, period-doubles and ridges and post-buckling
+    wavelength and amplitude ratios of films bonded to elastic neo-Hookean substrates (its Figs. 3, 5).
+    Every model here describes a sheet on a liquid, with the substrate entering only as a Winkler stiffness
+    K = rho g and a viscosity, normalized by this paper's own scales (x0, eta0, t0); an elastic half-space
+    is not a Winkler foundation, wang2015 has no viscosity or loading rate, and no model here gives an onset
+    strain, a crease or ridge, or a wavelength relative to the initial one. In the other direction,
+    wang2015's rate-free models cannot give the viscosity- and rate-dependent critical wavelengths of Figs.
+    2(b), 6(a) and 8. See wang2015/q_no_validation_wang2023.
+  citation: {none: "a choice of this cross-validation job; neither paper cites or models the other's system"}

@@ -1,0 +1,171 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units.
+# Temperatures are relative to blood (negative), so regimes reach below zero and are tested numerically.
+
+# ---- Stated in this paper: the chain of the three flow equations (p. 2) ----
+- id: rel_relative_from_full
+  kind: same_as
+  a: xaplanteris2018/thermo_flow_relative
+  b: xaplanteris2018/thermo_flow_full
+  mapping: {cp: "1.08", Tb: "0", Ti: "Ti", T: "T", Qi: "Qi"}
+  regime: {Ti: [-6.05, -1.0], T: [-2.2, -0.08], Qi: [15, 30]}
+  provenance: stated
+  citation: {page: 2, quote: "relative temperatures compared with Tb, and the equation is simpli", where: "first and second equations, p. 2"}
+  assumptions:
+    - "blood temperature is the reference, Tb = 0, and Ti and T are measured relative to it"
+    - "cp = 1.08 (saline in blood, ref. 11)"
+- id: rel_relative_approximated_by_simplified
+  kind: approximated_by
+  a: xaplanteris2018/thermo_flow_relative
+  b: xaplanteris2018/thermo_flow_simplified
+  mapping: {c: "1.08", Ti: "Ti", T: "T", Qi: "Qi"}
+  regime: {Ti: [-4.7, -3.1], T: [-0.71, -0.35], Qi: [15, 30]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 2, quote: "the last part of the equation subtracts between 1.2 and 2.4 mL/min", where: "text between the second and third equations"}
+  assumptions:
+    - "the term 0.08 Qi is small against Q. The regime is the span of the per-vessel interquartile ranges of Ti and T (Table 3) and Qi in practice (15-30 mL/min, p. 2); there the neglected term is under 2% of Q"
+    - "tolerance 5% is the reader's choice (added), well below the 19.7% test-retest CV of Q. Over the full printed ranges of Ti and T taken independently (p. 3: Ti -1.00 to -6.05, T -0.08 to -2.20) the error reaches 13%, at the least plausible corner (Ti -1.00 with T -2.20)"
+
+# ---- Proposed: the same indices in other records of the review ----
+- id: rel_thermo_flow_same_debruyne2021
+  kind: same_as
+  a: xaplanteris2018/thermo_flow_simplified
+  b: debruyne2021/thermo_flow_eq5
+  mapping: {c: "c", Ti: "Ti", T: "T", Qi: "Qi"}
+  regime: {c: [1.0, 1.2], Ti: [-6.05, -1.0], T: [-2.2, -0.08], Qi: [10, 30]}
+  provenance: proposed
+  reason: >
+    De Bruyne et al. 2021 (debruyne2021) use the same continuous-thermodilution equation, Q = 1.08 (Ti/T) Qi, with
+    the same RayFlow catheter and console, and cite this paper for it (their ref. 15). This paper gives it as the
+    simplification of the full equation; De Bruyne gives it as their Eq. 5 for both resting (10 mL/min) and
+    hyperemic (20 mL/min) infusion.
+  assumptions:
+    - "Ti and T are relative to blood temperature in both; Qi and Q in mL/min"
+- id: rel_resistance_same_debruyne2021_hyper
+  kind: same_as
+  a: xaplanteris2018/resistance_ohm
+  b: debruyne2021/rm_hyper_eq2
+  mapping: {Pd_hyper: "Pd", Qmax: "Q"}
+  regime: {Pd: [40, 140], Q: [30, 400]}
+  provenance: proposed
+  reason: >
+    This paper's absolute R = Pd/Q is measured during saline-induced hyperemia (p. 7: "minimum (hyperemic) R can be
+    calculated by dividing the pressure by the flow"), which is De Bruyne's hyperemic microvascular resistance,
+    Eq. 2, Rmu,hyper = Pd,hyper/Qmax, in the same Wood units.
+  assumptions:
+    - "Q is the hyperemic flow during 20 mL/min (15 mL/min in RCAs) saline infusion, which both papers take as maximal hyperemia"
+    - "outflow pressure and collateral flow neglected in both"
+- id: rel_resistance_same_fearon2003_tmr
+  kind: same_as
+  a: xaplanteris2018/resistance_ohm
+  b: fearon2003/tmr
+  mapping: {Pd: "Pd", Q: "Q"}
+  regime: {Pd: [40, 140], Q: [30, 400]}
+  provenance: proposed
+  reason: >
+    Fearon's true microcirculatory resistance is distal pressure over absolute hyperemic flow (flow probe, pigs);
+    this paper's R is the same definition from continuous thermodilution in humans. The two differ only in unit
+    (mmHg min/mL vs mmHg/(L/min)), which the output conversion handles.
+  assumptions:
+    - "both flows are absolute hyperemic flow at the pressure sensor; outflow pressure and collateral flow neglected"
+- id: rel_resistance_scales_as_imr
+  kind: scales_as
+  a: xaplanteris2018/resistance_ohm
+  b: fearon2003/imr
+  mapping: {Pd: "Pd", Tmn: "60/Q"}
+  regime: {Pd: [40, 140], Q: [30, 400]}
+  provenance: proposed
+  reason: >
+    The paper names IMR (Fearon et al.: distal pressure times bolus-thermodilution mean transit time) as the
+    established invasive index (p. 6-7) against which its absolute R is set. With hyperemic Tmn = V/Q for a fixed
+    distribution volume V, IMR = Pd Tmn is proportional to R = Pd/Q; V is not known, so only the scaling is related.
+  assumptions:
+    - "Tmn = V/Q with the same V across conditions; V = 1 mL is used (Tmn in s = 60/Q with Q in mL/min)"
+- id: rel_ffr_same_debruyne2021
+  kind: same_as
+  a: xaplanteris2018/ffr_pressure_ratio
+  b: debruyne2021/ffr_pressure_ratio
+  mapping: {Pd_hyper: "Pd", Pa_hyper: "Pa"}
+  regime: {Pd: [40, 120], Pa: [70, 140]}
+  provenance: proposed
+  reason: >
+    Both define FFR as distal over aortic pressure at hyperemia (here in words, Fig. 5 caption; in De Bruyne's
+    Supplement 1f as an equation). Entered to join the two definitions.
+  assumptions:
+    - "the same hyperemic state (here adenosine for FFR, Fig. 5; Fig. 1's display uses saline hyperemia)"
+# Not entered:
+# - qnorm_ffr (Qnorm = Q/FFR) is debruyne2021/ffr_max_flow (Qmax = FFR Qmax,N) solved for Qmax,N; the normal
+#   flow is an input there and an output here, which a mapping of inputs with one output pair cannot express.
+# - No CFR or MRR: the paper states that resting flow, and so CFR, cannot be calculated by its method (p. 7).
+# - morris2021 and rahman2019 (thermodilution and IMR) are being read in parallel; their relations to these
+#   models are for a later job.
+# ModelAtlas job with spaan1981 (2026-12-02): no relation entered, no cited value. This paper does not cite
+# Spaan, Breuls and Laird (1981); Spaan appears only as a co-author of refs. 26 and 27 (Siebes 2004, Verhoeff
+# 2005; the record lists ref. 27 with "et al."), and spaan1981 cannot cite a 2018 paper. So nothing is stated, and no datum in either record takes a value from
+# the other (no cited.yaml line). Nothing is proposed: Spaan's R_c = (P_lc - P_w)/mean CBF shares the
+# pressure-over-flow form of resistance_ohm, but no spaan1981 model takes a pressure and a flow
+# (resistance_split sums resistances, R_c = R_a + R_v), so a mapping onto R = Pd/Q would need an invented
+# pressure; R_c is also at autoregulated, not hyperemic, flow and subtracts a wedge pressure that R = Pd/Q
+# neglects. Spaan's other models (capacitances, RC times, volume fractions, the potential-source Eq. 2, the
+# waterfall model) describe the phasic intramyocardial pump; this paper's models are mean-flow thermodilution
+# equations, FFR and agreement statistics, with no counterpart.
+# ModelAtlas job with mynard2015 (2026-12-02). Neither paper cites the other (mynard2015 predates this paper, and
+# this paper's references name no Mynard paper), so nothing is stated, and no datum in either record takes a value
+# from the other (no cited.yaml line). One relation is proposed, in the same form as fearon2003's
+# rel_vascular_resistance_to_tmr and morris2021's rel_vascular_resistance_to_mvr. Mynard's other runnable models
+# (wave speed, compliance sum, cardiac output and volume from EF, SIP ratio, pericardial pressure, mu_AV) give none
+# of this paper's quantities, and circulation_1d_0d, its only model with a coronary bed, does not run; the
+# thermodilution flow equations, FFR, Qnorm and the agreement statistics here have no counterpart in mynard2015.
+# ModelAtlas job with fearon2003 (2026-12-02): nothing new entered. This paper does not cite fearon2003 (Fearon,
+# Circulation 2003); it describes IMR in words on p. 7 ("concept of index of microcirculatory resistance that is
+# based on the simultaneous recording of distal coronary pressure and bolus thermodilution-derived mean transit
+# time") citing refs. 24 and 25 (Ng 2006, Fearon 2013), not fearon2003, and fearon2003 predates it. So no relation
+# is stated, and no datum in either data.yaml takes a value from the other (no cited.yaml line). The two proposed
+# relations above (rel_resistance_same_fearon2003_tmr, rel_resistance_scales_as_imr) cover the pair and verify.
+# fearon2003's CFR models (cfr_thermo, cfr_flow) have no counterpart: this paper states resting flow, hence CFR,
+# cannot be had by its method (p. 7). Its thermodilution flow equations have no fearon2003 model (flow there is a
+# probe measurement, an input), and FFR, Qnorm and the agreement statistics have none either.
+- id: rel_vascular_resistance_to_resistance_ohm
+  kind: reduces_to
+  a: mynard2015/vascular_resistance
+  b: xaplanteris2018/resistance_ohm
+  mapping: {Pd: "P_in", Q: "CO*1000"}
+  limit: {P_out: "0"}
+  regime:
+    P_in: [40, 140]
+    P_out: [0, 20]
+    CO: [0.03, 0.4]
+  provenance: proposed
+  reason: >
+    This paper's absolute R = Pd / Q, "in analogy to Ohm's law" (p. 2), is the usual vascular resistance
+    (P_in - P_out) / flow that mynard2015 uses for SVR and PVR, applied to one coronary bed with P_in the distal
+    coronary pressure, the flow the vessel's absolute flow by continuous thermodilution (L/min -> mL/min, factor
+    1000) and the outflow (coronary venous) pressure taken as zero. Mynard's R is in mmHg s/mL and this one in
+    Wood units (mmHg min/L); the output conversion handles the factor 1000/60.
+  assumptions:
+    - "outflow (coronary venous) pressure neglected; this paper's R = Pd/Q subtracts no venous or wedge pressure"
+    - "the flow is that of one coronary artery at saline hyperemia (here), not a whole-body cardiac output (Mynard's SVR, PVR); the regime of CO, 0.03 to 0.4 L/min, spans hyperemic coronary flows of 30 to 400 mL/min"
+    - "the pressure-flow relation of the bed is taken as linear through zero (no zero-flow pressure)"
+# ModelAtlas job with vogel2005 (2026-12-03): no relation entered, no cited value. Neither paper cites the other
+# (vogel2005 predates this paper, and this paper's references name no Vogel or contrast-echocardiography work), so
+# nothing is stated, and no datum in either data.yaml takes a value from the other (no cited.yaml line). Nothing is
+# proposed. Vogel's runnable models give flow per gram of tissue from a contrast replenishment curve
+# (mbf_eq2: MBF = rBV beta / rho_T; rbv_eq_a8; refill_fig3), the phantom and PET agreement claims (flow_identity,
+# mbf_identity: identities) and agreement or count statistics on its own data. This paper's models give absolute
+# volumetric flow of one artery from a steady thermal mass balance (thermo_flow_*), R = Pd/Q, FFR and Qnorm. Joining
+# MBF (ml/min/g) to Q (mL/min) would need a perfused myocardial mass that no model of either paper takes as an input,
+# and the two flow equations share no inputs: the replenishment rate beta and blood volume fraction rBV have no
+# counterpart in the saline and mixture temperatures and the infusion rate. Vogel's Eq. B1 (filter flow
+# Q = rBV beta CSA w) is not modelled there (filter cross-section not stated), and it would only share a
+# flow-equals-volume-times-rate form, not a mapping onto the thermodilution equations.
+# ModelAtlas job with lortie2007 (2026-12-03): no relation entered, no cited value. Neither paper cites the other
+# (lortie2007 predates this paper, and this paper's references name no Lortie, 82Rb or PET work), so nothing is
+# stated, and no datum in either data.yaml takes a value from the other (no cited.yaml line). Nothing is proposed.
+# Lortie's runnable models give flow per gram of myocardium from PET tracer uptake (renkin_crone_eq4,
+# extraction_eq4, flow_from_K1, correction_factor, nh3_flow_from_K1), the flow reserve MBF_stress/MBF_rest, the
+# rate-pressure product, and dose and frame-schedule sums; its compartment fits are not runnable. This paper's
+# models give absolute volumetric flow of one artery from a steady thermal mass balance, R = Pd/Q, FFR (a pressure
+# ratio, not a flow reserve), Qnorm and agreement statistics. They share no inputs: joining MBF (mL/min/g) to Q
+# (mL/min) would need a perfused mass that neither paper's models take, and the Renkin-Crone parameters and K1 have
+# no counterpart in temperatures and an infusion rate. Lortie's flow_reserve has no partner here either, because
+# this paper states its method cannot give resting flow, and so cannot give CFR (p. 7).

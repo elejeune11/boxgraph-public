@@ -1,0 +1,198 @@
+# ---- GHK analysis (p. 3) ----
+- id: run_kTq
+  model: thermal_voltage
+  inputs: {T: T_kTq}
+  outputs: {kTq: kTq_pred}
+- id: run_ghk_example
+  model: ghk_normalization
+  inputs: {V: V_ghk_example, EK: EK_ghk, kTq: kTq, Io: Io_ghk_example}
+  outputs: {GHK: ghk_example_pred, ratio: ratio_example_pred}
+- id: run_fig3_ghk
+  model: ghk_current_fig3
+  inputs: {EK: EK_ghk, kTq: kTq}
+  sweep: {V: ik_fig3}
+  outputs: {IK: ik_fig3_pred}
+- id: run_fig3_ghk_curve
+  model: ghk_current_fig3
+  inputs: {EK: EK_ghk, kTq: kTq}
+  sweep: {V: ghk_curve_fig3}
+  outputs: {IK: ghk_curve_fig3_pred}
+- id: run_io_revised
+  model: io_revised
+  inputs: {Vo: Vo_revised, Isat: Isat_ghk, EK: EK_ghk, kTq: kTq}
+  sweep: {V: Io_fig2}
+  outputs: {Io: Io_fig2_pred}
+
+# ---- gK-V curve and V_o (p. 4, Fig. 4) ----
+- id: run_fig4_revised
+  model: ninf4
+  inputs: {Vo: Vo_revised}
+  sweep: {V: gkv_fig4}
+  outputs: {n4: gkv_fig4_revised_pred}
+- id: run_fig4_hh
+  model: ninf4
+  inputs: {Vo: Vo_hh}
+  sweep: {V: gkv_fig4}
+  outputs: {n4: gkv_fig4_hh_pred}
+- id: run_fit_vo
+  model: fit_vo
+  inputs: {g: gkv_fig4}
+  outputs: {Vo: Vo_fit}
+- id: run_mid_hh
+  model: ninf4_midpoint
+  inputs: {Vo: Vo_hh}
+  outputs: {Vhalf: mid_hh_pred}
+- id: run_mid_revised
+  model: ninf4_midpoint
+  inputs: {Vo: Vo_revised}
+  outputs: {Vhalf: mid_revised_pred}
+
+# ---- Membrane simulations, Eq. A1 as printed ----
+- id: run_rev10_printed
+  model: hh_membrane
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev10_printed_pred, V_after_peak: level_rev10_printed_pred}
+- id: run_rev50_printed
+  model: hh_membrane
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_50, dur: dur_50, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev50_printed_pred}
+- id: run_rev15_printed
+  model: hh_membrane
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig1, dur: dur_fig1, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev15_printed_pred}
+
+# ---- Membrane simulations, depolarizing stimulus (variant) ----
+- id: run_hh10
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_hh10_pred, peak_times: peaks_hh10_pred, t_cross: tcross_hh10_pred}
+- id: run_rev10
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev10_pred, V_after_peak: level_rev10_pred, t_cross: tcross_rev10_pred, V_steady: vsteady_rev10_pred}
+- id: run_rev50
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_50, dur: dur_50, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev50_pred}
+- id: run_rev15
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig1, dur: dur_fig1, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev15_pred, V_rest: vrest_rev15_pred, V_peak: vpeak_rev15_pred, V_undershoot: vund_rev15_pred, V_steady: vsteady_rev15_pred, V_after_peak: level_rev15_pred}
+- id: run_hh15
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, I: I_fig1, dur: dur_fig1, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_hh15_pred, V_rest: vrest_hh15_pred, V_peak: vpeak_hh15_pred, V_after_peak: level_hh15_pred}
+# ---- Revision, batch 2: type of excitability from each model's own sweep (1-50 uA cm^-2, 80 ms) ----
+- id: run_type_hh_printed
+  model: fi_type
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_fig6}
+  outputs: {excitability: type_hh_printed_pred}
+- id: run_type_rev_printed
+  model: fi_type
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_fig6}
+  outputs: {excitability: type_rev_printed_pred}
+- id: run_type_hh
+  model: fi_type_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_fig6}
+  outputs: {excitability: type_hh_pred}
+- id: run_type_rev
+  model: fi_type_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_fig6}
+  outputs: {excitability: type_rev_pred}
+- id: run_amp_fig1
+  model: spike_amplitude
+  inputs: {V_peak: Vpeak_exp_fig1, V_rest: Vrest_exp_fig1}
+  outputs: {A: amp_fig1_pred}
+- id: run_amp_rev15
+  model: spike_amplitude
+  inputs: {V_peak: vpeak_rev15_pred, V_rest: vrest_rev15_pred}
+  outputs: {A: amp_rev15_pred}
+- id: run_shift
+  model: shift_fig7
+  inputs: {t_hh: tcross_hh10_pred, t_rev: tcross_rev10_pred}
+  outputs: {shift: shift_fig7_pred}
+
+# ---- Third pass: figure readings at 1200 dpi ----
+# Fig. 4: the drawn n_oo^4 curves
+- id: run_fig4c_hh
+  model: ninf4
+  inputs: {Vo: Vo_hh}
+  sweep: {V: fig4_hh_curve_d}
+  outputs: {n4: fig4_hh_curve_pred}
+- id: run_fig4c_rev
+  model: ninf4
+  inputs: {Vo: Vo_revised}
+  sweep: {V: fig4_rev_curve_d}
+  outputs: {n4: fig4_rev_curve_pred}
+# Fig. 5: the drawn curves (caption formula) and the data
+- id: run_fig5a_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig5, Vh: Vh_fig5, Vo: Vo_hh, Io: Io_m5_fig2}
+  sweep: {t: fig5a_hh_d}
+  outputs: {IK: fig5a_hh_pred}
+- id: run_fig5a_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig5, Vh: Vh_fig5, Vo: Vo_revised, Io: Io_m5_fig2}
+  sweep: {t: fig5a_rev_d}
+  outputs: {IK: fig5a_rev_pred}
+- id: run_fig5b_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig5, Vh: Vh_fig5, Vo: Vo_hh, Io: Io_m25_fig2}
+  sweep: {t: fig5b_hh_d}
+  outputs: {IK: fig5b_hh_pred}
+- id: run_fig5b_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig5, Vh: Vh_fig5, Vo: Vo_revised, Io: Io_m25_fig2}
+  sweep: {t: fig5b_rev_d}
+  outputs: {IK: fig5b_rev_pred}
+- id: run_fig5a_data_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig5, Vh: Vh_fig5, Vo: Vo_hh, Io: Io_m5_fig2}
+  sweep: {t: fig5a_data_d}
+  outputs: {IK: fig5a_data_hh_pred}
+- id: run_fig5a_data_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig5, Vh: Vh_fig5, Vo: Vo_revised, Io: Io_m5_fig2}
+  sweep: {t: fig5a_data_d}
+  outputs: {IK: fig5a_data_rev_pred}
+- id: run_fig5b_data_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig5, Vh: Vh_fig5, Vo: Vo_hh, Io: Io_m25_fig2}
+  sweep: {t: fig5b_data_d}
+  outputs: {IK: fig5b_data_hh_pred}
+- id: run_fig5b_data_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig5, Vh: Vh_fig5, Vo: Vo_revised, Io: Io_m25_fig2}
+  sweep: {t: fig5b_data_d}
+  outputs: {IK: fig5b_data_rev_pred}
+# Fig. 2: the three records against the same formula
+- id: run_fig2_15_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_15_fig2, Vh: Vh_fig2, Vo: Vo_hh, Io: Io_15_fig2}
+  sweep: {t: fig2_15_d}
+  outputs: {IK: fig2_15_hh_pred}
+- id: run_fig2_15_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_15_fig2, Vh: Vh_fig2, Vo: Vo_revised, Io: Io_15_fig2}
+  sweep: {t: fig2_15_d}
+  outputs: {IK: fig2_15_rev_pred}
+- id: run_fig2_m5_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig2, Vh: Vh_fig2, Vo: Vo_hh, Io: Io_m5_fig2}
+  sweep: {t: fig2_m5_d}
+  outputs: {IK: fig2_m5_hh_pred}
+- id: run_fig2_m5_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m5_fig2, Vh: Vh_fig2, Vo: Vo_revised, Io: Io_m5_fig2}
+  sweep: {t: fig2_m5_d}
+  outputs: {IK: fig2_m5_rev_pred}
+- id: run_fig2_m25_hh
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig2, Vh: Vh_fig2, Vo: Vo_hh, Io: Io_m25_fig2}
+  sweep: {t: fig2_m25_d}
+  outputs: {IK: fig2_m25_hh_pred}
+- id: run_fig2_m25_rev
+  model: ik_kinetics_fig5
+  inputs: {Vstep: Vstep_m25_fig2, Vh: Vh_fig2, Vo: Vo_revised, Io: Io_m25_fig2}
+  sweep: {t: fig2_m25_d}
+  outputs: {IK: fig2_m25_rev_pred}

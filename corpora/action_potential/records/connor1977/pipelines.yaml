@@ -1,0 +1,31 @@
+# Pipelines of this record: its models wired to other records' models (no equations copied).
+
+# ---- added by the cross-validation job with hodgkin1948 (ref. 19), batch 2 ----
+# The standard five-branch membrane run at its rheobase (8.18 uA/cm2) and at twice it, the two rates
+# hodgkin1948 prints for its class 1 axon (Table 2, 3 hr); hodgkin1948's own class_shared_rule (the
+# corpus's spikes.excitability_class on an onset and a strong rate) labels the pair in hodgkin1948's
+# own set of labels ("class 1", "class 2", "class 3"), so the label can be judged against its axons.
+- id: class_hodgkin_rule_std
+  name: Hodgkin class of the standard model, from its rates at rheobase and twice rheobase
+  stages:
+    - id: onset
+      model: five_branch
+      inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+               MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+               I: I_818}
+      settings: {t_count: 1500.0}
+    - id: strong
+      model: five_branch
+      inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+               MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+               I: I_2x_rheobase}
+    - id: label
+      model: hodgkin1948/class_shared_rule
+      inputs: {f_onset: onset.freq, f_strong: strong.freq}
+      quantities: {'hodgkin1948/repetition_frequency': firing_frequency, 'hodgkin1948/excitability_class': excitability_class}
+  outputs: {cls: label.cls}
+  quantities: {'hodgkin1948/repetition_frequency': firing_frequency, 'hodgkin1948/excitability_class': excitability_class}
+  basis: >
+    The same two five_branch runs as val_lowest_freq_at_rheobase and val_initial_freq_2x_rheobase (the model at
+    its printed rheobase 8.18 uA/cm2, p. 93, and at twice it), labelled by the rule hodgkin1948 applies to the
+    same two rates of its own axons (hodgkin1948/run_class_shared_t2_3h).

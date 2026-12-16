@@ -1,0 +1,351 @@
+# ---- m_oo / h_oo intersection ----
+- id: run_x_appendix
+  model: mh_intersection
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix}
+  outputs: {x: x_appendix_pred}
+- id: run_x_original
+  model: mh_intersection
+  inputs: {MSHFT: mshft_zero, HSHFT: hshft_zero}
+  outputs: {x: x_original_pred}
+- id: run_x_fig1a
+  model: mh_intersection
+  inputs: {MSHFT: mshft_fig1a, HSHFT: hshft_zero}
+  outputs: {x: x_fig1a_pred}
+
+# ---- rest potentials (p. 92) ----
+- id: run_rest_std
+  model: rest_potential
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  outputs: {V_rest: rest_std_pred}
+- id: run_rest_normalEL
+  model: rest_potential
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_494,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  outputs: {V_rest: rest_normalEL_pred}
+- id: run_rest_std_EK
+  model: rest_potential
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EK_as_EA, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  outputs: {V_rest: rest_std_EK_pred}
+  note: "the governing equation as printed, with the I_A branch on the E_K battery (gA(V-EK)) instead of E_A = -75 mV"
+
+# ---- four-branch circuit, Fig. 7 ----
+- id: run_EL_4b
+  model: leak_for_rest
+  inputs: {V_rest: rest_4b_68, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  outputs: {EL: EL_4b_pred}
+  note: "E_L for the four-branch circuit is not printed; it is set, as the paper says, so that the rest is -68 mV"
+- id: run_4b_74
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_74}
+  settings: {t_count: 40.0}
+  outputs: {n_spikes: n_spikes_74_pred, freq: freq_4b_74_pred}
+  note: "spikes counted over the 40 ms that Fig. 7 shows (reader's choice of window, from the figure's time axis)"
+- id: run_4b_75
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_75}
+  settings: {t_count: 40.0}
+  outputs: {freq: freq_4b_75_pred, n_spikes: n_spikes_75_pred}
+
+# ---- five-branch threshold, p. 93 (Fig. 9A spans 1500 ms) ----
+- id: run_816
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_816}
+  settings: {t_count: 1500.0}
+  outputs: {n_spikes: n_spikes_816_pred, freq: freq_816_pred}
+  note: "the paper reports a subthreshold response at 8.16 uA/cm2 (no number to compare); spikes counted over the 1500 ms of Fig. 9A"
+- id: run_818
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_818}
+  settings: {t_count: 1500.0}
+  outputs: {n_spikes: n_spikes_818_pred, freq: freq_818_pred}
+  note: "the paper reports a rate under 2 spikes/s at 8.18 uA/cm2 (an inequality, not compared); Fig. 13 is compared below"
+
+# ---- f-I relation of the standard model, Fig. 13 ----
+- id: run_fI_main
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {I: fI_fig13_main}
+  outputs: {freq: fI_main_pred}
+  note: "run at each stimulus current read from the figure; frequency = 1/(last of the first three interspike intervals)"
+- id: run_fI_inset
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {I: fI_fig13_inset}
+  outputs: {freq: fI_inset_pred}
+  note: "run at each stimulus current read from the inset"
+
+# ---- steady-state currents, Fig. 8 ----
+- id: run_fig8b
+  model: ss_currents
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: iss_total_fig8b}
+  outputs: {I_total: iss_total_pred}
+- id: run_fig8a
+  model: ss_currents
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: iss_ia_fig8a}
+  outputs: {I_A: iss_ia_pred}
+- id: run_fig8a_ik
+  model: ss_currents
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: iss_ik_fig8a}
+  outputs: {I_K: iss_ik_pred}
+- id: run_fig8a_ina
+  model: ss_currents
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: iss_ina_fig8a}
+  outputs: {I_Na: iss_ina_pred}
+- id: run_fig8a_il
+  model: ss_currents
+  inputs: {gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: iss_il_fig8a}
+  outputs: {I_L: iss_il_pred}
+
+# ---- leakage + capacitive + I_A branches only, Fig. 12 ----
+- id: run_fig12_700
+  model: ia_leak_ramp
+  inputs: {C: CM_1, gA: gA_477, gL: gL_03, EA: EA_75, EL: EL_17, I: I_700}
+  sweep: {t: V_fig12_700}
+  outputs: {V: V_fig12_700_pred}
+- id: run_fig12_711
+  model: ia_leak_ramp
+  inputs: {C: CM_1, gA: gA_477, gL: gL_03, EA: EA_75, EL: EL_17, I: I_711}
+  sweep: {t: V_fig12_711}
+  outputs: {V: V_fig12_711_pred}
+- id: run_fig12_72
+  model: ia_leak_ramp
+  inputs: {C: CM_1, gA: gA_477, gL: gL_03, EA: EA_75, EL: EL_17, I: I_72}
+  sweep: {t: V_fig12_72}
+  outputs: {V: V_fig12_72_pred}
+
+# ---- Appendix expressions against the measured points, Figs. 3 and 5 ----
+- id: run_fig3a_tauB
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: tauB_fig3a}
+  outputs: {tau_B: tauB_fig3a_pred}
+- id: run_fig3a_tp
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: tp_fig3a}
+  outputs: {t_peak: tp_fig3a_pred}
+- id: run_fig3b_B
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: Binf_fig3b}
+  outputs: {B_inf: Binf_fig3b_pred}
+- id: run_fig3b_A3
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: A3inf_fig3b}
+  outputs: {A3_inf: A3inf_fig3b_pred}
+- id: run_fig3a_tauB_curve
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: tauB_curve_fig3a}
+  outputs: {tau_B: tauB_curve_pred}
+- id: run_fig3a_tp_curve
+  model: ia_gates
+  inputs: {tB_factor: tB_factor_one}
+  sweep: {V: tp_curve_fig3a}
+  outputs: {t_peak: tp_curve_pred}
+- id: run_fig5_taun
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: taun_fig5}
+  outputs: {tau_n: taun_fig5_pred}
+  note: "tau_n as used in the computations: the squid tau_n at 18 degC, doubled and shifted by NSHFT"
+- id: run_fig5_squid2
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: taun_squid2_fig5}
+  outputs: {tau_n: taun_squid2_pred}
+  note: "the drawn 2 x tau_N curve of Fig. 5: the squid tau_n at 18 degC, doubled, unshifted (MSHFT and HSHFT do not enter tau_n)"
+- id: run_fig5_squid
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_38, tn_factor: tn_factor_one}
+  sweep: {V: taun_squid_fig5}
+  outputs: {tau_n: taun_squid_pred}
+  note: "the drawn tau_N curve of Fig. 5: the squid tau_n at 18 degC, unshifted"
+
+# ---- tau_B multiplied by three, at the start of the prespike trajectory ----
+- id: run_tauB3
+  model: ia_gates
+  inputs: {V: V_start_68, tB_factor: tB_factor_3}
+  outputs: {tau_B: tauB3_pred, A3_inf: A3_rest_pred, B_inf: B_rest_pred, tau_A: tauA_rest_pred, t_peak: tpeak_rest_pred}
+  note: "tau_B falls monotonically with Vm, so its maximum over a trajectory rising from the rest is its value at the rest"
+
+# ---- second figure pass: Appendix m_oo and h_oo against the measured points of Fig. 1 ----
+- id: run_fig1a_h
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: hinf_fig1a}
+  outputs: {h_inf: hinf_fig1a_pred}
+- id: run_fig1a_m
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: minf_fig1a}
+  outputs: {m_inf: minf_fig1a_pred}
+- id: run_fig1b_h
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: hinf_fig1b}
+  outputs: {h_inf: hinf_fig1b_pred}
+- id: run_fig1b_m
+  model: hh_gates_shifted
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  sweep: {V: minf_fig1b}
+  outputs: {m_inf: minf_fig1b_pred}
+
+# ---- second figure pass: voltage-clamp currents I_A + I_K, Fig. 6 ----
+- id: run_fig6a_20
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_477, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_20}
+  sweep: {t: ika_fig6a_20}
+  outputs: {I: ika_fig6a_20_pred}
+- id: run_fig6a_0
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_477, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_0}
+  sweep: {t: ika_fig6a_0}
+  outputs: {I: ika_fig6a_0_pred}
+- id: run_fig6a_m20
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_477, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_m20}
+  sweep: {t: ika_fig6a_m20}
+  outputs: {I: ika_fig6a_m20_pred}
+- id: run_fig6a_m40
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_477, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_m40}
+  sweep: {t: ika_fig6a_m40}
+  outputs: {I: ika_fig6a_m40_pred}
+- id: run_fig6b_20
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_33, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_20}
+  sweep: {t: ika_fig6b_20}
+  outputs: {I: ika_fig6b_20_pred}
+- id: run_fig6b_0
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_33, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_0}
+  sweep: {t: ika_fig6b_0}
+  outputs: {I: ika_fig6b_0_pred}
+- id: run_fig6b_m20
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_33, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_m20}
+  sweep: {t: ika_fig6b_m20}
+  outputs: {I: ika_fig6b_m20_pred}
+- id: run_fig6b_m40
+  model: vclamp_ka
+  inputs: {gK: gK_20, gA: gA_33, EK: EK_72, EA: EA_75, MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix,
+           phi: phi_38, tn_factor: tn_factor_2, Vh: Vh_100, V: Vc_m40}
+  sweep: {t: ika_fig6b_m40}
+  outputs: {I: ika_fig6b_m40_pred}
+
+# ---- second figure pass: voltage trajectories, Figs. 7, 9, 11 (one simulation each, V at the read times) ----
+- id: run_fig7_74
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one, I: I_74, Vref: V_fig7_74}
+  outputs: {V: V_fig7_74_pred}
+  note: "E_L as for run_4b_74: set so that the four-branch rest is -68 mV (not printed)"
+- id: run_fig7_75
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one, I: I_75, Vref: V_fig7_75}
+  outputs: {V: V_fig7_75_pred}
+- id: run_fig9a
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one, I: I_818, Vref: V_fig9a}
+  outputs: {V: V_fig9a_pred}
+- id: run_fig9b
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one, I: I_84, Vref: V_fig9b}
+  outputs: {V: V_fig9b_pred}
+- id: run_fig11a
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_10, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one, I: I_84, Vref: V_fig11a}
+  outputs: {V: V_fig11a_pred}
+  note: "E_L kept at the standard -17 mV with gbar_K halved; the paper does not say whether E_L was reset for this run"
+- id: run_fig11b
+  model: five_branch_trace
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_3, I: I_84, Vref: V_fig11b}
+  outputs: {V: V_fig11b_pred}
+
+# ---- batch 2 revision: labels from the model's own simulations (shared spike code) ----
+- id: run_class_std
+  model: fI_class
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one}
+  outputs: {cls: class_std_pred}
+  note: "the standard model, f-I sweep over the currents in fI_class's settings"
+- id: run_class_fig11a
+  model: fI_class
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_10, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one}
+  outputs: {cls: class_fig11a_pred}
+  note: "gbar_K halved as in Fig. 11A, E_L kept at -17 mV as in run_fig11a"
+- id: run_class_fig11b
+  model: fI_class
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_3}
+  outputs: {cls: class_fig11b_pred}
+  note: "tau_B multiplied by 3 as in Fig. 11B"
+- id: run_outcome_74
+  model: firing_pattern
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_74}
+  settings: {t_window: 40.0}
+  outputs: {outcome: outcome_74_pred}
+  note: "the 40 ms that Fig. 7 shows, as for run_4b_74"
+- id: run_outcome_75
+  model: firing_pattern
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_75}
+  settings: {t_window: 40.0}
+  outputs: {outcome: outcome_75_pred}
+- id: run_outcome_816
+  model: firing_pattern
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_816}
+  settings: {t_window: 1500.0}
+  outputs: {outcome: outcome_816_pred}
+  note: "the 1500 ms of Fig. 9A, as for run_816"
+- id: run_outcome_818
+  model: firing_pattern
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_477, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_17,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_818}
+  settings: {t_window: 1500.0}
+  outputs: {outcome: outcome_818_pred}

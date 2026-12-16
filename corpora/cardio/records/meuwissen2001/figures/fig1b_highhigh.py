@@ -1,0 +1,10 @@
+"""Fig. 1B: the open triangles (FFR >= 0.75 and CFR >= 2.0), baseline and hyperemia; shared code in _fig1b.py."""
+import importlib.util
+from pathlib import Path
+
+
+def read(image, at):
+    spec = importlib.util.spec_from_file_location("meuwissen2001_fig1b", Path(__file__).with_name("_fig1b.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.read_kind(image, "open_triangle", "both", swap=False)

@@ -476,10 +476,11 @@ class Orchestrator:
         except (NotImplementedError, RuntimeError, ValueError):
             pass
 
-        locks = {name: asyncio.Lock() for j in jobs for name in j.locks}
+        taken: set[str] = set()  # locks held by running jobs
+        lock_free = asyncio.Condition()
 
         async def guarded(j: Job):
-            held: list[asyncio.Lock] = []
+            held: set[str] = set()
             try:
                 for d in j.depends_on:
                     if d in done:
@@ -490,13 +491,17 @@ class Orchestrator:
                     self._put(j.id, kind=j.kind, status="blocked", attempts=0, cost_usd=0.0, turns=0,
                               error="waits for " + ", ".join(failed) + ", which did not pass", finished=time.time())
                     return
-                for name in sorted(set(j.locks)):  # one global order, so two jobs never deadlock
-                    await locks[name].acquire()
-                    held.append(locks[name])
+                want = set(j.locks)  # all at once or none: a waiting job never holds a lock another could use
+                async with lock_free:
+                    await lock_free.wait_for(lambda: not (want & taken))
+                    taken.update(want)
+                    held = want
                 await self._run_job(j, sem, writable)
             finally:
-                for lk in reversed(held):
-                    lk.release()
+                if held:
+                    async with lock_free:
+                        taken.difference_update(held)
+                        lock_free.notify_all()
                 done[j.id].set()
 
         try:

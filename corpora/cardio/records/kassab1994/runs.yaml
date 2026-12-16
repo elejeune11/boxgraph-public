@@ -1,0 +1,76 @@
+# Lumped diameters and lengths (Discussion, p. 6)
+- id: run_pool_D_rv
+  model: pooled_diameter_4
+  inputs: {m1: D_rv_C0a, s1: Dsd_rv_C0a, n1: nD_rv_C0a, m2: D_rv_C00, s2: Dsd_rv_C00, n2: nD_rv_C00, m3: D_rv_C0v, s3: Dsd_rv_C0v, n3: nD_rv_C0v, m4: D_rv_Ccc, s4: Dsd_rv_Ccc, n4: nD_rv_Ccc}
+  outputs: {mean: Dlump_rv_pred, sd: Dlumpsd_rv_pred, n: nDlump_rv_pred}
+- id: run_pool_D_lv
+  model: pooled_diameter_4
+  inputs: {m1: D_lv_C0a, s1: Dsd_lv_C0a, n1: nD_lv_C0a, m2: D_lv_C00, s2: Dsd_lv_C00, n2: nD_lv_C00, m3: D_lv_C0v, s3: Dsd_lv_C0v, n3: nD_lv_C0v, m4: D_lv_Ccc, s4: Dsd_lv_Ccc, n4: nD_lv_Ccc}
+  outputs: {mean: Dlump_lv_pred, sd: Dlumpsd_lv_pred, n: nDlump_lv_pred}
+- id: run_pool_L_rv
+  model: pooled_length_3
+  inputs: {m1: L_rv_C0a, s1: Lsd_rv_C0a, n1: nL_rv_C0a, m2: L_rv_C00, s2: Lsd_rv_C00, n2: nL_rv_C00, m3: L_rv_C0v, s3: Lsd_rv_C0v, n3: nL_rv_C0v}
+  outputs: {mean: Llump_rv_pred, sd: Llumpsd_rv_pred, n: nLlump_rv_pred}
+- id: run_pool_L_lv
+  model: pooled_length_3
+  inputs: {m1: L_lv_C0a, s1: Lsd_lv_C0a, n1: nL_lv_C0a, m2: L_lv_C00, s2: Lsd_lv_C00, n2: nL_lv_C00, m3: L_lv_C0v, s3: Lsd_lv_C0v, n3: nL_lv_C0v}
+  outputs: {mean: Llump_lv_pred, sd: Llumpsd_lv_pred, n: nLlump_lv_pred}
+
+# Table 5 standard errors
+- {id: run_se_rv_C0a, model: se_segment_length, inputs: {sd: Lsd_rv_C0a, n: nL_rv_C0a}, outputs: {se: Lse_rv_C0a_pred}}
+- {id: run_se_rv_C00, model: se_segment_length, inputs: {sd: Lsd_rv_C00, n: nL_rv_C00}, outputs: {se: Lse_rv_C00_pred}}
+- {id: run_se_rv_C0v, model: se_segment_length, inputs: {sd: Lsd_rv_C0v, n: nL_rv_C0v}, outputs: {se: Lse_rv_C0v_pred}}
+- {id: run_se_rv_Ccc, model: se_segment_length, inputs: {sd: Lsd_rv_Ccc, n: nL_rv_Ccc}, outputs: {se: Lse_rv_Ccc_pred}}
+- {id: run_se_lv_C0a, model: se_segment_length, inputs: {sd: Lsd_lv_C0a, n: nL_lv_C0a}, outputs: {se: Lse_lv_C0a_pred}}
+- {id: run_se_lv_C00, model: se_segment_length, inputs: {sd: Lsd_lv_C00, n: nL_lv_C00}, outputs: {se: Lse_lv_C00_pred}}
+- {id: run_se_lv_C0v, model: se_segment_length, inputs: {sd: Lsd_lv_C0v, n: nL_lv_C0v}, outputs: {se: Lse_lv_C0v_pred}}
+- {id: run_se_lv_Ccc, model: se_segment_length, inputs: {sd: Lsd_lv_Ccc, n: nL_lv_Ccc}, outputs: {se: Lse_lv_Ccc_pred}}
+- {id: run_sef_rv, model: se_functional_length, inputs: {sd: Lfsd_rv, n: nLf_rv}, outputs: {se: Lfse_rv_pred}}
+- {id: run_sef_lv, model: se_functional_length, inputs: {sd: Lfsd_lv, n: nLf_lv}, outputs: {se: Lfse_lv_pred}}
+
+# Length ratios (p. 5)
+- {id: run_ratio_pf_rv, model: path_functional_ratio, inputs: {Lp: Lp_rv, Lf: Lf_rv}, outputs: {ratio: ratio_pf_rv_pred}}
+- {id: run_ratio_pf_lv, model: path_functional_ratio, inputs: {Lp: Lp_lv, Lf: Lf_lv}, outputs: {ratio: ratio_pf_lv_pred}}
+- id: run_ratio_ps_rv
+  model: path_segment_ratio
+  inputs: {Lp: Lp_rv, Ls: Llump_rv}
+  outputs: {ratio: ratio_ps_rv_pred}
+  note: "segment length taken as the printed lumped C0a, C00, C0v mean (57.8 um); the paper does not say which segment length it divided by"
+- id: run_ratio_ps_lv
+  model: path_segment_ratio
+  inputs: {Lp: Lp_lv, Ls: Llump_lv}
+  outputs: {ratio: ratio_ps_lv_pred}
+  note: "segment length taken as the printed lumped mean (52.7 um)"
+
+# N_cc (p. 6)
+- id: run_ncc_rv
+  model: ncc_cross_connections
+  inputs: {Lav: Lp_rv, sd_Lav: Lpsd_rv, n_Lav: nLp_rv, Lcc: Lcc_rv, sd_Lcc: Lccsd_rv, n_Lcc: nLcc_rv}
+  outputs: {Ncc: Ncc_rv_pred, dNcc: dNcc_rv_pred}
+- id: run_ncc_lv
+  model: ncc_cross_connections
+  inputs: {Lav: Lp_lv, sd_Lav: Lpsd_lv, n_Lav: nLp_lv, Lcc: Lcc_lv, sd_Lcc: Lccsd_lv, n_Lcc: nLcc_lv}
+  outputs: {Ncc: Ncc_lv_pred, dNcc: dNcc_lv_pred}
+
+# Total arterial capillaries (p. 4)
+- id: run_cap_rca
+  model: capillaries_from_tree
+  inputs: {C1: C_rv_1, C2: C_rv_2, C3: C_rv_3, C4: C_rv_4, N1: N_rca_1, N2: N_rca_2, N3: N_rca_3, N4: N_rca_4}
+  outputs: {Ncap: Ncap_rca_pred}
+  note: the RCA supplies the RV, so the RV row of Table 3 is used
+- id: run_cap_lad
+  model: capillaries_from_tree
+  inputs: {C1: C_lv_1, C2: C_lv_2, C3: C_lv_3, C4: C_lv_4, N1: N_lad_1, N2: N_lad_2, N3: N_lad_3, N4: N_lad_4}
+  outputs: {Ncap: Ncap_lad_pred}
+- id: run_cap_lcx
+  model: capillaries_from_tree
+  inputs: {C1: C_lv_1, C2: C_lv_2, C3: C_lv_3, C4: C_lv_4, N1: N_lcx_1, N2: N_lcx_2, N3: N_lcx_3, N4: N_lcx_4}
+  outputs: {Ncap: Ncap_lcx_pred}
+- id: run_cap_wh
+  model: capillaries_whole_heart
+  inputs: {Cr1: C_rv_1, Cr2: C_rv_2, Cr3: C_rv_3, Cr4: C_rv_4, Cl1: C_lv_1, Cl2: C_lv_2, Cl3: C_lv_3, Cl4: C_lv_4, Nr1: N_rca_1, Nr2: N_rca_2, Nr3: N_rca_3, Nr4: N_rca_4, Nw1: N_wh_1, Nw2: N_wh_2, Nw3: N_wh_3, Nw4: N_wh_4}
+  outputs: {Ncap: Ncap_wh_pred}
+- id: run_cap_wh_from_rca
+  model: whole_heart_from_rca_total
+  inputs: {Ncap_rca: Ncap_rca, Cl1: C_lv_1, Cl2: C_lv_2, Cl3: C_lv_3, Cl4: C_lv_4, Nr1: N_rca_1, Nr2: N_rca_2, Nr3: N_rca_3, Nr4: N_rca_4, Nw1: N_wh_1, Nw2: N_wh_2, Nw3: N_wh_3, Nw4: N_wh_4}
+  outputs: {Ncap: Ncap_wh_from_rca_pred}

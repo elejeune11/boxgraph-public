@@ -1,0 +1,11 @@
+"""Appendix 1-figure 12(a): maximal summary statistics (z-scored) along the high-probability path (purple), the 15 statistics in tick order from T; method in _a12.py."""
+import importlib.util
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location("_a12", Path(__file__).with_name("_a12.py"))
+P = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P)
+
+
+def read(image, at):
+    return P.read_panel(image, at, 0, "max", [2, 1, 0, -1, -2], P.PURPLE, log=False)

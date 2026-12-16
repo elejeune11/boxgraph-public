@@ -20,7 +20,7 @@ import yaml
 
 from . import precision as P
 from . import units as U
-from .schema import ROLE_OUTPUT_ORIGIN, Added, Datum, Origin
+from .schema import ROLE_OUTPUT_ORIGIN, Added, Datum, ModelRole, Origin
 from .store import LoadedRecord, model_by_id
 
 RUNNER = Path(__file__).with_name("_runner.py")
@@ -59,6 +59,9 @@ class Value:
     index_unit: str | None = None
     values: list[float | None] | None = None
     printed_values: list[P.Printed | None] | None = None
+    spread: list[float | None] | None = None  # optional paired spread/SD curve at the same index
+    printed_spread: list[P.Printed | None] | None = None
+    spread_kind: str | None = None
     conditions: dict[str, str] = field(default_factory=dict)
     run: str | None = None  # for outputs: which run made it
     se: float | None = None  # sampling error of a scalar from repeated runs of a model with randomness
@@ -67,6 +70,12 @@ class Value:
     prefactor_model: str | None = None
     prefactor_chained: bool = False
     reader_model: str | None = None  # computed through a model the reader built, not the paper (its id)
+    label: str | None = None  # a label, for a value from a closed set of labels (DECISIONS, Categorical results)
+    categories: list[str] | None = None  # that set; set for every label value, printed or computed
+
+    @property
+    def is_category(self) -> bool:
+        return self.categories is not None
 
     @property
     def is_table(self) -> bool:
@@ -85,6 +94,10 @@ class Value:
             d["index"] = self.index
             d["index_unit"] = self.index_unit
             d["values"] = self.values
+            if self.spread is not None:
+                d["spread"] = self.spread
+            if self.spread_kind is not None:
+                d["spread_kind"] = self.spread_kind
         else:
             d["value"] = self.value
         if self.printed is not None:
@@ -102,6 +115,9 @@ class Value:
             d["prefactor_chained"] = self.prefactor_chained
         if self.reader_model:
             d["reader_model"] = self.reader_model
+        if self.is_category:
+            d["label"] = self.label
+            d["categories"] = self.categories
         return d
 
 
@@ -113,13 +129,19 @@ def _safe_parse(text: str) -> P.Printed | None:
 
 
 def value_from_datum(d: Datum) -> Value:
+    if d.category is not None:
+        return Value(id=d.id, quantity=d.quantity, unit=d.unit, scale=d.scale, origin=d.origin.value, kind="printed",
+                     label=d.category, categories=list(d.categories), conditions=dict(d.conditions))
     if d.table is not None:
         idx = [_safe_parse(x) for x in d.table.index]
         vals = [_safe_parse(x) for x in d.table.values]
+        spr_p = [_safe_parse(x) for x in d.table.spread] if d.table.spread is not None else None
         return Value(
             id=d.id, quantity=d.quantity, unit=d.unit, scale=d.scale, origin=d.origin.value, kind="printed",
             index=[p.value if p else None for p in idx], index_quantity=d.table.index_quantity,
             index_unit=d.table.index_unit, values=[p.value if p else None for p in vals], printed_values=vals,
+            spread=[p.value if p else None for p in spr_p] if spr_p is not None else None,
+            printed_spread=spr_p, spread_kind=d.table.spread_kind,
             conditions=dict(d.conditions),
         )
     p = _safe_parse(d.printed)
@@ -140,6 +162,26 @@ def value_from_added(a: Added, override: str | None = None) -> Value:
 
 
 _CACHE: dict[str, Any] = {}
+
+
+def shared_dir(path: Path) -> Path | None:
+    """The shared code of the corpus a piece of record code belongs to: the folder `shared/` beside the
+    corpus's records folder (corpora/<name>/shared/), if there is one (DECISIONS, Shared code of a corpus)."""
+    p = Path(path).resolve()
+    for d in (p, *p.parents):
+        if (d / "source.yaml").is_file():
+            s = d.parent.parent / "shared"
+            return s if s.is_dir() else None
+    return None
+
+
+def shared_bytes(path: Path) -> bytes:
+    """The shared code a piece of record code can import, for its cache key and its record's digest."""
+    s = shared_dir(path)
+    if s is None:
+        return b""
+    files = sorted(f for f in s.rglob("*.py") if "__pycache__" not in f.parts)
+    return b"".join(b"\0shared:" + str(f.relative_to(s)).encode() + b"\0" + f.read_bytes() for f in files)
 
 
 def _code_bytes(path: Path, figure: bool = False) -> bytes:
@@ -180,7 +222,12 @@ def _code_bytes(path: Path, figure: bool = False) -> bytes:
     else:
         for f in sorted(path.parent.glob("*.py" if figure else "_*.py")):
             add(f)
-    return b"\0\0".join(out)
+    return b"\0\0".join(out) + shared_bytes(path)
+
+
+def _shared_arg(path: Path) -> str | None:
+    s = shared_dir(path)
+    return str(s) if s is not None else None
 
 
 def _cache_key(code: bytes, calls: list[dict]) -> str:
@@ -249,7 +296,7 @@ def execute(model_path: Path, calls: list[dict], timeout: int = DEFAULT_TIMEOUT,
             _CACHE[key] = res
             return res
     req = {"model_path": str(model_path.resolve()), "calls": calls, "want": "run",
-           "source": str(Path(source).resolve()) if source else None}
+           "source": str(Path(source).resolve()) if source else None, "shared": _shared_arg(model_path)}
     try:
         proc = subprocess.run(
             _runner_argv(), input=json.dumps(req), capture_output=True, text=True,
@@ -287,7 +334,8 @@ def read_with_code(code_path: Path, image, at: list[float], timeout: int = READ_
             return cached
     with tempfile.TemporaryDirectory() as td:
         np.save(Path(td) / "image.npy", image)
-        req = {"model_path": str(code_path.resolve()), "want": "figure", "image": str(Path(td) / "image.npy"), "at": at}
+        req = {"model_path": str(code_path.resolve()), "want": "figure", "image": str(Path(td) / "image.npy"), "at": at,
+               "shared": _shared_arg(code_path)}
         try:
             proc = subprocess.run(_runner_argv(), input=json.dumps(req), capture_output=True,
                                   text=True, timeout=timeout, cwd=str(code_path.parent))
@@ -313,7 +361,7 @@ def symbolic(model_path: Path, timeout: int = 120, cache_dir: Path | None = None
         cached = _cache_read(cache_dir / f"{key}.json")
         if cached is not None:
             return cached["symbolic"]
-    req = {"model_path": str(model_path.resolve()), "want": "symbolic"}
+    req = {"model_path": str(model_path.resolve()), "want": "symbolic", "shared": _shared_arg(model_path)}
     proc = subprocess.run(_runner_argv(), input=json.dumps(req), capture_output=True, text=True,
                           timeout=timeout, cwd=str(model_path.parent))
     if proc.returncode != 0 or not proc.stdout.strip():
@@ -369,6 +417,11 @@ class ComparisonResult:
     implied_prefactor: float | None = None  # printed over computed: the one measurement's, or the fitted one
     prefactor_note: str | None = None
     reader_model: str | None = None  # the model the reader built that the computed side rests on
+    dof: dict[str, int] | None = None  # graph-derived input origin and target counts
+    alignment: dict | None = None  # explicit bounded x-axis alignment summary when align_x is declared
+    spread_per_value: list[str] | None = None  # paired spread-curve verdicts when both sides carry spread
+    fit: dict | None = None  # a fit's residuals, and how many measured values state an uncertainty (DECISIONS)
+    category: dict | None = None  # for labels: the printed and the computed label, and their set
 
 
 @dataclass
@@ -570,6 +623,7 @@ class Builder:
         self.figures = {f.id: f for f in self.rec.figures}
         self.figure_results: dict[str, dict] = {}
         self.saved_readings = load_saved_readings(lr)
+        self._img_cache: dict[str, Any] = {}  # bounded per-Builder cache of decoded page crops (max 2)
         self._rounding_runs: dict[tuple, Any] = {}  # (run, input, end) -> output values, within one build
         self._rounding_half: dict[str, tuple] = {}  # comparison -> (half-widths in computed units, inputs varied)
 
@@ -591,25 +645,32 @@ class Builder:
             raise BuildError(f"figure {fr.id}: the source file {self.rec.source.file!r} was not found")
         key = hashlib.sha256(f"{pdf.stat().st_size}:{pdf.stat().st_mtime_ns}:{pdf}:{fr.page}:{fr.dpi}:{tuple(fr.crop)}"
                              .encode()).hexdigest()[:24]
+        if key in self._img_cache:
+            return self._img_cache[key]
+        img = None
         if self.cache_dir is not None:
             f = self.cache_dir / "pages" / f"{key}.png"
             if f.exists():
                 try:
-                    return D.load_image(f)
+                    img = D.load_image(f)
                 except Exception:  # cut short by a concurrent writer: render again
-                    pass
-        img = D.render(pdf, fr.page, dpi=fr.dpi, crop=tuple(fr.crop))
-        if self.cache_dir is not None:
-            import os
-            import tempfile
+                    img = None
+        if img is None:
+            img = D.render(pdf, fr.page, dpi=fr.dpi, crop=tuple(fr.crop))
+            if self.cache_dir is not None:
+                import os
+                import tempfile
 
-            from PIL import Image
+                from PIL import Image
 
-            (self.cache_dir / "pages").mkdir(parents=True, exist_ok=True)
-            fd, tmp = tempfile.mkstemp(dir=self.cache_dir / "pages", prefix=f"{key}.tmp", suffix=".png")
-            os.close(fd)
-            Image.fromarray(img).save(tmp)
-            os.replace(tmp, self.cache_dir / "pages" / f"{key}.png")
+                (self.cache_dir / "pages").mkdir(parents=True, exist_ok=True)
+                fd, tmp = tempfile.mkstemp(dir=self.cache_dir / "pages", prefix=f"{key}.tmp", suffix=".png")
+                os.close(fd)
+                Image.fromarray(img).save(tmp)
+                os.replace(tmp, self.cache_dir / "pages" / f"{key}.png")
+        if len(self._img_cache) >= 2:
+            self._img_cache.pop(next(iter(self._img_cache)))
+        self._img_cache[key] = img
         return img
 
     def read_figure(self, fid: str, overlay_to=None) -> dict:
@@ -624,7 +685,8 @@ class Builder:
         recipe = reading_recipe(self.lr, fr)
         fresh = saved is not None and saved.get("recipe") == recipe
         state = "none" if saved is None else ("matches" if fresh else "stale")
-        if self.lr.source_file() is None:
+        pdf = self.lr.source_file()
+        if pdf is None:
             res = {"id": fid, "where": fr.where, "what": fr.what, "page": fr.page, "readings": [], "errors": [],
                    "notes": [], "saved": state, "from_saved": False}
             if fresh:
@@ -640,23 +702,43 @@ class Builder:
         out = overlay_to
         if out is None and self.cache_dir is not None:
             out = self.cache_dir.parent / "figures" / self.rec.source.id / f"{fid}.png"
+        reuse_overlay = False
+        if overlay_to is None and out is not None and fresh and out.exists():
+            try:
+                out_st = out.stat()
+                src_mtime = pdf.stat().st_mtime_ns
+                if fr.mode == "code" and fr.code and (self.lr.path / fr.code).exists():
+                    src_mtime = max(src_mtime, (self.lr.path / fr.code).stat().st_mtime_ns)
+                reuse_overlay = out_st.st_size > 100 and out_st.st_mtime_ns >= src_mtime
+            except OSError:
+                reuse_overlay = False
         reader = None
         if fr.mode == "code" and fr.code:
             def reader(img, at, _p=self.lr.path / fr.code):
                 return read_with_code(_p, img, at, cache_dir=self.cache_dir)
         try:
-            res = FG.apply(fr, self._page_image(fr), overlay_to=out, code_reader=reader)
+            img = self._page_image(fr)
+            res = FG.apply(fr, img, overlay_to=None if reuse_overlay else out, code_reader=reader)
         except (BuildError, subprocess.CalledProcessError, OSError) as e:
+            img = None
             res = {"id": fid, "where": fr.where, "what": fr.what, "page": fr.page, "readings": [], "errors": [str(e)],
                    "notes": []}
         res["from_saved"] = False
         res["saved"] = state
+        diffs = []
         if fresh and not res["errors"]:
             diffs = _differences(res["readings"], saved["readings"])
             if diffs:
                 res["saved"] = "differs"
                 res["notes"].append("differs from the saved reading: " + "; ".join(diffs[:5])
                                     + (f" (and {len(diffs) - 5} more)" if len(diffs) > 5 else ""))
+        if reuse_overlay and out is not None:
+            if diffs and img is not None:
+                res = FG.apply(fr, img, overlay_to=out, code_reader=reader)
+                res["from_saved"] = False
+                res["saved"] = "differs"
+            elif not res["errors"]:
+                res["overlay"] = str(out)
         self.figure_results[fid] = res
         return res
 
@@ -692,16 +774,23 @@ class Builder:
             if fr.mode == "code":
                 what += " read by the record's code"
             v.printed_values.append(P.Printed(f"{y:.4g} [{lo:.4g}, {hi:.4g}]{what} read from {fr.where}", y, lo, hi,
-                                              "figure"))
+                                              "figure_bar" if bars else "figure"))
         return v
 
     def _run_order(self) -> list:
         """Topological order of runs: a run whose input is another run's output goes after it."""
         produced = {}
+        models_map = {m.id: m for m in self.rec.models}
+        pipes_map = {p.id: p for p in self.rec.pipelines}
         for r in self.rec.runs:
-            for oid in r.outputs.values():
-                produced[oid] = r.id
-        deps = {r.id: {produced[i] for i in r.inputs.values() if i in produced} for r in self.rec.runs}
+            m = models_map.get(r.model) if r.model else None
+            p = pipes_map.get(r.pipeline) if r.pipeline else None
+            syms = list(m.outputs) if m else (list(p.outputs) if p else list(r.outputs))
+            for sym in syms:
+                produced[r.outputs.get(sym, f"{r.id}.{sym}")] = r.id
+                produced[f"{r.id}.{sym}"] = r.id
+        deps = {r.id: {produced[i] for i in (*r.inputs.values(), *r.sweep.values()) if i in produced}
+                for r in self.rec.runs}
         order, done = [], set()
         runs = {r.id: r for r in self.rec.runs}
         while len(done) < len(runs):
@@ -739,8 +828,47 @@ class Builder:
         return U.convert(v.value, v.unit, port.unit, v.scale, port.scale)
 
     def _do_run(self, run, vals: dict[str, Value], settings_override: dict | None = None) -> tuple[RunResult, dict[str, Value]]:
-        model = model_by_id(self.lr, run.model)
-        res = RunResult(id=run.id, model=run.model, ok=False)
+        if run.pipeline:
+            from .pipelines import PipelineError, execute_pipeline
+
+            pipe = next((p for p in self.rec.pipelines if p.id == run.pipeline), None)
+            res = RunResult(id=run.id, model=run.pipeline, ok=False)
+            if pipe is None:
+                res.error = f"unknown pipeline {run.pipeline}"
+                return res, {}
+            p_ins: dict[str, Value] = {}
+            for sym, vid in run.inputs.items():
+                if vid not in vals:
+                    res.error = f"run {run.id}: input {sym} refers to unknown {vid}"
+                    return res, {}
+                p_ins[sym] = vals[vid]
+            p_sw: dict[str, Value] = {}
+            for sym, vid in run.sweep.items():
+                if vid not in vals:
+                    res.error = f"run {run.id}: sweep {sym} refers to unknown {vid}"
+                    return res, {}
+                p_sw[sym] = vals[vid]
+            sid = self.rec.source.id
+            try:
+                pres = execute_pipeline(
+                    sid, self.lr, pipe, {sid: self.lr}, {sid}, {sid: (vals, {}, {})},
+                    pipeline_inputs=p_ins, pipeline_sweep=p_sw,
+                    settings_override={**run.settings, **(settings_override or {})},
+                    cache_dir=self.cache_dir,
+                )
+            except PipelineError as e:
+                res.error = str(e)
+                return res, {}
+            new: dict[str, Value] = {}
+            for sym, vobj in pres["outputs"].items():
+                oid = run.outputs.get(sym, f"{run.id}.{sym}")
+                res.outputs[sym] = oid
+                new[oid] = replace(vobj, id=oid, run=run.id)
+            res.added_inputs = list(pres["added_inputs"])
+            res.ok = True
+            return res, new
+        model = model_by_id(self.lr, run.model) if run.model else None
+        res = RunResult(id=run.id, model=run.model or "", ok=False)
         if model is None:
             res.error = f"unknown model {run.model}"
             return res, {}
@@ -817,6 +945,18 @@ class Builder:
         for sym, port in model.outputs.items():
             oid = run.outputs.get(sym, f"{run.id}.{sym}")
             res.outputs[sym] = oid
+            if port.categories is not None:  # a label computed by the model's code, or None when it declines
+                got = [r.get(sym) for reps in results for r in reps]
+                if sweep_index is not None or len(got) != 1:
+                    res.error = f"output {sym} is a label: it cannot be swept or repeated over seeds"
+                    return res, {}
+                if got[0] is not None and got[0] not in port.categories:
+                    res.error = f"output {sym} gave {got[0]!r}, which is not one of its categories {port.categories}"
+                    return res, {}
+                new[oid] = Value(id=oid, quantity=port.quantity, unit=port.unit, scale=port.scale, origin=origin,
+                                 kind="output", label=got[0], categories=list(port.categories), conditions=cond,
+                                 run=run.id, **marks)
+                continue
             if port.curve:
                 got = [r.get(sym) for reps in results for r in reps]
                 if sweep_index is not None or len(got) != 1:
@@ -827,10 +967,16 @@ class Builder:
                         and len(c["x"]) == len(c["y"])):
                     res.error = f"output {sym} is a curve port: the model must return {{'x': [...], 'y': [...]}} of one length"
                     return res, {}
+                spr_out = None
+                if "spread" in c and c["spread"] is not None:
+                    if not isinstance(c["spread"], list) or len(c["spread"]) != len(c["x"]):
+                        res.error = f"output {sym} spread must be a list of the same length as x and y"
+                        return res, {}
+                    spr_out = [None if s is None else float(s) for s in c["spread"]]
                 new[oid] = Value(id=oid, quantity=port.quantity, unit=port.unit, scale=port.scale, origin=origin,
                                  kind="output", index=[float(x) for x in c["x"]], index_quantity=port.curve.quantity,
                                  index_unit=port.curve.unit, values=[None if y is None else float(y) for y in c["y"]],
-                                 conditions=cond, run=run.id, **marks)
+                                 spread=spr_out, conditions=cond, run=run.id, **marks)
                 continue
             if any(isinstance(r.get(sym), list) for reps in results for r in reps):
                 res.error = f"output {sym} is a list; use a sweep to produce a curve"
@@ -905,6 +1051,46 @@ class Builder:
             r.per_value = [P.Verdict.no_verdict.value] * len(pv.values)
 
     def _compare(self, c, vals: dict[str, Value]) -> ComparisonResult:
+        r = self._compare_raw(c, vals)
+        self._judge_fit(c, r, vals)
+        return r
+
+    @staticmethod
+    def _judge_fit(c, r: ComparisonResult, vals: dict[str, Value]) -> None:
+        """A model fitted to measured values is not expected to pass within their printed digits: measured
+        values scatter about any fit. Only a value printed with an uncertainty (v ± u, an error bar) is judged;
+        the others get no verdict. The residuals are reported for every value (DECISIONS, Fit quality)."""
+        import math
+
+        if str(getattr(c.purpose, "value", c.purpose)) != "fit_quality" or not r.ok or r.prefactor_model:
+            return
+        pv = vals.get(c.printed)
+        if pv is None:
+            return
+        table = pv.is_table
+        printed = pv.printed_values if table else [pv.printed]
+        comp = r.computed_value if table else [r.computed_value]
+        if not isinstance(comp, list) or len(comp) != len(printed):
+            return
+        stated = [p is not None and p.has_precision and p.how in ("uncertainty", "figure_bar") for p in printed]
+        res = [y - p.value for y, p in zip(comp, printed)
+               if p is not None and isinstance(y, (int, float)) and isinstance(p.value, (int, float))]
+        meas = [p.value for p in printed if p is not None and isinstance(p.value, (int, float))]
+        fit = {"n": len(res), "with_uncertainty": sum(stated), "rms": None, "max_abs": None, "rms_of_range": None}
+        if res:
+            fit["rms"] = math.sqrt(sum(x * x for x in res) / len(res))
+            fit["max_abs"] = max(abs(x) for x in res)
+            span = (max(meas) - min(meas)) if len(meas) > 1 else 0.0
+            fit["rms_of_range"] = fit["rms"] / span if span > 0 else None
+        r.fit = fit
+        if table:
+            per = [v if s else P.Verdict.no_verdict.value for v, s in zip(r.per_value or [], stated)]
+            r.per_value = per
+            r.verdict = P.combine([P.Verdict(v) for v in per]).value
+        elif not stated[0]:
+            r.verdict = P.Verdict.no_verdict.value
+
+    def _compare_raw(self, c, vals: dict[str, Value]) -> ComparisonResult:
         r = ComparisonResult(id=c.id, purpose=c.purpose.value, computed=c.computed, printed=c.printed, ok=False)
         cv, pv = vals.get(c.computed), vals.get(c.printed)
         if cv is None or pv is None:
@@ -919,36 +1105,129 @@ class Builder:
         if not agree and not c.conditions_ok:
             r.error = f"conditions disagree and no label says why they may be compared: {r.conditions_note}"
             return r
+        if pv.is_category or cv.is_category:  # labels: equal or not, never close (DECISIONS, Categorical results)
+            if not (pv.is_category and cv.is_category):
+                r.error = "a label can be compared only with a label"
+                return r
+            if sorted(pv.categories) != sorted(cv.categories):
+                r.error = f"the labels come from different sets: {pv.categories} vs {cv.categories}"
+                return r
+            r.category = {"printed": pv.label, "computed": cv.label, "categories": list(pv.categories)}
+            r.printed_text, r.computed_value = pv.label, cv.label
+            r.verdict = (P.Verdict.no_verdict if cv.label is None or pv.label is None
+                         else P.Verdict.reproduced if cv.label == pv.label else P.Verdict.not_reproduced).value
+            r.ok = True
+            return r
         try:
             if pv.is_table:
                 if not cv.is_table:
                     r.error = "printed value is a table; computed is a scalar"
                     return r
-                if len(cv.values) != len(pv.values):
-                    r.error = "table lengths differ"
-                    return r
-                mismatch = _index_mismatch(cv, pv)
-                if mismatch:
-                    r.error = mismatch
-                    return r
-                comp = [None if y is None else U.convert(y, cv.unit, pv.unit, cv.scale, pv.scale) for y in cv.values]
-                ses = [_convert_se(y, s, cv, pv) for y, s in zip(cv.values, cv.ses or [None] * len(cv.values))]
-                diffs, per = [], []
-                for y, pp, s in zip(comp, pv.printed_values, ses):
-                    if pp is None:
-                        diffs.append(None)
-                        per.append(P.Verdict.no_verdict.value)
-                        continue
-                    diffs.append(None if y is None else y - pp.value)
-                    per.append(P.verdict(y, pp, se=s or 0.0).value)
-                if cv.ses:
-                    r.computed_se = ses
-                r.computed_value = comp
-                r.printed_text = [p.text if p else None for p in pv.printed_values]
-                r.difference = diffs
-                r.per_value = per
-                r.verdict = P.combine([P.Verdict(v) for v in per]).value
+                if getattr(c, "align_x", None) is not None:
+                    from .align import align_curve_comparison, parse_max_shift
+
+                    ax = c.align_x
+                    if not (ax.basis or "").strip():
+                        r.error = "align_x needs a non-empty `basis`"
+                        return r
+                    if not pv.index or not cv.index:
+                        r.error = "align_x requires x index values on both curves"
+                        return r
+                    if cv.index_quantity != pv.index_quantity:
+                        r.error = (f"the curves are indexed by different quantities: "
+                                   f"{cv.index_quantity!r} vs {pv.index_quantity!r}")
+                        return r
+                    try:
+                        max_sh = parse_max_shift(ax.max_shift, pv.index_unit)
+                    except ValueError as e:
+                        r.error = str(e)
+                        return r
+                    cx_conv = [None if x is None else U.convert(x, cv.index_unit, pv.index_unit) for x in cv.index]
+                    cy_conv = [None if y is None else U.convert(y, cv.unit, pv.unit, cv.scale, pv.scale) for y in cv.values]
+                    cse_conv = ([_convert_se(y, s, cv, pv) for y, s in zip(cv.values, cv.ses)] if cv.ses else None)
+                    cspr_conv = (
+                        [None if s is None else U.convert(s, cv.unit, pv.unit, cv.scale, pv.scale) for s in cv.spread]
+                        if cv.spread is not None else None
+                    )
+                    al = align_curve_comparison(
+                        cx_conv, cy_conv, cse_conv, cspr_conv, pv.index, pv.printed_values,
+                        pv.printed_spread, max_sh, pv.index_unit, ax.basis,
+                    )
+                    r.alignment = al
+                    r.printed_text = [p.text if p else None for p in pv.printed_values]
+                    r.computed_value = al["aligned"]["computed_value"]
+                    r.difference = al["aligned"]["difference"]
+                    r.per_value = al["aligned"]["per_value"]
+                    r.spread_per_value = al["aligned"].get("spread_per_value")
+                    r.verdict = al["aligned"]["verdict"]
+                else:
+                    matched_indices: list[int] | None = None
+                    if len(cv.values) != len(pv.values):
+                        # Allow exact x-grid subset matching when computed curve covers every printed x identically
+                        if cv.index and pv.index and cv.index_quantity == pv.index_quantity:
+                            cx_conv = [None if x is None else U.convert(x, cv.index_unit, pv.index_unit) for x in cv.index]
+                            idxs = []
+                            for px in pv.index:
+                                j = next((k for k, cx in enumerate(cx_conv)
+                                          if px is not None and cx is not None
+                                          and abs(cx - px) <= 1e-9 * max(abs(cx), abs(px), 1e-300)), None)
+                                if j is None:
+                                    idxs = []
+                                    break
+                                idxs.append(j)
+                            if len(idxs) == len(pv.index):
+                                matched_indices = idxs
+                        if matched_indices is None:
+                            r.error = "table lengths differ"
+                            return r
+                    else:
+                        mismatch = _index_mismatch(cv, pv)
+                        if mismatch:
+                            r.error = mismatch
+                            return r
+                    sel_vals = [cv.values[i] for i in matched_indices] if matched_indices is not None else cv.values
+                    sel_ses = (
+                        [cv.ses[i] for i in matched_indices] if (matched_indices is not None and cv.ses)
+                        else (cv.ses or [None] * len(sel_vals))
+                    )
+                    sel_spr = (
+                        [cv.spread[i] for i in matched_indices] if (matched_indices is not None and cv.spread is not None)
+                        else cv.spread
+                    )
+                    comp = [None if y is None else U.convert(y, cv.unit, pv.unit, cv.scale, pv.scale) for y in sel_vals]
+                    ses = [_convert_se(y, s, cv, pv) for y, s in zip(sel_vals, sel_ses)]
+                    diffs, per = [], []
+                    for y, pp, s in zip(comp, pv.printed_values, ses):
+                        if pp is None:
+                            diffs.append(None)
+                            per.append(P.Verdict.no_verdict.value)
+                            continue
+                        diffs.append(None if y is None else y - pp.value)
+                        per.append(P.verdict(y, pp, se=s or 0.0).value)
+                    spr_per: list[str] | None = None
+                    if pv.printed_spread is not None:
+                        if sel_spr is None:
+                            r.error = "printed curve carries paired spread values, but computed curve has no spread"
+                            return r
+                        spr_comp = [None if s is None else U.convert(s, cv.unit, pv.unit, cv.scale, pv.scale) for s in sel_spr]
+                        spr_per = []
+                        for sv, sp_p in zip(spr_comp, pv.printed_spread):
+                            if sp_p is None:
+                                spr_per.append(P.Verdict.no_verdict.value)
+                            else:
+                                spr_per.append(P.verdict(sv, sp_p).value)
+                        r.spread_per_value = spr_per
+                    if cv.ses:
+                        r.computed_se = ses
+                    r.computed_value = comp
+                    r.printed_text = [p.text if p else None for p in pv.printed_values]
+                    r.difference = diffs
+                    r.per_value = per
+                    r.verdict = P.combine([P.Verdict(v) for v in (per + (spr_per or []))]).value
             else:
+                if getattr(c, "align_x", None) is not None:
+                    r.error = "align_x applies only to curve comparisons, not scalars"
+                    return r
                 if cv.value is None:
                     r.error = "computed value is missing"
                     return r
@@ -968,8 +1247,59 @@ class Builder:
         r.reader_model = cv.reader_model
         if cv.prefactor_model:
             self._judge_shape(r, cv, pv)
+        r.dof = self._comparison_dof(cv, pv)
         r.ok = True
         return r
+
+    def _comparison_dof(self, cv: Value, pv: Value) -> dict[str, int]:
+        """Derive input-origin and target counts strictly from the record's graph."""
+        out_to_run: dict[str, Any] = {}
+        for run in self.rec.runs:
+            m = model_by_id(self.lr, run.model) if run.model else None
+            syms = list(m.outputs) if m else list(run.outputs)
+            for sym in syms:
+                out_to_run[run.outputs.get(sym, f"{run.id}.{sym}")] = run
+        data_by_id = {d.id: d for d in self.rec.data}
+        added_ids = {a.id for a in self.rec.added}
+        measured: set[str] = set()
+        added: set[str] = set()
+        fitted: set[str] = set()
+        visited_runs: set[str] = set()
+
+        def walk(nid: str, *, is_root: bool = False) -> None:
+            run = out_to_run.get(nid)
+            if run is not None:
+                if run.id in visited_runs:
+                    return
+                visited_runs.add(run.id)
+                m = model_by_id(self.lr, run.model) if run.model else None
+                if not is_root and m is not None and m.role == ModelRole.fit:
+                    fitted.add(nid)
+                    return
+                for inp in run.inputs.values():
+                    walk(inp)
+                return
+            if nid in added_ids:
+                added.add(nid)
+                return
+            d = data_by_id.get(nid)
+            if d is None:
+                return
+            if d.origin == Origin.assumed:
+                added.add(nid)
+            if d.origin == Origin.fitted or d.tuned_to is not None:
+                fitted.add(nid)
+            elif d.origin in (Origin.measured, Origin.reported):
+                measured.add(nid)
+
+        walk(cv.id, is_root=True)
+        n_targets = 2 if (pv.is_table and pv.spread is not None) else 1
+        return {
+            "n_measured_inputs": len(measured),
+            "n_added_inputs": len(added),
+            "n_fitted_or_tuned_inputs": len(fitted),
+            "n_independent_targets": n_targets,
+        }
 
     def evaluate(self, overrides: dict[str, str] | None = None) -> tuple[dict[str, Value], dict[str, RunResult], dict[str, ComparisonResult]]:
         vals = self._base_values(overrides)
@@ -985,6 +1315,7 @@ class Builder:
         comps = {c.id: self._compare(c, vals) for c in self.rec.comparisons}
         for c in self.rec.comparisons:
             self._carry_rounding(c, comps[c.id], vals, baseline=not overrides)
+            self._judge_fit(c, comps[c.id], vals)
         return vals, runs, comps
 
     # -- rounding of printed inputs (02-boxgraph.md, Verdicts) ---------------
@@ -1003,11 +1334,13 @@ class Builder:
         baseline's range, so they run nothing more."""
         if not r.ok or r.verdict not in (P.Verdict.not_reproduced.value, P.Verdict.close.value):
             return
-        if r.prefactor_model:  # judged on its shape, with a fitted constant: the inputs' rounding cancels in it
+        if r.prefactor_model or r.alignment is not None:  # judged on shape or bounded alignment
             return
         cv, pv = vals[c.computed], vals[c.printed]
+        if pv.is_table and len(cv.values) != len(pv.values):
+            return
         run = next((x for x in self.rec.runs if x.id == cv.run), None) if cv.kind == "output" else None
-        if run is None:
+        if run is None or not run.model:
             return
         model = model_by_id(self.lr, run.model)
         if model is None or model.stochastic:
@@ -1149,7 +1482,11 @@ class Builder:
 
     def build(self) -> RecordBuild:
         b = RecordBuild(source=self.rec.source.id, digest=self.lr.digest())
-        vals, runs, comps = self.evaluate()
+        try:
+            vals, runs, comps = self.evaluate()
+        except BuildError as e:
+            b.problems.append(str(e))
+            return b
         for fid in sorted(self.figures):
             res = self.read_figure(fid)
             b.figures[fid] = res

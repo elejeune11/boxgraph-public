@@ -1,0 +1,30 @@
+# Validation job taylor2023+xaplanteris2018 (2026-12-03). Taylor's CMVR_CFD = 1000 Pd / Q run on the one artery for
+# which xaplanteris2018 prints the distal pressure, the thermodilution flow and the resistance together (Fig. 1).
+- id: val_cmvr_xaplanteris_fig1
+  model: cmvr
+  inputs: {Pd: xaplanteris2018/f1_Pd, Q: xaplanteris2018/f1_Q}
+  output: CMVR
+  against: xaplanteris2018/f1_R
+  purpose: validation
+  quantities:
+    xaplanteris2018/mean_distal_coronary_pressure: distal_coronary_pressure
+    xaplanteris2018/coronary_blood_flow: coronary_blood_flow
+    xaplanteris2018/microvascular_resistance: coronary_microvascular_resistance
+  conditions_ok: >
+    Fig. 1 of xaplanteris2018 is one LAD during saline-induced hyperemia, flow by continuous thermodilution; Taylor's
+    hyperaemic CMVR_CFD is the same index (mean distal pressure over absolute flow of the same artery at hyperaemia),
+    with the flow from CFD instead of thermodilution. Only how the flow was obtained differs, and the model is the
+    definition, which does not depend on it. Flow is printed in L/min there and taken in mL/min here; the build
+    converts.
+  basis: >
+    Taylor defines CMVR_CFD "using the hydraulic equivalent of" Ohm's law as 1,000 Pd / Q_CFD in Wood units (p. 2),
+    and says the continuous infusion thermodilution technique with the Rayflow catheter "provides an alternative
+    method of invasively deriving" absolute coronary blood flow and microvascular resistance (p. 6), i.e. the R that
+    xaplanteris2018 computes "in analogy to Ohm's law" as R = Pd/Q in mm Hg/L/min. Run on Xaplanteris's Pd and Q, the
+    model must give Xaplanteris's R. This tests Taylor's factor 1,000 and Wood-unit convention against an independent
+    paper, not the CFD flow.
+  note: >
+    f1_R and f1_Q are the console's displayed values for a measured patient (origin predicted in xaplanteris2018,
+    which reproduces them from its own temperatures and pressure); f1_Pd is measured. No other artery in
+    xaplanteris2018 has Pd, Q and R printed together. Taylor does not cite xaplanteris2018 (its ref. 35 on the
+    Rayflow method is Gallinoro et al.).

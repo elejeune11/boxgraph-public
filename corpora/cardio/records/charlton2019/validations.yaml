@@ -1,0 +1,74 @@
+# Cross-validation with mynard2015 (ref. 107), job 2026-12-03.
+# mynard2015 Table 6 prints in vivo reference values for normal adults from Milnor's Hemodynamics (its ref. 81),
+# as a mean with a range; the range is recorded there as the measured datum. The pooled models here give the
+# all-subjects means of the database (Table 1 per-age columns pooled over the 3,837 plausible healthy subjects
+# aged 25-75 yr). Milnor is not among the literature sources charlton2019 built its input trends from, so these
+# are validations, not fits. They are lenient: a population mean set against a range of normal individuals
+# (q_mynard2015_normal_ranges).
+- id: val_co_all_vs_mynard2015_milnor
+  model: pooled_co
+  inputs: {n: plausible_by_age_t1, m: co_mean_t1, s: co_sd_t1}
+  output: mean_all
+  against: 'mynard2015/t6_co_ref'
+  purpose: validation
+  quantities: {'mynard2015/cardiac_output': cardiac_output}
+  conditions_ok: >
+    Milnor's values are for normal resting adults with no age stated; the database is healthy adults at rest aged
+    25-75 yr, so its all-ages mean is set against the normal range.
+  basis: >
+    The database is meant to represent healthy adults ("representative of a sample of healthy adults", charlton2019 p. 1) and its
+    CO is HR x SV prescribed from literature age trends (Table A2); mynard2015 Table 6 gives the normal adult cardiac
+    output as 6.5 (3.6, 9.4) L/min (p. 7, "Reference data given as a mean, with range or standard deviation").
+- id: val_hr_all_vs_mynard2015_milnor
+  model: pooled_hr
+  inputs: {n: plausible_by_age_t1, m: hr_mean_t1, s: hr_sd_t1}
+  output: mean_all
+  against: 'mynard2015/t6_hr_ref'
+  purpose: validation
+  quantities: {'mynard2015/heart_rate': heart_rate}
+  conditions_ok: >
+    Milnor's values are for normal resting adults with no age stated; the database is healthy adults at rest aged
+    25-75 yr, so its all-ages mean is set against the normal range.
+  basis: >
+    Heart rate in the database is prescribed from literature age trends (Table A2, Fig. 2), not from Milnor;
+    mynard2015 Table 6 gives the normal adult heart rate as 71 (53, 89) beats/min (p. 7).
+- id: val_map_aortic_all_vs_mynard2015_milnor
+  model: pooled_map
+  inputs: {n: plausible_by_age_t1, m: map_aortic_t1, s: map_sd_aortic_t1}
+  output: mean_all
+  against: 'mynard2015/t6_aort_mean_ref'
+  purpose: validation
+  quantities: {'mynard2015/mean_pressure': mean_arterial_pressure}
+  conditions_ok: >
+    Both are the time-averaged pressure at the aortic root (charlton2019 Table 1 aortic pressure; mynard2015 Table 6
+    'AoRt (mean)'). Milnor's values are for normal resting adults with no age stated; the database covers 25-75 yr.
+  basis: >
+    The database MAP is set by adjusting the peripheral resistance to MAP age trends from other literature (p. 5),
+    not Milnor; mynard2015 Table 6 gives the normal aortic root mean pressure as 97 (80, 113) mmHg (p. 7).
+# Cross-validation with reymond2009, job 2026-12-03. Neither paper cites the other for this; the pairing is the
+# corpus list's. reymond2009 Fig. 3 plots PWV measured in vivo by six literature studies (Baguet, Giller and Aaslid,
+# Hayashi, Latham, Luchsinger, Murgo) against mean lumen diameter, with SD bars (datum pwv_lit_fig3, origin
+# measured). This paper's Fig. 2 law (Eqs. 2-3 with the k3 age polynomial) gives the wave speed of any artery from
+# its diameter and the subject's age, so it is swept over those diameters. Its k1 is Mynard and Smolich's, k2 was
+# changed by this paper, and k3 was optimized towards MAP and carotid-femoral PWV age trends (p. 16), none of them
+# the six Fig. 3 sources, so this is a test, not a fit. The age of the literature subjects is not stated by either
+# paper: age_fig3_added (q_val_reymond2009_age).
+- id: val_ws_diameter_vs_reymond2009_fig3_pwv
+  model: wave_speed_diameter
+  inputs: {k1: k1_value, k2: k2_value, c0: k3_c0, c1: k3_c1, c2: k3_c2, rho: rho_blood, age: age_fig3_added}
+  sweep: {D: 'reymond2009/pwv_lit_fig3'}
+  output: cd
+  against: 'reymond2009/pwv_lit_fig3'
+  purpose: validation
+  quantities: {'reymond2009/lumen_diameter': arterial_diameter, 'reymond2009/pulse_wave_velocity': wave_speed}
+  conditions_ok: >
+    cd is the theoretical diastolic wave speed at the diastolic diameter D = 2 Rd; the Fig. 3 points are PWV
+    measured in vivo at each study's own pressures and ages, plotted against mean lumen diameter. reymond2009 takes
+    these PWVs as the wave speed at its reference pressure (p. 3, compliance derived "from PWV", Eq. 6), as this
+    paper takes cd as the segment's wave speed, so both treat them as the local PWV of an artery of that size.
+    Diastolic against mean diameter, pressure and age differences are part of what the comparison tests.
+  basis: >
+    Fig. 2 caption (p. 3, "The final wave speed plot shows the baseline wave speed") plots cd against diameter for
+    every artery of the network; Eqs. 2-3 (p. 5) set each segment's wave speed from its diastolic radius alone, with
+    k3 set by age (p. 16). Run at each measured lumen diameter, it predicts the PWV of an artery of that size, which
+    reymond2009 Fig. 3 reports ("Pulse wave velocity (PWV) reported in the literature for different", p. 7).

@@ -1,0 +1,74 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_hh_pospischil_from_hh_membrane
+  kind: derived_from
+  a: hodgkin1952d/hh_membrane
+  b: goncalves2020/hh_pospischil
+  mapping:
+    Cm: "CM"
+    gNa: "gNa"
+    gK: "gK"
+    gl: "gl"
+    ENa: "-60 - VNa"
+    EK: "-60 - VK"
+    El: "-60 - Vl"
+    VT: "-60"
+    gM: "0"
+    tau_max: "1000"
+    sigma: "0"
+    Iinj: "0"
+  regime: {CM: [0.8, 1.2], gNa: [100, 140], gK: [30, 40], gl: [0.2, 0.4], VNa: [-120, -110], VK: [10, 14],
+           Vl: [-11, -10], Q10: [3, 3], T: [6.3, 20], dep0: [7, 20]}
+  steps:
+    - "by words only: the paper calls its single-compartment model 'The Hodgkin-Huxley (HH) model (Hodgkin and Huxley, 1952)' (p. 9) and prints the current-balance equation with HH's g m^3 h and g n^4 terms (p. 23)"
+    - "an M current gM p (EK - V) and an intrinsic Gaussian noise sigma eta(t) are added, and the gating kinetics q_inf(V), tau_q(V) are taken from Pospischil et al. (2008), shifted by VT and scaled by tau_max, rather than from HH eqns. (12)-(24); the paper gives none of these steps as equations"
+  provenance: stated
+  citation: {page: 9, quote: "The Hodgkin–Huxley (HH) model (Hodgkin and Huxley, 1952) of action potential generation", where: "Results, 'Hodgkin-Huxley model: stronger constraints from additional data features'"}
+  assumptions:
+    - "hh_pospischil is not runnable (its kinetics, Cm and stimulus are deferred to Pospischil et al. 2008), so the relation is recorded as the paper's words and cannot be tested"
+    - "Hodgkin and Huxley take V as the displacement from rest with depolarization negative; this paper uses the membrane potential with depolarization positive. The mapping E = V_rest - V_HH uses an added resting potential of -60 mV, as in pospischil2008's relation to the same HH model; neither paper states it"
+    - "the HH case is taken as no M current (gM = 0), no noise (sigma = 0), no injected current (the membrane action potential follows a shock), tau_max arbitrary (1000 ms, irrelevant when gM = 0) and VT = -60 mV (added: the threshold offset that places the kinetics at the assumed rest)"
+    - "regime: Hodgkin and Huxley's printed constants (C_M 1 uF/cm2, gbar_Na 120, gbar_K 36, gbar_l 0.3 mS/cm2, V_Na -115, V_K +12, V_l -10.613 mV) with a margin, at 6.3 to 20 degC with Q10 = 3"
+- id: rel_hh_pospischil_from_pospischil_cell
+  kind: derived_from
+  a: pospischil2008/cell_pulse
+  b: goncalves2020/hh_pospischil
+  mapping:
+    Cm: "Cm"
+    gNa: "gNa"
+    gK: "gKd"
+    gl: "gleak"
+    gM: "gM"
+    tau_max: "tau_max"
+    VT: "VT"
+    El: "Eleak"
+    ENa: "ENa"
+    EK: "EK"
+    sigma: "0"
+    Iinj: "I*1e5/(pi*d*L)"
+  regime: {L: [50, 100], d: [50, 100], Cm: [0.9, 1.1], gleak: [0.01, 0.2], Eleak: [-85, -65], gNa: [20, 60],
+           ENa: [48, 55], gKd: [2, 10], EK: [-107, -90], VT: [-65, -50], gM: [0, 0.1], tau_max: [500, 4000],
+           I: [0, 1]}
+  steps:
+    - "by words only: the gating functions q_inf(V), tau_q(V) of m, h, n, p, and the parameters VT and tau_max that enter them, are those of Pospischil et al. (2008) (I_Na, I_Kd and I_M of Sect. 2.2.1-2.2.2); the paper prints none of them"
+    - "an intrinsic Gaussian noise sigma eta(t) is added to the current balance, the injected current is written as a density Iinj rather than a current over the area pi d L, and ENa = 53 mV, EK = -107 mV are set in place of Pospischil's defaults of 50 and -90 mV"
+  provenance: stated
+  citation: {page: 23, printed_page: "23", quote: "We simulated a single-compartment Hodgkin–Huxley type neuron with channel kinetics as in", where: "Methods, 'Single-compartment Hodgkin-Huxley neurons'"}
+  assumptions:
+    - "hh_pospischil is not runnable (its kinetics, Cm and stimulus are deferred to Pospischil et al. 2008), so the relation is recorded as the paper's words and cannot be tested"
+    - "sigma = 0 because Pospischil's cell is deterministic; Iinj = I/(pi d L), with nA per um^2 -> uA/cm^2 a factor of 1e5"
+    - "the outputs differ in kind (a spike count over the stimulus here, the first-ISI rate there), so no output is mapped; the relation is about the kinetics"
+- id: rel_grid_count_prinz2003
+  kind: same_as
+  a: prinz2003/grid_count
+  b: goncalves2020/grid_count
+  mapping: {v: "n", D: "d"}
+  output_map: {n: N}
+  regime: {n: [2, 10], d: [1, 31]}
+  provenance: proposed
+  reason: >
+    The paper sets SNPE against "grid search approaches that have been applied to neuroscientific
+    models (Prinz et al., 2003...)" (p. 16; also p. 3) and sizes such a grid as v^D points (2^31 on
+    p. 15, 5 values in 31 dimensions on p. 25). Prinz et al. (2003) size their own grid the same way
+    (6^8 grid neurons, 2^8 hypercube corners). The two counts are one formula. The form is a plain
+    power, so it says nothing about the neuron models themselves. goncalves2020 records no model of
+    the STG neuron or circuit, and that circuit comes from Prinz et al. (2004), not from prinz2003.

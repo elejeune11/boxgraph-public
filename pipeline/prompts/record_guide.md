@@ -232,10 +232,40 @@ def symbolic():   # optional but wanted for closed-form models: same names, same
 - {id: ref_dt, run: run_sim, setting: dt, factors: [1, 2, 4, 8], mode: divide, output: t,
    tolerance: "1%", tolerance_basis: "added: below the printed precision of the result", tolerance_added: true}
 ```
+A curve whose x origin is arbitrary (a trace aligned by eye, a stimulus onset
+not printed) may take `align_x: {max_shift: "0.5 ms", basis: ...}` in its run;
+the unshifted verdict is still reported. A table whose spread is printed
+(mean with SD, SEM or IQR) keeps it as `spread:` (same length as `values`) with
+`spread_kind: sd | sem | iqr | mad | variance`. A model that only extracts
+features from another model's output (a spike time, a firing rate, a peak)
+has `role: processing`. Where a paper's model is a chain of its own models (a
+rate law feeding a full model), wire them in `pipelines.yaml` rather than
+writing the chain again (see `boxgraph/schema.py`, Pipeline).
+
+**Shared code of the corpus.** If `corpora/<corpus>/shared/` exists, its
+modules hold the one definition the corpus uses for a quantity many papers
+compute (for example spike times, rates and thresholds). Read them first;
+model.py imports them by name (`from spikes import spike_times`) instead of
+writing its own version, and states any argument it changes from a default in
+its `settings`. Never edit the shared code; if it cannot do what a paper needs,
+write the record's own code and say why in a `choice` question.
+
+**A result printed as a label** (a class of excitability, "fires
+repetitively" or not) is a datum with `category: "class 2"`, `categories:
+["class 1", "class 2", "class 3"]`, `unit: category`, and a quantity of
+`dimension: category`. The model gives a label from an output port with
+`unit: category` and the same `categories`; model.py computes it from its own
+results by a stated rule (the paper's own definition where it gives one, or
+the shared code's) and returns None when it cannot decide. Never write a
+computed label into a record. A label is reproduced when equal, not
+reproduced otherwise; there is no close.
+
 Purposes: `reproduction` (the paper's own result from its own model and
 inputs: the core of the record), `validation` (against independent data),
-`fit_quality`, `consistency` (two printed values that should agree),
-`approximation`. A comparison needs the same quantity on both sides and
+`fit_quality` (a curve fitted to measured values: judged only where the
+values print an uncertainty, `± u` or an error bar; otherwise reported with
+its residuals and no verdict, so keep those uncertainties when printed),
+`consistency` (two printed values that should agree), `approximation`. A comparison needs the same quantity on both sides and
 agreeing conditions; if conditions differ but comparing is still sensible,
 say why in `conditions_ok`.
 

@@ -1,0 +1,181 @@
+# Hutchinson's condition 1 + r + 3r^2 - r^3 = 0 (p. 5) is stated to be Biot's surface wrinkling
+# condition [10]. Biot writes it as the cubic zeta^3 + 2 zeta^2 - 2 = 0 in zeta = P/(2 mu)
+# (Eq. 2.9); the helper biot_condition_zeta writes Hutchinson's root in that variable,
+# zeta = (r^2 - 1)/(r^2 + 1) for the neo-Hookean solid. Both models have no inputs.
+- id: rel_biot_condition
+  kind: same_as
+  a: biot1963/char_cubic
+  b: hutchinson2013/biot_condition_zeta
+  mapping: {}
+  output_map: {zeta: zeta}
+  regime: {}
+  provenance: stated
+  citation: {page: 5, quote: "This is Biot's bifurcation condition for surface wrinkling of a traction-free neo-Hookean half-space", where: "text after Eq. 2.12"}
+  assumptions:
+    - "neo-Hookean solid: initial stress P = mu (lambda2^2 - lambda1^2) and incremental shear modulus mu (lambda1^2 + lambda2^2)/2 (Biot Eqs. 3.24-3.25, 3.28-3.29), so zeta = (r^2 - 1)/(r^2 + 1) with r = lambda2/lambda1"
+# Proposed against huang2005 (neither paper cites the other). Hutchinson's Eq. 3.1 (p. 8), the classical
+# stiff-film result it says its exact neo-Hookean bilayer reduces to for lambda3 muF/muS >= 100, is not a
+# model of this record; without substrate pre-stretch (r0S = 1, r = 1) it is Huang's thick-substrate Eq. 17
+# with incompressible materials (E_bar = 4 mu, so E_bar/Es_bar = muF/muS = 1/mu_R). The relation is therefore
+# entered between the exact bilayer model and Huang's Eq. 17, as an approximation for stiff films.
+- id: rel_huang_eq17_wavelength_approximates_bilayer
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: huang2005/thick_substrate_eq17
+  mapping: {Ebar_over_Esbar: "inv_muR"}
+  output_map: {lam_over_h: lF_over_h}
+  regime: {r0S: [1, 1], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    For a stiff incompressible film on an unstretched deep substrate (r0S = 1), Hutchinson's Eq. 3.1
+    l_C = 2 pi h (3 muS/(2 lambda3 muF) (1 + 1/r))^(-1/3) is Huang's Eq. 17 lambda = 2 pi h (E_bar/(3 Es_bar))^(1/3)
+    with E_bar/Es_bar = muF/muS; Hutchinson states (p. 8) that these formulae "accurately capture" the exact
+    neo-Hookean bifurcation for lambda3 muF/muS >= 100, citing [8]. The exact model differs by finite strain
+    (about 4% at 1/mu_R = 100, under 1% at 1000), hence approximated_by with tolerance 0.05.
+  assumptions:
+    - "incompressible film and substrate (nu = 1/2): E_bar = E/(1 - nu^2) = 4 mu, so Huang's E_bar/Es_bar = muF/muS = 1/mu_R at lambda3 = 1"
+    - "r0S = 1 (no substrate pre-stretch), the only case Huang's model covers"
+    - "Hutchinson's l_F/h and Huang's lambda/h are compared directly; the reference/current configuration difference is of order eps_C"
+- id: rel_huang_eq17_strain_approximates_bilayer
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: huang2005/thick_substrate_eq17
+  mapping: {Ebar_over_Esbar: "inv_muR"}
+  output_map: {Nc_over_hE: eps_C}
+  regime: {r0S: [1, 1], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    Hutchinson's Eq. 3.1 eps_C = (1/4)(3 muS/(2 lambda3 muF) (1 + 1/r))^(2/3) at r = 1 is Huang's Eq. 17
+    N_c/(h E_bar) = (1/4)(3 Es_bar/E_bar)^(2/3): in plane strain the critical membrane force over h E_bar is
+    the critical film strain. Hutchinson states (p. 8) these formulae hold for lambda3 muF/muS >= 100; the exact
+    neo-Hookean strain differs by about 2% at 1/mu_R = 100, hence approximated_by with tolerance 0.05.
+  assumptions:
+    - "incompressible film and substrate: E_bar/Es_bar = muF/muS = 1/mu_R at lambda3 = 1"
+    - "Huang's N_c/(h E_bar) is the compressive strain at onset under plane strain (N = h E_bar eps), Hutchinson's eps_C"
+    - "r0S = 1 (no substrate pre-stretch)"
+#
+# Relations to cao2011 (Cao & Hutchinson, "From wrinkles to creases in elastomers", ref-9). Hutchinson cites
+# [9] for the energy functional (2.2) (p. 3) and for the compact notation of the b formula (A10) (p. 16):
+# neither is a model of either record (cao2011's A and b_ijm are coefficients of a multi-mode half-space
+# expansion, not hutchinson2013's single-mode bilayer b), so no stated relation is entered. Both papers write
+# Biot's surface wrinkling condition for the neo-Hookean half-space with the same r = lambda2/lambda1
+# (cao2011 Eq. 2.8, r^3 - 3r^2 - r - 1 = 0; hutchinson2013 p. 5, 1 + r + 3r^2 - r^3 = 0), each crediting Biot;
+# the two are related here as proposed. Not entered: cao2011/crease_eq12 against hutchinson2013's
+# r_crease = 2.38 (a datum cited to Hong et al., already linked to hong2009), and hutchinson2013's bilayer
+# models, whose homogeneous limit mu_R = 1 has no wavelength selection and no counterpart in cao2011.
+- id: rel_cao_biot_root_same_as_hutchinson
+  kind: same_as
+  a: cao2011/biot_eq28
+  b: hutchinson2013/biot_condition
+  mapping: {}
+  output_map: {r_biot: r}
+  regime: {lam3: [0.7, 1.5]}
+  provenance: proposed
+  reason: >
+    Both are Biot's surface wrinkling condition for an incompressible neo-Hookean half-space in the same ratio
+    r = lambda2/lambda1 (cao2011 Eq. 2.8; hutchinson2013 p. 3 defines r = lambda2/lambda1 and p. 5 gives
+    1 + r + 3r^2 - r^3 = 0, r_Biot = 3.383); the cubics are the same up to sign. Neither paper derives its form
+    from the other: both credit Biot.
+  assumptions:
+    - "in both papers 1 is the direction of compression, 2 the surface normal and 3 the out-of-plane direction with lambda3 held fixed, so r = lambda2/lambda1 means the same ratio"
+    - "the root does not depend on lambda3 in either paper; cao2011's lam3 is sampled over 0.7-1.5"
+- id: rel_cao_biot_strain_same_as_hutchinson_film_strain
+  kind: same_as
+  a: hutchinson2013/film_strain_from_ratio
+  b: cao2011/biot_eq28
+  mapping: {lam3: "1"}
+  output_map: {eps_W: eps}
+  regime: {r: [3.3829757679062364, 3.3829757679062364]}
+  provenance: proposed
+  reason: >
+    hutchinson2013 (p. 11) compares its film strains with "the Biot strain for surface wrinkles" of a plane
+    strain film, which by its Eq. 4.1 r_F = 1/(1 - eps)^2 is the strain at r_F = r_Biot. That is cao2011's
+    Biot wrinkling strain eps_W = 1 - 1/sqrt(r lambda3) (Eq. 1.1) in plane strain, lambda3 = 1. cao2011's
+    Eq. 2.8 has the root built in, so the regime is pinned at r = r_Biot.
+  assumptions:
+    - "plane strain (lambda3 = 1) and an initially unstretched film, so hutchinson2013's r_F is cao2011's r = lambda2/lambda1 = 1/lambda1^2"
+    - "both strains are nominal along the compression, 1 - lambda1 (hutchinson2013 Eq. 4.1; cao2011 p. 2)"
+#
+# Relations to cao2012 (Cao & Hutchinson, "Wrinkling phenomena in neo-Hookean film/substrate systems", ref-8).
+# hutchinson2013 states (p. 9) that its bifurcation results eps_C and l_F/h (Fig. 5) "are in complete agreement
+# with the results for plane strain pre-stretch presented by Cao & Hutchinson [8]", and (p. 8) that the
+# stiff-film formulae (3.1) "accurately capture the effect of pre-stretch on bifurcation" for
+# lambda3 muF/muS >= 100 [8]; (3.1) is cao2012's Eq. 5 (simple_formula_plane) in hutchinson2013's variables.
+# Plane strain pre-stretch is lambda0_3 = 1, so by (4.7) r0S = 1/(lambda0_1)^2 and 1/mu_R = muF/muS.
+# Not entered: cao2012's uniaxial models (bilayer_uniaxial, simple_formula_uniaxial) load the bilayer by uniaxial
+# stressing, not by hutchinson2013's plane strain compression, and hutchinson2013 does not compare with them.
+# hutchinson2013's data.yaml takes no value from [8], so no cited.yaml line is added.
+- id: rel_cao_bilayer_strain_same_as_hutchinson_bilayer
+  kind: same_as
+  a: cao2012/bilayer_plane_strain
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1/lam01**2", inv_muR: "mu_ratio"}
+  output_map: {eps_C: eW}
+  regime: {mu_ratio: [10, 1000], lam01: [0.8, 1.25]}
+  tolerance: 0.001
+  provenance: stated
+  citation: {page: 9, quote: "in complete agreement with the results for plane strain pre-stretch", where: "text after Eq. 4.7, Fig. 5"}
+  assumptions:
+    - "plane strain pre-stretch: lambda0_3 = 1 (cao2012 Eq. 3), so hutchinson2013's r0S = lambda0_2/lambda0_1 = 1/(lambda0_1)^2 and 1/mu_R = lambda0_3 muF/muS = mu_f/mu_s (Eq. 4.7)"
+    - "both strains are the nominal compressive strain of the film from its unstretched state, 1 - lambda1_f (cao2012 Eq. 4; hutchinson2013 Eq. 4.1)"
+    - "tolerance 0.001 is added: both models find the critical strain by numerical root search and minimisation over the wavenumber"
+- id: rel_cao_bilayer_wavelength_same_as_hutchinson_bilayer
+  kind: same_as
+  a: cao2012/bilayer_plane_strain_wavelength
+  b: hutchinson2013/bilayer_postbifurcation_A10
+  mapping: {r0S: "1/lam01**2", inv_muR: "mu_ratio"}
+  output_map: {lF_over_h: lam_over_h}
+  regime: {mu_ratio: [10, 1000], lam01: [0.8, 1.25]}
+  tolerance: 0.01
+  provenance: stated
+  citation: {page: 9, quote: "in complete agreement with the results for plane strain pre-stretch", where: "text after Eq. 4.7, Fig. 5"}
+  assumptions:
+    - "plane strain pre-stretch: lambda0_3 = 1, so r0S = 1/(lambda0_1)^2 and 1/mu_R = mu_f/mu_s (Eq. 4.7)"
+    - "both wavelengths are referred to the unstretched film: hutchinson2013's l_F is the period in the film's Lagrangian coordinates (p. 9), cao2012's kh is referenced to the undeformed film, and lambda/h = 2 pi/(k h)"
+    - "tolerance 0.01 is added: the critical wavenumber sits at a flat minimum, so it is less precisely located than the strain"
+- id: rel_cao_simple_formula_approximates_hutchinson_bilayer
+  kind: approximated_by
+  a: hutchinson2013/bilayer_postbifurcation_A10
+  b: cao2012/simple_formula_plane
+  mapping: {mu_ratio: "inv_muR", lam01: "1/sqrt(r0S)"}
+  output_map: {e0: eps_C}
+  regime: {r0S: [0.64, 1.5625], inv_muR: [100, 1000]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 8, quote: "These formulae accurately capture the effect of pre-stretch on bifurcation", where: "after Eq. 3.1"}
+  assumptions:
+    - "hutchinson2013's Eq. 3.1, eps_C = (1/4)(3 muS/(2 lambda3 muF) (1 + 1/r))^(2/3) with r = 1/(lambda1^2 lambda3) the substrate pre-stretch ratio, is cao2012's Eq. 5 e0 = (1/4)(3 Lambda mu_s/mu_f)^(2/3) with Lambda = (1 + lambda0_1s^2)/2, in plane strain (lambda3 = 1)"
+    - "plane strain pre-stretch: r0S = 1/(lambda0_1)^2 and 1/mu_R = mu_f/mu_s"
+    - "tolerance 0.05 is added: the stated range is lambda3 muF/muS >= 100, sampled here from 100 to 1000; 'accurately' is not quantified"
+# Tested 2026-12-16 (relation job cao2012+hutchinson2013). The three relations above to cao2012's bilayer
+# models agree where hutchinson2013's solver is sound (strain to 1e-4, wavelength within 1%); the points
+# that disagree all have r0S slightly below 1, where hutchinson2013's bilayer model stops at r_S = 1
+# (question q_rS_crossing_one), so the strain and wavelength relations come out ambiguous. Apart from those
+# points the stiff-film formula is within 5% except at 1/mu_R near 100 with lam01 near 1.25 (r0S near 0.64),
+# where it is up to about 7% high: the stated "accurately" is not met at the 0.05 tolerance there. The
+# mappings and regimes are left as entered.
+#
+# Proposed: hutchinson2013 (p. 11) compares its film strains with "the Biot strain for surface wrinkles",
+# eps_Biot, the plane strain film strain at r_F = r_Biot (Eq. 4.1). cao2012's Eq. 7 (Biot's result for the
+# homogeneous half-space, 1 - 0.5437/sqrt(lambda3)) in plane strain, lambda3 = 1, is the same strain.
+- id: rel_cao2012_eq7_same_as_hutchinson_biot_strain
+  kind: same_as
+  a: hutchinson2013/film_strain_from_ratio
+  b: cao2012/biot_surface_eq7
+  mapping: {c: "0.5437", lam3: "1"}
+  output_map: {eW: eps}
+  regime: {r: [3.3829757679062364, 3.3829757679062364]}
+  tolerance: 0.0001
+  provenance: proposed
+  reason: >
+    hutchinson2013 (p. 11) sets its bifurcation strains against "the Biot strain for surface wrinkles" of a
+    plane strain film, which by its Eq. 4.1 r_F = 1/(1 - eps)^2 is the strain at r_F = r_Biot = 3.383 (p. 5).
+    cao2012's Eq. 7 eW = 1 - 0.5437/sqrt(lambda3) is the same Biot surface wrinkling strain of a neo-Hookean
+    half-space; in plane strain (lambda3 = 1) it is 1 - 0.5437, with 0.5437 = 1/sqrt(r_Biot) to the printed
+    digits. Both credit Biot; neither derives its form from the other. The regime is pinned at the root r_Biot.
+  assumptions:
+    - "plane strain, lambda3 = 1, and an initially unstretched film, so hutchinson2013's r_F = lambda2/lambda1 = 1/lambda1^2"
+    - "both strains are nominal along the compression, 1 - lambda1 (cao2012 Eq. 4; hutchinson2013 Eq. 4.1)"
+    - "c is cao2012's printed constant 0.5437, entered as a number; tolerance 1e-4 is added to cover its rounding to four digits (half a unit in the last digit is 1e-4 of c, about 6e-5 of the strain)"

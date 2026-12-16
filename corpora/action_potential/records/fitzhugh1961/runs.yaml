@@ -1,0 +1,204 @@
+# ---- BVP resting point (Fig. 1)
+- id: run_rest_fig1
+  model: bvp_singular_point
+  inputs: {a: a_fig1, b: b_fig1, z: z_fig1}
+  outputs: {x1: x1_pred, y1: y1_pred}
+# ---- BVP rheobase (Fig. 3; P as in Fig. 1)
+- id: run_rheobase
+  model: bvp_rheobase
+  inputs: {a: a_fig1, b: b_fig1, c: c_fig1}
+  outputs: {z_rh: rheobase_pred}
+# ---- BVP train for z = -0.4 (Fig. 2, middle)
+- id: run_fig2_train
+  model: bvp_step_trace
+  inputs: {a: a_fig2, b: b_fig2, c: c_fig2, z: z_fig2_train, grid: x_fig2_train}
+  outputs: {x: x_fig2_train_pred}
+# ---- HH current steps (Fig. 12)
+- id: run_fig12_5
+  model: hh_step_trace
+  inputs: {I: I_fig12_5, T: T_hh_added, grid: V_fig12_5}
+  outputs: {V: V_fig12_5_pred}
+- id: run_fig12_10
+  model: hh_step_trace
+  inputs: {I: I_fig12_10, T: T_hh_added, grid: V_fig12_10}
+  outputs: {V: V_fig12_10_pred}
+- id: run_fig12_50
+  model: hh_step_trace
+  inputs: {I: I_fig12_50, T: T_hh_added, grid: V_fig12_50}
+  outputs: {V: V_fig12_50_pred}
+- id: run_fig12_100
+  model: hh_step_trace
+  inputs: {I: I_fig12_100, T: T_hh_added, grid: V_fig12_100}
+  outputs: {V: V_fig12_100_pred}
+- id: run_fig12_200
+  model: hh_step_trace
+  inputs: {I: I_fig12_200, T: T_hh_added, grid: V_fig12_200}
+  outputs: {V: V_fig12_200_pred}
+- id: run_fig12_400
+  model: hh_step_trace
+  inputs: {I: I_fig12_400, T: T_hh_added, grid: V_fig12_400}
+  outputs: {V: V_fig12_400_pred}
+# ---- HH rheobase (Fig. 8; added by audit)
+- id: run_hh_rheobase
+  model: hh_rheobase
+  inputs: {T: T_hh_added}
+  outputs: {I_rh: rheobase_hh_pred}
+# ---- HH action potential path against h + n = 0.85 (Fig. 6, left)
+- id: run_hn_line
+  model: hh_hn_line
+  inputs: {k: hn_line_085, V0: V0_shock_added, T: T_hh_added}
+  outputs: {dev: hn_dev_pred}
+# ---- Figs. 3 and 5 nullclines and limit cycle (second figure pass)
+- id: run_fig3_ynull
+  model: bvp_y_nullcline
+  inputs: {a: a_fig1, b: b_fig1}
+  sweep: {x: ynull_fig3}
+  outputs: {y: ynull_fig3_pred}
+- id: run_fig3_xnull
+  model: bvp_x_nullcline
+  inputs: {z: z_fig3_xnull}
+  sweep: {x: xnull_fig3}
+  outputs: {y: xnull_fig3_pred}
+- id: run_fig4_ynull
+  model: bvp_y_nullcline
+  inputs: {a: a_fig1, b: b_fig1}
+  sweep: {x: ynull_fig4}
+  outputs: {y: ynull_fig4_pred}
+- id: run_fig4_xnull
+  model: bvp_x_nullcline
+  inputs: {z: z_fig4_xnull}
+  sweep: {x: xnull_fig4}
+  outputs: {y: xnull_fig4_pred}
+- id: run_fig5_ynull
+  model: bvp_y_nullcline
+  inputs: {a: a_fig1, b: b_fig1}
+  sweep: {x: ynull_fig5}
+  outputs: {y: ynull_fig5_pred}
+- id: run_fig5_xnull
+  model: bvp_x_nullcline
+  inputs: {z: z_fig5}
+  sweep: {x: xnull_fig5}
+  outputs: {y: xnull_fig5_pred}
+- id: run_fig5_cycle_top
+  model: bvp_limit_cycle
+  inputs: {a: a_fig1, b: b_fig1, c: c_fig1, z: z_fig5}
+  settings: {branch: upper, t_settle: 100, max_step: 0.01}
+  sweep: {x: cycle_top_fig5}
+  outputs: {y: cycle_top_fig5_pred}
+# ---- Fig. 8 HH (u, w) paths near rheobase (second figure pass)
+- id: run_fig8_top
+  model: hh_uw_path
+  inputs: {I: I_fig8_24, T: T_hh_added}
+  settings: {part: first, branch: upper, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: top_fig8}
+  outputs: {w: top_fig8_pred}
+- id: run_fig8_low_235
+  model: hh_uw_path
+  inputs: {I: I_fig8_235, T: T_hh_added}
+  settings: {part: first, branch: lower, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: low_235_fig8}
+  outputs: {w: low_235_fig8_pred}
+- id: run_fig8_low_24
+  model: hh_uw_path
+  inputs: {I: I_fig8_24, T: T_hh_added}
+  settings: {part: first, branch: lower, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: low_24_fig8}
+  outputs: {w: low_24_fig8_pred}
+# ---- Fig. 10 HH (u, w) limit cycle and first path (second figure pass)
+- id: run_fig10_cycle_top
+  model: hh_uw_path
+  inputs: {I: I_fig10, T: T_hh_added}
+  settings: {part: cycle, branch: upper, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: cycle_top_fig10}
+  outputs: {w: cycle_top_fig10_pred}
+- id: run_fig10_cycle_low
+  model: hh_uw_path
+  inputs: {I: I_fig10, T: T_hh_added}
+  settings: {part: cycle, branch: lower, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: cycle_low_fig10}
+  outputs: {w: cycle_low_fig10_pred}
+- id: run_fig10_path_low
+  model: hh_uw_path
+  inputs: {I: I_fig10, T: T_hh_added}
+  settings: {part: first, branch: lower, t_settle: 100, t_window: 60, max_step: 0.05}
+  sweep: {u: path_low_fig10}
+  outputs: {w: path_low_fig10_pred}
+# ---- Fig. 11 (second figure pass)
+- id: run_fig11_zx_reduced
+  model: bvp_zx_reduced
+  inputs: {y1: y1_fig1}
+  sweep: {x: zx_reduced_fig11}
+  outputs: {z: zx_reduced_fig11_pred}
+- id: run_fig11_zx_complete
+  model: bvp_zx_complete
+  inputs: {a: a_fig1, b: b_fig1}
+  sweep: {x: zx_complete_fig11}
+  outputs: {z: zx_complete_fig11_pred}
+- id: run_fig11_xclamp
+  model: bvp_xclamp
+  inputs: {a: a_fig1, b: b_fig1, c: c_fig1, x2: x2_added, grid: z_xclamp_fig11}
+  outputs: {z: z_xclamp_fig11_pred}
+- id: run_fig11_xclamp_corrected
+  model: bvp_xclamp_corrected
+  inputs: {a: a_fig1, b: b_fig1, c: c_fig1, x2: x2_added, y1: y1_fig1, grid: z_xclamp_fig11}
+  outputs: {z: z_xclamp_fig11_corrected_pred}
+- id: run_fig11_iv_reduced
+  model: hh_iv
+  inputs: {}
+  settings: {system: reduced}
+  sweep: {V: I_iv_reduced_fig11}
+  outputs: {I: I_iv_reduced_fig11_pred}
+- id: run_fig11_iv_complete
+  model: hh_iv
+  inputs: {}
+  settings: {system: complete}
+  sweep: {V: I_iv_complete_fig11}
+  outputs: {I: I_iv_complete_fig11_pred}
+- id: run_fig11_vclamp
+  model: hh_vclamp
+  inputs: {V2: V2_added, T: T_hh_added, grid: I_vclamp_fig11}
+  outputs: {I: I_vclamp_fig11_pred}
+# ---- Fig. 6 right, (V, m) reduced system nullclines (third figure pass)
+- id: run_fig6r_mnull
+  model: hh_vm_nullcline
+  inputs: {}
+  settings: {which: m}
+  sweep: {V: mnull_fig6r}
+  outputs: {m: mnull_fig6r_pred}
+- id: run_fig6r_vnull
+  model: hh_vm_nullcline
+  inputs: {}
+  settings: {which: V}
+  sweep: {V: vnull_fig6r}
+  outputs: {m: vnull_fig6r_pred}
+# ---- Fig. 1 nullclines (third figure pass)
+- id: run_fig1_ynull
+  model: bvp_y_nullcline
+  inputs: {a: a_fig1, b: b_fig1}
+  sweep: {x: ynull_fig1}
+  outputs: {y: ynull_fig1_pred}
+- id: run_fig1_xnull
+  model: bvp_x_nullcline
+  inputs: {z: z_fig1}
+  sweep: {x: xnull_fig1}
+  outputs: {y: xnull_fig1_pred}
+# ---- Figs. 7 and 9, upper branches of impulse paths in the (u, w) plane (third figure pass)
+- id: run_fig7_top
+  model: hh_uw_shock_path
+  inputs: {V0: V0_shock_added, T: T_hh_added}
+  settings: {branch: upper, t_window: 40, max_step: 0.05}
+  sweep: {u: top_fig7}
+  outputs: {w: top_fig7_pred}
+- id: run_fig9_top
+  model: hh_uw_pulse_path
+  inputs: {I: I_fig9, tp: tp_fig9_added, T: T_hh_added}
+  settings: {branch: upper, t_window: 40, max_step: 0.05}
+  sweep: {u: top_fig9}
+  outputs: {w: top_fig9_pred}
+# ---- Fig. 6 left, (n, h) action potential path (third figure pass)
+- id: run_fig6l_path
+  model: hh_nh_path
+  inputs: {V0: V0_shock_added, T: T_hh_added}
+  settings: {t_max: 40.0, max_step: 0.02}
+  sweep: {n: hn_path_fig6l}
+  outputs: {h: hn_path_fig6l_pred}

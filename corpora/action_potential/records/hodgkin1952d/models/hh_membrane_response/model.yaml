@@ -1,0 +1,24 @@
+id: hh_membrane_response
+name: "kind of response of the 'membrane' to a short shock (eqn. 26, I = 0): action potential or subthreshold response"
+role: model
+stated: {page: 26, printed_page: "525", quote: "One solution for a stimulus just below thireshold is also", where: "text and Fig. 12"}
+equation: "I = C_M dV/dt + gbar_K n^4 (V - V_K) + gbar_Na m^3 h (V - V_Na) + gbar_l (V - V_l) (26), I = 0, V(0) = -dep0, n, m, h at their resting values; rate constants of eqns. (12), (13), (20), (21), (23), (24) at 6.3 degC scaled with Q10; response labelled by whether the depolarization -V gives a spike"
+built_from: [hh_membrane]
+inputs:
+  CM: {quantity: membrane_capacitance, unit: uF/cm^2}
+  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
+  gK: {quantity: max_k_conductance, unit: mS/cm^2}
+  gl: {quantity: leak_conductance, unit: mS/cm^2}
+  VNa: {quantity: na_equilibrium_displacement, unit: mV}
+  VK: {quantity: k_equilibrium_displacement, unit: mV}
+  Vl: {quantity: leak_equilibrium_displacement, unit: mV}
+  Q10: {quantity: q10, unit: dimensionless}
+  T: {quantity: temperature, unit: degC}
+  dep0: {quantity: initial_depolarization, unit: mV}
+outputs:
+  response: {quantity: membrane_response_kind, unit: category, categories: ["action potential", "subthreshold response"]}
+# spikes.spike_peaks with polarity -1 (the paper's sign convention) and a level of 50 mV depolarization
+# from rest in place of the shared default 0 (an absolute potential); the resting state before the shock
+# is prepended to the trace. t_max 20 msec covers the 6 msec drawn in Fig. 12 and the positive phase.
+settings: {dt: 0.01, t_max: 20.0, rtol: 1.0e-9, threshold: 50.0, hysteresis: 10.0, polarity: -1, pre_shock_rest: true}
+stochastic: false

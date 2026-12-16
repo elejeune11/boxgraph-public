@@ -1,0 +1,29 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_cs_from_hh_membrane
+  kind: derived_from
+  a: hodgkin1952d/hh_membrane
+  b: connor1971c/cs_membrane
+  mapping:
+    C: "14*CM"
+    gL: "14*gl"
+    gI: "14*gNa"
+    VL: "-40 - Vl"
+    VK: "-40 - VK"
+    VI: "-40 - VNa"
+    VA: "-40 - VK"
+    I: "0"
+  regime: {CM: [0.8, 1.2], gNa: [100, 140], gK: [30, 40], gl: [0.2, 0.4], VNa: [-120, -110], VK: [10, 14],
+           Vl: [-11, -10], Q10: [3, 3], T: [6.3, 20], dep0: [7, 20]}
+  steps:
+    - "by words only: eqns. (9) are 'Hodgkin-Huxley-like equations' (p. 2), the membrane equation of HH eqn. (26) with one more voltage-sensitive conductance"
+    - "g_I takes 'an equation with the same form as that used by Hodgkin & Huxley for gNa' (p. 5): A_I^3 B_I, analogous to m^3 h"
+    - "g_K departs from HH's n^4: A_K^2 B_K, because the fourth power 'seemed not sufficiently accurate' (p. 20)"
+    - "g_A is added ('has no counterpart in the Hodgkin-Huxley analysis', p. 2), as A_A^4 B_A"
+    - "the rate constants of HH eqns. (12)-(24) are replaced by time constants and steady states given as piecewise linear approximations to the snail data (p. 3); the paper gives none of these steps as equations"
+  provenance: stated
+  citation: {page: 2, printed_page: "32", quote: "it is necessary to produce Hodgkin-Huxley-like equations", where: "Introduction"}
+  assumptions:
+    - "cs_membrane takes whole curves (the steady states and time constants of Figs. 1-5) and gives values for a whole cell; it cannot be made from hh_membrane's inputs by a mapping, so the relation is untestable and the paper's words stand as the evidence"
+    - "scalar inputs mapped for orientation only: a cell area of 0.014 cm^2 (C = 14 nF over HH's 1 uF/cm^2, assumed) turns per-area conductances in mS/cm^2 into umho (x 14) and C_M in uF/cm^2 into nF (x 14)"
+    - "HH's V is the displacement from rest with depolarization negative; Connor and Stevens use membrane potential, depolarization positive; absolute potential = -40 - V_HH with the paper's printed rest of -40 mV (assumed as the origin)"
+    - "V_A is mapped to HH's V_K because the paper says both outward currents are carried by potassium; tau_AA, tau_BA and the A, K and I curves have no counterpart in HH and are left unmapped; the A current would be removed by setting gbar_A A_A^4 to 0"

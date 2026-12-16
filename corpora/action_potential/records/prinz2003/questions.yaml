@@ -1,0 +1,459 @@
+- id: q_nernst_temperature
+  kind: unstated_input
+  about: [T_nernst, stg_neuron]
+  text: >-
+    The Ca2+ reversal potential is computed with the Nernst equation (p. 2), but no temperature is
+    printed. The reader uses 11 degC (added). The burst duration and duty cycle of several neurons
+    near the edges of the search ranges (Fig. 9D best fit; pacemakers 1 and 9) move across those edges
+    when the temperature is changed within the alternatives, so these verdicts rest on the added value.
+  citation: {page: 2, printed_page: "3999", quote: "intracellular Ca2 concentration using the Nernst equation", where: text}
+- id: q_step_order
+  kind: unstated_model
+  about: [stg_neuron]
+  text: >-
+    The paper names the integration methods (exponential method for V and [Ca2+], Euler for the
+    gating variables, 50 us) but not the order of the updates within a step, nor whether E_Ca and the
+    Ca2+ current use the old or the new values. The reader updates the gates first, then V with frozen
+    conductances, then [Ca2+]. With a 50-us step these choices change spike timing at the end of a
+    burst, and so whether a neuron passes the strict 1% periodicity test and how many maxima a burst
+    has; the paper itself reports that a tenfold smaller step changes the number of maxima per burst
+    for 7% of regular bursters (p. 9).
+  citation: {page: 3, printed_page: "4000", quote: "were integrated with the exponential", where: text}
+- id: q_protocol_window
+  kind: choice
+  about: [stg_neuron, run_fig9d, run_pm1]
+  text: >-
+    The paper classifies after every 1-s epoch, stops as soon as a neuron is classified, and repeats
+    up to 4 passes (Fig. 1). The reader simulates the printed approach to steady state (500 maxima or
+    10 s) and then one 10-s window, classified once. For a neuron that is periodic in that window the
+    burst features are the same; a neuron that the paper would have classified in an earlier epoch
+    can come out differently only if its pattern changes within the window.
+  citation: {page: 4, printed_page: "4001", quote: "simulating spontaneous activity in epochs of 1 s", where: "text, Fig. 1"}
+- id: q_irregular_fallback
+  kind: choice
+  about: [stg_neuron, run_fig9d, run_pm7, run_pm9]
+  text: >-
+    The search kept only regular bursters (p. 12), so the Fig. 9D neuron and the 9 Fig. 10 models were
+    regular in the database. In the reader's simulation some of them (the output `regular` is 0) do not
+    meet the strict criterion (homologous intervals within 1%) in the 10-s window, because the last
+    spikes of a burst jitter, although their bursts recur within the paper's less strict 10% criterion
+    for irregular bursters (p. 5). For these the reader averages the burst features over the complete
+    bursts of the window instead of reporting none; the burst onsets are the maxima after IMIs longer
+    than half the longest IMI (reader's choice).
+  citation: {page: 12, printed_page: "4009", quote: "required that the burster be regular", where: text}
+- id: q_pm6_double_period
+  kind: unexplained_difference
+  about: [cmp_pm6_burst_period, cmp_pm6_burst_duration, cmp_pm6_duty_cycle, cmp_pm6_sw_amp, run_pm6]
+  text: >-
+    Pacemaker model 6 of Fig. 10 (Na 100, CaT 2.5, CaS 6, A 50, KCa 5, Kd 100) alternates between two
+    slightly different bursts in the reader's simulation, so the strict periodicity test finds a period
+    of two bursts and the burst period, duration and duty cycle fall far outside the search ranges. The
+    paper notes this failure mode itself: in the time-step test most large period deviations were an
+    integer multiple of the period (p. 9). Averaged burst by burst, its single bursts lie inside the period
+    range. Whether the paper's own simulation of this neuron had single-burst periodicity cannot be
+    checked from the paper.
+  citation: {page: 9, printed_page: "4006", quote: "an integer multiple of the period found at high time", where: text}
+- id: q_edges
+  kind: unexplained_difference
+  about: [cmp_fig9d_burst_duration, cmp_pm1_duty_cycle, cmp_pm9_duty_cycle]
+  text: >-
+    The best-fit neuron of Fig. 9D comes out with a burst duration just below 0.5 s, and pacemakers 1
+    (also the Fig. 9E neuron) and 9 with duty cycles just above 0.4, although the paper selected all of
+    them with these criteria. The misses are small and of the size that the unstated Nernst temperature
+    and step ordering produce (q_nernst_temperature, q_step_order); they are left as found.
+- id: q_sw_high_definition
+  kind: reading
+  about: [stg_neuron, range_sw_high, range_sw_amp]
+  text: >-
+    The highest point of the slow wave is "approximated by the last voltage maximum in the burst"
+    (p. 14). The reader takes the last voltage maximum before the interburst interval, whether or not it
+    is a spike (> 0 mV). In the listed models that maximum is usually a small subthreshold maximum after
+    the last spike. With this reading the Fig. 9D neuron also falls inside all three slow-wave ranges,
+    whereas the paper says it does not meet them; if the last spike were meant, the highest point of
+    every model would be above 0 mV and outside the -55 to -25 mV range. Neither reading reproduces the
+    paper's statement that the Fig. 9D neuron fails and the 9 Fig. 10 models pass.
+  citation: {page: 14, printed_page: "4011", quote: "approximated by the last voltage maxi", where: text}
+- id: q_tau_doubled
+  kind: reading
+  about: [stg_neuron]
+  text: >-
+    "All time constants were doubled" (p. 3) could mean that Table 1 shows the values before or after
+    doubling. The reader uses Table 1 as printed. The Fig. 2E inset values (area and peak of a spiking
+    neuron and of a one-spike burster) are reproduced with Table 1 as printed.
+  citation: {page: 3, printed_page: "4000", quote: "constants were doubled to compensate", where: text}
+- id: q_kca_units
+  kind: reading
+  about: [stg_neuron]
+  text: >-
+    Table 1 gives m_inf of IKCa as [Ca]/([Ca] + 3) without a unit for [Ca] or for the 3. The reader takes
+    both in uM, the unit of f and [Ca2+]_0 in the text (p. 3).
+  citation: {page: 2, printed_page: "3999", quote: "Voltage dependence of model currents", where: "Table 1"}
+- id: q_input_current_sign
+  kind: reading
+  about: [stg_neuron]
+  text: >-
+    (Audit.) The voltage equation is printed as C dV/dt = -sum_i I_i - I_input (p. 3), with membrane
+    currents positive outward, which is right for the synaptic current I_syn = g_syn (V - E_syn). The
+    text then says the input current "was stepped from zero to a depolarizing DC current of 3 or 6 nA".
+    With the printed sign a positive 3 nA would hyperpolarize, so the injected current must be read as
+    -3 and -6 nA in this convention (or the sign of I_input differs for the DC step). The record does
+    not simulate current injection, so no verdict depends on it yet; a later model of the fI curves
+    (Fig. 7F) must choose a reading.
+  citation: {page: 3, printed_page: "4000", quote: "the input current was stepped from zero to a depolarizing", where: text}
+- id: q_type_examples
+  kind: choice
+  about: [stg_neuron]
+  text: >-
+    (Audit.) The captions of Figs. 2A-D, 3, 4E, 5, 7, 8 print the conductances of about 25 further
+    named neurons with a stated activity type (silent, tonic, bursting, nonperiodic, irregular burster,
+    parabolic or elliptic burster, two-burst periodicity) but no number for them. The record has no
+    activity-type output, so these qualitative statements are not compared; they could be checked by
+    running stg_neuron on each set and reading its classification.
+- id: q_database_statistics
+  kind: choice
+  about: [n_same_type, n_bursters, n_prcs, pct_bursting]
+  text: >-
+    The database statistics (activity-type percentages, histograms of Figs. 4, 7, 8, the 98% well-behaved
+    family lines, the 90% nearest-neighbour agreement, the counts at each search step) come from about
+    1.7 million simulations and are not recomputed here. The record checks only that the printed
+    counts and percentages agree with one another.
+- id: q_fig7f_current_sign
+  kind: reading
+  about: [stg_fi, cmp_fi_curve1, cmp_fi_curve2, cmp_fi_curve3, cmp_fi_curve5]
+  text: >-
+    (Figure pass.) Fig. 7F settles the sign question of q_input_current_sign for the current steps: the
+    model stg_fi adds the injected current as depolarizing for positive values (C dV/dt = -sum I_i + I,
+    the opposite of the printed "- I_input"), and with that reading the read fI curves 1, 2 and 3
+    (rising with current) and 5 are reproduced; with the printed sign a 3- or 6-nA step would
+    hyperpolarize and lower the frequency of these tonically firing neurons. The synaptic pulses of the
+    PRCs keep the printed convention (I_syn = g_syn (V - E_syn), outward positive).
+  citation: {page: 11, printed_page: "4008", quote: "steady-state fI curve examples", where: "Fig. 7F"}
+- id: q_fi_frequency_definition
+  kind: choice
+  about: [stg_fi]
+  text: >-
+    (Figure pass.) The paper does not define the "steady-state frequency" of a bursting or silent neuron
+    under current injection, nor how long the new steady state is approached. stg_fi approaches it with
+    the printed spontaneous rule (500 maxima or 10 s) after the step and counts voltage maxima per second
+    over the next 10 s (whatever their peak, as the paper counts maxima in the first second, p. 12), so a
+    burster's frequency is its maxima per second and a silent neuron's is 0. A maximum is counted only if
+    it rises more than 1e-6 mV above the preceding minimum (setting min_rise): at a fixed point the
+    integration leaves a ripple of about 1e-11 mV that would otherwise count as hundreds of maxima per
+    second. Small sustained oscillations are kept: curve 5 at 3 nA oscillates by about 3e-4 mV at 12.9 Hz,
+    and the figure shows about 12.8 Hz, so the paper's count also included such oscillations.
+  citation: {page: 12, printed_page: "4009", quote: "steady-state discharge frequency to allow the", where: text}
+- id: q_prc_protocol
+  kind: choice
+  about: [stg_prc]
+  text: >-
+    (Figure pass.) The PRC protocol is printed in words (p. 3, 12): square 1,000-nS pulses, E_syn -80 mV,
+    25% of the period, 10 phases, phase 0 at the first maximum of a burst. Unstated, and chosen by the
+    reader: the free run before the pulses (the stg_neuron approach, then one reference cycle stored);
+    the burst-onset detector (a maximum after an IMI longer than half the longest IMI of the free run);
+    the time allowed for the next burst after a pulse (t_after_max = 400 s, needed for PRC 1, whose
+    next burst comes more than 100 periods later; one run of PRC 1 takes about 3 minutes).
+  citation: {page: 3, printed_page: "4000", quote: "we simulated square pulses of synaptic conductance", where: text}
+- id: q_prc_offsets
+  kind: unexplained_difference
+  about: [cmp_prc_prc1, cmp_prc_prc4, stg_prc]
+  text: >-
+    (Figure pass.) stg_prc reproduces PRC 2 of Fig. 8B and the best-fit PRC of Fig. 9B point by point,
+    but PRC 1 and PRC 4 come out parallel to the printed curves and shifted up: PRC 1 by close to two
+    periods (the next burst after the pulse comes about 104.6-105.5 periods later instead of the
+    printed 102.8-103.7), PRC 4 by about 0.35-0.47 of a period at every phase. The slopes match, so the
+    difference is in when the first burst after the pulse is counted or how long the neuron stays
+    hyperpolarized, not in the phase dependence. The burst-onset detector and the free-run reference
+    are the reader's choices (q_prc_protocol); the printed conductances and pulse are used as printed.
+  citation: {page: 13, printed_page: "4010", quote: "example PRCs of regular bursters", where: "Fig. 8B"}
+- id: q_prc3_skipped_burst
+  kind: unexplained_difference
+  about: [cmp_prc_prc3, cmp_prc_fig9d_vs_pd]
+  text: >-
+    (Figure pass.) For PRC 3 the model gives a response of about +1 period at phases 0.1 and 0.2 (the
+    next burst is skipped), where Fig. 8B shows about 0. The comparison is still judged reproduced,
+    because the build widens each computed value by the effect of rounding the printed inputs, and the
+    rounding of a printed conductance of 0 (+-0.5 mS/cm2) moves this neuron's PRC by several periods. The
+    same wide bands make the fit-quality comparison of the best-fit model with the PD-neuron dots of
+    Fig. 9B (cmp_prc_fig9d_vs_pd) pass at every dot; its point-by-point agreement with the black line
+    (cmp_prc_fig9d) is the stronger check. The grid values are exact in the database, so these bands
+    overstate the input uncertainty.
+  citation: {page: 13, printed_page: "4010", quote: "example PRCs of regular bursters", where: "Fig. 8B"}
+- id: q_fi_curve4
+  kind: unexplained_difference
+  about: [cmp_fi_curve4, stg_fi]
+  text: >-
+    (Figure pass.) fI curve 4 of Fig. 7F (Na 0, CaT 2.5, CaS 4, A 50, KCa 25, Kd 50, H 0.02, leak 0.04)
+    reads 0 Hz at 0 and 3 nA and about 3.85 Hz at 6 nA. stg_fi reproduces the two zeros but gives a
+    silent (depolarized, steady) neuron at 6 nA as well. The other four curves are reproduced, so the
+    difference is specific to this neuron; it may depend on the unstated Nernst temperature
+    (q_nernst_temperature) or on how the new steady state is reached (q_fi_frequency_definition).
+  citation: {page: 11, printed_page: "4008", quote: "steady-state fI curve examples", where: "Fig. 7F"}
+- id: q_figure_sums
+  kind: choice
+  about: [fig8c_delay_hist_data, fig9f_black_data, fig9f_white_data, fig9g_black_data, fig9g_white_data, n_prcs, n_period_step, n_duration_step, n_prc_best]
+  text: >-
+    (Figure pass.) The bars of Fig. 8C and the circles of Figs. 9F and 9G could be summed and checked
+    against the printed counts of their search steps (1,065,225; 200,986; 8,047; 8,047; 35). These sums
+    are not entered as comparisons: a run of a model on figure readings does not carry the readings'
+    intervals, so an exact printed count would fail against any read sum. By the readings, the Fig. 8C
+    bars and the black discs of 9F and 9G agree with their counts within a few percent; the white discs
+    of 9F sum to about a tenth less than 8,047 and those of 9G to somewhat less than 35, as expected if
+    the scanned print's ink spread shrinks small white discs (the readings allow +-2 px on each edge).
+  citation: {page: 12, printed_page: "4009", quote: "between 0.5 and 0.75 s, 8,047 neurons were left in the", where: text}
+- id: q_no_validation_pospischil2008
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_prc, pd_prc_fig9b, 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre', 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low', 'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high']
+  text: >-
+    (Cross-record validation with pospischil2008.) No model of this record is validated against a measurement
+    of pospischil2008. That paper's measurements are of mammalian neocortical cells in vitro and in vivo: the
+    first- and second-ISI rates against injected current of a ferret RS cell (Fig. 1b) and an FS cell (Fig. 3b),
+    the steady firing rates of an adapting cell (Fig. 4: 21, 29, 34 Hz), the input resistance of an LTS cell
+    (210 MOhm) and the potentials -70 and -60 mV it was held at by DC currents (Fig. 9). This record's models
+    (stg_neuron, stg_fi, stg_prc) describe a lobster stomatogastric neuron with the conductances and kinetics of
+    Table 1 at a membrane area of 0.628 x 10^-3 cm^2; neither paper gives the conductance densities, area or
+    kinetics that would make them a model of those cortical cells, and stg_fi's steady-state frequency is not
+    the first- or second-ISI rate of pospischil2008. Running them on the cortical currents would test the
+    STG model on a cell it was not built for, not a prediction either paper makes. prinz2003 (2003) cannot cite
+    pospischil2008, and pospischil2008 cites the Prinz group only for parameter degeneracy. The only
+    measurement here (pd_prc_fig9b, PD neurons) is likewise outside what pospischil2008's cortical models
+    describe; see pospischil2008/q_no_validation_prinz2003.
+
+# --- cross-validation job with teeter2018 ---
+- id: q_no_crossval_teeter2018
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_prc, pd_prc_fig9b]
+  text: >
+    (Cross-validation job with teeter2018.) No validation was entered, in either direction. stg_fi and
+    teeter2018/glif1 share a port shape (current in, rate out), but teeter2018's measurements are
+    explained variances of spike trains, clustering scores (ARI, AVOI), resting potentials, thresholds
+    and other fitted-parameter medians of mouse neocortical cells from the Allen Cell Types Database; it
+    prints no firing rate or f-I curve, and nothing the STG model gives. The STG model (lobster
+    stomatogastric conductances and kinetics, Table 1) is not a model of those cells, and neither paper
+    gives the values that would make it one. The only measurement here, the PD-neuron PRC of Fig. 9B
+    (pd_prc_fig9b), is not an output of any GLIF model, whose fitted parameters describe mouse cortical
+    cells, not PD neurons. teeter2018 cites this paper (its ref. 9) only for the difficulty of finding
+    parameters of complex models; see teeter2018/q_no_crossval_prinz2003.
+  citation: {none: "no passage of either paper relates a model of one to a measurement of the other; the job's finding"}
+
+# --- cross-validation job with hodgkin1952d ---
+- id: q_no_crossval_hodgkin1952d
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_prc, pd_prc_fig9b, 'hodgkin1952d/hh_anode_break', 'hodgkin1952d/fig22b_trace', 'hodgkin1952d/fig12l_92_trace', 'hodgkin1952d/theta_measured', 'hodgkin1952d/t5_exp_sepia14_na_in']
+  text: >
+    (Cross-validation job with hodgkin1952d.) No validation was entered, in either direction. stg_neuron
+    shares a port shape with hodgkin1952d/hh_anode_break (conductances, reversal potentials, capacitance
+    and temperature in; potentials and durations out), but the shapes hide different quantities: stg_neuron
+    takes absolute membrane potentials, nF of capacitance on a 0.628 x 10^-3 cm^2 compartment and a
+    temperature used only in the Ca2+ Nernst potential, while hh_anode_break takes displacements from rest
+    (depolarization negative), uF/cm^2 and a temperature that scales its rate constants by a Q10. The
+    measurements of hodgkin1952d are of squid (and Sepia) giant axons: membrane action potentials and the
+    anode-break response (Figs. 12-14, 22B), the conduction velocity, the Table 3 constants, the Table 5
+    ionic movements and the rate constants of Figs. 4-10. stg_neuron, stg_fi and stg_prc carry lobster
+    stomatogastric kinetics (Table 1), eight currents including Ca2+ and h currents the squid axon model
+    lacks, and no cable; neither paper gives conductances or kinetics that would make them a model of a
+    squid axon, so running them on those recordings would test added values, not a prediction either
+    paper makes. stg_neuron has no output for an ionic flux or a conduction velocity. This paper names
+    "Hodgkin-Huxley-type membrane currents" (p. 3) only as the formalism and does not cite hodgkin1952d.
+    See hodgkin1952d/q_no_crossval_prinz2003 for the other direction.
+  citation: {page: 3, printed_page: "4000", quote: "different maximal conductances of 8 Hodgkin–Huxley-type", where: text}
+
+# --- cross-validation job with hodgkin1948 ---
+- id: q_no_crossval_hodgkin1948
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_prc, pd_prc_fig9b, 'hodgkin1948/class1_frequency_range', 'hodgkin1948/class2_frequency_range', 'hodgkin1948/fig2a_recovery_curve', 'hodgkin1948/fig2b_recovery_curve']
+  text: >
+    (Cross-validation job with hodgkin1948.) No validation was entered in either direction. This paper
+    cites Hodgkin 1948 once, to say that its own 3-point fI curves cannot decide whether a neuron shows
+    class 1 or class 2 excitability (p. 12): it disclaims, rather than makes, a prediction of the
+    1948 measurements. stg_fi gives a steady-state frequency under a DC step, the same kind of quantity
+    as the repetition frequencies of hodgkin1948 (class 1 about 5-150/sec, class 2 75-150/sec, the
+    strength-interval points of Text-fig. 3), but its conductances and kinetics are those of lobster
+    stomatogastric neurons (Table 1, eight currents including Ca2+ and h currents) on a 0.628 x 10^-3
+    cm^2 compartment, while the 1948 measurements are of isolated Carcinus axons at 14-16 degC with
+    external electrodes and currents given only as multiples of rheobase. No conductance set, area or
+    current scale ties a database neuron to those axons, so any run would test added values, and the
+    class itself is qualitative (hodgkin1948/q_classes_qualitative). stg_neuron and stg_prc have no
+    output for an excitability recovery curve, a safety factor or a membrane capacity per cm2. See
+    hodgkin1948/q_no_crossval_prinz2003 for the other direction.
+  citation: {page: 12, printed_page: "4009", quote: "possible to decide whether a neuron shows class 1 or class 2", where: text}
+
+# --- cross-validation job with drion2015 ---
+- id: q_no_crossval_drion2015
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_prc, pd_prc_fig9b, 'drion2015/cs_f_iapp', 'drion2015/fig6_stg_fi_black_curve', 'drion2015/fig6_stg_fi_blue_curve', 'drion2015/fig6_stg_fi_orange_curve']
+  text: >
+    (Cross-validation job with drion2015.) No validation was entered, in either direction. stg_fi and
+    drion2015/cs_f_iapp share a port shape (conductances and a current in, a firing rate out), but
+    drion2015 reports simulations only: it has no measured datum for stg_fi, stg_neuron or stg_prc to
+    predict. The nearest values are its Fig. 6 FI curves of a "crab STG motoneuron" model, which that
+    paper takes from Goldman et al. 2001 (its ref. 34), the model this paper calls "related" to its own
+    (p. 2). Those curves are another model's output (origin predicted), with a per-area current axis
+    (uA/cm2), gCaS = gKCa = 0, no IH, gNa = 900 mS/cm2 (off this paper's grid) and increased
+    conductances given only for the black, blue and orange curves. Comparing stg_fi with them would be a
+    model-against-model check of two different implementations of a related model, not a validation
+    against a measurement, and is left to a job relating the models. The only measurement here, the
+    PD-neuron PRC of Fig. 9B (pd_prc_fig9b), is not an output of any drion2015 model (the Connor-Stevens
+    model with ICa and its 2D reduction give FI curves, IV curves and DIC values, not a phase response
+    of a bursting pacemaker). drion2015 does not cite this paper; this paper (2003) cannot cite it. See
+    drion2015/q_no_validation_prinz2003.
+  citation: {page: 2, printed_page: "3999", quote: "Related models have been used before (Goldman et al. 2001; Liu et al. 1998)", where: Methods}
+- id: q_no_validation_goncalves2020
+  kind: choice
+  about: [stg_neuron, stg_prc, stg_fi, pd_prc_fig9b]
+  text: >-
+    (Cross-record validation with goncalves2020.) No validation is entered, in either direction.
+    goncalves2020 cites this paper only as a database method (its p. 3, 16, 25) and claims nothing about
+    this paper's measurements. Its one measurement is the pyloric observation of its Appendix 1-figure
+    14(c) (goncalves2020/stg_obs_app14c_left, _right): 15 features of a three-neuron circuit recording
+    (cycle period, burst durations, gaps, delays and phases of AB/PD, LP and PY), z-scored with the mean
+    and SD of that paper's prior samples, which are not printed. stg_neuron, stg_prc and stg_fi are a
+    single isolated neuron with no synapses; they give no inter-neuron gap, delay or phase, and their
+    burst period and duration cannot be put on that z-score scale. goncalves2020's only neuron model
+    (hh_pospischil) is runnable: false and gives a spike count, so it cannot predict this record's
+    PD-neuron PRC (pd_prc_fig9b); that PRC is already judged here as fit_quality of the Fig. 9D best fit
+    (cmp_prc_fig9d_vs_pd). See goncalves2020/q_no_validation_prinz2003.
+  citation: {page: 14, printed_page: "4011", quote: "pyloric dilator (PD) neuron PRC (black dots)", where: Fig. 9B}
+# Revision, batch 2
+- id: q_activity_protocol
+  kind: choice
+  about: [stg_activity]
+  text: >-
+    (Revision, batch 2.) stg_activity applies the paper's own classification (p. 4-6), not the shared
+    spike code: the paper classifies voltage maxima (any peak, above or below 0 mV), which spikes.py does
+    not define. The protocol is the reader's simplification already used by stg_neuron
+    (q_protocol_window): the approach to steady state as printed, then one 10-s window classified once,
+    instead of 1-s epochs and up to 4 passes (90 s or 4,500 maxima), and no continuation to 100 maxima
+    for neurons with 1 to 10 maxima (returned as None). A tonic neuron whose amplitude decays
+    monotonically is returned as None for activity_class (the paper simulates it on to its silent steady
+    state, p. 5). Extrema rising less than min_rise = 1e-6 mV above the preceding minimum are dropped, as
+    in stg_fi (round-off ripple at a fixed point). One-spike bursters and irregular bursters, which the
+    paper also counts among the bursting neurons (p. 6), are separate labels of activity_class so that
+    the set is closed and exclusive.
+  citation: {page: 4, printed_page: "4001", quote: "the stored extrema were used to attempt classification of", where: "Methods, Fig. 1"}
+- id: q_activity_regular_bursters
+  kind: unexplained_difference
+  about: [cmp_class_fig9d, cmp_class_prc1, cmp_class_prc3, cmp_class_pm7, cmp_class_pm9, cmp_class_fig3c, cmp_type_fig2b]
+  text: >-
+    (Revision, batch 2.) Seven stated activity types are not reproduced by stg_activity. The best-fit
+    burster of Fig. 9D, the regular bursters of PRC 1 and PRC 3 (Fig. 8B) and pacemaker models 7 and 9
+    (Fig. 10), which the paper says are regular bursters, fail the 1% periodicity criterion in the
+    10-s window and come out as irregular bursters (the < 10% criterion holds). The Fig. 3C irregular
+    burster comes out as a regular burster, and the Fig. 2B tonically active neuron comes out as
+    bursting (a periodic IMI sequence that is not tonic within 1%). Possible causes: the one-window
+    protocol (q_activity_protocol) against the paper's adaptive epochs, the unstated Nernst temperature
+    (q_nernst_temperature), and the strictness of a 1% criterion near a period doubling (the paper
+    itself notes higher-order periodicity, p. 9). Pacemakers 1-6 and 8, PRC 2 and 4, and the Fig. 2A,
+    2C, 2D, 2E and 3D labels are reproduced.
+  citation: {page: 4, printed_page: "4001", quote: "intervals in consecutive periods differing by", where: "Methods"}
+- id: q_shared_spike_rate
+  kind: choice
+  about: [stg_fi, stg_fi_shared, cmp_fi_curve3_shared, cmp_fi_curve5_shared]
+  text: >-
+    (Revision, batch 2.) The paper's steady-state frequency counts voltage maxima (p. 12, and
+    q_fi_frequency_definition), not spikes; the shared spikes.spike_times counts upward crossings of 0 mV
+    with a 10-mV hysteresis. stg_fi keeps the paper's count; stg_fi_shared, beside it, takes the shared
+    rate (spikes.firing_rate over the same 10-s window, default threshold and hysteresis). They agree on
+    curves 1, 2 and 4 and on curves 3 and 5 at 0 nA. Under 3 and 6 nA, curves 3 and 5 oscillate with maxima
+    that the shared rule does not count as spikes, so stg_fi_shared gives 0 Hz where the figure and stg_fi
+    give several Hz. The difference is one of definition, not of dynamics.
+  citation: {page: 12, printed_page: "4009", quote: "steady-state discharge frequency to allow the", where: text}
+- id: q_fig2a_damped
+  kind: possible_error
+  about: [type_fig2a]
+  text: >-
+    (Revision, batch 2.) Page 9 speaks of "the extremely slowly damped neuron in Fig. 2A" that reaches
+    its silent steady state, but Fig. 2A is the silent example whose steady state has no extrema (p. 5),
+    and the slowly damped neuron (> 30 min to decay) is the one in Fig. 3A (p. 6). The reference may be
+    meant to be Fig. 3A. stg_activity finds the Fig. 2A neuron silent.
+  citation: {page: 9, printed_page: "4006", quote: "the extremely slowly damped neuron", where: text}
+- id: q_fig6_grid_labels
+  kind: choice
+  about: [stg_activity]
+  text: >-
+    (Revision, batch 2.) Fig. 6A and B (p. 9) label the activity type (silent, spiking, bursting,
+    irregular) of every grid neuron of two 2D slices whose other conductances the caption prints; Fig. 5
+    (p. 8) names burster types (spike triplets, parabolic, elliptic, alternating bursts); Figs. 3A-B, 7A
+    and 8A give further typed neurons. They are not entered: the Fig. 6 labels are symbols to be read
+    from the figure (the figure job), and Fig. 3A-B need minutes of simulated time. They could be added
+    as category data and run through stg_activity like the Fig. 2 examples.
+  citation: {page: 9, printed_page: "4006", quote: "Symbols on grid points indicate spontaneous activity type", where: Fig. 6}
+- id: q_no_validation_vs_goncalves2020
+  kind: choice
+  about: [stg_neuron, stg_prc, pd_prc_fig9b, 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right']
+  text: >-
+    (Cross-record validation with goncalves2020.) No validation is entered, in either direction. The only
+    measurements of goncalves2020 are the pyloric observation of its Appendix 1-figure 14(c): 15 features
+    of the three-neuron circuit (AB/PD, LP, PY coupled by seven synapses; cycle period, burst durations,
+    gaps, delays, duty cycles and phases), z-scored with the mean and SD of that paper's prior simulations,
+    which are not printed. stg_neuron and stg_prc model one isolated neuron with no synapses; the circuit
+    features are not outputs of them, and the z-scoring cannot be undone from what either paper prints.
+    Taking a single model neuron's burst period as the circuit's cycle period would map two quantities
+    that only share a dimension. Neither paper says one explains the other's data: goncalves2020 cites this
+    paper only as grid search (p. 3) and as the single-neuron step of Prinz et al. (2004) (p. 25). In the
+    other direction, goncalves2020 has no runnable model that gives a phase response (its hh_pospischil is
+    runnable: false), so the PD-neuron PRC of Fig. 9B is not predicted there. See
+    goncalves2020/q_no_validation_vs_prinz2003.
+  citation: {page: 12, printed_page: "4009", quote: "9B shows PRC data recorded from 3 synaptically isolated"}
+# Cross-validation job with hodgkin1948, second pass (after revision batch 2)
+- id: q_no_crossval_hodgkin1948_labels
+  kind: choice
+  about: [stg_fi, stg_fi_shared, stg_activity, 'hodgkin1948/class_pl2_axon', 'hodgkin1948/class_fig6_axon', 'hodgkin1948/class_t2_axon_3h', 'hodgkin1948/class_t2_axon_6h', 'hodgkin1948/class_by_lowest_rate']
+  text: >-
+    (Cross-validation job with hodgkin1948, second pass.) Still none entered, in either direction (see
+    q_no_crossval_hodgkin1948). hodgkin1948 now records the class of each of its axons as a measured
+    label. A sweep of stg_fi_shared over current could yield an excitability class. But no database
+    conductance set, membrane area or current scale stands for a Carcinus axon, so such a run would test
+    added values rather than this paper's model. The paper also disclaims the prediction: its 3-point fI
+    curves do not allow it to decide class 1 against class 2 (p. 12). stg_activity's labels (silent,
+    spiking, bursting, irregular) are a different closed set from Hodgkin's classes; mapping one onto the
+    other would join two quantities that are not the same.
+  citation: {page: 12, printed_page: "4009", quote: "possible to decide whether a neuron shows class 1 or class 2", where: text}
+# Cross-validation job with drion2015, second pass (after revision batch 2)
+- id: q_no_crossval_drion2015_batch2
+  kind: choice
+  about: [stg_fi, stg_fi_shared, stg_activity, stg_prc, pd_prc_fig9b, q_no_crossval_drion2015, 'drion2015/cs_f_iapp', 'drion2015/cs_type', 'drion2015/reduced_cs_type']
+  text: >-
+    (Cross-validation job with drion2015, second pass.) Still none entered, in either direction (see
+    q_no_crossval_drion2015). Batch 2 added no measurement to either record. The new labels here
+    (activity_type, activity_class) and drion2015's excitability types (type_cs_*, type_reduced_*) are all
+    origin predicted. drion2015 reports simulations only, so stg_fi, stg_fi_shared, stg_activity and
+    stg_prc have no measured datum there to predict. The one measurement here, the PD-neuron PRC
+    (pd_prc_fig9b), is not an output of any drion2015 model. The two label sets are different closed sets
+    (silent, tonic, bursting, irregular, against Type I, II, II*) and are not mapped onto each other.
+  citation: {page: 2, printed_page: "3999", quote: "Related models have been used before (Goldman et al. 2001; Liu et al. 1998)", where: Methods}
+# Cross-validation job with pospischil2008, second pass (after revision batch 2)
+- id: q_no_validation_pospischil2008_batch2
+  kind: choice
+  about: [stg_neuron, stg_fi, stg_fi_shared, stg_activity, stg_prc, pd_prc_fig9b, q_no_validation_pospischil2008, 'pospischil2008/cell_class', 'pospischil2008/class_fig1c_model', 'pospischil2008/class_fig3c_model', 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre']
+  text: >-
+    (Cross-validation job with pospischil2008, second pass.) Still none entered, in either direction (see
+    q_no_validation_pospischil2008). Batch 2 added models stg_fi_shared and stg_activity here and cell_class
+    there, but no measurement to either record. The new labels on both sides are origin predicted: the
+    cell classes class_fig1c_model and class_fig3c_model (RS, FS) and this record's activity_type and
+    activity_class. pospischil2008's measurements are still of mammalian cortical cells. They are the
+    first- and second-ISI rates of Figs. 1b and 3b, the Fig. 4 steady rates, the LTS cell's input
+    resistance and its held potentials under DC current. No database conductance set, membrane area or
+    current scale of this paper stands for any of those cells. Running stg_neuron, stg_fi or stg_fi_shared
+    on their currents would test added values, not a prediction of either paper. The paired shape
+    (cell_held against stg_neuron, a potential from a current) is incidental. stg_neuron gives no held
+    potential under DC current, and this paper prints none. The two label sets (silent, spiking, bursting,
+    irregular, against FS, RS, IB, LTS) are different quantities and are not mapped onto each other.
+    The one measurement here, the PD-neuron PRC (pd_prc_fig9b), is still no output of a pospischil2008
+    model.
+  citation: {page: 14, printed_page: "4011", quote: "pyloric dilator (PD) neuron PRC (black dots)", where: "Fig. 9B caption"}
+
+# --- cross-validation job with teeter2018, re-check after batch 2 ---
+- id: q_no_crossval_teeter2018_recheck
+  kind: choice
+  about: [q_no_crossval_teeter2018, stg_fi, stg_fi_shared, stg_activity, stg_prc, pd_prc_fig9b, 'teeter2018/glif1', 'teeter2018/glif_rheobase', 'teeter2018/Ithreshold_clusters', 'teeter2018/q_no_crossval_prinz2003_recheck']
+  text: >-
+    (Cross-validation job with teeter2018, repeated after the batch 2 revision.) Still none entered, in
+    either direction; q_no_crossval_teeter2018 stands. Batch 2 added stg_fi_shared and the activity labels
+    of stg_activity here (both origin predicted). It added the measured rheobase medians
+    Ithreshold_clusters and the model glif_rheobase there. stg_fi and teeter2018/glif1 share a port shape
+    (a current in, a rate out), but teeter2018 still prints no measured firing rate or f-I curve. No model
+    here gives a rheobase, and no conductance set, area or capacitance of this paper stands for a mouse
+    cortical cell. teeter2018's labels (cre lines, clusters) are not activity classes. The one measurement
+    here, the PD-neuron PRC (pd_prc_fig9b), is no output of a GLIF model, and teeter2018 has no GLIF
+    parameters for PD neurons.
+  citation: {page: 14, printed_page: "4011", quote: "pyloric dilator (PD) neuron PRC (black dots)", where: "Fig. 9B caption"}

@@ -1,0 +1,26 @@
+id: angiomt_fem
+name: AngioMT two-phase steady oxygen diffusion-reaction on image-derived meshes (Eqs 1-7, 9)
+role: model
+stated: {page: 5, quote: "solution to the stationary mass transport equation or Fick", where: "Eqs 1-7; Eq 9 on p. 10"}
+equation: >
+  vessel: 0 = -div(-D_vessel grad C) (Eq 2), C = C_inlet at inlet nodes (Eq 3),
+  (-D grad C).n = -P at edge nodes (Eq 4); tissue: 0 = -div(-D_tissue grad C) + R (Eq 5),
+  C_tissue = C_edge^vessel at edge nodes (Eq 6); C = [K_global]^-1 [F_global] (Eq 7);
+  R = Rmax C / (KM + C) (Eq 9), solved by Picard iteration
+runnable: false
+not_runnable_reason: >
+  The solver acts on the authors' segmented 2D confocal images (and on the in vivo image of Itoh et
+  al. 1994), which are not attached, nor are the S1-S4 Tables or the GitHub code. The inlet
+  concentration C_inlet and the constant reaction rate used for Fig 3B-ii are not printed, and the
+  outputs (maps, area averages, connectivity, Pearson r against in vivo pixels) depend on each image's
+  geometry, so no printed result can be produced from the printed inputs alone.
+inputs:
+  D_vessel: {quantity: o2_diffusivity_vessel, unit: m^2/s}
+  D_tissue: {quantity: o2_diffusivity_tissue, unit: m^2/s}
+  P: {quantity: o2_wall_flux, unit: mol/(m^2*s)}
+  Rmax: {quantity: o2_max_consumption_rate, unit: mol/(m^3*s)}
+  KM: {quantity: michaelis_constant, unit: mol/m^3}
+outputs:
+  C_tissue_mean: {quantity: o2_normalized_concentration, unit: dimensionless, description: "area-averaged tissue oxygen normalized to inlet ('Oxygen Delivery')"}
+settings: {binarization_threshold: 0.2, mesh_gradient_limit: 0.2, element_order: 1}
+stochastic: false

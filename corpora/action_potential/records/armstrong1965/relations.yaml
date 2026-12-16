@@ -1,0 +1,82 @@
+# Relations to hodgkin1952_components (Hodgkin and Huxley 1952 b, ref-hh1952b).
+- id: rel_diode_replaces_linear_gk
+  kind: derived_from
+  a: hodgkin1952_components/eq2_gk
+  b: armstrong1965/diode_circuit_9c
+  mapping: {Vm: "-V", EK: "-VK"}
+  steps:
+    - "the K+ branch gK (V - VK), whose instantaneous current-voltage curve is linear (HH 1952 b), is kept with its rheostat n^4"
+    - "the linear term is replaced by a non-linear function D(Vm - EK) that rectifies around EK, to the exclusion of outward current"
+  assumptions:
+    - "HH take V and VK as displacements from the resting potential with depolarization negative; Armstrong's Vm and EK are absolute with depolarization positive. Only Vm - EK enters the diode, so Vm - EK = -(V - VK) and the common resting-potential offset is dropped."
+  provenance: stated
+  citation: {page: 12, printed_page: "870", quote: "the linearity of the instantaneous current-voltage curve for the K+-permeable membrane", where: text}
+- id: rel_nernst_shift_concentration_cell
+  kind: same_as
+  a: armstrong1965/nernst_shift
+  b: hodgkin1952_components/concentration_cell
+  mapping: {K_test: "Na_o_low/1000", K_ref: "Na_o/1000", T: "T - 273.15"}
+  regime: {Na_o: [100, 600], Na_o_low: [10, 500], T: [273.15, 300.15]}
+  assumptions:
+    - "concentrations mM taken as mmol/kg (only their ratio enters either model)"
+    - "the same ideal concentration-cell law for a monovalent cation, applied to Na+ in Armstrong and to K+ in HH"
+  provenance: proposed
+  reason: >
+    Both are the ideal concentration-cell (Nernst) law, stated in words in each paper (Armstrong p. 5,
+    a perfect Na+ electrode; HH 1952 b p. 21, the ordinary equation for a concentration cell). HH count
+    potentials outside minus inside, so their change from the reference to the test solution,
+    -(RT/F) ln(test/ref), is Armstrong's E(ASW) - E(low Na) when the test solution is the low-Na one.
+# Relations to hodgkin1952_na_k (Hodgkin and Huxley 1952 a, ref-hh1952a).
+- id: rel_nernst_shift_hh_eq3
+  kind: same_as
+  a: armstrong1965/nernst_shift
+  b: hodgkin1952_na_k/nernst_shift_eq3
+  mapping: {ratio: "Na_o_low/Na_o", T: "T"}
+  regime: {Na_o: [100, 600], Na_o_low: [10, 500], T: [273.15, 300.15]}
+  assumptions:
+    - "both shifts are taken as sea water minus low-Na solution, positive when external Na+ is lowered: HH's E'Na - ENa (outside minus inside, Eq. 3) and Armstrong's E(ASW) - E(low Na) (inside minus outside)"
+  provenance: proposed
+  reason: >
+    Armstrong's test of the early current (p. 5: a 51 mV shift of its equilibrium potential for a
+    tenfold fall of external Na+, against 55 mV for a perfect Na+ electrode), which the paper uses to
+    conclude that the current is carried by Na+ (Hodgkin and Huxley, 1952 a), is the test of HH 1952 a
+    Table 1 with its theoretical shift Eq. 3, (RT/F) ln([Na]o/[Na]'o). Armstrong states the law in
+    words and does not cite Eq. 3 for it, so the identity is proposed.
+# Relations to hodgkin1952d (Hodgkin and Huxley 1952 d, ref-hh1952d).
+- id: rel_diode_in_hh_circuit
+  kind: derived_from
+  a: hodgkin1952d/eqn4_k_conductance
+  b: armstrong1965/diode_circuit_9c
+  mapping: {Vm: "-V", EK: "-VK"}
+  steps:
+    - "start from the equivalent circuit proposed by Hodgkin and Huxley (1952 d) for the normal nerve (Fig. 9 a), whose K+ branch is I_K = g_K (V - V_K) (eqn. 4)"
+    - "keep the rheostat g_K = gbar_K n^4 (HH 1952 d), n^4 left substantially unchanged by TEA+ injection"
+    - "insert a diode in series with the rheostat: the linear driving term is replaced by a non-linear function that rectifies around EK, to the exclusion of outward current"
+  assumptions:
+    - "HH take V and VK as displacements from the resting potential with depolarization negative; Armstrong's Vm and EK are absolute with depolarization positive. Only Vm - EK enters the diode, so Vm - EK = -(V - VK) and the common resting-potential offset is dropped."
+  provenance: stated
+  citation: {page: 11, printed_page: "869", quote: "For the normal nerve, g = gn 4 (Hodgkin and Huxley, 1952 d)", where: text}
+# Relations to narahashi1964 (Narahashi, Moore and Scott 1964, tetrodotoxin). Neither paper cites the
+# other (checked in both texts and reference lists), so no relation is stated, and no datum of either
+# record names the other as its source: neither cited.yaml has anything to link. Not entered:
+# - chord_from_iv against narahashi1964/gk_slope_iv (the shape that paired them): different conductances.
+#   Armstrong's is a chord I(RP + dV)/dV of the instantaneous (200 us) total current-voltage curve, measured
+#   from rest; Narahashi's is the steady-state slope dIK/dEM of the K+ current over its linear part, which
+#   that paper says is not the chord conductance IK/(EM - EK) (p. 6, printed p. 970).
+# - nernst_ek and narahashi1964/ina_reversal: one computes EK from concentrations, the other reads ENa off a
+#   current-voltage curve; different ions and different procedures.
+- id: rel_leak_slope_narahashi1964
+  kind: same_as
+  a: narahashi1964/gl_slope_line
+  b: armstrong1965/leak_slope
+  mapping: {I: "IL"}
+  output_map: {g: gL}
+  assumptions:
+    - "both curves are leak current density (mA/cm^2) against membrane potential (mV); mmho/cm^2 and mS/cm^2 are the same unit"
+    - "both papers count outward current positive and membrane potential inside minus outside, so the slope has the same sign"
+  provenance: proposed
+  reason: >
+    Both papers define the leakage conductance in words as the slope of an (almost) linear leakage
+    current-voltage relation (Narahashi et al. p. 5, printed p. 969; Armstrong p. 6, printed p. 864), and
+    both records compute it as the same least-squares slope of the plotted points. Both models take a whole
+    curve, so the build cannot test the identity numerically; it is entered as the same procedure.

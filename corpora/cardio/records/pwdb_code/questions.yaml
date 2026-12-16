@@ -1,0 +1,243 @@
+- id: q_not_run
+  kind: choice
+  about: [cardiac_inputs, pressure_inputs, geometry_inputs, pvr_inputs, stiffness_k3, pwdb_inputs]
+  text: >
+    The code is MATLAB, which is not installed here, and the 1D solver it writes input files for (Nektar1D) is not in
+    the release, so nothing of the code was run and no simulated pulse wave can be reproduced. What is recorded is our
+    Python port of the input-parameter arithmetic of calculate_pwdb_input_parameters.m (the age equations, the 3-level
+    design of HR, SV and LVET, MAP, DBP, PVR, the network scaling and the k3 search for the baseline subject of each
+    age), with every number entered from the code as written. The port reproduces the released configuration file
+    (pwdb_data/pwdb_model_configs.csv) to all its printed digits for every column ported, which is the check that the
+    port is faithful. Not ported: the PWV of the +/- 1 SD subjects (Mattace-Raso Table 5 percentiles, lines 1441-1520),
+    the inflow waveform (AorticFlowWave_orig.m), the Nektar1D input files, and the analysis scripts (export_pwdb.m,
+    analyse_pwdb.m, pwdb_pwa.m and the case studies), which need the simulated waves.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "86-87", quote: "inflow = generate_aortic_inflow_waveforms(parameters);"}
+- id: q_lvet_legend_answer
+  kind: reading
+  about: [cardiac_inputs, cmp_lvet_hi_figA2, cmp_lvet_lo_figA2, cmp_lvet_sd_a2, cmp_lvet_sd_t1, cmp_eq1_b0, cmp_eq1_bhr, cmp_eq1_bsv]
+  text: >
+    Answers charlton2019's q_lvet_legend, q_lvet_sd_database and q_eq1_reading. Eq. 1 is the code's least-squares fit
+    of LVET on HR and SV to the 22 Weissler subjects (lines 1349-1352; 244.29 - 0.9255 HR + 1.0835 SV). Each subject's
+    raw LVET is that fit at its HR and SV plus its LVET level times the 68.27% confidence half-width of the fitted mean
+    (predict with Alpha 0.3173, about 7 ms here). Then, at each age, all 729 LVETs are scaled to a mean of 282 ms and
+    rescaled about it to an SD of 282 x 24.43/295.29 = 23.33 ms (lines 1360-1373). Most of that spread comes from HR
+    and SV through Eq. 1, so the LVET level itself moves LVET by only about +/- 7.4 ms at 25 yr: 274.6 and 289.4 ms, the
+    275 and 289 of the Fig. A2C legend (reproduced), while HR -/+ 1 SD gives 295.7/268.3 ms and SV -/+ 1 SD
+    259.1/304.9 ms. The Table A2 'SD 23.3 ms' is the SD of LVET over all subjects of an age, not the step of the LVET
+    level; the Table 1 SD of 23 ms is that SD over the plausible subjects. The paper's 'SD' and 'Eq. 1 ... used to model
+    the changes in LVET with HR and SV' describe this only loosely.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1370-1374", quote: "rel_lvet = mean(rel_lvet) + (baseline_vals.sd * (rel_lvet-mean(rel_lvet))/std(rel_lvet));"}
+- id: q_eq1_rounding
+  kind: reading
+  about: [cmp_eq1_bhr, eq1_bhr_p]
+  text: >
+    The HR coefficient of the code's regression is -0.92549, which rounds to -0.925; the paper prints -0.926 (Eq. 1).
+    The intercept (244.29) and SV coefficient (1.0835) round to the printed 244 and 1.08. The paper may have rounded
+    from a different printout or taken the coefficient elsewhere; the code uses its own fit, not the printed one.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1351-1352", quote: "modelspec = 'lvet ~ 1 + hr + sv';"}
+- id: q_sv_half_rounding
+  kind: reading
+  about: [cmp_sv_a, cmp_sv_b]
+  text: >
+    The SV mean equation of the code is exactly (102.35 + 42.94)/2 - (0.3856 + 0.1193)/2 x age = 72.645 - 0.25245 x age:
+    both coefficients lie on a rounding half. The paper prints 72.7 and -0.253 (rounded up in magnitude); the build
+    calls them close. The database SVs (pwdb_model_configs.csv) follow the unrounded line.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1992-1994", quote: "article_data.val.v = (sv_u + sv_l)/2; % approx median value"}
+- id: q_fig2_diameter_answer
+  kind: reading
+  about: [geometry_inputs, pwdb_inputs, cmp_dia_a, cmp_dia_b, hick_asc, hick_desc, hick_abd, hansen]
+  text: >
+    Answers charlton2019's q_fig2_diameter_sites. The code fits each site separately (Hickson ascending, descending
+    thoracic and abdominal aorta, read off Hickson Fig. 4 in plot units; Hansen carotid), and those four lines are the
+    four Fig. 2 diameter panels (reproduced: ascending 29.50 to 34.29 mm, +16.2%; descending 21.52 to 25.40 mm, +18.0%;
+    abdominal 17.21 to 20.32 mm, +18.1%; carotid 7.46 to 9.00 mm, +20.8%). The model does not use them site by site: it
+    averages their percent change from 25 yr, (90.87 + 0.3653 age)% (Table A2, reproduced), and scales every segment
+    of mean radius >= 4.24 mm, and the inlets joined to them, by that one factor (lines 1303-1338), +18.3% at 75 yr. So
+    the prescribed geometry rises 18.3% at every large artery; the 16% rise of the Table 1 database diameters
+    (charlton2019 q_diameter_trend) is not in the prescription and must come from the simulated pressures or from
+    selection, which the code released here cannot show.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1303-1309", quote: "% find overall percentage change in aortic diameter across all four sites for each age"}
+- id: q_k3_paths
+  kind: unexplained_difference
+  about: [stiffness_k3, cmp_k3_config]
+  text: >
+    The paper says Eq. 2 'was adjusted for each virtual subject to minimize the differences between the desired PWVs and
+    the expected PWVs along three paths: carotid-femoral, brachial-radial, and femoral-ankle' (p. 16), and in the next
+    paragraph that k3 was optimized 'by minimizing the absolute difference between the desired and expected
+    carotid-femoral PWV'. The code computes desired arm and leg PWVs (Avolio relations, lines 1498-1499) and the
+    expected ones, but its cost is 'solely based on aortic wave speed' (lines 1955-1957), with k1 and k2 fixed. The code
+    follows the second sentence; the first overstates what was fitted. The port, with the carotid-femoral cost only,
+    reproduces every released k3 (cmp_k3_config).
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1955-1957", quote: "% - cost function is solely based on aortic wave speed"}
+- id: q_k3_polynomial
+  kind: reading
+  about: [k3_quadratic, cmp_k3_c0, cmp_k3_c1, cmp_k3_c2]
+  text: >
+    The k3 polynomial of the paper (430,118 - 1871.3 age + 244.11 age^2, p. 16) is the least-squares quadratic through
+    the six k3 values the code finds for the baseline subjects (538,490 at 25 yr to 1,664,774 at 75 yr): all three
+    coefficients are reproduced to their printed digits. Neither the paper nor the code says how the polynomial was
+    obtained (the quadratic fit is our stand-in, k3_quadratic, marked reconstructed); the subjects themselves use their
+    own optimised k3, not the polynomial.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1551-1556", quote: "[optimal_k3, ~] = fminsearch(k3_cost_function,k3, options);"}
+- id: q_pwv_target_answer
+  kind: reading
+  about: [cmp_pwv_target_t1, stiffness_k3, mr_C]
+  text: >
+    Answers charlton2019's q_pwv_target. The target is carotid-femoral: the code's 'aortic' PWV is the path from the
+    aortic root to the femoral midpoint minus the path to the carotid midpoint (lines 1899-1910), and Mattace-Raso's
+    reference values are carotid-femoral. The target is placed by the subject's MAP among the BP categories (MAP =
+    DBP + 0.4 PP), and at 25 yr the baseline MAP (88.9 mmHg) lies below the lowest category (92.5 mmHg), so the target
+    is extrapolated (lines 1406-1420). The port's targets (5.95 to 10.30 m/s) are the Fig. 2 line. k3 makes the
+    theoretical wave speed of Eq. 3, on the unloaded radii of the geometry file, equal the target; the simulated
+    foot-to-foot carotid-femoral PWV of Table 1 is higher by 0.35 to 0.4 m/s up to 45 yr and by 0.1 to 0.26 m/s above
+    (cmp_pwv_target_t1, approximation). The gap is the difference between Eq. 3 and the 1D simulation at its pressures,
+    which the paper does not discuss.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "1899-1910", quote: "% - aorta:carotid-femoral (noting that carotid and femoral measurements are taken half way along carotid and femoral arteries)"}
+- id: q_selection_t1
+  kind: unexplained_difference
+  about: [cmp_sv_t1, cmp_hr_t1]
+  text: >
+    The Table 1 SV means differ from the prescription by up to 0.5 ml at 25 and 35 yr (66.8 against 66.33, 64.1 against
+    63.81) and by -0.4 ml at 65 yr, and the HR means by up to -0.7 beats/min (77.0 against 77.74 at 45 yr), although
+    the design is symmetric about the prescription at every age. Table 1 averages only the plausible subjects, so the
+    differences are the selection of charlton2019's q_selection_shift; the subject-level data (pwdb_data) would show it.
+  citation: {file: pwdb_v0.1/analyse_pwdb.m, lines: "227-229", quote: "no_subjs.all = sum(data.plausibility.plausibility_log);"}
+- id: q_plausibility_reference
+  kind: unstated_input
+  about: [z_plaus]
+  text: >
+    The plausibility check compares seven BP indexes (brachial SBP, DBP, PP, MAP; aortic SBP, PP; PPamp; export_pwdb.m
+    line 1292) with McEniery et al.'s values pooled over men and women (calc_overall_stats, lines 1485-1505), at decade
+    ages 15:10:85, interpolated linearly to the subject's age. The paper says only 'reference healthy values from
+    McEniery et al.' (p. 5). The inputs were prescribed from McEniery's men only, at ages 15.5:10:85.5 ('assumed
+    mid-points of age categories'), so the reference the subjects are judged against is not the one they were built
+    from. The paper does not say so.
+  citation: {file: pwdb_v0.1/export_pwdb.m, lines: "1377-1380", quote: "calc_overall_stats(literature_data);"}
+- id: q_plausibility_age_index
+  kind: possible_error
+  about: [z_plaus]
+  text: >
+    In compare_simulated_vs_literature the loop over ages takes 'curr_age = p_data.age(age_no)' (export_pwdb.m line
+    1392): the age of the age_no-th subject, not the age_no-th age. It gives the right ages only because the first six
+    subjects of the database are the baseline subjects of 25, 35, ..., 75 yr (the order find_vdb_variations makes). For
+    the released database this is harmless; another configuration or order would judge subjects against the wrong
+    age's limits.
+  citation: {file: pwdb_v0.1/export_pwdb.m, lines: "1391-1392", quote: "curr_age = p_data.age(age_no);"}
+- id: q_hidden_choices
+  kind: choice
+  about: [hr_axis_lo, hr_axis_span, yashin_px, len_lit, px_asc, px_desc, k2_factor, gamma_factor, p_drop, pft_code, pft_sd_code, time_step_code, time_step_ve, duration_code, alpha_lvet, map_frac, n_lo, n_hi, r_thr, agmon_sd]
+  text: >
+    Values in the code that the paper does not give: the literature curves for HR (Yashin Fig. 1) and the aortic
+    diameters and length (Hickson Fig. 4) were digitized in plot units and mapped with constants written in the code
+    (66 + 12 (h - 5)/94 beats/min; 10 + 25 h/47 mm for the ascending and 10 + 25 h/108 mm for the other aortic sites);
+    the Hickson lengths carry the comment 'NEEDS MEASURING'; the HR mean at 25 yr is extrapolated (pchip) from data
+    starting at 32.5 yr; the SV SD treats Poppe's limits as 5th and 95th percentiles; the LVET spread uses the
+    confidence interval of the fitted mean ('I think a coefficient of 0.3173 gives one SD'); k2 = -9 x 1.5 and b0, b1 =
+    1.5 x Mynard's (the paper gives the results, -13.5, 600 and 150, and says why); the diameter change applies to
+    segments of mean radius >= 0.003462 sqrt(1.5) m; the diameter SD is 9.0% of the mean (Agmon, line 1315) where the
+    comments say 8.9%; the target PWV uses MAP = DBP + 0.4 PP and adds five extrapolated BP categories below and three
+    above; p_drop is set to 3.0 and then overwritten with 0 mmHg (lines 2167-2168), and PFT 104 +/- 22 ms (Bensalah) is
+    overwritten with 79 +/- 11 ms (Kamimura, lines 2086-2093); the time step is 5e-5 s, reduced to 1e-5 s for the
+    visco-elastic subjects; each simulation lasts 6.5 s ('originally 8.5 s'); waves are written every 1 ms and
+    downsampled by 2 to the paper's 500 Hz. None of these contradicts a printed value; they are recorded so the
+    prescription is complete.
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "2167-2168", quote: "article_data.val.v = 0;"}
+- id: q_configs_version
+  kind: reading
+  about: [hr_config, k3_config, lvet_lvetlo_config]
+  text: >
+    The code folder is release v.0.1.1, whose README says it holds 'the algorithms used in the revised submission' of
+    the paper. The port of this code reproduces every ported column of pwdb_model_configs.csv in the pwdb_data folder
+    to the file's last digit, so that file was made by this version of calculate_pwdb_input_parameters.m (or one with
+    the same input arithmetic). This bears on pwdb_data's question of which Zenodo version it is. pwdb_v1.0 holds only
+    one later plotting script (ppg_components_plot.m), not read here.
+  citation: {file: pwdb_v0.1/README.md, lines: "3", quote: "the algorithms used in the revised submission"}
+- id: q_mynard2015_validation_scope
+  kind: choice
+  about: [age_mynard2015_reference]
+  text: >
+    Cross-validation with mynard2015 (2026-12-04). The age of the Table 6 reference subjects (Milnor) is not stated;
+    25 yr is added (the young adult both models represent), with 35-65 yr as alternatives. Only HR and aortic mean
+    pressure are used. Not used: SVR (0.5-1.1 mmHg s/mL), because the code's PVR is (MAP - 33.2 mmHg)/Q (p_out,
+    lines 1384-1389), a resistance to the capillary outflow pressure, not the systemic resistance (MAP - RAP)/CO, so
+    the two are different quantities; cardiac output, which no model here outputs; pulse pressures, chamber volumes,
+    EF, E/A, dp/dt, PVR and venous pressures, which the code prescribes nothing for (they are outputs of the solver,
+    not included); the in vivo waveforms of Fig. 4 and the coronary sinus diameter (0.81 cm), which no model here
+    produces. mynard2015 has no model that predicts a pwdb_code measurement: pwdb_code holds none (its data are the
+    code's constants, digitized literature and the paper's values).
+  citation: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: "130", quote: "up.baseline_age = 25;"}
+- id: q_no_validation_vs_mynard2015_data
+  kind: choice
+  about: [empirical_wave_speed, stiffness_k3, k3_quadratic, cardiac_inputs, pressure_inputs, geometry_inputs, pvr_inputs]
+  text: >
+    (Cross-validation with mynard2015_data; validation job mynard2015_data+pwdb_code, 2026-12-04.) No validation is
+    entered in either direction. Direction 1, this record's models against mynard2015_data's measurements:
+    mynard2015_data holds the two supplemental parameter tables of Mynard and Smolich 2015 (segment geometry and
+    wall-law coefficients, bed resistances and compliances), whose values are reported, derived, fitted or predicted;
+    none is a measurement. empirical_wave_speed has the shape of mynard2015_data/wave_speed_eq3 (the same Eq. 3 wall
+    law), but running it on the released segment radii would compare one model with another, or with the paper's
+    Table 2 reference wave speeds, which mynard2015 says k1-k3 were chosen to give (a fit, and not recorded as data in
+    mynard2015_data). Mynard's in vivo reference values (Table 6) belong to the mynard2015 paper record and were
+    judged in q_mynard2015_validation_scope. Direction 2, mynard2015_data's models against this record: this record
+    has no measured datum either. Its literature values (Yashin HR, Hickson aortic diameters and lengths, Hansen
+    carotid diameter, Mattace-Raso PWV and BP categories, McEniery BP) are the code's constants, entered as reported;
+    even taken as measurements, no model of mynard2015_data gives a heart rate, a blood pressure, a diameter against
+    age, or a path-averaged carotid-femoral PWV (wave_speed_eq3 gives c0 of one segment at its diameter). See
+    mynard2015_data/q_no_validation_vs_pwdb_code.
+  citation: {none: "a finding of the cross-record validation job, not a printed statement"}
+- id: q_no_validation_vs_pwdb_data
+  kind: choice
+  about: [cardiac_inputs, pressure_inputs, geometry_inputs, pvr_inputs, stiffness_k3, pwdb_inputs, k3_quadratic]
+  text: >
+    (Cross-validation with pwdb_data; validation job pwdb_code+pwdb_data, 2026-12-04.) No validation is entered, because
+    pwdb_data holds no measurement. Its values are the released database, which this code and the 1D solver produced,
+    and the paper's printed values. The configuration columns this code's port predicts (HR, SV, MAP, DBP, LVET, PVC,
+    PVR, k3) are already data of this record (from_source pwdb_data) and compared as reproduction, since they are the
+    code's own results. Entering them again as validations against pwdb_data would count the code's agreement with its
+    own output as an independent test. The simulated outputs (pwdb_haemod_params.csv: diameters, foot-to-foot PWV,
+    pressures) come from the solver, which is not included, and no model here predicts them except the PWV target,
+    already compared with Table 1 as approximation (cmp_pwv_target_t1). See pwdb_data/q_no_validation_vs_pwdb_code.
+  citation: {none: "a finding of the cross-record validation job, not a printed statement"}
+- id: q_no_validation_vs_pulse_analyse_code
+  kind: choice
+  about: [pressure_inputs, cardiac_inputs, pwdb_inputs]
+  text: >
+    (Validation job pulse_analyse_code+pwdb_code, 2026-12-04.) No validation is entered in either direction, because
+    neither record holds a measurement. pulse_analyse_code's data are PulseAnalyse settings, values charlton2019 prints
+    and one subject's database indices and fiducial-point values (all origin reported); the database values are outputs
+    of the 1D solver (not in either record), analysed by PulseAnalyse10 through pwdb_pwa.m, so no model here predicts
+    them: pressure_inputs prescribes MAP and DBP targets by age, not the simulated carotid DBP (db_dbp). This record's
+    own data are code inputs, literature values the code fits, fitted k3 coefficients and predictions, none measured,
+    so pulse_analyse_port has nothing to be tested against here; it shares only a shape with pressure_inputs (a
+    pressure from pressure and time). See pulse_analyse_code/q_no_validation_vs_pwdb_code.
+  citation: {none: "a finding of the validation job between pulse_analyse_code and pwdb_code, not a printed statement"}
+- id: q_fig7_mceniery_subset
+  kind: choice
+  about: [pressure_inputs, map_lit, dbp_lit, map_sd_lit, dbp_sd_lit]
+  text: >
+    (Validation job charlton2019+pwdb_code, 2026-12-04; validations val_f7_bmap_iv_* and val_f7_bdbp_iv_*.) The code
+    prescribes MAP and DBP from McEniery's men only, at ages 15.5:10:85.5 (lines 2146-2163), and pools men and women
+    only for the plausibility reference (q_plausibility_reference). charlton2019's Fig. 7 caption says only "In vivo
+    data are from McEniery et al. (99)", not which subset. The readings settle it: the in vivo MAP mean and ±1 SD lines
+    are McEniery's male decade means and SDs placed at 25:10:75 yr (89 ± 8, 92 ± 8, 95 ± 7, 95 ± 7, 94 ± 7, 93 ± 7),
+    the values both the input script and export_pwdb.m (lines 1326-1328) carry, so the validations are fit_quality.
+    The MAP 'not reproduced' are the half-year placement of the mean (pchip at 35 yr gives 91.85 against 92) and, for
+    the SD lines, the code's linear fit of the SDs (7.65 against 8 at 35 yr, 7.55 against 7 at 45 yr), against
+    readings precise to about ±0.05 mmHg. Only MAP and DBP are crossed: the other eight Fig. 7 in vivo
+    characteristics (aortic SBP and PP, brachial SBP and PP, PPamp, Tr, AIx, AP) are outputs of the 1D solver, which is
+    not in this record, and no model here predicts them.
+  citation: {file: pwdb_v0.1/export_pwdb.m, lines: "1326-1328", quote: "literature_data.male.sd = [8,8,8,7,7,7,7,8];"}
+- id: q_dbp_sd_two_transcriptions
+  kind: possible_error
+  about: [dbp_sd_lit, pressure_inputs]
+  text: >
+    (Validation job charlton2019+pwdb_code, 2026-12-04.) The code base carries two different transcriptions of the male
+    DBP SDs of McEniery et al. 2005 Table 1, at decade ages 15-85: calculate_pwdb_input_parameters.m (lines 2159-2163,
+    dbp_sd_lit) has 8, 8, 7, 6, 6, 6, 6, 9, while export_pwdb.m (line 1314, case 'DBP_b', "male data, Table 1") has
+    8, 10, 9, 9, 9, 9, 9, 8. The means agree (73, 75, 77, 79, 79, 78, 76, 75), as do the MAP means and SDs. The in vivo
+    DBP ±1 SD lines of charlton2019 Fig. 7 follow export_pwdb.m (85.0 and 65.1 at 25 yr, i.e. 75 ± 10; 88.0 and 70.0 at
+    55 yr, 79 ± 9), so val_f7_bdbp_iv_p1 and val_f7_bdbp_iv_m1 miss by about 2 mmHg (about 3 at 25 yr) at every age.
+    At most one transcription matches McEniery's table, which is not in this corpus. The input script's DBP SD enters
+    only configurations that vary DBP (dbp.variation_sds = 1 with four independent variations, lines 579-584); the
+    plausibility check and Fig. 7 use export_pwdb.m's values.
+  citation: {file: pwdb_v0.1/export_pwdb.m, lines: "1312-1314", quote: "literature_data.male.sd = [8,10,9,9,9,9,9,8];"}

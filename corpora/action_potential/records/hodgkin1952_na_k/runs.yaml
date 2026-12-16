@@ -1,0 +1,35 @@
+# Eq. 3: theoretical shift of the sodium potential, Table 1
+# the ratio is the exact mixture fraction (added); see q_ratio_exact
+- {id: run_theo_r1, model: nernst_shift_eq3, inputs: {ratio: ratio_exact_03, T: t1_temp_axon20}, outputs: {dE: theo_r1_pred}}
+- {id: run_theo_r2, model: nernst_shift_eq3, inputs: {ratio: ratio_exact_01, T: t1_temp_axon20}, outputs: {dE: theo_r2_pred}}
+- {id: run_theo_r34, model: nernst_shift_eq3, inputs: {ratio: ratio_exact_01, T: t1_temp_axon21}, outputs: {dE: theo_r34_pred}, note: "rows 3 and 4 of Table 1 have the same ratio and temperature"}
+# Observed shift recomputed from the printed columns, Table 1
+- {id: run_obs_r1, model: observed_shift_table1, inputs: {VNa_low: t1_r1_VNa_low, VNa: t1_r1_VNa, dEr: t1_r1_dEr}, outputs: {dE: obs_r1_pred}}
+- {id: run_obs_r2, model: observed_shift_table1, inputs: {VNa_low: t1_r2_VNa_low, VNa: t1_r2_VNa, dEr: t1_r2_dEr}, outputs: {dE: obs_r2_pred}}
+- {id: run_obs_r3, model: observed_shift_table1, inputs: {VNa_low: t1_r3_VNa_low, VNa: t1_r3_VNa, dEr: t1_r3_dEr}, outputs: {dE: obs_r3_pred}}
+- {id: run_obs_r4, model: observed_shift_table1, inputs: {VNa_low: t1_r4_VNa_low, VNa: t1_r4_VNa, dEr: t1_r4_dEr}, outputs: {dE: obs_r4_pred}}
+# Resting potential change, proportional rule (p. 7)
+- {id: run_dEr_30pct, model: resting_shift_proportional, inputs: {dEr_choline: dEr_choline, ratio: ratio_30pct}, outputs: {dEr: dEr_30pct_pred}}
+- {id: run_dEr_t1_03, model: resting_shift_proportional, inputs: {dEr_choline: dEr_choline, ratio: t1_ratio_03}, outputs: {dEr: dEr_t1_03_pred}}
+- {id: run_dEr_t1_01, model: resting_shift_proportional, inputs: {dEr_choline: dEr_choline, ratio: t1_ratio_01}, outputs: {dEr: dEr_t1_01_pred}}
+# Internal sodium concentration chain (p. 7)
+- {id: run_Er_abs, model: absolute_resting_potential, inputs: {Er_meas: Er_taken, Ej: junction_sw_axoplasm}, outputs: {Er_abs: Er_abs_pred}}
+- {id: run_ENa_abs, model: absolute_sodium_potential, inputs: {Er_abs: Er_absolute, VNa: VNa_fresh_mean}, outputs: {ENa: ENa_abs_pred}}
+- {id: run_Na_internal, model: nernst_eq1_internal, inputs: {ENa: ENa_absolute, Na_o: Na_seawater, T: temp_fresh_mean}, outputs: {Na_i: Na_internal_pred}}
+# Table 2 means
+- {id: run_t2_gNa_mean, model: table2_mean_gNa, inputs: {g: t2_gNa}, outputs: {g_mean: t2_gNa_mean_pred}}
+- {id: run_t2_gK_mean, model: table2_mean_gK, inputs: {g: t2_gK}, outputs: {g_mean: t2_gK_mean_pred}}
+# Resistance of unit area at the maximum conductance (p. 17)
+- {id: run_R_gmax, model: resistance_from_conductance, inputs: {g: gmax_fresh}, outputs: {R: R_gmax_pred}}
+# Eq. 12 on curve A of Fig. 13 (curve port): B = Eq. 12, C = f x B
+- {id: run_eq12_a_atB, model: independence_eq12, inputs: {INa: d_fig13a_A_atB, VNa: f13a_VNa, ratio: ratio_exact_03, T: f13a_temp, f: f13a_f}, outputs: {INa_low: eq12_a_B_pred, INa_low_scaled: eq12_a_C_pred}}
+- {id: run_eq12_a_atO, model: independence_eq12, inputs: {INa: d_fig13a_A, VNa: f13a_VNa, ratio: ratio_exact_03, T: f13a_temp, f: f13a_f}, outputs: {INa_low: eq12_a_Bo_pred, INa_low_scaled: eq12_a_Co_pred}}
+- {id: run_eq12_b_atB, model: independence_eq12, inputs: {INa: d_fig13b_A_atB, VNa: f13b_VNa, ratio: ratio_exact_01, T: f13bc_temp, f: f13b_f}, outputs: {INa_low: eq12_b_B_pred, INa_low_scaled: eq12_b_C_pred}}
+- {id: run_eq12_b_atO, model: independence_eq12, inputs: {INa: d_fig13b_A_atO, VNa: f13b_VNa, ratio: ratio_exact_01, T: f13bc_temp, f: f13b_f}, outputs: {INa_low: eq12_b_Bo_pred, INa_low_scaled: eq12_b_Co_pred}}
+# Fig. 8 peak conductances of axon 20 at -99 mV, for the check against Table 2
+- {id: run_f8_gNa_peak_m99, model: curve_max_gNa, inputs: {g: d_fig8a_peak_m99}, outputs: {g_peak: f8_gNa_peak_m99}}
+- {id: run_f8_gK_peak_m99, model: curve_max_gK, inputs: {g: d_fig8b_m99}, outputs: {g_peak: f8_gK_peak_m99}}
+# e-fold step of the limiting straight lines of Figs. 9 and 10 (p. 15)
+- {id: run_efold_na_dash, model: efold_step_na, inputs: {g: d_fig9_dash}, outputs: {dV: efold_na_dash_pred}}
+- {id: run_efold_k_dash, model: efold_step_k, inputs: {g: d_fig10_dash}, outputs: {dV: efold_k_dash_pred}}
+- {id: run_eq12_c, model: independence_eq12, inputs: {INa: d_fig13c_A_n, VNa: f13c_VNa, ratio: ratio_choline_zero, T: f13bc_temp, f: f13c_f}, outputs: {INa_low: eq12_c_B_pred, INa_low_scaled: eq12_c_C_pred}}

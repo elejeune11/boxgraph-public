@@ -1,0 +1,11 @@
+"""Fig. 7, bottom right (p. 13): the black line (adjusted VOI, left axis), at each category (GLIF1, GLIF2, GLIF3, GLIF4, Features no spike-shape, GLIF1+spike shape, GLIF2+spike shape, GLIF3+spike shape, GLIF4+spike shape). See _ari.py."""
+import importlib.util
+import os
+
+_s = importlib.util.spec_from_file_location("_ari", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_ari.py"))
+_f = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_f)
+
+
+def read(image, at):
+    return _f.read(image, at, "black", "left", ['0.0', '0.5', '1.0', '1.5', '2.0'], ['0', '0.05', '0.1', '0.15', '0.2', '0.25', '0.3'], 9)

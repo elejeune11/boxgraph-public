@@ -183,7 +183,7 @@ def relate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: flo
 
 def validate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: float, extra: str = "") -> list[Job]:
     """One validation job per pair of records: the models of each judged against the other's measurements.
-    Each may write only its two records' validations, added inputs and questions, and locks both."""
+    Each may write only its two records' validations, pipelines, added inputs and questions, and locks both."""
     guide = str(PROMPTS / "record_guide.md")
     out = []
     for (a, b), reasons in sorted(pairs.items()):
@@ -192,7 +192,7 @@ def validate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: f
                  f"Bash({VENV}/python:*)", *READ_ONLY_SHELL, *write_rules(f"{check}/**")]
         writable = [f"{check}/**"]
         for rid in (a, b):
-            for f in ("validations.yaml", "added.yaml", "questions.yaml"):
+            for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml"):
                 tools += write_rules(f"{RECORDS}/{rid}/{f}")
                 writable.append(f"{RECORDS}/{rid}/{f}")
         prompt = (PROMPTS / "validate.md").read_text().format(

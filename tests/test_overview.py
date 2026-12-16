@@ -334,7 +334,24 @@ def test_the_overview_text_can_put_a_notice_above_every_view(syn, tmp_path):
     assert '<div class="notice"' not in render_overview(syn, tmp_path / "b").read_text()
 
 
-def test_fmt_shows_a_missing_entry_in_a_computed_list():
-    """A computed list with a missing entry is shown with a dash, not a crash."""
-    from boxgraph.overview import _fmt
-    assert _fmt([1.0, None, 2.5]) == "[1, —, 2.5]"
+def test_list_computed_values_with_none_render_cleanly(syn, tmp_path):
+    """A sweep comparison whose computed list contains None (from NaN/out-of-domain points) renders without raising."""
+    s = copy.deepcopy(syn)
+    cid = s["papers"]["toy"]["verdicts"][0]["comparison"]
+    s["papers"]["toy"]["verdicts"][0]["computed_value"] = [None, 1.25, None]
+    d = embedded(render_overview(s, tmp_path / "nan").read_text())
+    toy = next(src for src in d["sources"] if src["id"] == "toy")
+    v = next(x for x in toy["verdicts"] if x["comparison"] == cid)
+    assert v["computed"] == "[—, 1.25, —]"
+
+
+
+def test_a_fit_shown_as_evidence_carries_its_residuals():
+    """A fit shown in a case study carries its residuals, so a fit with no verdict still shows how close it came."""
+    from boxgraph.overview import _evidence
+    syn = {"papers": {"s": {"verdicts": [{"comparison": "f", "purpose": "fit_quality", "printed_text": ["1"],
+                                           "computed_value": [1.1], "verdict": "no verdict", "per_value": ["no verdict"],
+                                           "fit": {"n": 1, "with_uncertainty": 0, "rms": 0.1, "max_abs": 0.1,
+                                                   "rms_of_range": None}}]}}}
+    e = _evidence(syn, "comparison: s/f", None, "c")
+    assert "RMS residual 0.1" in e["fit"] and "no stated uncertainty" in e["fit"]

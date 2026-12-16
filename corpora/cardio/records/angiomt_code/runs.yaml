@@ -1,0 +1,26 @@
+# ---- segmentation levels: the code's three branches against the paper's printed list for N = 3
+- id: run_levels_code
+  model: segmentation_levels_code
+  inputs: {}
+  sweep: {k: p_gray_levels_N3}
+  outputs: {g: levels_code_pred}
+
+# ---- element quality: element_quality.m on an equilateral triangle
+- id: run_quality_equilateral_code
+  model: element_quality_code
+  inputs: {x1: tri_x1, y1: tri_y1, x2: tri_x2, y2: tri_y2, x3: tri_x3, y3: tri_y3}
+  outputs: {Q: quality_equilateral_code}
+
+# ---- the vessel solve on one straight vessel (1000 x 20 um, Table 1 D and P, P leaving the vessel)
+- id: run_vessel_pixels
+  model: vessel_fem_code
+  inputs: {D1: p_D_vessel, Flux: Flux_entered, s1: s1_added, C_in: C_in_added, L: L_added, w: w_added, pixel: pixel_added}
+  settings: {elem_px: 10, coordinates: pixels}
+  outputs: {C_avg: C_avg_pixels, vessel_ox: vessel_ox_pixels, C_min_norm: C_min_pixels, filtered_fraction: filtered_pixels}
+  note: "as the code is written: mesh coordinates in pixels while D, Flux and s1 are entered in SI units (q_pixel_units)"
+- id: run_vessel_metres
+  model: vessel_fem_code
+  inputs: {D1: p_D_vessel, Flux: Flux_entered, s1: s1_added, C_in: C_in_added, L: L_added, w: w_added, pixel: pixel_added}
+  settings: {elem_px: 10, coordinates: metres}
+  outputs: {C_avg: C_avg_metres, vessel_ox: vessel_ox_metres, C_min_norm: C_min_metres, filtered_fraction: filtered_metres}
+  note: "our variant: the same mesh with coordinates in metres, consistent with the SI units of D, Flux and s1"

@@ -1,0 +1,83 @@
+# Ports lines 1264-1338 (network scaling), 1396-1497 (target PWV), 1522-1557 (k3 search) and 1891-1959 (wave speeds and cost) of pwdb_v0.1/calculate_pwdb_input_parameters.m. fminsearch (MaxFunEvals 200) is replaced by a bracketed root search of the same one-variable problem (the cost is |PWV_cf - target| and PWV_cf rises with k3). Only the baseline subject (no PWV variation) is ported; the +/- 1 SD PWV of lines 1441-1463 and 1513-1520 is not.
+id: stiffness_k3
+name: desired carotid-femoral PWV and the optimised k3 of the baseline subject of one age
+role: model
+stated: {file: pwdb_v0.1/calculate_pwdb_input_parameters.m, lines: 1391-1557, quote: '% STEP 4: Find appropriate values
+    of k1, k2 and k3 to achieve these desired cf-PWVs'}
+equation: PWV_target = interp over BP categories (MAP_cat = DBP + 0.4 PP, 5 extrapolated below, 3 above) of A age + B age^2
+  + C; c0^2 = (2/3)(k1 exp(k2 r) + k3)/rho per segment (r mean radius, cm); PWV_cf = (L_fem - L_car)/(T_fem - T_car) along
+  segments 1,2,14,18,27,28,35,37,39,41,42,44 + half of 46 and 1,2 + half of 15; k3 such that PWV_cf = PWV_target
+inputs:
+  age: {quantity: age, unit: yr}
+  mbp:
+    quantity: mean_arterial_pressure
+    unit: mmHg
+    curve: {quantity: age, unit: yr}
+  len_factor:
+    quantity: proximal_aortic_length_ratio
+    unit: dimensionless
+    curve: {quantity: age, unit: yr}
+  dia_pct:
+    quantity: large_artery_diameter_pct
+    unit: percent
+    curve: {quantity: age, unit: yr}
+  geo_inlet_node:
+    quantity: node_id
+    unit: dimensionless
+    curve: {quantity: segment_number, unit: dimensionless}
+  geo_outlet_node:
+    quantity: node_id
+    unit: dimensionless
+    curve: {quantity: segment_number, unit: dimensionless}
+  geo_length:
+    quantity: segment_length
+    unit: m
+    curve: {quantity: segment_number, unit: dimensionless}
+  geo_inlet_radius:
+    quantity: segment_radius
+    unit: m
+    curve: {quantity: segment_number, unit: dimensionless}
+  geo_outlet_radius:
+    quantity: segment_radius
+    unit: m
+    curve: {quantity: segment_number, unit: dimensionless}
+  mr_A:
+    quantity: pwv_age_coefficient
+    unit: m/s/yr
+    curve: {quantity: bp_category, unit: dimensionless}
+  mr_B:
+    quantity: pwv_age2_coefficient
+    unit: m/s/yr^2
+    curve: {quantity: bp_category, unit: dimensionless}
+  mr_C:
+    quantity: pulse_wave_velocity
+    unit: m/s
+    curve: {quantity: bp_category, unit: dimensionless}
+  mr_sbp:
+    quantity: systolic_pressure
+    unit: mmHg
+    curve: {quantity: bp_category, unit: dimensionless}
+  mr_dbp:
+    quantity: diastolic_pressure
+    unit: mmHg
+    curve: {quantity: bp_category, unit: dimensionless}
+  map_frac: {quantity: map_fraction, unit: dimensionless}
+  n_lo: {quantity: extrapolation_count, unit: dimensionless}
+  n_hi: {quantity: extrapolation_count, unit: dimensionless}
+  age_grid_lo: {quantity: age, unit: yr}
+  age_grid_hi: {quantity: age, unit: yr}
+  k1: {quantity: stiffness_k1, unit: g/s^2/cm}
+  k2_base: {quantity: stiffness_k2, unit: 1/cm}
+  k2_factor: {quantity: scaling_factor, unit: dimensionless}
+  k3_start: {quantity: stiffness_k3, unit: g/s^2/cm}
+  rho: {quantity: blood_density, unit: kg/m^3}
+  r_thr: {quantity: segment_radius, unit: m}
+  area_scale: {quantity: scaling_factor, unit: dimensionless}
+outputs:
+  pwv_target: {quantity: pulse_wave_velocity, unit: m/s, description: 'desired carotid-femoral PWV (Mattace-Raso, at this
+      age and MAP)'}
+  pwv_expected: {quantity: pulse_wave_velocity, unit: m/s, description: theoretical carotid-femoral wave speed with the
+      optimised k3}
+  k3: {quantity: stiffness_k3, unit: g/s^2/cm}
+  k2: {quantity: stiffness_k2, unit: 1/cm}
+built_from: [geometry_inputs, pressure_inputs]

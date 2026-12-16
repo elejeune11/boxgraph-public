@@ -7,6 +7,12 @@ interval). Shared code: `_common.py` (frame lines, ticks, axis fits), `_curves.p
 partly hidden under a dark frame line gets an interval that extends under it). Misfits below are the
 largest distance of a tick from the fitted axis; 0.5 px means the ticks fit to within the pixel.
 
+A second figure pass (2026-12-04, on the rebuilt 81-page PDF) kept every earlier reading and datum
+unchanged and read the panels the first pass had left "not read in this pass" or had wrongly called
+drawings: Fig. 5P(vi), S2G, S3, S4C-D, S12, S13 and S15A(ii) (marked **pass 2** below). A few readers share
+one code file and learn their panel from their wrapper's file name (`figs3_<measure>_<optimizer>_<colour>`,
+`figs12_<measure>_v<vessel>_<colour>`, `figs15aii_<statistic>`).
+
 ## Main text
 
 - **Fig. 1A-B, H-K**: renderings of networks and domains, a schematic, a photograph. No values. Left out.
@@ -66,7 +72,12 @@ largest distance of a tick from the fitted axis; 0.5 px means the ticks fit to w
 - **Fig. 5P(i), (ii) top**: images. **5P(iv)**: a heat map whose values are printed in its cells (KL
   divergences); they are printed numbers, not plotted values, and are not entered here. **5P(v)**: 13
   radial profiles whose legend reuses colours (regions 1 and 8, 2 and 9, ... share a hue): the curves
-  cannot be assigned. **5P(vi)**: a polar plot; not read in this pass (no polar calibration).
+  cannot be assigned.
+- **Fig. 5P(vi)** (pass 2): read, `fig5p_polar`: the green curve every 30 deg. Polar calibration in the
+  code: centre where the grey spokes cross; the 20, 40, 60 rings found as dips below the disk's grey fill,
+  averaged over rays between the spokes, and matched by their equal spacing (the outer, unlabelled edge
+  dropped); misfit 0.5 px. Angle by the printed convention (0 deg up, clockwise). Values about 39-61; the
+  radial measure has no name or unit (q_fig5p_polar_measure). Measured; no model predicts it.
 
 ## Supplementary figures
 
@@ -75,12 +86,31 @@ largest distance of a tick from the fitted axis; 0.5 px means the ticks fit to w
   `figs2d_vectorized`, `figs2e_array`, `figs2e_linked`, `figs2f_array_any`, `figs2f_array_all`,
   `figs2f_linked_any`, `figs2f_linked_all` (shading +-2 SD not read). y labels carry the printed factor
   (x10^-2, x10^-4, x10^-3); S2E has one unlabelled tick above 8.0, dropped by matching from the x axis up.
-  Misfits 0.5-1.8 px. **S2G**: a broken y axis (two scales) with a blue line along the lower part and an
-  orange line whose shading fills the panel; not read in this pass.
-- **Fig. S3**: 24 small panels (8 optimizers x time, volume error, alignment error, with +-1 SD bands);
-  not read in this pass. The paper's choice (L-BFGS-B) is argued in the text.
+  Misfits 0.5-1.8 px.
+- **Fig. S2G** (pass 2): read, `figs2g_array` (blue, lower part of the broken axis, x10^-3 GB) and
+  `figs2g_linked` (orange line, upper part, x10^0 GB), tree sizes 250-1750. Each part is calibrated on its
+  own y-axis segment (5 ticks 0.0-4.0 x10^-3, misfit 0.5 px; 3 ticks 5-15, misfit 1.7 px), x on 7 ticks
+  250-1750 (misfit 1.8 px). The orange line is told from its pale shading by colour. The array line is
+  straight (0.62 x10^-3 GB at 250 to 4.27 x10^-3 at 1750), as the caption says; the shading (+-2 SD) is
+  not read. Measured.
+- **Fig. S3** (pass 2): read, 32 readings: the blue optimizer line in all 24 panels
+  (`figs3_time_*_opt`, `figs3_volerr_*_opt`, `figs3_alignerr_*_opt`) and the orange brute-search line in
+  the 8 right-column panels (`figs3_alignerr_*_brute`), at depths 0-14 every 2. Each panel is cropped on
+  its own at 1200 dpi; its y axis has only two ticks (bottom 0 and one labelled value), so the fit has no
+  misfit to measure and the 0.5 px floor is used (stated in each note). Fewer depths where the blue line
+  sinks into the x axis (middle column, small errors late in the tree: Powell 0-8, Newton-CG 0-6, L-BFGS-B
+  0-10, Nelder-Mead 0-1) or runs under the orange line (right column: BFGS 0-2, Nelder-Mead 0-8). Not read:
+  the orange brute lines of the left and middle columns, which lie on the x axis (times and errors near
+  zero, within the line's thickness), and the +-1 SD shading. The brute line differs from row to row
+  (q_figs3_brute_lines); the alignment error has no unit (q_figs3_alignment_unit). Measured; no model
+  predicts them. The paper's choice (L-BFGS-B) is argued in the text.
 - **Fig. S4A**: a matrix. **S4B**: read, `figs4b_pu` and `figs4b_global` (log-log; the lines cross near
-  1500 points, bridged). **S4C-D**: box plots by patch size; not read in this pass.
+  1500 points, bridged).
+- **Fig. S4C-D** (pass 2): read, `figs4c_median` and `figs4d_median`: the orange median line of each of the
+  9 boxes (patch sizes 10-90). C: log y calibrated on the two labelled decades and the 8 minor ticks between
+  them (misfit 0.8 px); D: 7 ticks 25-175 (misfit 0.5 px). Box edges and whisker caps, as read, are in each
+  point's note (not values). The medians of D are close to the lower limit plus 11 (21, 41, ..., 141), then
+  154 and 181. Results of the paper's software (origin run).
 - **Fig. S5, S6, S9**: renderings of reconstructed domains and trees. Left out.
 - **Fig. S7A, C**: slices and renderings. **S7B**: percentages printed as text in the figure (not
   plotted values); not entered.
@@ -97,11 +127,32 @@ largest distance of a tick from the fitted axis; 0.5 px means the ticks fit to w
   parabolic fits (solid lines); the hundreds of pale, overlapping measured squares cannot be told apart and
   are left out. The fits are consistent with v = v_max (1 - r^2/R^2) to the dashed channel boundaries
   (e.g. Bottom 670 um/s at 0, 401 at +-500 um; R ~ 790 um), checked by eye only.
-- **Fig. S12**: 15 small panels of 3D FSI waveforms (two series of dense markers each) for an unreleased
-  network; not read in this pass.
-- **Fig. S13, S14**: schematics and photographs. Left out.
+- **Fig. S12** (pass 2): read, 25 readings `figs12_<flow|pressure|disp>_v<10-50>_<blue|orange>`: in the
+  flow and displacement panels both series (Y = 1E5 blue circles, Y = 5E4 orange squares); in the pressure
+  panels the orange series only, the blue lying entirely under it (the caption: pressures agree), every 0.1
+  of the cycle from 0.05. An embedded raster: frames grey to about 150, so the dark threshold is 170; y on
+  each panel's own labelled ticks (misfits 0.5-0.8 px); x on the six ticks under each panel, matched to the
+  bottom row's labels 0.0-1.0 (the rows above print none; stated in every note). The markers overlap into
+  one band per series, so each column is read directly (run centre, the run as interval, widened over the
+  other series where it is drawn on top). The legend is found by its border and masked; times where a
+  series is under the legend (the peaks near 0.25 in flow and pressure) or under the other series are not
+  read. Simulated (origin predicted) for an unreleased network; no model in the record computes them.
+- **Fig. S13** (pass 2): an NMR spectrum, not a schematic. Read, `figs13_acrylate`: the two acrylate peaks
+  of the alginate methacrylate trace inside the grey band (index 1 upfield, 2 downfield), as chemical
+  shifts. x on the 19 labelled half-ppm ticks 8.5 to -0.5 (the unlabelled end ticks dropped), misfit 0.5 px;
+  a peak's shift is the centre of its half-height run. **Compared** (consistency) with the caption's 5.75 and
+  6.25 ppm (`cmp_figs13_acrylate_peaks`): read 5.77 and 6.22 ppm, both judged not reproduced at the
+  printed precision (differences 0.02 and 0.03 ppm; q_figs13_acrylate_shift). The
+  two upper spectra (reagents) and the other peaks are not read: the caption states nothing about them.
+- **Fig. S14**: schematics and photographs. Left out.
 - **Fig. S15A(i)**: read, `figs15a_live` and `figs15a_dead`, every bar standing on the axis (bins every
   ~20 um^2, the spacing read from the bars; bars a few pixels tall, above ~700 um^2, are not found). y
-  ticks 0-800, x by the 15 labelled ticks 60-900. **S15A(ii)**: violin plots (the caption prints their
-  means and SDs). **S15A(iii), B, C(i-iii)**: images. **S15C(iv-vi)**: miniature copies of Fig. 5P(v-vi)
+  ticks 0-800, x by the 15 labelled ticks 60-900.
+- **Fig. S15A(ii)** (pass 2): read, `figs15aii_median`, `figs15aii_q1`, `figs15aii_q3`: the dashed and the two
+  dotted lines inside each violin (1 Live, 2 Dead), told apart by their ink pieces (dashes over 15 px),
+  taken as median and quartiles by the plotting convention (the caption does not say). y on 4 ticks 0-1500
+  (misfit 0.5 px). Medians about 164 (live) and 187 um^2 (dead), below the caption's means (207.9, 220.4),
+  as a right-skewed distribution gives; nothing compared (different statistics). The violins' outlines
+  (the distribution's shape and its maximum, about 1030 um^2) are not read. Measured.
+- **Fig. S15A(iii), B, C(i-iii)**: images. **S15C(iv-vi)**: miniature copies of Fig. 5P(v-vi)
   with illegible labels. Left out.
