@@ -86,6 +86,8 @@ variant. Its sources are listed in [`corpora/instabilities/papers.yaml`](corpora
 
 ### A fourth review: the action potential
 
+[![The action potential overview](docs/figures/overview-action_potential.png)](https://elejeune11.github.io/boxgraph-public/action_potential/)
+
 **[Open the action potential overview →](https://elejeune11.github.io/boxgraph-public/action_potential/)** The
 method on models of the nerve impulse, kept in [`corpora/action_potential/`](corpora/action_potential/):
 from Hodgkin's three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952) through

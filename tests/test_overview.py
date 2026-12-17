@@ -355,3 +355,20 @@ def test_a_fit_shown_as_evidence_carries_its_residuals():
                                                    "rms_of_range": None}}]}}}
     e = _evidence(syn, "comparison: s/f", None, "c")
     assert "RMS residual 0.1" in e["fit"] and "no stated uncertainty" in e["fit"]
+
+
+def test_a_label_takes_the_surname_however_the_authors_are_written():
+    """Short labels use surnames whether authors read 'Given Surname', 'Surname Initials' or 'Surname, I.'."""
+    from boxgraph.overview import _label
+
+    assert _label({"authors": ["Golowasch J", "Goldman MS", "Abbott LF"], "year": 2002}, "x") == "Golowasch et al. 2002"
+    assert _label({"authors": ["Schröder C", "Macke JH"], "year": 2024}, "x") == "Schröder & Macke 2024"
+    assert _label({"authors": ["Gonçalves PJ", "Lueckmann J-M", "Deistler M"], "year": 2020}, "x") == "Gonçalves et al. 2020"
+    assert _label({"authors": ["Armstrong, C. M.", "Bezanilla, F."], "year": 1977}, "x") == "Armstrong & Bezanilla 1977"
+    assert _label({"authors": ["Armstrong", "C. M.", "Binstock", "L."], "year": 1965}, "x") == "Armstrong & Binstock 1965"
+    assert _label({"authors": ["Kylie A. Beattie", "Adam P. Hill", "Gary R. Mirams"], "year": 2018}, "x") == "Beattie et al. 2018"
+    assert _label({"authors": ["J. Theodore Dodge Jr.", "B. Greg Brown", "Edward L. Bolson"], "year": 1992}, "x") == "Dodge et al. 1992"
+    assert _label({"authors": ["John W. Hutchinson", "Verne S. Caviness, Jr."], "year": 1975}, "x") == "Hutchinson & Caviness 1975"
+    assert _label({"authors": ["Warren Hedley"], "year": 1952, "kind": "software"}, "x") == "Hedley, code 1952"
+    assert _label({"authors": ["Stanford University, The Regents of the University of California, and others"],
+                   "year": 2024, "kind": "software"}, "x") == "Stanford University, code 2024"

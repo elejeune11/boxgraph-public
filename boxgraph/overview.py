@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -65,11 +66,33 @@ def _cited_record(c: dict) -> str | None:
     return c.get("cited_record") or c.get("from_source")
 
 
+_INITIALS = re.compile(r"^(?:[A-Z]\.?-?){1,4}$")
+_SUFFIX = re.compile(r",?\s+(?:Jr\.?|Sr\.?|II|III|IV)$")
+
+
+def _surnames(authors: list) -> list[str]:
+    """Each author's surname, written 'Given Surname', 'Surname Initials' or 'Surname, I.'; a bare
+    'I.' item (half of a 'Surname, I.' that a list split) is dropped."""
+    out = []
+    for n in authors:
+        n = _SUFFIX.sub("", str(n).strip())
+        if "," in n:
+            head, rest = (x.strip() for x in n.split(",", 1))
+            if not all(_INITIALS.match(x) for x in rest.split()):  # not a person: 'Stanford University, ...'
+                out.append(head)
+                continue
+            n = head
+        t = n.split()
+        if not t or (len(t) <= 2 and all(_INITIALS.match(x) for x in t)):
+            continue
+        out.append(" ".join(t[:-1]) if len(t) > 1 and _INITIALS.match(t[-1]) else t[-1])
+    return out
+
+
 def _label(p: dict, sid: str) -> str:
     """A source's short name: authors and year, with ', code' or ', data' for released code and data."""
-    last = lambda n: str(n).split()[-1] if str(n).split() else str(n)  # noqa: E731
-    a = p.get("authors") or []
-    who = sid if not a else last(a[0]) if len(a) == 1 else f"{last(a[0])} & {last(a[1])}" if len(a) == 2 else f"{last(a[0])} et al."
+    a = _surnames(p.get("authors") or [])
+    who = sid if not a else a[0] if len(a) == 1 else f"{a[0]} & {a[1]}" if len(a) == 2 else f"{a[0]} et al."
     who += {"software": ", code", "dataset": ", data"}.get(p.get("kind") or "", "")
     return who + (f" {p['year']}" if p.get("year") else "")
 
@@ -924,8 +947,15 @@ __NOTICE__
   function short(s) { return s.label || baseShort(s); }
   function baseShort(s) {
     var a = s.authors || [];
-    var last = function (n) { var p = String(n).trim().split(/\s+/); return p[p.length - 1]; };
-    var who = a.length === 0 ? s.id : a.length === 1 ? last(a[0]) : a.length === 2 ? last(a[0]) + " & " + last(a[1]) : last(a[0]) + " et al.";
+    var ini = /^(?:[A-Z]\.?-?){1,4}$/;
+    a = a.map(function (n) {
+      var c = String(n).trim().replace(/,?\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(","), head = c[0].trim(), rest = c.slice(1).join(",").trim().split(/\s+/);
+      return c.length > 1 && !rest.every(function (x) { return ini.test(x); }) ? head + "\u0000" : head; })
+      .filter(function (n) {
+      var t = n.split(/\s+/); return n && !(t.length <= 2 && t.every(function (x) { return ini.test(x); })); })
+      .map(function (n) { if (n.slice(-1) === "\u0000") return n.slice(0, -1);
+        var t = n.split(/\s+/); return t.length > 1 && ini.test(t[t.length - 1]) ? t.slice(0, -1).join(" ") : t[t.length - 1]; });
+    var who = a.length === 0 ? s.id : a.length === 1 ? a[0] : a.length === 2 ? a[0] + " & " + a[1] : a[0] + " et al.";
     if (s.kind === "software") who += ", code";
     if (s.kind === "dataset") who += ", data";
     return who + (s.year ? " " + s.year : "");
