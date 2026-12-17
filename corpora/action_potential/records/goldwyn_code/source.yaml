@@ -1,0 +1,60 @@
+id: goldwyn_code
+kind: software
+title: "StochasticHH_ObjectOriented.py: a Python re-implementation of the stochastic Hodgkin-Huxley simulation code of Goldwyn and Shea-Brown (2011)"
+authors: [Alan Leggitt]
+year: 2012
+venue: ModelDB accession 144499 (Python port of the MATLAB code released with Goldwyn and Shea-Brown 2011, PLoS Comput Biol 7(11), e1002247)
+url: https://github.com/ModelDBRepository/144499
+file: corpus/action_potential/code/goldwyn_code
+version: "sha256:04b16bdbb30cdd054c95bec7deceab8cbfc980f0983eb06a2f00b5ad44df7401"
+licence: none stated
+language: python
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "read_code-1", date: "2026-12-17"}
+notes: >
+  What the code is. One Python 2 file, StochasticHH_ObjectOriented.py (A. Leggitt, 2012-05-11; ModelDB 144499),
+  a re-implementation of the MATLAB code that goldwyn2011 releases as ModelDB 138950 (that accession could not
+  be downloaded, NOTE_MODELDB_SOURCE.txt), with README.html and its three screenshots (default runs; not used).
+  No licence is stated. The entry point is the class Neuron(timeArray, inputCurrent, area, noiseSTD,
+  noiseModel) and its solveStochasticModel: Euler (Euler-Maruyama) steps of the HH equations with six noise
+  models, 'ODE', 'Current', 'Subunit', 'VClamp' (Linaro et al.), 'FoxLuSystemSize' and 'MarkovChain'
+  (Gillespie). Module globals hold the HH parameters; NNa = round(area*60), NK = round(area*18). It has no
+  spike detection, ISI statistics or repeated-trial variances: those are the adapters' (our code). The file
+  does not run under Python 3 as released; the adapter (models/code_isi/model.py) rewrites only its print
+  statements and one mis-indented line in memory (q_python2) and runs the rest unchanged. No code is copied
+  into the record.
+
+  What was checked. Every parameter the model uses is in data.yaml with file and line: C, gNa, gK, gL and the
+  rate constants are HH 1952's (cited to hodgkin1952d; the reversal potentials linked with the opposite sign
+  in cited.yaml). ENa is 120 mV, not HH's 115 (q_ena_120); EK -12 and EL 10.6 agree. The channel densities 60
+  and 18 per um2 at the paper's 100 um2 reproduce its 6,000 and 1,800 channels (cmp_N_Na_100, cmp_N_K_100);
+  the README's 'cm**2' is a slip (q_area_unit). The default current-noise intensity is 10, not the paper's
+  1.94 (q_noise_std_default). The code's noise term confirms the paper record's reading of sigma's unit.
+
+  Models and runs. code_isi runs the released solver under constant current and gives the ISI mean and CV;
+  code_fixed_v drives the released solver along goldwyn2011's Fig. 1A voltage trace (by zeroing the
+  conductances and feeding the current that steps V onto the trace, q_voltage_drive) and gives the mean and
+  variance of the open fractions over repeated trials, with and without the code's bounds to [0, 1]
+  (q_bounds). Both are compared in validations.yaml with the paper record's readings of Fig. 1 (means;
+  Fox-Lu, subunit and voltage-clamp variances in the insets and around the spike) and Fig. 2 (mean and CV
+  against I_DC for the Fox-Lu, subunit, current and voltage-clamp models). They are reproductions of the
+  paper's own results, entered as validations because the targets are another record's figure readings;
+  their verdicts come from the corpus build, which reads the figures (this job could not). Budgets are
+  smaller than the paper's: 200-1,000 trials against 5,000 (q_n_trials), two seeds of 1-2 s against ten
+  repeats of 500 intervals (q_isi_budget), fixed seeds 20111117 and 20111118. The Markov chain is not
+  run (q_markov_not_run).
+
+  Differences from the paper (direct runs of the adapters). The released Fox and Lu model has three errors:
+  the matrix square root is an elementwise product (q_sqrtm), and two entries of the K+ drift and diffusion
+  matrices are wrong (q_ak_row, q_dk_entry). On a held voltage at rest it gives 0.13 of the exact binomial Na+
+  variance (Eq. 12) and 0.48 of the K+ (Eq. 13), where the paper's red curves follow the exact ones; so its
+  Fig. 1 red curves are not expected to be reproduced. Under DC input its CVs are far off the paper's
+  (1.25 at 4 uA/cm2 against about 0.6 plotted; irregular firing that stops at 12). The corrected variants
+  (code_isi_fixed, code_fixed_v_fixed: the three lines replaced, evidence in the model files) give 1.02 of
+  the exact Na+ variance before the bounds (0.63 after them, q_bounds) and 0.95 of the K+, as the paper
+  says the model should. The subunit model gives 0.015 (Na+) and 0.36 (K+) of the exact variance at rest,
+  the underestimate the paper describes; the voltage-clamp model 1.09 (Na+, unbounded) and 1.6 (K+). Under DC
+  input every model fires more readily than the paper plots: at 0 uA/cm2 the mean ISI is 73-78 ms (current,
+  corrected Fox-Lu, voltage clamp) against about 95 ms plotted, and at 12 uA/cm2 the current-noise CV is
+  0.07 against about 0.3, which is consistent with the code's ENa of 120 mV (the noise-free code already
+  fires repetitively at 6 uA/cm2; q_ena_120). Whether the paper's MATLAB code shares these differences is
+  not known (q_python_port). Minor: the code does not save h (only m and n) among its outputs.

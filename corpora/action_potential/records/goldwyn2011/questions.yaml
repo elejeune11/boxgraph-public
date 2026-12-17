@@ -1,0 +1,290 @@
+- id: q_hh_parameters
+  kind: unstated_input
+  about: [C_hh, gNa_hh, gK_hh, gL_hh, ENa_hh, EK_hh, EL_hh, binomial_open_stats]
+  text: "The paper uses 'standard parameter values for the HH equations [20]' without printing them, nor the rate functions, temperature or sign convention. The record takes HH 1952 at 6.3 degC with V from rest and depolarization positive, as Fig. 1A plots it (rest at 0 mV, peak near 100 mV)."
+  citation: {page: 5, quote: "All simulations use standard parameter values for the"}
+- id: q_sigma_unit
+  kind: unstated_input
+  about: [sigma_current, current_noise_isi]
+  text: "xi_V(t) = 1.94 eta(t) is printed without a unit or a statement of where it enters Eq. 1* (added to C dV/dt or to dV/dt). The record reads 1.94 uA/cm2 ms^0.5 added to C dV/dt with C = 1 uF/cm2, so the two placements coincide; another unit for time (s) would change the intensity by sqrt(1000)."
+  citation: {page: 6, quote: "jV (t)~1:94g(t) for a membrane area"}
+- id: q_fig1_initial_state
+  kind: choice
+  about: [binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, V_fig1a]
+  text: "Fig. 1 shows only 30-90 ms of the voltage trace that drives Eqs. 10-13 and the channel noise models. The record starts the gating variables at their steady state for the first plotted voltage (30.2 ms), and the stochastic models after a 30 ms burn-in at that voltage; the paper's simulation began earlier from a state it does not give."
+- id: q_subunit_bounds
+  kind: choice
+  about: [subunit_fixed_v, subunit_isi]
+  text: "The paper does not say what its subunit noise simulations do when m, h or n leave [0, 1]. The record clips them to the nearest bound and uses |a_x(1-x) + b_x x| in the noise amplitude."
+- id: q_syst_factorization
+  kind: numerics
+  about: [syst_size_isi]
+  text: "The paper computes the matrix square root S of the diffusion matrix in each step (p. 4). The fixed-voltage model does so; the free-voltage ISI model instead adds sum_r sqrt(f_r) v_r dW_r reaction by reaction, whose covariance is the same D dt, so the Gaussian increments have the same distribution but the random numbers differ from a sqrtm implementation. This was done to keep ten repeats of 13 currents affordable."
+- id: q_spike_detection
+  kind: choice
+  about: [syst_size_isi, subunit_isi, current_noise_isi, spike_peak_time]
+  text: "The paper does not define its spike times. The record uses the corpus's shared definition (upward crossing of a threshold after falling below threshold - hysteresis), with threshold 50 mV and hysteresis 40 mV in place of the shared defaults (0 and 10 mV) because V is measured from rest; in the ISI models it is applied step by step inside the simulation (same definition, vectorized for cost), and the intervals are taken with the shared interspike_intervals."
+- id: q_isi_sampling
+  kind: choice
+  about: [syst_size_isi, subunit_isi, current_noise_isi]
+  text: "'500 spikes were used to estimate the mean and variance' (Fig. 2 caption): the record collects the first 10 intervals after the first spike from each of 50 membranes started at rest (500 intervals in all) rather than 500 intervals from one long run; the paper does not say how its spike trains were started or whether a transient was discarded."
+  citation: {page: 6, quote: "500 spikes were used to estimate the mean"}
+- id: q_isi_refinement
+  kind: numerics
+  about: [run_isi_syst, run_isi_subunit, run_isi_current]
+  text: "The ISI runs (ten repeats of 13 currents at dt = 0.01 ms) are not refined in dt or in the number of intervals: one refinement step would double a run of about 40 minutes. The paper's own dt (0.01 ms) is used."
+- id: q_markov_chain
+  kind: choice
+  about: [fig2A_mc, fig2B_mc, V_fig1a]
+  text: "The gold-standard Markov chain model (Gillespie-type simulation of 6,000 Na+ and 1,800 K+ channels) is not re-implemented: simulating 500 intervals at each current with exact event-by-event updates is beyond the record's run time. Its plotted results (Fig. 1A trace, Fig. 2 black points) are used as the reference the SDE models are compared with (purpose approximation)."
+- id: q_vclamp_model
+  kind: unstated_model
+  about: [vclamp_conductance_noise]
+  text: "The voltage-clamp conductance noise model is 'defined as in [38]': the number of OU processes and their tau_i(V), sigma_i(V) are not in this paper, so its curves in Figs. 1C, 1D and 2 (green) are not reproduced or read."
+  citation: {page: 5, quote: "The voltage clamp conductance noise model is defined as in"}
+- id: q_fig4_model
+  kind: unstated_input
+  about: [vb_clay_conductance_noise]
+  text: "Fig. 4 (the Vandenberg-Bezanilla Na+ and Clay K+ schemes) cannot be rerun: 'Parameter values are given in [41]'. Its curves are not read; the printed statements about it (spike-time bias before 52 ms and after 53 ms) are left unchecked."
+  citation: {page: 6, quote: "Parameter values are given in"}
+- id: q_upstroke_timing
+  kind: reading
+  about: [cmp_mean_na_fig1b, cmp_var_k_subunit_spike, V_fig1a, mean_na_fig1b]
+  text: "On the spike's upstroke (68.25-68.5 ms) the Na+ open fraction and the subunit model's K+ variance change by a factor of several within 0.1 ms; Eqs. 10-13 on the voltage read from Fig. 1A give the rise slightly earlier than the plotted curves (m^3 h = 0.072 against 0.017 read at 68.25 ms). A shift of a few hundredths of a ms between the panels as drawn, or in the reading of the steep upstroke, accounts for it; elsewhere the curves agree."
+- id: q_subunit_k_tail
+  kind: unexplained_difference
+  about: [cmp_var_k_subunit_spike, subunit_fixed_v, var_k_subunit_fig1d]
+  text: "After the spike (76-80 ms) the subunit model's K+ variance computed here (1.0E-5 at 76 ms, near the exact 1.2E-5) stays well above the blue curve of Fig. 1D, which is read at about 0 to 4E-6 there and falls below the black curve. Before and during the spike the subunit curves agree (insets, peak 3.3E-4). The record's subunit model clips m, h, n to [0, 1] and starts from a burn-in at the first plotted voltage; neither choice should matter after the spike, so the difference is not explained."
+- id: q_current_vs_mc
+  kind: overstated_claim
+  about: [cmp_isi_mean_current_vs_mc, cmp_isi_cv_current_vs_mc, sigma_current]
+  text: "The current noise intensity 1.94 'was chosen so that the mean interspike interval of this model would match that of the Markov chain model'. Rerun here, the current noise model reproduces its own plotted points but its mean ISI exceeds the Markov chain's by 10-20% at 1-3 uA/cm2 (as the plotted cyan and black points already show), so the match holds at I = 0 and at large currents only. The paper itself notes 'slight discrepancies' for the current noise model."
+  citation: {page: 6, quote: "magnitude of fluctuations in the current noise model was chosen so"}
+- id: q_spike_time_definition
+  kind: reading
+  about: [spike_time_printed, spike_peak_time]
+  text: "The caption's '70 ms' (and the text's '~70 ms') for the spontaneous spike do not say which point of the spike is meant; the trace's upstroke and peak in Fig. 1A are at about 68-69 ms. The record compares the peak time with the caption's value; a miss may only mean that '70' was rounded."
+- id: q_audit_unchecked_mean_claim
+  kind: reading
+  about: [subunit_fixed_v, syst_size_fixed_v, mean_na_fig1b, mean_k_fig1b]
+  text: "Audit: p. 5 states that 'All channel noise models produced mean values that were in close agreement with these values [Eqs. 10-11], so we did not plot those results.' The fixed-voltage subunit and system-size models output only variances, so this unplotted claim is not checked; a mean output port on those models compared with mean_na_eq10 and mean_k_eq11 would check it. Left to the first reader's scope."
+  citation: {page: 5, quote: "values that were in close agreement with these values, so we did"}
+- id: q_fig4b_two_axes
+  kind: reading
+  about: [fig4b_na, fig4b_k, mean_na_fig4b, mean_k_fig4b]
+  text: "Fig. 4B carries two sets of tick marks on its y axis: one beside the printed labels 0.6 and 0.3, and a second, unlabelled set lower down (two overlaid plot axes, both ending at the x axis). The curves may belong to either: on the labelled set the K+ mean peaks at about 0.57, on the other at about 0.63. The reading uses the labelled set and widens each value's interval to include the other."
+- id: q_fig4_read_not_run
+  kind: unstated_input
+  about: [vb_clay_conductance_noise, cmp_fig4_var_na_syst_vs_markov, cmp_fig4_var_k_syst_vs_markov, cmp_fig4_hist_syst_vs_markov]
+  text: "Second figure pass: the Fig. 4 curves and the spike-time histograms (with their SEM bars) are now read, so the paper's statements about the modified model (the SDE matches the Markov chain's Na+ variance, exceeds its K+ variance after spike onset, and gives a similar spike-time distribution with some bias before 52 ms and after 53 ms) are checked between the two plotted models. Neither model is run here (q_fig4_model), so these are checks of the paper's figure against its text, not reproductions."
+- id: q_vclamp_read_not_run
+  kind: unstated_model
+  about: [vclamp_conductance_noise, cmp_vclamp_vs_exact_na_inset, cmp_vclamp_vs_exact_k_inset, cmp_isi_cv_vclamp_vs_mc, fig2A_vclamp]
+  text: "Second figure pass: the green voltage-clamp curves of Figs. 1C (left inset), 1D and the green points of Fig. 2 are now read and compared, as plotted, with the exact variances (Eqs. 12-13 on the Fig. 1A trace) and the Markov chain CV points; the model itself still cannot be run (q_vclamp_model). Its mean ISI points (Fig. 2A) are read but not compared: its point at 4 uA/cm2 and the Markov chain's at 10-12 are hidden under other curves, so the two series share no set of currents a comparison accepts. The right inset of Fig. 1C, where the paper says the voltage clamp model 'fails to track the Markov chain variance during the spike', prints no scale and is not read, so that statement stays unchecked; the main panel of Fig. 1C hides the green under the black and red."
+# --- cross-validation job with clay2008 ---
+- id: q_crossval_clay2008_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, vb_clay_conductance_noise, ref-41]
+  text: >
+    (Cross-validation job with clay2008.) No validation is added in either direction.
+    This record has no measured datum. Every plotted result is a model output (Markov chain or
+    approximation), so no model of clay2008 can be validated against it.
+    In the other direction, clay2008 measures the squid axon's response to a sustained pulse: one spike at
+    15 uA/cm2 and 8 degC, with the rest, overshoot, undershoot and steady levels and the trace after the
+    spike. It also measures K+ currents (Figs. 2-5: the currents and the gK-V circles).
+    The runnable models here (current_noise_isi, syst_size_isi, subunit_isi) give the mean and CV of the
+    ISIs under DC input. A single spike has no interval, and these models give no spike count, potential
+    level or K+ current.
+    The fixed-voltage models give the time course of the open fractions on a prescribed voltage trace, not
+    the steady gK-V relation at the end of a step. The n_oo^4 they would give is the HH 1952 form that
+    clay2008 already compares with its own circles (hh_membrane, V_o = 80 mV).
+    The model this paper links to the squid axon (Fig. 4, Clay's K+ scheme, ref. 41 = Clay 1998, not
+    clay2008) cannot be run here. Goldwyn and Shea-Brown do not compare any model with the data of Clay,
+    Paydarfar and Forger.
+  citation: {page: 6, quote: "accurate description of observed spiking activity in the squid giant", where: text}
+# --- cross-validation job with hodgkin1952_hhk ---
+- id: q_crossval_hodgkin1952_hhk_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, ref-20, 'hodgkin1952_hhk/ap_amp_axon17', 'hodgkin1952_hhk/ap_amp_axon18', 'hodgkin1952_hhk/ap_amp_shock', 'hodgkin1952_hhk/resting_potential_fig15', 'hodgkin1952_hhk/threshold_fig8', 'hodgkin1952_hhk/threshold_fig9', 'hodgkin1952_hhk/fig10_zero_threshold', 'hodgkin1952_hhk/fig10_zero_reversal']
+  text: >
+    (Cross-validation job with hodgkin1952_hhk.) No validation is added in either direction.
+    The pair was proposed because this paper cites Hodgkin 1952 as ref. 20, but ref. 20 is Hodgkin and
+    Huxley's 'quantitative description' (J Physiol 117, 500-544; record hodgkin1952d), not Hodgkin, Huxley
+    and Katz (J Physiol 116, 424-448), which this paper does not cite. It was also proposed because
+    current_noise_isi and hhk's rc_charging_with_lag both output a time. That is a shared dimension only:
+    one is a mean interspike interval, the other the time course of a capacity transient. They are not
+    the same quantity.
+    This record has no measured datum. Every plotted result is a model output (Markov chain or
+    approximation), so no model of hodgkin1952_hhk can be validated against it.
+    In the other direction, hodgkin1952_hhk measures capacities, series resistances, I-V features under
+    voltage clamp, thresholds for a short shock (15 mV at 23 degC, 12 mV at 6 degC), action-potential
+    amplitudes (about 100, 107, 103 mV), a 55 mV resting potential and temperature factors. The runnable
+    models here give the mean and CV of the ISIs under DC current, and the time course of open-fraction
+    means and variances on a prescribed voltage trace. They give no threshold, spike amplitude, resting
+    potential, clamp current or capacity, and hodgkin1952_hhk prints no ISI or repetitive firing. Their
+    deterministic core is the HH 1952d model, whose comparisons with these measurements belong to
+    hodgkin1952d, not to a noise model run with an added channel count.
+  citation: {page: 2, quote: "to model action potentials in the squid giant axon", where: text}
+# --- cross-validation job with hodgkin1952_inact ---
+- id: q_crossval_hodgkin1952_inact_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, ref-20, 'hodgkin1952_inact/h_star_38', 'hodgkin1952_inact/h_dd_38', 'hodgkin1952_inact/fig5_points_h', 'hodgkin1952_inact/tau_dd_38', 'hodgkin1952_inact/fig3_V31_pts', 'hodgkin1952_inact/fig7_points_y', 'hodgkin1952_inact/reduction_fig1']
+  text: >
+    (Cross-validation job with hodgkin1952_inact.) No validation is added in either direction.
+    The pair was proposed because this paper cites Hodgkin 1952 as ref. 20. But ref. 20 is Hodgkin and
+    Huxley's 'quantitative description' (J Physiol 117, 500-544; record hodgkin1952d), not 'The dual effect
+    of membrane potential on sodium conductance' (J Physiol 116, 497-506), which this paper does not cite.
+    This record has no measured datum. Every plotted result is a model output (Markov chain or
+    approximation), so no model of hodgkin1952_inact (Eq. 1, the Fig. 3 and Fig. 7 expressions) can be
+    validated against it. Its quantities (steady-state h, tau_h, relative Na current) do not appear here.
+    In the other direction, hodgkin1952_inact measures the steady-state inactivation h against
+    displacement (Table 1, Fig. 5), tau_h (Table 1), the time course of inactivation and of its removal
+    (Figs. 3, 7, as relative peak Na current) and the fractional current changes of Figs. 1-2.
+    None of the models here outputs h or tau_h. The runnable ones give the mean and CV of the ISIs under DC
+    current, or the open-fraction means m^3 h and variances on a prescribed voltage trace. To turn those
+    into a relative peak Na current under a two-pulse clamp would need a protocol trace and a peak-picking
+    step, which neither record holds and this job may not add. Even then it would not test anything new:
+    the deterministic core is HH 1952d, whose h rate constants Hodgkin and Huxley fitted to these same
+    inactivation data. It would be a fit, and it belongs to hodgkin1952d, not to a noise model run with an
+    added channel count.
+  citation: {page: 2, quote: "to model action potentials in the squid giant axon", where: text}
+# --- cross-validation job with hodgkin1952_components ---
+- id: q_crossval_hodgkin1952_components_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, spike_peak_time, channel_count_scaling, ref-20, 'hodgkin1952_components/fig13_A_curve_d', 'hodgkin1952_components/fig13_B_curve_d', 'hodgkin1952_components/gl_023', 'hodgkin1952_components/vl_m22', 'hodgkin1952_components/t3_s_cold']
+  text: >
+    (Cross-validation job with hodgkin1952_components.) No validation is added in either direction.
+    The pair was proposed because this paper cites Hodgkin 1952 as ref. 20. But ref. 20 is Hodgkin and
+    Huxley's 'quantitative description' (J Physiol 117, 500-544; record hodgkin1952d), not 'The
+    components of membrane conductance' (J Physiol 116, 473-496), which this paper does not cite or
+    discuss.
+    This record has no measured datum. Every plotted result is a model output (Markov chain or
+    approximation), so no model of hodgkin1952_components can be validated against it. Its models turn
+    measured clamp currents into conductances, potentials and Q10 factors.
+    In the other direction, hodgkin1952_components measures clamp currents, Na and K conductances against
+    time (Figs. 4, 8, 13, 14), tail currents and their time constants, V_K and V_Na shifts with external
+    ions (Tables 3-4), leak conductance and potential, resting K conductance, and Q10 factors. None of the
+    models here outputs a conductance, a current, a reversal potential or a time constant. The runnable
+    ones give the ISI mean and CV under DC current, open-fraction means and variances (dimensionless
+    m^3 h, n^4) on a prescribed voltage trace, a spike peak time, and channel counts scaled with area. An
+    open fraction is not a conductance. Turning n^4 into gK would need gbar_K, which is an added HH 1952d
+    value in this record, and a clamp step trace, which neither record holds. Even then it would be the
+    HH 1952d rate law, whose comparisons belong to hodgkin1952d and which was fitted to Hodgkin and
+    Huxley's own clamp data, not a test of a noise model.
+  citation: {page: 2, quote: "to model action potentials in the squid giant axon", where: text}
+# --- cross-validation job with hodgkin1952d (this paper's ref-20) ---
+- id: q_crossval_hodgkin1952d_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, spike_peak_time, channel_count_scaling, ref-20, 'hodgkin1952d/fig22b_trace', 'hodgkin1952d/fig2A_gK_pts', 'hodgkin1952d/fig5_n_inf_pts', 'hodgkin1952d/fig12l_92_trace', 'hodgkin1952d/theta_measured', 'hodgkin1952d/resp_fig12l_98']
+  text: >
+    (Cross-validation job with hodgkin1952d, which is this paper's ref. 20.) No validation is added in
+    either direction. This record has no measured datum: every plotted result is a model output (Markov
+    chain or approximation), so no model of hodgkin1952d can be validated against it.
+    In the other direction, hodgkin1952d measures membrane action potentials after short shocks (Fig. 12
+    lower family at 6 degC, Figs. 13-14), whether a shock gives a spike, one anode-break spike (Fig. 22 B),
+    a conduction velocity (21.2 m/s), K+ conductance time courses (Fig. 2), rate constants and steady
+    states (Figs. 4-10), Table 3's constants and Table 5's ion fluxes. It prints no interspike interval, no
+    repetitive firing and no trial-to-trial variability: the text has no ISI, rhythm or noise anywhere.
+    The pair was also proposed because current_noise_isi and hh_anode_break share a shape. That is a shared
+    dimension only: one returns the mean and CV of ISIs under DC current, the other the voltage after a
+    long anodal current ends. Fig. 22 B shows a single spike, which has no interval.
+    binomial_open_stats is described from hodgkin1952d, and its mean_k (n^4) is the HH 1952d K+ open
+    fraction. But hodgkin1952d measures a conductance (mS/cm2), not an open fraction. Turning one into the
+    other needs gbar_K and a clamp-step voltage trace, which neither record holds as a datum. Even then it
+    would be the HH 1952d rate law fitted to these same points, so it would be a fit of hodgkin1952d's own
+    model, already compared in that record (n4_step, gk_eqn11), not a test of a noise model.
+    spike_peak_time run on a measured trace would only process data: nothing would be predicted.
+    Goldwyn and Shea-Brown do not compare any model with Hodgkin and Huxley's data. They only say that a
+    modified K+ model (Clay, ref. 41) describes the squid axon's spiking more accurately (p. 6).
+  citation: {page: 6, quote: "accurate description of observed spiking activity in the squid giant", where: text}
+# --- cross-validation job with hodgkin1952_na_k ---
+- id: q_crossval_hodgkin1952_na_k_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, spike_peak_time, channel_count_scaling, ref-20, 'hodgkin1952_na_k/d_fig4c_m98', 'hodgkin1952_na_k/table2_mean_gNa', 'hodgkin1952_na_k/nernst_shift_eq3', 'hodgkin1952_na_k/independence_eq12']
+  text: >
+    (Cross-validation job with hodgkin1952_na_k.) No validation is added in either direction.
+    The pair was proposed because this paper cites Hodgkin 1952 as ref. 20. But ref. 20 is Hodgkin and
+    Huxley's 'quantitative description' (J Physiol 117, 500-544; record hodgkin1952d), not 'Currents
+    carried by sodium and potassium ions' (J Physiol 116, 449-472), which this paper does not cite.
+    This record has no measured datum. Every plotted result is a model output (Markov chain or
+    approximation), so no model of hodgkin1952_na_k (Eq. 3 sodium-potential shifts, the Eq. 12
+    independence relation, chord conductances, Table 2 means, e-fold steps) can be validated against it;
+    none of them gives an open fraction, its variance or an ISI statistic.
+    In the other direction, hodgkin1952_na_k measures sodium-potential and resting-potential shifts with
+    external sodium (Table 1), absolute resting and sodium potentials, peak Na and K conductances and their
+    rates of rise against displacement (Figs. 9-12, Table 2), gK(t) (Fig. 8), and Na, K and total ionic
+    current densities under voltage clamp in sea water and low-sodium solutions (Figs. 4-7, 13), at 6-11
+    degC. The runnable models here give the ISI mean and CV under DC current, open-fraction means and
+    variances (dimensionless m^3 h, n^4) on a prescribed voltage trace, a spike peak time, and channel
+    counts scaled with area. None outputs a potential, a conductance or a current. An open fraction is not
+    a conductance: turning m^3 h or n^4 into gNa or gK (or a clamp current) would need gbar and the
+    reversal potentials, which are added HH 1952d values in this record, a clamp-step voltage trace in
+    this record's sign convention, and a temperature factor for 6-11 degC; neither record holds the trace
+    as a datum. Even then it would be the HH 1952d rate law, whose constants Hodgkin and Huxley fitted to
+    their own clamp data of this series, so it would be a fit belonging to hodgkin1952d (already validated
+    there against this record's measurements), not a test of a noise model run with an added channel count.
+  citation: {page: 2, quote: "to model action potentials in the squid giant axon", where: text}
+# --- cross-validation job with vandenberg1991 (ref-40) ---
+- id: q_crossval_vandenberg1991_none
+  kind: choice
+  about: [vb_clay_conductance_noise, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, current_noise_isi, syst_size_isi, subunit_isi, ref-40, ref-41, 'vandenberg1991/nrec_m58', 'vandenberg1991/nnonblank_m58', 'vandenberg1991/fig5a_m28_bars_d', 'vandenberg1991/fig9_m28_d', 'vandenberg1991/tau_rec_keynes', 'vandenberg1991/q_rec_keynes']
+  text: >
+    (Cross-validation job with vandenberg1991.) No validation is added in either direction. This paper uses
+    the Vandenberg-Bezanilla Na+ scheme (Fig. 3B) only inside the Fig. 4 channel-noise simulations, and
+    its only model of that scheme, vb_clay_conductance_noise, is not runnable ('Parameter values are given
+    in [41]', p. 6). It does not compare any model with Vandenberg and Bezanilla's measurements. The
+    runnable models here are the classical HH ones: open-fraction means and variances (m^3 h, n^4) on a
+    prescribed voltage trace, and ISI mean and CV under DC current. vandenberg1991 measures single Na
+    channels at 5 degC under voltage clamp: openings per record and per non-blank record (-58, -28 mV),
+    the openings-per-record, open- and closed-time and first-latency histograms (Figs. 4, 5, 9), and, from
+    other papers as replotted, recovery time constants (Fig. 11) and Keynes's 0.8 e charge. None of the
+    models here returns a count of openings, a dwell-time or latency density, a recovery time constant or
+    a gating charge; an open-fraction mean on a voltage trace is not any of these. Running the HH rate law
+    for them would also need a model this record does not hold (a single-channel Markov chain of HH
+    kinetics with dwell-time statistics), and HH's rates at 6.3 degC from rest. In the other direction,
+    this record holds no measured datum: every plotted value, including the Fig. 4 Markov chain of
+    Vandenberg and Bezanilla's scheme, is a simulation, so vandenberg1991's models have nothing here to be
+    validated against.
+  citation: {page: 6, quote: "can be applied to many alternative models of ion channel", where: text}
+# --- cross-validation job with pospischil2008 ---
+- id: q_crossval_pospischil2008_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, binomial_open_stats, subunit_fixed_v, syst_size_fixed_v, spike_peak_time, channel_count_scaling, 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low', 'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high', 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre']
+  text: >
+    (Cross-validation job with pospischil2008.) No validation is added in either direction. Neither paper
+    cites the other, and nothing in either says one paper's model explains the other's measurements.
+    The pair was proposed because current_noise_isi and pospischil2008/table1_row share a port shape. That
+    is a shared dimension only: one gives the mean and CV of ISIs of a noisy squid membrane under DC
+    current density, the other picks a row of fitted conductances from Pospischil's Table 1.
+    This record has no measured datum: every plotted result is a model output (Markov chain or
+    approximation), so no model of pospischil2008 can be validated against it.
+    In the other direction, pospischil2008 measures, in ferret visual-cortex, guinea-pig and cat cortical
+    and thalamic cells at 36 degC, first- and second-ISI rates against injected current in nA (Figs. 1b,
+    3b), steady firing frequencies under unprinted pulses (Fig. 4: 21, 29, 34 Hz), an input resistance
+    (210 MOhm) and held potentials under DC current (-70, -60 mV, Fig. 9). The ISI models here are the
+    classical HH squid-axon membrane at 6.3 degC (q_hh_parameters), with 6,000 Na+ and 1,800 K+ channels
+    in 100 um2, driven by a current density in uA/cm2. Run on a cortical cell they would describe a
+    different membrane: the cell's area (to turn nA into uA/cm2), its channel numbers, its kinetics and
+    temperature would all be added, and the Fig. 4 pulse amplitudes are not printed at all. Their mean
+    ISI is a steady statistic over 500 intervals, not the first or second ISI after a step from rest. The
+    fixed-voltage models give open-fraction statistics, which pospischil2008 does not measure. The
+    deterministic squid model has no input resistance or held-potential port, and a cortical held
+    potential is not something an HH squid membrane is claimed to predict.
+  citation: {page: 2, quote: "to model action potentials in the squid giant axon", where: text}
+# --- cross-validation job with goldwyn_code ---
+- id: q_crossval_goldwyn_code_none
+  kind: choice
+  about: [current_noise_isi, syst_size_isi, subunit_isi, subunit_fixed_v, syst_size_fixed_v, binomial_open_stats]
+  text: >
+    (Cross-validation job with goldwyn_code.) No validation is added in either direction.
+    This record has no measured datum: every value read from Figs. 1, 2 and 4 is a model output (Markov
+    chain or an approximation), so the released code's models (goldwyn_code/code_isi, code_fixed_v and
+    their corrected variants) have no measurement here to be validated against. Their runs against this
+    paper's plotted predictions (the ISI mean and CV of Fig. 2, the variances of Fig. 1) are already in
+    goldwyn_code/validations.yaml as checks of the code against the paper's own results, not as tests
+    against data.
+    In the other direction, goldwyn_code is software: its data are the parameters set in the code (all
+    origin reported), with no recorded trace, ISI or variance, so current_noise_isi and the other models
+    here have nothing in it to predict. The same shape of current_noise_isi and code_isi (I in, mean ISI
+    and CV out) makes them comparable model to model, which is a relation between models, not a validation.
+  citation: {page: 6, quote: "accurate description of observed spiking activity in the squid giant", where: text}

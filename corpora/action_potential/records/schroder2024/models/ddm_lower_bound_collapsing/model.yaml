@@ -1,0 +1,47 @@
+id: ddm_lower_bound_collapsing
+name: DDM lower bound of Table 1, with the exponentially collapsing boundary read as theta1 exp(-t/theta2)
+role: model
+stated: {page: 21, quote: "exponentially collapsing boundary: b(t) = θ1 − exp(−t/θ2 )", where: "A7.3, boundary 2"}
+equation: >
+  As ddm_lower_bound, with b(t) = theta1 exp(-t/theta2) for the exponentially collapsing boundary.
+from_words: true
+variant_of: ddm_lower_bound
+corrections:
+  - equation: "A7.3, exponentially collapsing boundary"
+    change: "b(t) = theta1 exp(-t/theta2) instead of the printed b(t) = theta1 - exp(-t/theta2)"
+    evidence: >
+      The printed form is not a collapsing boundary: it starts at theta1 - 1, below zero for every
+      theta1 < 1 of the prior U(0.3, 2) (so the process would decide at once), and rises towards theta1.
+      Fig. 5a (p. 7) draws the boundary falling from its initial height, and Fig. 5d's decision-time density
+      of a model with this boundary starts at the non-decision time and peaks near 0.6 s, not at t = ndt.
+built_from: [ddm_lower_bound, ddm_model_prior]
+inputs:
+  dc1_lo: {quantity: ddm_drift, unit: 1/s}
+  dc1_hi: {quantity: ddm_drift, unit: 1/s}
+  dl1_lo: {quantity: ddm_drift, unit: 1/s}
+  dl1_hi: {quantity: ddm_drift, unit: 1/s}
+  dl2_lo: {quantity: ddm_leak, unit: 1/s}
+  dl2_hi: {quantity: ddm_leak, unit: 1/s}
+  bc1_lo: {quantity: ddm_bound_height, unit: dimensionless}
+  bc1_hi: {quantity: ddm_bound_height, unit: dimensionless}
+  be1_lo: {quantity: ddm_bound_height, unit: dimensionless}
+  be1_hi: {quantity: ddm_bound_height, unit: dimensionless}
+  be2_lo: {quantity: ddm_bound_collapse_time, unit: s}
+  be2_hi: {quantity: ddm_bound_collapse_time, unit: s}
+  ndt_lo: {quantity: ddm_nondecision_time, unit: s}
+  ndt_hi: {quantity: ddm_nondecision_time, unit: s}
+  n_trials: {quantity: trial_count, unit: dimensionless}
+  t_max: {quantity: ddm_max_decision_time, unit: s}
+  max_undecided: {quantity: undecided_trial_limit, unit: dimensionless}
+  n_test: {quantity: observation_count, unit: dimensionless}
+  n_train: {quantity: datapoint_count, unit: dimensionless}
+outputs:
+  dmu_mean: {quantity: dt_mean_absdiff_mean, unit: s}
+  dmu_sd: {quantity: dt_mean_absdiff_sd, unit: s}
+  dsigma_mean: {quantity: dt_sd_absdiff_mean, unit: s}
+  dsigma_sd: {quantity: dt_sd_absdiff_sd, unit: s}
+  dcorrect_mean: {quantity: correct_pct_absdiff_mean, unit: percent}
+  dcorrect_sd: {quantity: correct_pct_absdiff_sd, unit: percent}
+  n_kept: {quantity: datapoint_count, unit: dimensionless}
+settings: {seed: 0, dt: 0.005, batch: 50, c_leak_bc: 0.5}
+stochastic: true

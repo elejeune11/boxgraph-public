@@ -1,0 +1,253 @@
+# ============================================================ values written in the code
+# All in sbmi/graph_prior/additive_model/model_specs.py (MS) or additive_model_compiler.py, as written.
+# The additive model is dimensionless (t, f(t) and every parameter); the code and the paper give no units.
+
+# ---- the prior graph: initial edge weights (MS lines 113-135; format (node_1, node_2, weight))
+- id: w_start_l1
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "121", quote: "(0, 1, 2),"}
+  note: "start node 0 -> l1 (node 1)"
+- id: w_start_l2
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "1"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "122", quote: "(0, 2, 1),  # less weight for l2"}
+  note: "start node 0 -> l2 (node 2): the only difference between the two identical linear components"
+- id: w_start_q
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "123", quote: "(0, 3, 2),"}
+- id: w_start_sin
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "124", quote: "(0, 4, 2),"}
+- id: w_additive_pairs
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "1"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "113", quote: "edges = get_densly_connected_components([1, 2, 3, 4], weight=1)"}
+  note: "every ordered pair of the additive components l1, l2, q, sin, both directions"
+- id: w_additive_noise
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "1"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "125-132", quote: "(1, 100, 1),"}
+  note: "each additive component -> each noise component (100: n1, 103: n2)"
+- id: w_noise_end
+  quantity: edge_weight
+  unit: dimensionless
+  origin: reported
+  printed: "1"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "133-134", quote: "(100, -1, 1),"}
+  note: "each noise component -> end node -1; there is no edge from the start to a noise component or between the noise components, so every model has exactly one noise component"
+- id: pos_coupling_factor_code
+  quantity: coupling_weight_factor
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "37", quote: "pos_coupling_factor = 2"}
+  note: >
+    Every visited additive component multiplies the edges into both noise components by it (lines 39-46);
+    the negative factor is not written but set to its inverse (graph_model.py line 48), and l1 and l2
+    halve the edges into each other (lines 48-55).
+
+# ---- parameter priors (MS lines 68-107: uniform between the two rows)
+- id: bounds_lo_code
+  quantity: parameter_prior_lower_bound
+  unit: dimensionless
+  origin: reported
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  table: {index_quantity: parameter_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7"],
+          values: ["-2", "-2", "-0.5", "0", "0.5", "0.1", "0.5"]}
+  note: "columns: l1 c_1, l2 c_1, q c_1, sin c_1, sin c_2, n1 (node 100) c_1, n2 (node 103) c_1, as node_priors (lines 73-107) uses them"
+- id: bounds_hi_code
+  quantity: parameter_prior_upper_bound
+  unit: dimensionless
+  origin: reported
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  table: {index_quantity: parameter_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7"],
+          values: ["2", "2", "0.5", "5", "5", "2", "2"]}
+- id: n1_sd_lo_code
+  quantity: additive_noise_sd
+  unit: dimensionless
+  origin: reported
+  printed: "0.1"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  from_source: schroder2024
+  from_datum: n1_sd_lo
+  note: "column 6 (node 100, 'observer_noise', iid N(0, c_1)), lower row"
+- id: n1_sd_hi_code
+  quantity: additive_noise_sd
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  from_source: schroder2024
+  from_datum: n1_sd_hi
+- id: n2_sd_lo_code
+  quantity: additive_noise_sd
+  unit: dimensionless
+  origin: reported
+  printed: "0.5"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  from_source: schroder2024
+  from_datum: n2_sd_lo
+  note: "column 7 (node 103, 'increasing_noise', (t + 1) N(0, c_1)), lower row"
+- id: n2_sd_hi_code
+  quantity: additive_noise_sd
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "69", quote: "[[-2, -2, -0.5, 0, 0.5, 0.1, 0.5], [2, 2, 0.5, 5, 5, 2, 2]]"}
+  from_source: schroder2024
+  from_datum: n2_sd_hi
+- id: params_per_comp_code
+  quantity: parameter_count_per_component
+  unit: dimensionless
+  origin: reported
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "66", quote: "theta_partition = torch.tensor([1, 1, 1, 2, 1, 1])"}
+  table: {index_quantity: component_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6"],
+          values: ["1", "1", "1", "2", "1", "1"]}
+  from_source: schroder2024
+  from_datum: params_per_comp_S1
+
+# ---- the t grid (MS line 144; additive_model_compiler.py line 98)
+- id: dt_code
+  quantity: additive_t_step
+  unit: dimensionless
+  origin: reported
+  printed: "0.02"
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "144", quote: "dt = 0.02"}
+  note: "not printed in the paper ('an equidistant grid on the interval [0, 10]', p. 4); the compiler's own default is 0.01 (additive_model_compiler.py line 31)"
+- id: t_lo_code
+  quantity: additive_t
+  unit: dimensionless
+  origin: reported
+  printed: "0"
+  citation: {file: sbmi/graph_prior/additive_model/additive_model_compiler.py, lines: "98", quote: "t = np.arange(0, 10, self.dt)"}
+  from_source: schroder2024
+  from_datum: t_lo_additive
+- id: t_hi_code
+  quantity: additive_t
+  unit: dimensionless
+  origin: reported
+  printed: "10"
+  citation: {file: sbmi/graph_prior/additive_model/additive_model_compiler.py, lines: "98", quote: "t = np.arange(0, 10, self.dt)"}
+  from_source: schroder2024
+  from_datum: t_hi_additive
+  note: "np.arange excludes the end point: the last grid point is 10 - dt"
+
+# ============================================================ what the paper prints (copied from its record)
+- id: n_models_printed
+  quantity: possible_model_count
+  unit: dimensionless
+  origin: derived
+  printed: "30"
+  citation: {none: "printed in schroder2024 (p. 6, Sect. 3.1: 'all 30 possible models'); not in the code"}
+  from_source: schroder2024
+  from_datum: n_models_additive_printed
+- id: n_params_printed
+  quantity: parameter_count
+  unit: dimensionless
+  origin: derived
+  printed: "7"
+  citation: {none: "printed in schroder2024 (p. 18, Table S1 caption: 'seven parameters'); not in the code"}
+  from_source: schroder2024
+  from_datum: n_params_S1_printed
+- id: n_components_printed
+  quantity: component_count
+  unit: dimensionless
+  origin: derived
+  printed: "6"
+  citation: {none: "printed in schroder2024 (p. 18, Table S1 caption: 'six components'); not in the code"}
+  from_source: schroder2024
+  from_datum: N_six_additive
+- id: sigma_row_fig3b
+  quantity: component_count
+  unit: dimensionless
+  origin: reported
+  citation: {none: "printed in schroder2024 (p. 5, Fig. 3b, the Σ row under the binary image of the 30 plotted models); not a datum of its record"}
+  from_source: schroder2024
+  table: {index_quantity: model_column_index, index_unit: dimensionless,
+          index: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"],
+          values: ["2", "2", "2", "2", "2", "2", "2", "2", "3", "3", "3", "3", "3", "3", "3", "3", "3", "3", "3", "3", "4", "4", "4", "4", "4", "4", "4", "4", "5", "5"]}
+  note: "number of components of each plotted model, columns 1-30 from the left"
+- id: c_pos_printed
+  quantity: coupling_weight_factor
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {none: "printed in schroder2024 (p. 17, A7.1: 'with c = 0.5 and c = 2 respectively'), the factor on the paths to the end node; not a datum of its record"}
+  from_source: schroder2024
+- id: c_neg_printed
+  quantity: coupling_weight_factor
+  unit: dimensionless
+  origin: reported
+  printed: "0.5"
+  citation: {none: "printed in schroder2024 (p. 17, A7.1: 'with c = 0.5 and c = 2 respectively'), the factor between the linear components; not a datum of its record"}
+  from_source: schroder2024
+- id: bounds_lo_printed
+  quantity: parameter_prior_lower_bound
+  unit: dimensionless
+  origin: reported
+  citation: {none: "printed in schroder2024 (p. 18, Table S1, Parameter Prior column, U(a, b)); only the noise bounds are data of its record"}
+  from_source: schroder2024
+  table: {index_quantity: parameter_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7"],
+          values: ["-2", "-2", "-0.5", "0", "0.5", "0.1", "0.5"]}
+  note: "rows l1 theta1, l2 theta1, q theta1, sin theta1, sin theta2, n1 theta1, n2 theta1"
+- id: bounds_hi_printed
+  quantity: parameter_prior_upper_bound
+  unit: dimensionless
+  origin: reported
+  citation: {none: "printed in schroder2024 (p. 18, Table S1, Parameter Prior column, U(a, b)); only the noise bounds are data of its record"}
+  from_source: schroder2024
+  table: {index_quantity: parameter_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7"],
+          values: ["2", "2", "0.5", "5", "5", "2", "2"]}
+- id: n_obs_printed
+  quantity: observation_count
+  unit: dimensionless
+  origin: reported
+  printed: "1 x 10^3"
+  citation: {none: "printed in schroder2024 (p. 19, Table S3 caption: 'For the RMSE we used 1k observations xo'); the code has no RMSE evaluation"}
+  from_source: schroder2024
+  from_datum: n_obs_rmse
+- id: rmse_ref_mean_printed
+  quantity: rmse_gt_resample_mean
+  unit: dimensionless
+  origin: predicted
+  printed: "6.87"
+  citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Reference column)"}
+  from_source: schroder2024
+  from_datum: rmse_ref_mean_printed
+- id: rmse_ref_sd_printed
+  quantity: rmse_gt_resample_sd
+  unit: dimensionless
+  origin: predicted
+  printed: "6.05"
+  citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Reference column)"}
+  from_source: schroder2024
+  from_datum: rmse_ref_sd_printed
+- id: rmse_prior_mean_printed
+  quantity: rmse_prior_resample_mean
+  unit: dimensionless
+  origin: predicted
+  printed: "15.24"
+  citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Prior column: '15.24 (7.95)'); left out of its record (q_additive_prior_weights)"}
+  from_source: schroder2024
+- id: rmse_prior_sd_printed
+  quantity: rmse_prior_resample_sd
+  unit: dimensionless
+  origin: predicted
+  printed: "7.95"
+  citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Prior column: '15.24 (7.95)'); left out of its record (q_additive_prior_weights)"}
+  from_source: schroder2024

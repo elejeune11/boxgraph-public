@@ -1,0 +1,52 @@
+id: hh1952_cellml
+kind: software
+title: The Classic Hodgkin-Huxley 1952 Model of A Squid Axon (CellML)
+authors: [Warren Hedley]
+year: 1952
+url: https://models.physiomeproject.org/
+version: "sha256:77d7470b3497db3c06ae99892a3812f936653a04622b1061edafdaf816bb1aa2"
+licence: none stated
+language: cellml
+file: corpus/action_potential/code/hh1952_cellml
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  What the code is. One CellML 1.0 file, hodgkin_huxley_1952.cellml, from the Physiome (CellML) model
+  repository: "The Classic Hodgkin-Huxley 1952 Model of A Squid Axon", with an RDF comment by Warren Hedley
+  (author from its metadata, line 596; no date of the encoding is given, so the year is the paper's). Its
+  documentation (lines 4-38) cites hodgkin1952d (J. Physiol. 117, 500-544) and says a stimulus protocol was
+  added and the file was unit checked and curated (line 8). Components: membrane (with the stimulus),
+  sodium channel with m and h gates, potassium channel with an n gate, leakage current (lines 65-518),
+  wired by lines 519-593; simulation metadata (line 596) ask for 30 ms with a maximum step of 0.1 ms. The
+  model as a whole is the entry point. No licence file or header. Potentials are absolute and
+  depolarization positive, rest E_R = -75 mV; the paper's are displacements from rest, depolarization
+  negative, so V_paper = E_R - V_file.
+
+  How it was read. CellML is not run here: the file is ported line by line to Python (our code):
+  cellml_rates (the six rate equations, taking the potential as the paper's displacement), cellml_membrane
+  (the whole file with its own 20 uA/cm2, 10-10.5 ms stimulus), and cellml_shock (the same equations and
+  values answering the paper's instantaneous shocks of 100, 90, 15, 7 and 6 mV, given at the file's 10 ms
+  after its initial state has settled; that protocol is ours). All 37 values the model uses are cited by
+  line. Each membrane and rate model has a variant (*_bn_sign) with one correction, below. The Table 5
+  fluxes are computed by our code at the paper's 6.3 degC, as in the paper's record.
+
+  Differences from the paper. (1) beta_n is written 0.125 exp((V + 75)/80), without the minus sign that
+  the paper's eqn. (13) and every other rate of the file carry (q_beta_n_sign): beta_n agrees with the
+  paper only at rest and rises, instead of falling, with depolarization. All the other rates are the
+  paper's equations exactly after V_file = E_R - V (relation rel_rates_m_h_alpha_n; the offsets 50, 45, 65,
+  75 are 75 minus the paper's 25, 30, 10, 0). (2) g_Na 120, g_K 36, g_L 0.3, C_m 1 and the reversal offsets
+  115, 12, 10.613 mV are the paper's Table 3 values (checked through from_datum; Na and leak with the
+  opposite sign by convention, cited.yaml). (3) E_R = -75 mV is not in the paper (q_rest_potential). (4) The
+  initial m, h, n (0.05, 0.6, 0.325) are rounded near the resting steady state but are neither it nor the
+  paper's axon-17 values (q_initial_gates). (5) The stimulus protocol is the file's own (q_stimulus). (6)
+  There is no temperature factor: only the paper's 6.3 degC results can be compared; the 18.5 degC,
+  propagated and anode-break results cannot be produced by the file (q_no_temperature).
+
+  What it reproduces. Because of the beta_n sign, the file as written does not reproduce the paper's
+  6.3 degC membrane action potentials of Table 4 and Table 5: the falling phase and the positive phase are
+  longer, the positive phase is smaller, the ionic movements differ, and a 6 mV shock, which the paper's
+  Fig. 12 shows just below threshold, fires a spike. With the sign restored (the variants) the file's model
+  reproduces those results to about the precision of the paper's own model (the paper's record) and keeps
+  the 6 mV shock subthreshold. The file's own stimulus gives an action potential, compared only as an
+  approximation with the paper's 7 mV shock. Rates are also checked against the paper's drawn curves (Figs.
+  4, 7, 9, validations.yaml) and, as fit_quality, against Tables 1 and 2. The build gives the exact values
+  and verdicts.

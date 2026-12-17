@@ -1,0 +1,42 @@
+id: goncalves_code
+kind: software
+title: Hodgkin-Huxley simulator and summary statistics released with Gonçalves et al. (2020)
+authors: [Gonçalves PJ, Lueckmann J-M, Deistler M, Nonnenmacher M, Öcal K, Bassetto G, Chintaluri C, Podlaski WF, Haddad SA, Vogels TP, Greenberg DS, Macke JH]
+year: 2020
+url: https://github.com/mackelab/IdentifyMechanisticModels_2020
+language: python
+licence: none stated
+version: "sha256:3c591b60e403984e011e536464b77ad18962bd19d98507ac2202b1024414f1cc"
+file: corpus/action_potential/code/goncalves_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  The code folder holds the single-compartment HH model of goncalves2020 used for its Fig. 4 and the Allen
+  cells. HodgkinHuxley.py is a delfi simulator class. HodgkinHuxleyBioPhys.py is the pure-Python
+  exponential-Euler integrator, with Pospischil et al. (2008) kinetics for Na, Kd and M, plus L and T Ca
+  currents switched off. HodgkinHuxleyBioPhysCython.py, biophys_cython_comp.pyx and compile.py are the
+  Cython variant, which needs a compile step and is not run. HodgkinHuxleyStatsMoments.py computes the
+  summary statistics. utils.py holds the ground-truth parameters (obs_params), the step current
+  (syn_current), the prior (prior) and an Allen SDK loader (allen_obs_data). README.md covers only the
+  compile step. There is no LICENSE file and no author or date header, so the authors and year are those of
+  the paper. The files import the delfi toolbox (not included); the adapter stubs its three classes
+  (q_delfi_stubs). Recorded are every constant the model uses: 8 ground-truth parameters, 16 prior bounds,
+  8 fixed constants, 22 gating constants of m, h, n, p, 6 stimulus values and 3 feature-rule values.
+  Code against paper: E_Na = 53 mV and E_K = -107 mV equal goncalves2020's printed values (from_datum).
+  Cm = 1 uF/cm2, E_Ca = 120 mV and Vx = 2 mV are linked to pospischil2008. The 16 prior bounds equal those
+  goncalves2020 prints without units on p. 23. The code shows they are on -V_T and -E_leak in mV
+  (q_sign_convention), which settles goncalves2020/q_hh_prior_units. Hidden choices not in the paper:
+  the ground-truth parameters (q_true_params), noise added as nois_fact*randn/sqrt(dt) (q_noise_units), a
+  0.5 nA step over a disk area pi (70 um)^2 from 10 to 110 ms of 120 ms, dt 0.01 ms, V0 -70 mV
+  (q_hidden_stimulus), and the spike and rest-window rules (q_hidden_feature_rules). The released feature
+  defaults do not give the paper's seven features; n_xcorr = 0, n_mom = 4, n_summary = 7 are set by us
+  (q_feature_settings). The code's 'm2' is the variance, where the paper says standard deviation
+  (q_m2_is_variance). The Allen loader is not run, and its download branch calls an undefined io.save
+  (q_allen_loader).
+  What it reproduces: one run of the released simulator (100 repetitions of the code's x_o, normalized by
+  the SD over 200 prior simulations) is compared with the 'observation' bars of Fig. 4(c) and Appendix
+  1-figure 10(d), copied from goncalves2020's figure readings. Both verdicts are not reproduced. The spike
+  count is reproduced, and m1 and m2 are close for Fig. 4(c). The other features are within 3-10% but
+  outside the readings' +-0.014, a spread the normalizer's sampling error accounts for
+  (q_fig4c_close_not_within, q_prior_sample_count). Not reproduced or not attempted: the posterior-mode and
+  low-probability bars (their parameters are in neither the code nor the paper), the posteriors and the
+  Allen-cell fits (they need delfi training, the Allen recordings and unreleased scripts).

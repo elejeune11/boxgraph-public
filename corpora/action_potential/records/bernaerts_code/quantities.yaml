@@ -1,0 +1,80 @@
+# ---- model parameters (theta) and protocol, as in bernaerts2025's record ----
+- {id: specific_capacitance, name: specific membrane capacitance C, dimension: "[capacitance]/[length]**2"}
+- {id: input_resistance, name: input resistance R_input, dimension: "[electric_potential]/[current]"}
+- {id: membrane_time_constant, name: membrane time constant tau, dimension: "[time]"}
+- {id: nat_conductance_density, name: maximal conductance density of the fast inactivating Na+ current g_Nat, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: na_conductance_density, name: maximal conductance density of the Na+ current g_Na, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: kd_conductance_density, name: maximal conductance density of the delayed rectifier K+ current g_Kd, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: m_conductance_density, name: maximal conductance density of the muscarinic K+ current g_M, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: kv31_conductance_density, name: maximal conductance density of the Kv3.1 K+ current g_Kv3.1, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: l_conductance_density, name: maximal conductance density of the high-threshold Ca2+ current g_L, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: leak_reversal_potential, name: reversal potential of the leak current E_leak, dimension: "[electric_potential]"}
+- {id: adaptation_tau_max, name: "tau_max, time constant scale of the muscarinic current gate", dimension: "[time]"}
+- {id: threshold_parameter, name: "V_T, parameter shifting the Na and Kd rate functions (AP threshold)", dimension: "[electric_potential]"}
+- {id: rate_to_steady_state, name: "r_SS, factor dividing the rates of the Na (m_, h_) and Kd (n) gates", dimension: dimensionless}
+- {id: injected_current, name: amplitude of the injected current step, dimension: "[current]"}
+- {id: noise_current, name: amplitude of the Gaussian current noise I_noise, dimension: "[current]"}
+- {id: stimulus_time, name: time of current step onset or offset (feature window), dimension: "[time]"}
+- {id: time_step, name: integration and sampling time step, dimension: "[time]"}
+- {id: temperature, name: recording temperature the model kinetics are scaled to, dimension: "[temperature]"}
+- {id: q10, name: temperature coefficient Q10 of gating kinetics, dimension: dimensionless}
+- {id: q10_reference_temperature, name: temperature at which a channel's rate functions hold unscaled (Q10 reference), dimension: "[temperature]"}
+- {id: sodium_reversal_potential, name: sodium Nernst potential E_Na+, dimension: "[electric_potential]"}
+- {id: potassium_reversal_potential, name: potassium Nernst potential E_K+, dimension: "[electric_potential]"}
+- {id: calcium_reversal_potential, name: calcium Nernst potential E_Ca2+, dimension: "[electric_potential]"}
+
+# ---- Nernst potentials (nernst_potentials.ipynb) ----
+- {id: gas_constant, name: universal gas constant R as written in the notebook, dimension: "[energy]/[temperature]/[substance]"}
+- {id: faraday_constant, name: Faraday constant F as written in the notebook, dimension: "[current]*[time]/[substance]"}
+- {id: na_concentration_out, name: extracellular Na+ concentration, dimension: "[substance]/[length]**3"}
+- {id: na_concentration_in, name: intracellular (pipette) Na+ concentration, dimension: "[substance]/[length]**3"}
+- {id: k_concentration_out, name: extracellular K+ concentration, dimension: "[substance]/[length]**3"}
+- {id: k_concentration_in, name: intracellular (pipette) K+ concentration, dimension: "[substance]/[length]**3"}
+- {id: ca_concentration_out, name: extracellular Ca2+ concentration, dimension: "[substance]/[length]**3"}
+- {id: ca_concentration_in, name: intracellular Ca2+ concentration, dimension: "[substance]/[length]**3"}
+
+# ---- prior, training and Table 1 ----
+- {id: n_simulations, name: number of model simulations, dimension: dimensionless}
+- {id: fail_percentage, name: percentage of simulations with at least one undefined summary feature, dimension: dimensionless}
+- {id: table_row, name: row number in Table 1 (training approach), dimension: dimensionless}
+- {id: training_noise_amplitude, name: "eps, the factor multiplying diag(SD of each feature) in the covariance of the Gaussian noise added to training features", dimension: dimensionless}
+- {id: n_closest_simulations, name: number of closest prior simulations kept per observed cell for training, dimension: dimensionless}
+- {id: liquid_junction_potential, name: liquid junction potential subtracted from recorded voltages, dimension: "[electric_potential]"}
+
+# ---- feature extraction settings (ephys_extractor.py, simulator.py) ----
+- {id: bessel_filter_cutoff, name: cutoff frequency of the low-pass Bessel filter before dV/dt, dimension: "1/[time]"}
+- {id: spike_dvdt_cutoff, name: minimum dV/dt for a putative spike, dimension: "[electric_potential]/[time]"}
+- {id: spike_max_interval, name: maximum time from spike start to peak, dimension: "[time]"}
+- {id: spike_min_height, name: minimum threshold-to-peak height of a spike, dimension: "[electric_potential]"}
+- {id: spike_min_peak, name: minimum absolute peak voltage of a spike, dimension: "[electric_potential]"}
+- {id: threshold_fraction, name: fraction of the average upstroke defining the AP threshold, dimension: dimensionless}
+- {id: count_log_offset, name: offset added to AP counts before the log transform, dimension: dimensionless}
+- {id: latency_log_offset, name: offset added to the latency before the log transform, dimension: "[time]"}
+- {id: sigmoid_steepness, name: steepness of the sigmoid applied to AP average amp adapt, dimension: dimensionless}
+- {id: sigmoid_offset, name: centre of the sigmoid applied to AP average amp adapt, dimension: dimensionless}
+- {id: count_window_end, name: end of an AP-count window (threshold time below it), dimension: "[time]"}
+
+# ---- the 23 summary statistics, as the code returns them ----
+- {id: ap_threshold_feature, name: AP threshold (1st AP), dimension: "[electric_potential]"}
+- {id: ap_amplitude_feature, name: "AP amplitude (1st AP, threshold to peak)", dimension: "[electric_potential]"}
+- {id: ap_width_feature, name: AP width (1st AP), dimension: "[time]"}
+- {id: ahp_feature, name: "AHP (1st AP, fast trough minus threshold)", dimension: "[electric_potential]"}
+- {id: ap3_threshold_feature, name: 3rd AP threshold, dimension: "[electric_potential]"}
+- {id: ap3_amplitude_feature, name: 3rd AP amplitude, dimension: "[electric_potential]"}
+- {id: ap3_width_feature, name: 3rd AP width, dimension: "[time]"}
+- {id: ahp3_feature, name: 3rd AHP, dimension: "[electric_potential]"}
+- {id: ap_count_feature, name: "AP count feature, ln(count + 3)", dimension: dimensionless}
+- {id: ap_count_8th_feature, name: "AP count 1st 8th feature, ln(count + 3)", dimension: dimensionless}
+- {id: ap_count_quarter_feature, name: "AP count 1st quarter feature, ln(count + 3)", dimension: dimensionless}
+- {id: ap_count_1st_half_feature, name: "AP count 1st half feature, ln(count + 3)", dimension: dimensionless}
+- {id: ap_count_2nd_half_feature, name: "AP count 2nd half feature, ln(count + 3)", dimension: dimensionless}
+- {id: ap_amp_adapt_feature, name: "AP amp adapt feature, ln(2nd AP height / 1st AP height)", dimension: dimensionless}
+- {id: ap_avg_amp_adapt_feature, name: "AP average amp adapt feature, sigmoid of the mean consecutive height ratio", dimension: dimensionless}
+- {id: ap_cv_feature, name: "AP CV feature, ln(CV of AP heights)", dimension: dimensionless}
+- {id: isi_adapt_feature, name: "ISI adapt feature, ln(ISI2 / ISI1)", dimension: dimensionless}
+- {id: isi_cv_feature, name: "ISI CV feature, ln(CV of ISIs)", dimension: dimensionless}
+- {id: latency_feature, name: "latency feature, ln(latency in ms + 0.4)", dimension: dimensionless}
+- {id: rest_vm_feature, name: rest Vm mean (mean voltage before the step), dimension: "[electric_potential]"}
+- {id: vm_mean_feature, name: Vm mean during the step, dimension: "[electric_potential]"}
+- {id: vm_variance_feature, name: "the feature the code names 'V_m std': 2nd central moment of Vm during the step", dimension: "[electric_potential]**2"}
+- {id: vm_skewness_feature, name: Vm skewness during the step, dimension: dimensionless}

@@ -1,0 +1,44 @@
+id: allen_cells_data
+kind: software
+title: Allen Cell Types Database recordings of the ten mouse cortex cells used by Gonçalves et al. (2020) and Wahl et al. (2026)
+authors: [Allen Institute for Brain Science, Gonçalves PJ, Lueckmann J-M, Deistler M, Nonnenmacher M, Öcal K, Bassetto G, Chintaluri C, Podlaski WF, Haddad SA, Vogels TP, Greenberg DS, Macke JH]
+year: 2020
+url: https://celltypes.brain-map.org
+language: python
+licence: none stated
+version: "sha256:f883ffd166ad985f40e2c1239cf06af061f367747cdf0ab308a9aafdde86761b"
+file: corpus/action_potential/code/allen_cells_data
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  A folder of released data, registered as software. full_sweeps/ holds, for each of ten Allen Cell Types
+  specimens, its NWB 1 file with all sweeps (50 to 127 sweeps per cell; 50 kHz), its sweep table (JSON,
+  with the Allen pipeline's stimulus and spike-count fields) and its cell metadata (JSON), listed in
+  manifest_summary.json. goncalves_sweeps/ holds one pickled sweep per cell (never opened) and
+  extract_AllenDB_python2.py, the Python 2 script that made them with the Allen SDK (it downloads, so it is
+  not run; the same code is goncalves_code's utils.allen_obs_data). There is no LICENSE file and no date;
+  the data are the Allen Institute's, the script and the selection goncalves2020's, so the year is that
+  paper's. Recorded as written: the script's cut window (815 ms, 1450 ms), each cell's specimen and sweep,
+  and from the sweep tables and metadata each sweep's num_spikes, step amplitude, start and duration and
+  each cell's dendrite type. From goncalves2020 (p. 23): its eight (cell, sweep) pairs, 'spiny neurons'
+  and 'at least 10 spikes'. Neither paper's record holds these as data, so they are linked by from_source
+  only.
+  The one model, allen_sweep_features, is our own (q_own_reader): it reads each sweep from the NWB file
+  with a small HDF5 parser (h5py is not installed). It counts spikes during the step with the corpus's
+  shared spike_times and measures the step from the stimulus trace. Results: the folder holds goncalves2020's eight
+  recordings with exactly the sweeps the paper names (8 of 8 reproduced). All eight cells are tagged spiny
+  and every sweep has at least 10 spikes (11 to 25), as the paper says (16 of 16). Our spike counts equal
+  the sweep tables' num_spikes for all ten sweeps, and the step amplitudes and onsets (1.02 s) equal the
+  tables' values to all printed digits (30 of 30). The step durations are not reproduced (0 of 10): every
+  trace holds a 50,000-sample (1.00000 s) step where the table says 0.99998 s, one sample interval less,
+  a convention of the table that moves the script's t_off by one sample (q_duration_one_sample).
+  Differences from the papers: goncalves2020 prints eight recordings and the folder has ten; the two extra,
+  (532355382, 33) and (526950199, 37), are presumably wahl2026's '10 in-vitro recordings', which wahl2026
+  does not list (q_cell_count). The script lists 28 candidate pairs, some with fewer than 10 spikes, and
+  does not hold the paper's selection rule (q_script_list). The cut window, the 50 kHz rate, the 1 s Long
+  Square steps and their amplitudes (90 to 250 pA) are printed in neither paper (q_extraction_window,
+  q_protocol_claim). goncalves2020's 'same current-clamp stimulation protocol as in our model' holds in
+  kind but not in step length against its synthetic 100 ms step (q_protocol_claim). The ten amplitudes take
+  six distinct values, so wahl2026's '100 possible combinations' of (V0, I) hold at most 60 distinct pairs
+  (q_wahl_contexts). Not attempted: the summary statistics of the recordings and the HH fits. Neither paper
+  prints their values for any Allen cell (goncalves2020's Fig. 4f traces are not read, and schroder2024's
+  normalized statistics have an unprinted normalization).

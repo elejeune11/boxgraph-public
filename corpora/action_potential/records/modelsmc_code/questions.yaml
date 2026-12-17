@@ -1,0 +1,217 @@
+- id: q_posthoc_reevaluation
+  kind: unexplained_difference
+  about: [run_tab_hh_modelsmc, run_g4_hh_modelsmc, run_tab_sir_modelsmc, run_g4_sir_modelsmc, table_cell_stats, running_best_end]
+  text: >
+    The values behind Tables 1, G-1 and 2 are not the -log p(xo|m) that selected each run's best particle
+    during discovery. They are a post-hoc re-estimate. SMCOrchestrator.posthoc_parameter_estimation
+    (modelsmc/method/modelsmc.py lines 1425-1572) reruns parameter estimation and the evaluator on the
+    saved best particle. Line 1568 renames the discovery-time best_particle_info.csv to
+    original_best_particle_info.csv, and lines 1569-1570 write a new best_particle_info.csv with the new
+    metrics. The tables read the new file. The re-estimate is usually worse than the value that picked the
+    particle, which is what a noisy estimate maximised over many particles would give. The medians of the
+    discovery-time values (original_best_particle_info.csv, or the run minimum in summary.csv) are:
+    HH ModelSMC 248.04 against 256.00 in Table 1; HH N=1 240.74 (9 runs with an original file) against
+    243.27; SIR ModelSMC -47370.77 against -45834.78; kidney ModelSMC 42.11 against 42.85. App. G.2 says only
+    that metrics "are collected for the best-performing particle from each of the ten discovery runs". The
+    paper does not say these metrics come from a second, independent estimate.
+  citation: {file: modelsmc/method/modelsmc.py, lines: "1568", quote: "os.rename(info_path, original_info_path)"}
+- id: q_figG4_discovery_values
+  kind: unexplained_difference
+  about: [running_best_end, cmp_g4_hh_modelsmc, cmp_t1_hh_modelsmc]
+  text: >
+    This answers wahl2026/q_figG4_end_vs_table1. Fig. G-4 is drawn from summary.csv, the per-particle
+    values recorded during discovery (figures/Fig_G4_token_usage_vs_performance/scripts/plotting.py
+    line 308). Table 1 is drawn from the post-hoc re-estimates in best_particle_info.csv
+    (q_posthoc_reevaluation). So the end of each Fig. G-4 line is the median of the discovery-time best
+    values, not the Table 1 statistic, although App. G.3 builds both from the same runs. The ported plotting
+    code gives every line end the paper's figure shows, within the reading's width (cmp_g4_*). It differs
+    from Table 1 by 1.5 (SIR, ModelSMC) to 8 (HH, ModelSMC) units of -log p.
+  citation: {file: figures/Fig_G4_token_usage_vs_performance/scripts/plotting.py, lines: "308", quote: "summary = pd.read_csv(summary_path)"}
+- id: q_figG4_end_runs
+  kind: choice
+  about: [running_best_end, cmp_g4_hh_n1, cmp_g4_kidney_n1]
+  text: >
+    At iteration position t, _top_k_median_curve takes the median over only those runs that have a t-th
+    iteration (plotting.py lines 155-159). One HH ModelSMC N=1 run and one kidney N=1 run stop before the
+    last iteration. So the end point of those two lines is the median over 9 runs, not 10: 240.74 and
+    38.00, against 241.57 and 38.08 over all ten runs' bests. The paper's caption and App. G.3 say "the
+    median over all ten discovery runs". The ported code reproduces the figure's 9-run values.
+  citation: {file: figures/Fig_G4_token_usage_vs_performance/scripts/plotting.py, lines: "158", quote: "if t < len(d[\"running_min\"])"}
+- id: q_bootstrap_unseeded
+  kind: numerics
+  about: [table_cell_stats, cmp_t2_default_hi, cmp_tg1_hh_modelsmc_hi, cmp_tex_sir_funsearch_lo, cmp_tex_sir_modelsmc_hi, ref_hh_modelsmc_boot_hi]
+  text: >
+    compute_cell_stats draws its bootstrap with np.random.default_rng() and no seed
+    (tables/Tab_1_main_table/compute_table.py line 199). Table 2 reuses the function
+    (tables/Tab_2_ablation/compute_table.py line 24). So each run of the table scripts prints different CI
+    ends. This answers wahl2026's finding that the HH ModelSMC CI is [255.05, 260.50] in Table G-1 but
+    [255.05, 262.03] in Table 2. Both come from the same ten values, in two bootstrap draws. With ten values,
+    the bootstrap median is a mean of two order statistics, so its distribution is discrete. Here
+    P(median <= 260.50) is about 0.952, so the 95% quantile of 10,000 resamples lands on 260.50 in about 82%
+    of draws and on 262.03 (the 8th value) in about 14% (our check over 300 seeds). The same happens for two
+    SIR ends: seed 0 gives -53396.71 for the FunSearch+ lower end (printed -51910.18) and -40568.98 for the
+    ModelSMC upper end (printed -38023.12). Every other CI end in Tables G-1 and 2 comes out as printed with
+    seed 0. Our adapter seeds the generator (seed 0) so that a build is repeatable.
+  citation: {file: tables/Tab_1_main_table/compute_table.py, lines: "199", quote: "rng = np.random.default_rng()"}
+- id: q_families_left_out
+  kind: possible_error
+  about: [run_fam_IM_IKs, run_fam_IM_IbgK, cmp_fam_total]
+  text: >
+    This answers wahl2026's finding that the six family counts printed in App. F.5 sum to 1,436, not
+    1,445. The classification file has two more families that the paper's list leaves out: I_M_plus_I_Ks
+    with 7 particles and I_M_plus_I_bgK with 2. Their 9 particles make up the difference. All six printed
+    counts come out exactly from allen_classified.csv. So does the total of 1,445 rows, which is also the
+    number of finite log-weights in the HH ModelSMC summary.csv. The Fig. F-2 notebook draws both extra
+    families (FAMILY_LABELS), but the paper's text says "multiple families (IM, INaP, Ih, IA, and
+    multi-channel combinations)".
+  citation: {file: figures/Fig_F2_cross_seed_rank_stability/notebooks/plotting.ipynb, lines: "97", quote: "rank_per_seed = pivot_fam.rank(axis=1, method=\"min\", na_option=\"bottom\")"}
+- id: q_rank_filters
+  kind: unstated_model
+  about: [family_ranks, subtype_box_stats, cmp_rank_IM, cmp_fig5_median]
+  text: >
+    The notebooks for Fig. F-2 and Fig. 5 first drop particles whose -log p exceeds Q3 + 3 IQR (an upper
+    Tukey fence over all 1,445 particles) and particles of subtype "unknown". Fig. F-2 then ranks families
+    within a seed by their best particle (the minimum -log p), not by posterior mass or by the median. The
+    paper gives neither filter nor the ranking statistic. It says Fig. F-2 "shows the within-seed rank of
+    each ion-channel family". With these rules, the ported code reproduces every printed IM rank and "9 out
+    of 10 seeds", and all eight Fig. 5 medians.
+  citation: {file: figures/Fig_F2_cross_seed_rank_stability/notebooks/plotting.ipynb, lines: "59", quote: "upper_fence = q3 + 3.0 * (q3 - q1)"}
+- id: q_fig5_box_ends
+  kind: reading
+  about: [cmp_fig5_q1, cmp_fig5_q3, p_fig5_q1, p_fig5_q3]
+  text: >
+    The 25th and 75th percentiles per subtype from the released classification do not match the ends of
+    the inner box that wahl2026 read from Fig. 5 (fig5_q1_fig, fig5_q3_fig). For every subtype, the read
+    ends lie outside the percentiles by an almost constant amount: about 6.3-6.4 units of -log p below Q1
+    and above Q3. Examples are IM fixed tau, 260.98 to 287.05 against a read 254.6 to 293.4, and Base,
+    258.92 to 263.25 against 252.5 to 269.6. The medians agree within 0.1. A constant overshoot like this is
+    what a thick line with projecting caps gives: the box of seaborn's inner="box" violins is drawn as a
+    thick line, so its drawn ends reach past the quartiles by half its width. So the wahl2026 readings
+    measure the drawn ends, not the quartiles. The comparisons are kept as not reproduced, and the record
+    does not correct this.
+- id: q_numsim_reevaluated
+  kind: unstated_model
+  about: [run_abl_numsim200, run_abl_numsim200_reduced, cmp_abl_numsim200_reduced]
+  text: >
+    In Table 2, the "Simulations 1000/500/200" rows do not report the -log p estimated with the reduced
+    budget. curation/reevaluate_numsim.py moves best_particle/ to original_best_particle/ and re-estimates
+    the selected particle with num_simulations = 5000 (curation/README.md). The table reads the 5000-
+    simulation values (266.91, 263.89, 270.07). The same particles evaluated at the reduced budget, in
+    original_best_particle/best_particle_info.csv, have medians 262.00 (200), 257.11 (500) and 283.96
+    (1000). So the rows measure how good a model the reduced budget found, scored at full budget. The paper
+    (App. F.6) says only "We reduce the number of simulations used to train the likelihood estimator from
+    5,000 to {1,000, 500, 200}".
+  citation: {file: curation/README.md, lines: "38", quote: "Post-hoc parameter re-evaluation at 5000 simulations for the Allen numsim ablation runs"}
+- id: q_junction_potential
+  kind: unstated_input
+  about: [junction_code]
+  text: >
+    allen_task_base.py adds JUNCTION_POTENTIAL = -14 (mV) to every recorded Allen trace before it is used
+    as x_o. This shifts the observed resting potential, the initial voltage of the context, and the voltage
+    moments. The paper (App. F.4) does not mention it. The value equals the liquid junction potential that
+    gouwens2018 measured for the Allen recordings (-14 mV).
+  citation: {file: modelsmc/tasks/allen/allen_task_base.py, lines: "404", quote: "obs[\"data\"] = obs[\"data\"] + self.JUNCTION_POTENTIAL"}
+- id: q_gptmini_seeds
+  kind: unexplained_difference
+  about: [gptmini_seeds_code, run_abl_gptmini]
+  text: >
+    The GPT-5 mini ablation config sweeps ten seeds (0-9). The paper says all variants use five, and five
+    runs (run_0 to run_4) are released and enter Table 2. Every other ablation config sweeps seeds 0-4. The
+    release does not say whether ten GPT-5 mini runs were made and five kept, or how they were chosen.
+  citation: {file: config/experiment/ablation_allen_modelsmc_gptmini.yaml, lines: "40", quote: "seed: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9"}
+- id: q_default_alpha
+  kind: reading
+  about: [default_alpha_code]
+  text: >
+    The method's default config sets alpha = 0.9, not the paper's 0.8. Every experiment config used for
+    the paper overrides it (0.8, or 0.0 for N = 1), so the default does not affect the reported runs. It
+    does affect a run started without an experiment config (README: "modelsmc task=allen_level0").
+  citation: {file: config/method/smc_method.yaml, lines: "2", quote: "alpha: 0.9 #Prob of copying a particle."}
+- id: q_not_runnable
+  kind: choice
+  about: [table_cell_stats, running_best_end, family_ranks, subtype_box_stats, target_share_curve]
+  text: >
+    Nothing of the ModelSMC loop was run: it needs LLM API keys, GPU-backed TabPFN and sbi, and the task
+    asks not to run it. The adapters read only the recorded results, the table scripts and the figure
+    scripts. pandas, seaborn and torch are not installed here. The table, figure and notebook steps that
+    use them (read_csv, groupby, pivot, rank, quantile, violinplot) are written again with csv and numpy,
+    step by step as each adapter's docstring says. Run folders are sorted, and the table bootstrap is
+    seeded (q_bootstrap_unseeded). The HH base simulator (modelsmc/tasks/allen/level0/base_simulator.py,
+    torch) prints no result in the paper. So it is recorded only through its constants and prior bounds,
+    and it is not run.
+- id: q_funsearch_not_released
+  kind: unstated_model
+  about: [run_tab_hh_funsearch, run_tab_sir_funsearch]
+  text: >
+    The FunSearch+ baseline (App. E.1) is not part of the release: no config in config/experiment and no
+    code under modelsmc/. Only its recorded results are included (main_results/*/funsearch). Its HH and
+    SIR cells and Fig. G-4 lines can therefore be recomputed from the recorded values, but how they were
+    produced cannot be checked. The kidney task code is also not released (README); its results are.
+- id: q_llm_free_seed
+  kind: numerics
+  about: [target_share_curve]
+  text: >
+    The LLM-free experiment config draws its seeds at random (seed: random, ten times per target). A rerun
+    cannot reproduce the recorded runs exactly, though it needs no API key. The recorded counts
+    (GMM_idx_distribution.csv) reproduce Fig. 2.
+  citation: {file: config/experiment/minimal_example_no_LLM_ABC_NLE.yaml, lines: "37", quote: "seed: random, random, random, random, random, random, random, random, random, random"}
+
+# --- cross-validation job with wahl2026 ---
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [table_cell_stats, running_best_end, family_count, family_ranks, subtype_box_stats, target_share_curve, 'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig', 'wahl2026/fig3b_hkln_aldo_fig', 'wahl2026/fig3b_hkln_k_fig', 'wahl2026/fig3b_lkhn_aldo_fig', 'wahl2026/fig3b_lkhn_k_fig', 'wahl2026/fig3b_lkln_aldo_fig', 'wahl2026/fig3b_lkln_k_fig']
+  text: >
+    (Cross-validation job with wahl2026.) No validation was added in either direction. This record is
+    the code release of wahl2026, and its relation to the paper is already checked as reproduction:
+    its comparisons recompute the paper's tables and figures from the recorded runs. Those printed
+    values are outputs of the method's runs (origin run or predicted), not measurements. wahl2026's
+    only measurements are the kidney plasma potassium and aldosterone of Fig. 3(b) (Dluhy et al. 1972,
+    via Maddah & Hallow 2022), four diets at five times, with unlabelled units. No model here gives
+    them. The six models are adapters that read the recorded -log p values, family labels and
+    particle counts; none simulates a physiological variable. The kidney task code, and with it the
+    discovered kidney simulators, is not released (README). The best kidney simulators were also
+    fitted to those same data, so even if they ran, a comparison would be fit_quality, not a test.
+    In the other direction, this record has no datum of origin measured. The Allen traces that the
+    code reads belong to the allen_cells_data record, and the code release does not include them.
+    So wahl2026's models (SMC arithmetic, the M-current tau compression and the Ih open fraction)
+    have nothing here to predict. See wahl2026/q_no_crossval_modelsmc_code.
+
+# --- cross-validation job with goncalves2020 ---
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [table_cell_stats, running_best_end, family_count, family_ranks, subtype_box_stats, target_share_curve, q_not_runnable, 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right', 'goncalves2020/hh_pospischil']
+  text: >
+    (Cross-validation job with goncalves2020.) No validation was added in either direction. The link
+    between the two records is shared code and shared data, not a prediction of measurements: the HH base
+    simulator of the Allen task is adapted from goncalves2020's HodgkinHuxleyBioPhys.py (ref-identify2020),
+    and the task's observations are the same Allen recordings. goncalves2020's only measured data are the
+    15 STG pyloric summary statistics of the Haddad and Marder recording (Appendix 1-figure 14(c), z-scored
+    with its training data). None of the six models here simulates a neuron or a circuit: they are
+    adapters that recompute -log p(xo|m) statistics, family counts and ranks, and particle shares from the
+    recorded runs. The HH base simulator is not run here and prints no result (q_not_runnable), and it is
+    not an STG model. In the other direction, this record has no datum of origin measured (the Allen
+    traces belong to allen_cells_data, and the release does not include them), so goncalves2020's models
+    (hh_pospischil, runnable: false, and counting models) have nothing here to predict. See
+    goncalves2020/q_no_crossval_modelsmc_code.
+
+# --- cross-validation job with allen_cells_data ---
+- id: q_no_crossval_allen_cells_data
+  kind: choice
+  about: [table_cell_stats, running_best_end, family_count, family_ranks, subtype_box_stats, target_share_curve, q_not_runnable, q_junction_potential, 'allen_cells_data/allen_sweep_features', 'allen_cells_data/nspk_table_518290966', 'allen_cells_data/amp_table_518290966']
+  text: >-
+    (Cross-validation job with allen_cells_data.) No validation is added, in either direction. The two
+    records share data, not a prediction: the Allen task of this release takes as its observations the
+    ten Allen recordings that allen_cells_data holds (num_obs_valid: 10), and its HH base simulator is
+    fitted to their summary statistics. (a) None of the six models here simulates a neuron. They are
+    adapters that recompute -log p(xo|m) statistics, family counts and ranks, and particle shares from
+    the recorded runs. None of their outputs is a spike count, a step amplitude or a step time of an
+    Allen sweep. The HH base simulator is not a model of this record (it is not run, q_not_runnable, and
+    the paper prints no output of it). Even if it were run with a recorded best particle, its parameters
+    were inferred from these same recordings, so a spike count would be fit_quality, not a test. The
+    -14 mV junction correction (q_junction_potential) would also have to be added. (b) allen_cells_data has
+    no datum of origin measured and no figure reading. Every value there is origin reported, copied from
+    the Allen sweep tables and metadata. Its spike counts are recordings in substance, but nothing here
+    predicts them. (c) In the other direction, this record has no datum of origin measured either, and
+    allen_sweep_features only reads a named NWB sweep, which predicts nothing here. See
+    allen_cells_data/q_no_crossval_modelsmc_code.
+  citation: {file: config/task/allen_base.yaml, lines: "2", quote: "num_obs_valid: 10"}

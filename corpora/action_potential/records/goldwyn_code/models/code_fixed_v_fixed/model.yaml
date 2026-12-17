@@ -1,0 +1,39 @@
+id: code_fixed_v_fixed
+name: the released solver along a prescribed voltage trace, with the three Fox and Lu matrix lines corrected
+role: model
+software: true
+variant_of: code_fixed_v
+built_from: [code_fixed_v, code_isi_fixed]
+stated: {file: StochasticHH_ObjectOriented.py, lines: "173-174", quote: "Conductance Noise (FL Channel Model)"}
+equation: >
+  As code_fixed_v, with lines 368, 192 and 203 of the released file replaced as text before it is executed
+  (code_isi/model.py FIXES; the corrections and their evidence are those of code_isi_fixed).
+corrections:
+  - equation: "StochasticHH_ObjectOriented.py line 368 (mysqrtm)"
+    change: "S = dot(u*sqrt(s), v), the matrix product, instead of the elementwise u*sqrt(s)*v"
+    evidence: "the function computes a matrix square root (comment, line 365) and the released form gives S S^T off D by 96% of D's largest entry for the Na+ matrix at rest; see code_isi_fixed"
+  - equation: "StochasticHH_ObjectOriented.py line 192 (A_K, second row)"
+    change: "2 beta_n in the third column instead of 0"
+    evidence: "a generator's columns sum to zero; the released third column sums to -2 beta_n; see code_isi_fixed"
+  - equation: "StochasticHH_ObjectOriented.py line 203 (D_K, entry [1,1])"
+    change: "4 alpha_n X[0] instead of 4 alpha_n X[1]"
+    evidence: "the flux from state 0 into state 1 is 4 alpha_n X[0], as the off-diagonal entries of the same row write it; see code_isi_fixed"
+inputs:
+  V: {quantity: membrane_potential, unit: mV, curve: {quantity: time, unit: ms}}
+  area: {quantity: membrane_area, unit: um^2}
+outputs:
+  mean_na: {quantity: mean_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  mean_k: {quantity: mean_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  var_na: {quantity: var_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  var_k: {quantity: var_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  var_na_unbounded: {quantity: var_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  var_k_unbounded: {quantity: var_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}}
+settings:
+  noise_model: FoxLuSystemSize
+  fixes: [sqrtm_product, ak_row2, dk_diag2]
+  dt: 0.01
+  t_burn: 20.0
+  n_trials: 200
+  at: [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+  seed: 20111117
+stochastic: true

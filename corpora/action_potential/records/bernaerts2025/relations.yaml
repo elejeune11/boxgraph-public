@@ -1,0 +1,227 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_hh_bernaerts_reduces_to_hh_pospischil
+  kind: reduces_to
+  a: bernaerts2025/hh_bernaerts
+  b: goncalves2020/hh_pospischil
+  mapping:
+    Cm: "C"
+    gNa: "gNa"
+    gK: "gKd"
+    gl: "C/tau"
+    gM: "gM"
+    tau_max: "tau_max"
+    VT: "VT"
+    El: "Eleak"
+    ENa: "ENa"
+    EK: "-107"
+    sigma: "1e-3*1*Rinput*C/tau"
+    Iinj: "1e-3*Iinj*Rinput*C/tau"
+  limit: {gNat: "0", gKv31: "0", gL: "0", rSS: "1"}
+  regime: {C: [0.1, 15], Rinput: [20, 1000], tau: [0.1, 70], gNat: [0, 250], gNa: [0, 100], gKd: [0, 30],
+           gM: [0, 3], gKv31: [0, 250], gL: [0, 3], Eleak: [-130, -50], tau_max: [50, 4000], VT: [-90, -35],
+           rSS: [0.1, 3], ENa: [53, 69], Iinj: [0, 300]}
+  provenance: proposed
+  reason: >
+    Both models are single-compartment Hodgkin-Huxley neurons built on the "minimal" Pospischil et al.
+    (2008) kinetics (bernaerts2025 PDF pp. 3 and 12, refs. 23-24; goncalves2020 p. 23), fitted with neural
+    posterior estimation, the method bernaerts2025 takes from goncalves2020 (ref. 25, PDF pp. 3, 4, 13).
+    goncalves2020's model has the I_Na, I_Kd, I_M and leak currents with parameters gNa, gK, gl, gM,
+    tau_max, VT and an additive Gaussian current noise. bernaerts2025 keeps exactly these currents and
+    parameters and adds a second Na current (gNat), Kv3.1 (gKv3.1), a high-threshold Ca current (gL) and a
+    factor rSS on the Na and Kd rates. With those added conductances at zero and rSS = 1, bernaerts2025's
+    current balance is goncalves2020's. Neither paper states this; bernaerts2025 cites goncalves2020 for
+    the inference method and for degeneracy in HH-based models (p. 8), not for its model.
+  assumptions:
+    - "neither model is runnable (both defer their gating functions to Pospischil et al. 2008 and print no parameter set), so the relation cannot be tested numerically; it is recorded from the two printed current-balance equations"
+    - "bernaerts2025 parametrises the passive membrane by C, R_input and tau rather than g_leak and an area. With tau = C/g_leak and R_input = 1/(g_leak A), gl [mS/cm^2] = C [uF/cm^2] / tau [ms], and the membrane area is A = 1e-3 tau/(R_input C) cm^2, so a current I [pA] becomes the density 1e-3 I R_input C / tau in uA/cm^2"
+    - "EK = -107 mV is goncalves2020's printed value (p. 23); bernaerts2025 does not print E_K, so the reduction holds only if its unprinted E_K is the same"
+    - "noise: bernaerts2025's I_noise ~ N(10 pA; 1 pA) per time point is mapped as an SD of 1 pA converted to a density; its 10 pA offset, the time-step dependence of per-step noise against goncalves2020's sigma eta(t), and bernaerts2025's printed sign of -I_inj - I_noise (questions q_noise_reading and the audit question on the voltage equation) are not reconciled"
+    - "bernaerts2025 scales all gating rates by Q10 = 2.3 to 25 degC; goncalves2020 states no temperature scaling. The kinetics agree only if bernaerts2025's reference temperature is the one at which goncalves2020 uses Pospischil's rates"
+    - "regime: bernaerts2025's Table 2 uniform prior ranges (p. 7); ENa between goncalves2020's 53 mV and bernaerts2025's 69.0 mV; Iinj from 0 to bernaerts2025's 300 pA step"
+    - "both outputs are spike counts over a current step, so n_spikes maps to n_spikes"
+- id: rel_ena_v1_same_as_ena_from_solutions
+  kind: same_as
+  a: bernaerts2025/ena_v1
+  b: gouwens2018/ena_from_solutions
+  mapping:
+    NaCl_o: "Na_o"
+    NaHCO3_o: "0"
+    NaH2PO4_o: "0"
+    Na_i: "Na_o*exp(-E_ours/(1000*8.314462618*T_ours/96485.33212)) + s*(c_v1 - c_ours)"
+    T: "T_v1"
+  output_map: {ENa: E_v1}
+  regime: {E_ours: [60, 75], T_ours: [295, 310], T_v1: [295, 310], c_ours: [4, 6], c_v1: [4, 12],
+           s: [1, 2], Na_o: [120, 160]}
+  provenance: proposed
+  reason: >
+    Both are the Nernst potential of Na+, (RT/F) ln([Na]o/[Na]i) in mV. gouwens2018 computes E_Na from its
+    solutions at 34 degC (PDF p. 11); bernaerts2025's reconstructed model gives the E_Na it used for the Allen
+    visual-cortex cells at 34 degC (PDF p. 14). It first infers [Na]i of the MOp solution from E_Na = 69.0 mV,
+    then adds the Na+ of the extra phosphocreatine disodium salt. With [Na]o taken whole as NaCl_o (the other
+    external Na+ salts set to 0), [Na]i set to bernaerts2025's reconstructed internal Na+ and T = T_v1, the two
+    are the same equation. Neither paper states this. bernaerts2025 cites gouwens2018 (ref. 28) only for the
+    genetic-algorithm fitting and multi-compartment models (PDF pp. 3, 4, 8, 10). It attributes its V1
+    recordings, and so its 53.5 mV, to ref. 16 (Gouwens et al. 2020), not to gouwens2018's +53 mV.
+  assumptions:
+    - "regime keeps the reconstructed [Na]i positive: c_ours near bernaerts2025's 5 mM, c_v1 up to 12 mM, s (Na+ per salt) between 1 and 2"
+- id: rel_hh_bernaerts_from_pospischil_cell
+  kind: derived_from
+  a: pospischil2008/cell_pulse
+  b: bernaerts2025/hh_bernaerts
+  mapping:
+    C: "Cm"
+    tau: "Cm/gleak"
+    Rinput: "1e5/(gleak*pi*d*L)"
+    gNa: "gNa"
+    gKd: "gKd"
+    gM: "gM"
+    tau_max: "tau_max"
+    VT: "VT"
+    Eleak: "Eleak"
+    ENa: "ENa"
+    gNat: "0"
+    gKv31: "0"
+    gL: "0"
+    rSS: "1"
+    Iinj: "1000*I"
+  regime: {L: [40, 100], d: [40, 100], Cm: [0.8, 1.2], gleak: [0.01, 0.2], Eleak: [-90, -60], gNa: [10, 100],
+           ENa: [50, 70], gKd: [2, 20], EK: [-110, -90], VT: [-70, -50], gM: [0, 0.2], tau_max: [500, 2000],
+           I: [0, 0.5]}
+  steps:
+    - "by words only: bernaerts2025 implements 'a single-compartment conductance-based model based on a previously established minimal Hodgkin-Huxley (HH)-based model' (ref. 23, Pospischil et al. 2008), keeping its I_Na, I_Kd, I_M and leak currents and their m^3 h, n^4 and p gate forms"
+    - "adds channels 'important for modeling pyramidal cells' (ref. 24): a second Na current (gNat), Kv3.1 (gKv3.1) and a high-threshold Ca current I_L = gL q^2 r (the I_L form is Pospischil's IB-cell current, not in cell_pulse)"
+    - "takes the rate functions alpha_x, beta_x 'as previously described' (refs. 23, 24), scales them by Q10 = 2.3 to 25 degC, and multiplies the Na and Kd rates by rSS"
+    - "re-parametrizes the passive membrane by C, R_input and tau instead of g_leak and the area pi d L"
+  provenance: stated
+  citation: {page: 3, printed_page: "2", quote: "model based on a previously established", where: "Results, first section; refs. 23-24"}
+  assumptions:
+    - "hh_bernaerts is not runnable (rate functions, E_K, E_Ca, Q10 reference temperature and the role of rSS are not printed), so the relation is recorded from the printed current-balance equations and the paper's words, not tested"
+    - "passive mapping: tau = C/g_leak gives ms from uF/cm^2 over mS/cm^2; R_input = 1/(g_leak pi d L) with d, L in um and g_leak in mS/cm^2 gives 1e5/(g_leak pi d L) Mohm; I in nA becomes 1000 I pA"
+    - "the added conductances at zero and rSS = 1 (the paper's own Figure S4 comparison model) recover Pospischil's Na/Kd/M cell; E_K has no port in hh_bernaerts, so the derivation holds only if its unprinted E_K equals Pospischil's"
+    - "bernaerts2025 prints the currents as g(E - V) and the input as -I_inj - I_noise in dV/dt; Pospischil writes -g(V - E) and +I/A. The mapping takes I_inj as a depolarizing step of the same sign, as in the paper's 300 pA stimulus, and ignores the noise current, which cell_pulse lacks"
+    - "regime: around Pospischil's printed RS/FS cell parameters (Table 1, Sect. 2.2); hh_bernaerts's ENa of 69.0 mV is above Pospischil's 50 mV, so ENa spans both"
+# Relations to hodgkin1952d (ref. 22). bernaerts2025 cites Hodgkin & Huxley (1952) once, together with refs.
+# 23-24, for its single-compartment conductance-based models (PDF p. 3), and calls its model "Hodgkin-Huxley
+# (HH)-based". No value is taken from hodgkin1952d (no datum names ref-22), so cited.yaml has no link to it.
+# The port-shape match of ena_v1 (a Nernst potential after a change of internal Na+) with
+# hodgkin1952d/hh_anode_break (an anode-break impulse) is a coincidence of units: no relation is proposed.
+- id: rel_hh_bernaerts_from_hh_membrane
+  kind: derived_from
+  a: hodgkin1952d/hh_membrane
+  b: bernaerts2025/hh_bernaerts
+  mapping:
+    C: "CM"
+    tau: "CM/gl"
+    Rinput: "10/(pi*gl)"
+    gNa: "gNa"
+    gKd: "gK"
+    gNat: "0"
+    gM: "0"
+    gKv31: "0"
+    gL: "0"
+    rSS: "1"
+    Eleak: "-60 - Vl"
+    ENa: "-60 - VNa"
+    VT: "-60"
+    tau_max: "1000"
+    Iinj: "0"
+  regime: {CM: [0.8, 1.2], gNa: [100, 140], gK: [30, 40], gl: [0.2, 0.4], VNa: [-120, -110], VK: [10, 14],
+           Vl: [-11, -10], Q10: [3, 3], T: [6.3, 25], dep0: [7, 20]}
+  steps:
+    - "by words only: the paper constructs 'conductance-based models with single compartments' citing Hodgkin & Huxley (1952) with refs. 23-24 (p. 3), and calls its model 'Hodgkin-Huxley (HH)-based'; its current balance keeps HH's g m^3 h (E_Na - V), g n^4 (E_K - V) and leak terms and first-order gates dx/dt = alpha_x (1 - x) - beta_x x (pp. 11-12)"
+    - "the rate functions are not HH's eqns. (12)-(24) but those of Pospischil et al. 2008 and Hay et al. 2011 (refs. 23-24), scaled by Q10 = 2.3 and by rSS; a second Na current, M, Kv3.1 and high-threshold Ca currents, a noise current and a C, R_input, tau parametrisation of the passive membrane are added. None of these steps is given as equations, and the step through Pospischil is recorded as rel_hh_bernaerts_from_pospischil_cell"
+  provenance: stated
+  citation: {page: 3, printed_page: "2", quote: "conductance-based models with single compartments22–24 for", where: "Introduction, refs. 22-24"}
+  assumptions:
+    - "hh_bernaerts is not runnable (its rate functions, E_K, E_Ca and Q10 reference temperature are not printed), so the relation is recorded as the paper's words and cannot be tested"
+    - "Hodgkin and Huxley take V as the displacement from rest with depolarization negative; bernaerts2025 uses the membrane potential with depolarization positive. E = V_rest - V_HH with an added resting potential of -60 mV, as in pospischil2008's and goncalves2020's relations to the same HH model; neither paper states it. E_K has no port in hh_bernaerts, so V_K has no image"
+    - "the HH case is taken as the added conductances at zero, rSS = 1, no injected current (HH's membrane action potential follows a shock), VT = -60 mV (the rest the kinetics are referred to) and tau_max = 1000 ms (irrelevant with gM = 0)"
+    - "passive membrane: tau = C_M/g_l in ms; R_input = 1/(g_l A) with an arbitrary area A = pi (100 um)^2 = pi 1e-4 cm^2, giving 10/(pi g_l) Mohm with g_l in mS/cm^2; HH's model is a membrane patch with no area"
+    - "regime: Hodgkin and Huxley's printed constants (C_M 1 uF/cm2, gbar_Na 120, gbar_K 36, gbar_l 0.3 mS/cm2, V_Na -115, V_K +12, V_l -10.613 mV) with a margin, at 6.3 to 25 degC (bernaerts2025's kinetics temperature) with Q10 = 3"
+# Relations to bernaerts_code, the paper's released code (github.com/berenslab/hh_sbi, ref. 64). The paper says
+# it implemented its model with Brian2 (p. 12) and that the code is in that repository (pp. 12, 15). Both
+# relations are untestable (hh_bernaerts is not runnable) and stand as the paper's words. No relation is
+# proposed between ena_v1 and bernaerts_code/nernst_notebook: the notebook has no inputs and its V1 E_Na
+# uses a 2 mM higher bath Na+ than the MOp one (bernaerts_code q_ena_v1_inputs), so the reconstructed model
+# is not the notebook's calculation; the port-shape match of ena_v1 with hh_mop_released is a coincidence of
+# units. No cited.yaml link: bernaerts_code's copies of the Table 1 prior rows are single values, while
+# bernaerts2025 holds them as rows of the t1_post_fails and t1_v1_post_fails tables.
+- id: rel_hh_bernaerts_released_mop
+  kind: derived_from
+  a: bernaerts2025/hh_bernaerts
+  b: bernaerts_code/hh_mop_released
+  mapping:
+    C: "C"
+    Rinput: "Rinput"
+    tau: "tau"
+    gNat: "gNat"
+    gNa: "gNa"
+    gKd: "gKd"
+    gM: "gM"
+    gKv31: "gKv31"
+    gL: "gL"
+    Eleak: "Eleak"
+    tau_max: "tau_max"
+    VT: "VT"
+    rSS: "rSS"
+    E_Na: "ENa"
+    T: "25"
+    E_K: "-98.4"
+    E_Ca: "127.2"
+    t_on: "100"
+    t_off: "700"
+    noise_factor: "10"
+  output_map: {ap_count: n_spikes}
+  regime: {C: [0.1, 15], Rinput: [20, 1000], tau: [0.1, 70], gNat: [0, 250], gNa: [0, 100], gKd: [0, 30],
+           gM: [0, 3], gKv31: [0, 250], gL: [0, 3], Eleak: [-130, -50], tau_max: [50, 4000], VT: [-90, -35],
+           rSS: [0.1, 3], ENa: [69, 69], Iinj: [300, 300]}
+  steps:
+    - "by words only: the paper's MOp model (pp. 11-12) 'implemented ... with the Brian2 toolbox in Python', the code being in github.com/berenslab/hh_sbi (pp. 12, 15; ref. 64), which is bernaerts_code's simulator.py class EphysModel"
+    - "the code fills in what the paper leaves out: the Pospischil and Hay rate functions, E_K = -98.4 mV and E_Ca = 127.2 mV (nernst_potentials.ipynb), Q10 referenced to 36 and 21 degC, rSS dividing the time constants of m_, h_ and n, area = tau/(C R_input), exponential Euler at dt = 0.04 ms"
+    - "it resolves the printed signs (- beta_x x in the gates, a depolarizing I_inj) and draws the current noise as zero-mean with SD 10 pA per step, not N(10 pA; 1 pA) (bernaerts_code q_signs_code, q_noise_code)"
+    - "its AP count output is the transformed feature ln(count + 3), not the count"
+  provenance: stated
+  citation: {page: 12, printed_page: "11", quote: "We implemented the model with the Brian2", where: "Methods, HH-based model; code at github.com/berenslab/hh_sbi (pp. 12, 15)"}
+  assumptions:
+    - "hh_bernaerts is not runnable, so the steps cannot be applied and the relation is recorded from the paper's words"
+    - "the code's injected current is fixed at 300 pA from 100 to 700 ms, so the paper's Iinj has no image and its regime is the point 300 pA; E_K, E_Ca and T have no port in hh_bernaerts and take the code's MOp values"
+    - "output: hh_mop_released's ap_count is ln(n_spikes + 3) of the same simulated count, so the output map pairs two different quantities"
+- id: rel_hh_bernaerts_released_v1
+  kind: derived_from
+  a: bernaerts2025/hh_bernaerts
+  b: bernaerts_code/hh_v1_released
+  mapping:
+    C: "C"
+    Rinput: "Rinput"
+    tau: "tau"
+    gNat: "gNat"
+    gNa: "gNa"
+    gKd: "gKd"
+    gM: "gM"
+    gKv31: "gKv31"
+    gL: "gL"
+    Eleak: "Eleak"
+    tau_max: "tau_max"
+    VT: "VT"
+    rSS: "rSS"
+    I: "Iinj"
+    E_Na: "ENa"
+    T: "34"
+    E_K: "-101.3"
+    E_Ca: "131.1"
+    t_on: "100"
+    t_off: "1100"
+    noise_factor: "10"
+  output_map: {ap_count: n_spikes}
+  regime: {C: [0.1, 15], Rinput: [20, 1000], tau: [0.1, 70], gNat: [0, 250], gNa: [0, 100], gKd: [0, 30],
+           gM: [0, 3], gKv31: [0, 250], gL: [0, 3], Eleak: [-130, -50], tau_max: [50, 4000], VT: [-90, -35],
+           rSS: [0.1, 3], ENa: [53.5, 53.5], Iinj: [20, 870]}
+  steps:
+    - "by words only: for the mouse visual cortex cells the paper 'introduced one more current step parameter in the HH-based model', with 1 s current steps, 34 degC and E_Na = 53.5 mV (p. 14); bernaerts_code's class EphysModel_Gouwens is that model"
+    - "as rel_hh_bernaerts_released_mop for what the code fills in and resolves, with the V1 values E_K = -101.3 mV (the MOp solution at 34 degC, bernaerts_code q_ek_v1) and E_Ca = 131.1 mV"
+  provenance: stated
+  citation: {page: 14, printed_page: "13", quote: "step to vary across cells. Consequently, we introduced one more", where: "Methods, Mouse visual cortex dataset"}
+  assumptions:
+    - "hh_bernaerts is not runnable, so the steps cannot be applied and the relation is recorded from the paper's words"
+    - "regime: Table 2 prior ranges; Iinj over the code's V1 current prior, 20 to 870 pA, which the paper does not print (bernaerts_code q_v1_current_prior)"
+    - "output: ap_count is ln(n_spikes + 3), as in rel_hh_bernaerts_released_mop"

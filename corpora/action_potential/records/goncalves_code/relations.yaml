@@ -1,0 +1,39 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_code_from_pospischil_cell
+  kind: derived_from
+  a: pospischil2008/cell_pulse
+  b: goncalves_code/hh_code_features
+  mapping:
+    gNa: "gNa"
+    gK: "gKd"
+    gl: "gleak"
+    gM: "gM"
+    tau_max: "tau_max"
+    minus_VT: "-VT"
+    minus_El: "-Eleak"
+    noise: "0"
+    curr_level: "I*4.9/(d*L)"
+    duration: "120"
+    dt: "0.01"
+    t_on: "10"
+    V0: "Eleak"
+  regime: {L: [50, 100], d: [50, 100], Cm: [1, 1], gleak: [0.01, 0.2], Eleak: [-85, -65], gNa: [20, 60],
+           ENa: [53, 53], gKd: [2, 10], EK: [-107, -107], VT: [-65, -50], gM: [0, 0.1], tau_max: [500, 3000],
+           I: [0, 1]}
+  steps:
+    - "by code, not words: HodgkinHuxleyBioPhys.py writes alpha_m, beta_m, alpha_h, beta_h, alpha_n, beta_n (shifted by Vt), p_inf and tau_p (scaled by tau_max) with the same coefficients, slopes and offsets as Pospischil et al. (2008) Eqs. 2-4 for I_Na, I_Kd and I_M; the file does not name its source"
+    - "the current balance is integrated by exponential Euler at dt = 0.01 ms instead of NEURON's scheme, with a Gaussian current noise nois_fact*randn/sqrt(dt) added, ENa = 53 mV, EK = -107 mV and C = 1 uF/cm2 fixed, and the L and T Ca2+ currents of Pospischil et al. present but switched off (gbar_L = gbar_T = 0)"
+    - "the outputs are summary statistics of the trace (spike count, resting potential and its SD, moments) normalized by their SD over prior simulations, not the first-ISI rate"
+  provenance: proposed
+  reason: >
+    The released simulator is the code behind goncalves2020/hh_pospischil, whose paper says its channel
+    kinetics are "as in Pospischil et al. (2008)"; the code's gating functions match Pospischil's printed
+    rate functions term by term (data am_coef_code .. taup_slope_code), and its E_Ca = 120 mV, Vx = 2 mV and
+    C = 1 uF/cm2 are Pospischil's values (linked by from_datum). The code itself cites nothing, so the
+    relation is proposed, not stated. It cannot be tested symbolically: the steps are given in words.
+  assumptions:
+    - "noise = 0 because Pospischil's cell is deterministic"
+    - "the code's step is curr_level over a disk of radius 70 um (area pi (70 um)^2); Pospischil's is I over pi d L. The mapping keeps the current density: curr_level [uA] = I [nA] * 1e-3 * (70 um)^2/(d L) = I*4.9/(d*L)"
+    - "Cm, ENa and EK are fixed constants of the code, so their regime is pinned at the code's values (1 uF/cm2, 53 mV, -107 mV)"
+    - "duration, dt, t_on and V0 are the code's stimulus and integration settings (120 ms, 0.01 ms, 10 ms, start at E_leak as the code's default -70 mV with E_leak = -70 mV); Pospischil's pulse protocol (500 ms from rest) has no counterpart in the code's inputs"
+    - "no output is mapped: the outputs differ in kind; the relation is about the kinetics. The suggested shape match with pospischil2008/cell_held (a potential from a current) is not a relation: cell_held includes I_T, which the code switches off, and the code's rest_pot is a noisy mean over the first 10 ms, not a steady state"

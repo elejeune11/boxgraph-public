@@ -1,0 +1,216 @@
+- id: q_duration_one_sample
+  kind: unexplained_difference
+  about: [cmp_dur_518290966, cmp_dur_509881736, cmp_dur_566517779, cmp_dur_567399060, cmp_dur_569469018, cmp_dur_532571720, cmp_dur_555060623, cmp_dur_534524026, cmp_dur_532355382, cmp_dur_526950199, allen_sweep_features]
+  text: >
+    In every one of the ten NWB sweeps the current step is 50,000 consecutive non-zero samples at 50 kHz,
+    from sample 51,000 (1.02 s) to 100,999: 1.00000 s. The sweep tables give stimulus_duration 0.99998 s,
+    one sample interval (20 us) less, which is the time from the step's first sample to its last, not the
+    step's length. A convention of the Allen table, not an error in the recording; it matters only to the
+    extraction script, which computes t_off from stimulus_start_time + stimulus_duration (line 53) and so
+    places it at the step's last sample (1204.98 ms in the cut window) rather than after it.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "569", quote: "\"stimulus_duration\": 0.99998"}
+- id: q_cell_count
+  kind: reading
+  about: [specimen_532355382, specimen_526950199, sweep_532355382, sweep_526950199]
+  text: >
+    The folder holds ten cells: goncalves2020's eight (cell, sweep) pairs (p. 23), all present with the same
+    sweeps (cmp_sweep_*), and two more, (532355382, 33) and (526950199, 37). goncalves2020 prints eight
+    recordings (goncalves2020/q_allen_cell_count); wahl2026 says its Allen task "consists of 10 in-vitro
+    recordings" (App. F.4.1) without naming them. That the two extra sweeps are wahl2026's is what the folder
+    says (it is released for both papers), not what either paper prints. Both extra sweeps are also Long
+    Square steps of spiny cells with at least 10 spikes (22 each), so they meet goncalves2020's criterion.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "8-9", quote: "[532355382,33],"}
+- id: q_script_list
+  kind: reading
+  about: [specimen_518290966, sweep_518290966]
+  text: >
+    The extraction script lists 28 (cell, sweep) pairs (lines 6-10), not the ten in the folder: it also has
+    464212183, 485184849, 486132712, 485466109, 485958978 and 488683425 (none in the folder), four sweeps of
+    532571720 (38, 42, 47, 49), five more of 566517779 (44, 56-59), 567399060 sweep 44 and 555060623 sweep 33.
+    Several of those have fewer than 10 spikes by the folder's own sweep tables (532571720: 3, 1 and 2
+    spikes in sweeps 38, 47 and 49; 567399060 sweep 44: 4; 555060623 sweep 33: 9), so the list is a set of
+    candidates, and the paper's selection rule is not in the code. The eight sweeps the paper names are the
+    ones the folder keeps.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "6-10", quote: "list_cells_AllenDB = np.array([[464212183,33],[485184849,60],[486132712,41],[485466109,36],[485958978,46],[509881736,39],"}
+- id: q_extraction_window
+  kind: unstated_input
+  about: [t_offset_script, duration_script]
+  text: >
+    The script keeps 1450 ms of each sweep from 815 ms on (lines 22-23, 46-47), the same two values as
+    goncalves_code's utils.allen_obs_data (lines 93-94). With the step at 1.02 s for 1 s, the kept window
+    puts the step from 205 ms to about 1205 ms and leaves 245 ms after it; the 10 ms test pulse at 5 ms is
+    cut off. Neither goncalves2020 nor wahl2026 prints the window, the onset or the sampling rate (50 kHz in
+    all ten files), all of which shape the seven summary statistics (the resting-potential window is the
+    205 ms before the step). No model here uses the window: the step and the spikes are measured on the whole
+    sweep.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "22-23", quote: "t_offset = 815."}
+- id: q_protocol_claim
+  kind: reading
+  about: [amp_table_518290966, start_table_518290966, dur_table_518290966]
+  text: >
+    goncalves2020 says the eight recordings use "the same current-clamp stimulation protocol as in our model"
+    (p. 11). The recordings are Allen 'Long Square' sweeps: a 1 s step starting 1.02 s into the sweep, of
+    90 to 250 pA (90, 90, 110, 110, 130, 150, 170, 170, 170, 250 pA over the ten sweeps). The simulator in
+    goncalves_code steps for 100 ms within 120 ms for its Fig. 4 data (goncalves_code/q_hidden_stimulus),
+    and its Allen loader passes the recorded current itself, cut to the 1450 ms window and divided by a soma
+    area pi (70 um)^2. So "the same protocol" holds in kind (one current step) and, for the Allen fits, in
+    the current actually used, but not in the step's length or amplitude between the synthetic and the Allen
+    inferences. Neither paper prints the amplitudes.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "571", quote: "\"stimulus_name\": \"Long Square\""}
+- id: q_wahl_contexts
+  kind: reading
+  about: [amp_table_518290966, amp_table_555060623, amp_table_569469018]
+  text: >
+    wahl2026 gives each Allen recording a context of initial voltage V0 and input current I, drawn
+    independently from the observed set, "resulting in 100 possible combinations" (App. F.4.1). The ten
+    sweeps' steps take only six distinct amplitudes (90 pA twice, 110 pA twice, 170 pA three times, and 130,
+    150, 250 pA), so the 100 combinations of recording indices hold at most 60 distinct (V0, I) pairs, if
+    the context is the step amplitude. wahl2026 prints neither the V0 nor the I values, so this is not
+    compared; the task code is in modelsmc_code.
+  citation: {file: full_sweeps/specimen_555060623_sweeps.json, lines: "927", quote: "\"stimulus_absolute_amplitude\": 90.0000005077395"}
+- id: q_own_reader
+  kind: choice
+  about: [allen_sweep_features]
+  text: >
+    The folder's .pkl files are the script's output for the same sweeps, but they are Python 2 pickles and
+    unpickling can run code, so they are never opened. The model reads the sweep from the NWB file instead,
+    at the paths the Allen SDK's get_sweep uses (/acquisition/timeseries/Sweep_N and
+    /stimulus/presentation/Sweep_N, the latter a soft link to a stimulus template), with the files'
+    'conversion' attributes (1.0, to volts and amps) and 'rate' (50 kHz). h5py is not installed, so the
+    model carries its own read-only HDF5 parser. The script itself needs Python 2 and the Allen SDK and
+    downloads (its comment: get_sweep "works with python2 and fails with python3"), so it is not run.
+    Spikes are counted with the corpus's shared spike_times (0 mV crossings, 10 mV hysteresis), not the
+    Allen pipeline's dV/dt-based detector or goncalves_code's rule (local maxima above -10 mV, peaks within
+    0.5 ms merged); the counts equal the sweep tables' num_spikes for all ten sweeps.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "34", quote: "sweep_data = data_set.get_sweep(sweep_number)  # works with python2 and fails with python3"}
+- id: q_script_units
+  kind: reading
+  about: [allen_sweep_features]
+  text: >
+    The script's unit comments agree with the files: the NWB data are in amps and volts (unit attributes
+    'Amps' and 'Volts', conversion 1.0); i *= 1e6 gives uA (the comment says "to muA"), v *= 1e3 mV and
+    dt = 1e3/sampling_rate ms (0.02 ms). goncalves_code's allen_obs_data then divides the current in uA by
+    the soma area in cm2 to give a density in uA/cm2.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "43-45", quote: "i *= 1e6 # to muA"}
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, nspk_table_509881736, nspk_table_566517779, nspk_table_567399060, nspk_table_569469018, nspk_table_532571720, nspk_table_555060623, nspk_table_534524026, 'goncalves2020/hh_pospischil', 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right']
+  text: >-
+    (Cross-record validation with goncalves2020, which this folder's selection comes from.) No validation
+    is entered, in either direction. (a) The recordings' only quantities here are the Allen sweep tables'
+    spike counts and step parameters (origin reported); the one model that could predict a spike count of
+    these eight sweeps is goncalves2020/hh_pospischil, which is runnable: false
+    (goncalves2020/q_hh_not_runnable: gating functions deferred to Pospischil et al. 2008, Cm unprinted, and
+    no posterior mode for any of the eight cells printed). Even if it ran, its parameters for each cell were
+    inferred from these same recordings' summary statistics, of which the spike count is one, so the result
+    would be a fit_quality check, not a validation, and it would need a parameter set the paper never prints.
+    goncalves2020's other models count simulations, parameters, features or network units. (b) In the other
+    direction, goncalves2020's only measurements are the z-scored STG pyloric features of Appendix 1-figure
+    14(c); allen_sweep_features reads an Allen NWB sweep and gives none of them. See
+    goncalves2020/q_no_crossval_allen_cells_data.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "34", quote: "sweep_data = data_set.get_sweep(sweep_number)  # works with python2 and fails with python3"}
+- id: q_no_validation_goncalves_code
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, nspk_table_509881736, nspk_table_566517779, nspk_table_567399060, nspk_table_569469018, nspk_table_532571720, nspk_table_555060623, nspk_table_534524026, nspk_table_532355382, nspk_table_526950199, 'goncalves_code/hh_code_features']
+  text: >-
+    (Cross-record validation with goncalves_code, the released simulator of goncalves2020.) No validation
+    is entered, in either direction. (a) goncalves_code/hh_code_features is runnable and has a spike-count
+    output, and the recorded steps (start, duration, amplitude here) could be passed to it, but it needs
+    each cell's eight HH parameters, and no parameter set for any Allen cell is released or printed (only the
+    synthetic ground truth obs_params and the prior bounds); any chosen set would be an added input with no
+    basis, so its verdict would test that choice, not the model. With released posteriors it would be
+    fit_quality, since goncalves2020 inferred the parameters from these recordings' summary statistics. (b)
+    goncalves_code holds no measurement for allen_sweep_features to predict. See
+    goncalves_code/q_no_validation_allen_cells_data.
+  citation: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "34", quote: "sweep_data = data_set.get_sweep(sweep_number)  # works with python2 and fails with python3"}
+
+# --- cross-validation job with gouwens2018 ---
+- id: q_no_crossval_gouwens2018
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, nspk_table_509881736, nspk_table_566517779, amp_table_518290966, 'gouwens2018/fi_features', 'gouwens2018/block_onset', 'gouwens2018/falloff_label', 'gouwens2018/fig4b_experiment_fi', 'gouwens2018/fig6g_experiment_fi', 'gouwens2018/fig6h_experiment_fi']
+  text: >-
+    (Cross-validation job with gouwens2018.) No validation is added, in either direction. Both sources come
+    from the Allen Cell Types Database, and the ten sweeps here are the same kind of 1 s Long Square step
+    as gouwens2018's step protocol, but gouwens2018 prints no specimen IDs. Its measured f-I curves
+    (Figs. 4b, 6g, 6h), rheobases, slopes, ramp values and training errors cannot be tied to any of these
+    ten cells. (a) allen_sweep_features reads one named specimen's NWB sweep. It cannot be run on the
+    conditions of a gouwens2018 measurement, because the cell is unnamed and its recording is not in this
+    folder. A spike count of an unrelated cell at a similar amplitude would be no test. (b) gouwens2018's
+    runnable models are processing of printed curves and counts (fi_features, block_onset, falloff_label,
+    Nernst potentials, error summaries). Its 170 fitted NEURON models are not in that record
+    (gouwens2018/q_models_not_reproducible), so nothing there predicts a spike count of a named Allen
+    sweep. The f-I processing models need an f-I curve over several steps. This record holds one sweep per
+    cell, a single (amplitude, count) point, and has no measured datum: every value is origin reported,
+    copied from the sweep tables. The other Long Square sweeps of each cell are in the NWB files but are
+    not recorded as data here.
+  citation: {none: "neither source cites the other; the job's finding"}
+
+# --- cross-validation job with modelsmc_code ---
+- id: q_no_crossval_modelsmc_code
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, amp_table_518290966, 'modelsmc_code/table_cell_stats', 'modelsmc_code/subtype_box_stats', 'modelsmc_code/q_not_runnable']
+  text: >-
+    (Cross-validation job with modelsmc_code.) No validation is added, in either direction. modelsmc_code's
+    Allen task uses these ten recordings as its observations, so the link is shared data. (a) Its six
+    models are adapters that recompute statistics of the recorded ModelSMC runs (-log p(xo|m) medians and
+    CIs, family counts and ranks, particle shares). None gives a spike count, a step amplitude or a step
+    time of a sweep here. Its HH base simulator is not a model of that record. Its best particles were
+    also inferred from these same recordings, so any comparison would be fit_quality only. (b) This record
+    has no measured datum: every value is origin reported (sweep tables and metadata). (c)
+    allen_sweep_features reads a named NWB sweep. modelsmc_code holds no specimen or sweep values and no
+    measured datum, so it has nothing to predict there. See modelsmc_code/q_no_crossval_allen_cells_data.
+  citation: {none: "the link is the shared recordings; the job's finding"}
+
+# --- cross-validation job with teeter2018 ---
+- id: q_no_crossval_teeter2018
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, amp_table_518290966, dur_table_518290966, 'teeter2018/glif1', 'teeter2018/glif5', 'teeter2018/glif_rheobase', 'teeter2018/EL_groups', 'teeter2018/Ithreshold_clusters']
+  text: >-
+    (Cross-validation job with teeter2018.) No validation is added, in either direction. Both sources come from
+    the Allen Cell Types Database, but teeter2018 names none of these ten specimens and prints its GLIF
+    parameters and measurements only as medians over transgenic lines or clusters (SI Tables 2-6). (a)
+    allen_sweep_features reads a named NWB sweep and gives its step and spike count; teeter2018's measurements
+    (explained variances, ARI/AVOI, E_L, Theta_inf and rheobase medians) are group statistics it cannot give.
+    (b) teeter2018's GLIF models do give a spike count for a step, but this record has no measured datum (every
+    value is origin reported, copied from the sweep tables), no cell's GLIF parameters are printed, and a
+    group-median parameter set (518290966 is a Scnn1a-Tg2 cell by its metadata) would test that choice, not the
+    model. The GLIF fits used Allen recordings that may include these cells, so even a per-cell set would give
+    fit_quality only. See teeter2018/q_no_crossval_allen_cells_data.
+  citation: {none: "neither source cites the other; the job's finding"}
+
+# --- cross-validation job with wahl2026 ---
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [allen_sweep_features, nspk_table_532355382, nspk_table_526950199, amp_table_518290966, 'wahl2026/ih_open_fraction', 'wahl2026/mcurrent_tau_compression', 'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig']
+  text: >-
+    (Cross-validation job with wahl2026, which uses these ten recordings as its Allen task, App. F.4.1.) No
+    validation is added, in either direction. (a) This record has no measured datum: every value is origin
+    reported, copied from the Allen sweep tables and metadata. wahl2026's models are counts and shares of its
+    inference procedure (particles, seeds, families, contexts, data points) and two gating formulas of its LLM
+    feedback (ih_open_fraction, mcurrent_tau_compression), which give an open fraction and a time-constant
+    ratio, not a spike count, a step amplitude or a step time of an Allen sweep. Its HH simulators and the
+    discovered models are not models of that record, and their parameters were inferred from these same
+    recordings' seven summary statistics (spike count among them), so any comparison would be fit_quality
+    only. (b) wahl2026's only measurements are the kidney data of Dluhy et al. (1972) in Fig. 3(b)
+    (aldosterone and potassium); allen_sweep_features reads an NWB voltage sweep and gives none of them.
+    See wahl2026/q_no_crossval_allen_cells_data.
+  citation: {none: "the link is the shared recordings; the job's finding"}
+
+# --- cross-validation job with schroder2024 ---
+- id: q_no_crossval_schroder2024
+  kind: choice
+  about: [allen_sweep_features, nspk_table_518290966, dur_table_518290966, amp_table_518290966, 'schroder2024/sumstats_xo_figS10d', 'schroder2024/hh_prior_spiking', 'schroder2024/t_stim_hh']
+  text: >-
+    (Cross-validation job with schroder2024, which fits these ten Allen recordings with SBMI.) No validation is
+    added, in either direction. (a) schroder2024's one measurement is sumstats_xo_figS10d: ten summary
+    statistics of one Allen recording (Fig. 7b, upper trace), normalized by an unprinted rule. The paper
+    names no specimen or sweep. allen_sweep_features gives a raw spike count and the step's amplitude, onset
+    and duration of a named NWB sweep. It gives none of the other nine statistics, and its spike count cannot
+    be set against the normalized 'number AP' without the normalization and the cell's identity, neither of
+    which is printed. (b) This record has no measured datum (every value is origin reported, from the sweep
+    tables). schroder2024's HH models give prior statistics (spiking draws of the prior, prior column
+    probabilities), not one cell's response. Its Allen-cell posteriors are printed only on normalized axes and
+    would give fit_quality only. The protocols agree (schroder2024, p. 23: a 1000 ms step in a 1450 ms run;
+    here: 1 s steps and a 1450 ms window), but both are stated values, not a model and a measurement. See
+    schroder2024/q_no_crossval_allen_cells_data.
+  citation: {none: "the link is the shared recordings; the job's finding"}

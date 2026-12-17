@@ -1,0 +1,195 @@
+- id: q_beta_n_sign
+  kind: possible_error
+  about: [bn_v_code, bn_s_code, cellml_rates, cellml_membrane, cellml_shock, cellml_rates_bn_sign, cellml_shock_bn_sign, cellml_membrane_bn_sign]
+  text: >-
+    The file writes beta_n = 0.125 exp((V + 75)/80) (lines 438-457), with no minus sign in the exponent. The
+    paper's eqn. (13), beta_n = 0.125 exp(V/80) with V the displacement from rest (depolarization negative),
+    becomes 0.125 exp(-(V_file + 75)/80) under the file's E_R = -75 mV, and every other rate in the file
+    carries that minus sign. The two agree only at rest; as written, beta_n grows with depolarization, so n
+    turns off during the spike. The record runs the file as written and a variant with the sign restored
+    (models *_bn_sign), each against the paper's Tables 4, 5 and Fig. 12.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "446-454", quote: "<plus/>"}
+- id: q_rest_potential
+  kind: unstated_input
+  about: [E_R_code, V_init_code]
+  text: >-
+    The file sets the resting potential to -75 mV (lines 69-70) and the reversal potentials relative to it.
+    The paper states no absolute resting potential: it works throughout in displacements from rest (V = 0
+    at rest). The value is a hidden choice of the encoding; it shifts the absolute scale only, and every
+    comparison here is made on displacements from E_R, where it cancels.
+- id: q_initial_gates
+  kind: choice
+  about: [m_init_code, h_init_code, n_init_code, cmp_m_init_rest, cmp_h_init_rest, cmp_n_init_rest]
+  text: >-
+    The file starts m, h, n at 0.05, 0.6 and 0.325 (lines 173, 270, 394). These are neither the paper's
+    resting values for axon 17 (Tables 1 and 2: m 0.042, h 0.608, n 0.315) nor exactly the steady state of
+    the file's own rates at E_R (the consistency comparisons give the difference). The file is therefore
+    not quite at rest at t = 0 and drifts for the first milliseconds; its stimulus comes at 10 ms. In
+    cellml_shock the shock is given at the same 10 ms, so the gates have not fully settled (tau_h at rest is
+    about 8.5 ms); the paper starts each shock from the exact resting state.
+- id: q_stimulus
+  kind: choice
+  about: [I_stim_code, t_on_code, t_off_code, cellml_membrane, cmp_file_height]
+  text: >-
+    The file's stimulus protocol (20 uA/cm2 from 10 to 10.5 ms, line 8: "a stimulus protocol component
+    added") is not in the paper, which computes responses to instantaneous shocks (p. 522). Its results have
+    no printed counterpart; they are compared, as an approximation, with the paper's 7 mV shock, since the
+    pulse carries 10 nC/cm2 (about 10 mV on 1 uF/cm2). To compare with what the paper prints, cellml_shock
+    replaces the stimulus by the paper's instantaneous shocks: that protocol is ours.
+- id: q_no_temperature
+  kind: unexplained_difference
+  about: [cellml_membrane, cellml_shock]
+  text: >-
+    The file has no temperature and no Q10 factor: its rates are the paper's 6.3 degC rates. Its results can
+    therefore be compared only with the paper's 6.3 degC membrane action potentials. The 18.5 degC membrane
+    and propagated action potentials of Tables 4 and 5, the propagated impulse (a cable), and the
+    anode-break response (which starts every variable at its steady state for V = +30 mV) cannot be
+    produced by the file as written and are not compared.
+- id: q_flux_temperature
+  kind: choice
+  about: [T_63_paper, cellml_shock]
+  text: >-
+    The Table 5 ionic movements need F/RT, which the file does not have (it computes no fluxes). They are
+    computed by our code as in hodgkin1952d/hh_membrane (independence principle, p. 532), at the paper's
+    6.3 degC and the physical constants, from the shock to the third crossing of rest.
+- id: q_numerics
+  kind: numerics
+  about: [cellml_membrane, cellml_shock, ref_file_height, ref_shock15_height]
+  text: >-
+    The file names no integrator; its simulation metadata (line 596) ask for 30 ms with a maximum step of
+    0.1 ms. The port uses LSODA (rtol 1e-9) with that maximum step for the file's protocol and 0.01 ms (the
+    paper's smallest step) for the shocks, sampled every 0.01 ms; refinements check the results against
+    smaller steps.
+- id: q_spike_level
+  kind: choice
+  about: [cellml_membrane, cellml_shock]
+  text: >-
+    The response label counts spikes with the corpus's shared spike_peaks at a level 50 mV above the file's
+    E_R (as hodgkin1952d/hh_membrane_response uses 50 mV depolarization from rest), not the shared default
+    of 0 mV absolute, since the file's peak sits near +30 mV and the label should not hang on the choice of
+    E_R.
+- id: q_rate_constants_not_linked
+  kind: reading
+  about: [am_k_code, am_v1_code, bm_a_code, bm_v_code, ah_a_code, bh_v_code, an_k_code, an_v1_code, bn_a_code, bn_v_code]
+  text: >-
+    The paper prints its rate constants inside eqns. (12), (13), (20), (21), (23) and (24), which its
+    record keeps as models, not as data, so the file's constants are not linked value by value. They are
+    checked as equations instead: the relations to hodgkin1952d/hh_rates and the validations against the
+    paper's Figs. 4, 7 and 9. Under V_file = E_R - V with E_R = -75 the offsets correspond as 50 = 75 - 25,
+    45 = 75 - 30, 65 = 75 - 10 and 75 = 75 - 0; amplitudes and slope potentials are the paper's numbers.
+# --- cross-validation job with hodgkin1952_components ---
+- id: q_no_validation_vs_hodgkin1952_components
+  kind: choice
+  about: [cellml_rates, cellml_rates_bn_sign, cellml_membrane, cellml_membrane_bn_sign, cellml_shock, cellml_shock_bn_sign, 'hodgkin1952_components/t1_r14_b', 'hodgkin1952_components/t2a_avg', 'hodgkin1952_components/fig9_axon31_29_d', 'hodgkin1952_components/fig14_axon26_d', 'hodgkin1952_components/eq1_gna', 'hodgkin1952_components/q_no_validation_vs_hh1952_cellml']
+  text: >
+    (Cross-validation job with hodgkin1952_components, Hodgkin & Huxley 1952b, J. Physiol. 116, 473-496.)
+    No validation was added in either direction (see
+    hodgkin1952_components/q_no_validation_vs_hh1952_cellml). The file cites only hodgkin1952d (ref-hh1952),
+    not that paper, and this record holds no measurement for its models to be judged against. Of that
+    paper's measurements, those nearest the file's models are the decline rates of g_Na and g_K after
+    repolarization (its Tables 1 and 2) and their relative values against V2 (its Figs. 9 and 14). No
+    output here is that quantity: cellml_rates gives alpha, beta, x_inf and tau of each gate, and a decline
+    rate of conductance is a different quantity (in the H-H equations about 3/tau_m or 4/tau_n at late
+    times, a conversion neither the file nor the paper prints for these values), and the membrane and
+    shock models give action potential features, not clamp currents. They would be fit_quality at best:
+    hodgkin1952d took its alpha_m + beta_m at V = 0 from that paper's Table 1 (axon 41) and its alpha_n,
+    beta_n for V > 0 from its conductance declines (hodgkin1952d pp. 511-515), and the file's rates are
+    hodgkin1952d's. The file also has no temperature factor, while those measurements span 3-23 degC.
+    That cellml_membrane and hodgkin1952_components/eq1_gna share a dimensional shape is a coincidence (a
+    peak total conductance of an action potential against a sodium current divided by a driving force).
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}
+# --- cross-validation job with hodgkin1952_hhk ---
+- id: q_hhk_shock_choice
+  kind: choice
+  about: [cellml_shock, cellml_shock_bn_sign, dep_hhk_suprathreshold,'hodgkin1952_hhk/ap_amp_shock']
+  text: >
+    hodgkin1952_hhk prints 'an action potential of about 100 mV' for any short shock above threshold, in
+    Fig. 8 (23 degC) and Fig. 9 (axon 17, 6 degC) together, with no temperature or shock strength of its
+    own. The file has only the 6.3 degC rates, so the validation takes the Fig. 9 condition and an added
+    15 mV shock (alternatives 13, 30 and 90 mV). The 23 degC records cannot be modelled by the file
+    (q_no_temperature). 'About 100' carries no precision, so the build reports the model's height without
+    a strict verdict.
+- id: q_hhk_measurements_not_used
+  kind: choice
+  about: [cellml_shock, cellml_membrane, cellml_rates, 'hodgkin1952_hhk/threshold_fig9', 'hodgkin1952_hhk/fig10_iv', 'hodgkin1952_hhk/ap_amp_axon17', 'hodgkin1952_hhk/depol_rate_printed', 'hodgkin1952_hhk/fig9_dV']
+  text: >
+    Measurements of hodgkin1952_hhk that the file's model is near but does not give, so not validated:
+    (1) the threshold of 12 mV for a short shock at 6 degC (threshold_fig9): cellml_shock returns the kind
+    of response for a given shock, not a threshold, and hhk prints no labelled response at a given shock.
+    The file's model as written fires at 6 mV and the corrected variant stays below at 6 mV
+    (hodgkin1952d Fig. 12, compared in this record), so its threshold lies near 6-7 mV, about half the
+    measured 12 mV; this is worth a threshold output in a later pass. (2) The ionic current 0.29 ms after a
+    shock against displacement (Fig. 10, axon 17, 6.3 degC) and the clamp currents of Figs. 11, 13-15: no
+    model here outputs a current at a time after a shock or under a clamp. (3) The action potentials of
+    107 and 103 mV of axons 17 and 18 (p. 441) are at 22 degC, which the file cannot reach. (4) The
+    initial displacement against shock charge (Figs. 8, 9) is dV = Q/C_M, a capacitance the file takes as
+    an input (1 uF/cm2), not a result. (5) 750 V/s (p. 437) is derived, not measured, for axon 41 at
+    3.8 degC.
+# --- cross-validation job with hodgkin1952_inact ---
+- id: q_inact_fit_not_test
+  kind: choice
+  about: [cellml_rates, cellml_shock, cellml_membrane, 'hodgkin1952_inact/h_star_39', 'hodgkin1952_inact/h_star_39t', 'hodgkin1952_inact/h_dd_37', 'hodgkin1952_inact/tau_s_37', 'hodgkin1952_inact/fig3_V31_pts', 'hodgkin1952_inact/fig7_points_y', 'hodgkin1952_inact/reduction_fig1', 'hodgkin1952_inact/q10_to_6C']
+  text: >
+    (Cross-validation job with hodgkin1952_inact, Hodgkin & Huxley 1952c, J. Physiol. 116, 497-506.) The
+    file cites only hodgkin1952d, but its h rates are that paper's eqns. (23)-(24), fitted to Table 1 of
+    1952c (hodgkin1952d Figs. 9 and 10, pp. 517-518). So the axon 38 h and tau_h are entered as
+    fit_quality, not validation; none prints an uncertainty, so the build reports residuals without a
+    verdict. Not used: (1) axons 39, 39-dagger and 37: hodgkin1952d displaced them by -1.5 and -12 mV
+    (and 37 by -1.5 mV, Fig. 9) before fitting, a shift neither record holds and the file has no input for
+    other than through E_R; they would also be fits. (2) The Fig. 3 time courses, the Fig. 7 recovery
+    points, the conditioning-step current changes (Figs. 1, 2, Summary) and the resting h 'about 0.6':
+    the file's models give no relative sodium current after a conditioning step or interval (cellml_rates
+    gives the gate rates, cellml_membrane and cellml_shock action-potential features), and the 'about'
+    values carry no verdict. Those currents follow from h(t) of the same fitted rates, so they too would
+    be fits. (3) The pairing of cellml_shock with q10_to_6C by shape (a time from a temperature) is a
+    coincidence: q10_to_6C scales a printed time constant by a Q10, a computation, not a measurement, and
+    cellml_shock gives action-potential durations at 6.3 degC, which 1952c does not measure.
+# --- cross-validation job with hodgkin1952_na_k ---
+- id: q_no_validation_vs_hodgkin1952_na_k
+  kind: choice
+  about: [cellml_rates, cellml_rates_bn_sign, cellml_membrane, cellml_membrane_bn_sign, cellml_shock, cellml_shock_bn_sign, 'hodgkin1952_na_k/d_fig8b_m99', 'hodgkin1952_na_k/t2_gK', 'hodgkin1952_na_k/d_fig10_squares', 'hodgkin1952_na_k/d_fig9_circles', 'hodgkin1952_na_k/d_fig12_circles', 'hodgkin1952_na_k/d_fig6a_m99', 'hodgkin1952_na_k/Er_fresh_measured', 'hodgkin1952_na_k/chord_conductance_na']
+  text: >
+    (Cross-validation job with hodgkin1952_na_k, Hodgkin & Huxley 1952a, J. Physiol. 116, 449-472.) No
+    validation was added in either direction. The file cites only hodgkin1952d (ref-hh1952), and this
+    record holds no measurement (its data are reported, predicted or derived), so that paper's models have
+    nothing here to be judged against. Its measurements are voltage-clamp currents and conductances of
+    squid axons (Figs. 3, 4, 6, 8; peak gNa and gK in Table 2 and relative to -100 mV in Figs. 9, 10; the
+    maximum rates of rise of gNa and gK in Figs. 11, 12; the peak sodium currents of Fig. 13; sodium
+    potential shifts in Table 1; a resting potential of 56 mV). No output here is any of these:
+    cellml_rates gives alpha, beta, x_inf and tau of each gate, and the membrane and shock models give
+    action-potential features; none gives a clamp current, a conductance against time, a peak or relative
+    conductance, or a rate of rise of conductance. The file has no ion concentrations, so it cannot give a
+    sodium-potential shift, and its E_R = -75 mV is an input (q_rest_potential), not a prediction of a
+    resting potential. The nearest test, the rise of gK in axon 20 at -99 mV (Fig. 8b, 6.3 degC, the file's
+    own temperature), would need a pipeline from cellml_rates' tau_n into hodgkin1952d/gk_eqn11 with g_Koo
+    taken from the measurement itself (Table 2, 23 mmho/cm2) and a resting g_K added. This record declares
+    no time or potassium-conductance quantity to cross those of that paper to, and it would only be a fit:
+    hodgkin1952d fitted alpha_n and beta_n to 'all our measurements' of these experiments (its p. 11, Fig. 4,
+    scaled to 6 degC), and took the e-fold steps of 4 and 5-6 mV from this paper's Figs. 9 and 10 (its
+    p. 4). It would separate the file's beta_n sign (q_beta_n_sign): at -99 mV tau_n is about 0.76 ms as
+    written and 1.08 ms with the sign restored. Worth a later pass with a conductance output. That
+    cellml_membrane and hodgkin1952_na_k/chord_conductance_na share a dimensional shape is a coincidence:
+    a peak total conductance of an action potential, against a sodium current divided by a driving force.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}
+# --- cross-validation job with hodgkin1952d (its measurements) ---
+- id: q_hodgkin1952d_measurements_not_used
+  kind: choice
+  about: [cellml_shock, cellml_membrane, cellml_rates, dep_fig12l_98, 'hodgkin1952d/fig12l_92_trace', 'hodgkin1952d/fig13l_trace', 'hodgkin1952d/fig14l_trace', 'hodgkin1952d/fig22b_trace', 'hodgkin1952d/t5_exp_sepia14_na_in', 'hodgkin1952d/t5_exp_loligo22_na_net', 'hodgkin1952d/theta_measured', 'hodgkin1952d/fig2A_gK_pts', 'hodgkin1952d/CM_mean', 'hodgkin1952d/efold_gk_measured', 'hodgkin1952d/L_colebaker']
+  text: >
+    Measurements of hodgkin1952d judged against the file's models: the rate points of Figs. 4, 5, 7, 8, 9
+    and 10 (fit_quality, the file's rates being the equations fitted to them), the response labels of the
+    Fig. 12 lower family (axon 17, 6 degC) and Cole & Curtis's 40 mmho/cm2 peak conductance (validation).
+    Not used: (1) the Fig. 12 lower traces as curves, and the Fig. 13 (9.1 degC), Fig. 14 (20.5 degC) and
+    Fig. 22B (anode break, 18.5 degC) traces: cellml_shock gives scalar features, not a trace, and the file
+    has no temperature (q_no_temperature); no scalar feature of the Fig. 12 traces is printed. (2) The
+    ionic movements of Table 5 (Keynes's Sepia at 14 and 22 degC, Loligo at 22 degC): the paper compares
+    them with its 18.5 degC results ('obtained at comparable temperatures', p. 532), which the file cannot
+    reach. (3) The conduction velocity of 21.2 m/s, the inductance of Cole & Baker and the e-fold steps of
+    g_Na and g_K: the file has no cable, no small-signal impedance and no conductance-against-V output.
+    (4) The g_K points of Fig. 2 (21 degC): no conductance-time output. (5) The Table 3 means and ranges:
+    the file takes these constants as inputs, it does not predict them. On Fig. 12: the shock is a charge,
+    so the displacement rests on an added C_M; and the paper itself (p. 535) compares thresholds by the
+    lowest point reached, not by the displacement, because the experimental traces drop more in the first
+    0.1 msec. Which reading of the 9.8 nC/cm2 shock is the fair test is open; the alternatives of
+    dep_fig12l_98 show whether the label depends on it.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}

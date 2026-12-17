@@ -1,0 +1,27 @@
+id: iv_peak_tail
+name: normalised peak tail-current I-V of the hERG model under the steady-activation protocol (Pr3), as the released plotting scripts compute it
+role: model
+software: true
+built_from: [trace_error, ml_params]
+stated: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "187", quote: "D=I(56292+(82580*(i-1)):57292+82580*(i-1));"}
+equation: "I = g X (V - erev) (SimulatingData.m) on Protocols/steady_activation_protocol.mat; S(i) = max(abs(D)) over D = I(56292+82580(i-1) : 57292+82580(i-1)), negated if min(D) = -S(i); I-V = S./max(S)"
+inputs:
+  cell: {quantity: cell_number, unit: dimensionless}
+  T: {quantity: temperature, unit: degC, curve: {quantity: cell_number, unit: dimensionless}}
+  R: {quantity: gas_constant, unit: mJ/mol/K}
+  F: {quantity: faraday_constant, unit: C/mol}
+  K_i: {quantity: k_concentration_in, unit: mM}
+  K_o: {quantity: k_concentration_out, unit: mM}
+  V_steps: {quantity: membrane_potential, unit: mV, curve: {quantity: sweep_index, unit: dimensionless}, description: the step voltage of each sweep (the x of the I-V)}
+  i_first: {quantity: sample_index, unit: dimensionless}
+  i_last: {quantity: sample_index, unit: dimensionless}
+  n_sweep: {quantity: sample_count, unit: dimensionless}
+outputs:
+  I_norm: {quantity: normalised_peak_current, unit: dimensionless, curve: {quantity: membrane_potential, unit: mV}}
+settings:
+  exp_ref: ""       # 'average' for the averaged-data model; empty: the cell-specific model of `cell`
+stochastic: false
+# Our port (software: true only to read the released protocol, chains and cell index from
+# $BOXGRAPH_SOURCE). The normalised I-V does not depend on G_Kr or on E_K (both cancel at the fixed
+# -40 mV tail), so the temperature only enters through E_K and cancels; it is passed as the scripts
+# pass it. Simulation as in trace_error (exact matrix exponential per constant clamp step).

@@ -1,0 +1,264 @@
+- id: q_seed_bug
+  kind: possible_error
+  about: [hh_mop_released, hh_v1_released]
+  text: >
+    When a seed is passed, simulator.py draws the current noise from np.random.RandomState(seed), where `seed`
+    is not self.seed but the name imported by `from brian2 import *` (Brian2's seed function), so a seeded run
+    fails; every released simulation (seed=None) is unseeded and cannot be repeated exactly. The record's
+    adapter draws the same noise (noise_factor * N(0,1) per time step) from RandomState(seed) and runs 10 seeds
+    per parameter set, so the notebook's single unseeded outputs are compared with a mean and its sampling error.
+  citation: {file: code/simulator.py, lines: "342-343", quote: "rng=np.random.RandomState(seed)"}
+- id: q_noise_code
+  kind: unexplained_difference
+  about: [noise_mop_code, noise_default_code, hh_mop_released, 'bernaerts2025/q_noise_reading', 'bernaerts2025/noise_mean_printed', 'bernaerts2025/noise_second_printed']
+  text: >
+    The paper prints I_noise ~ N(10 pA; 1 pA) at every time point. The code draws noise_factor * randn(...) pA
+    with noise_factor = 10: zero mean, SD 10 pA, a new value every dt = 0.04 ms. This answers
+    bernaerts2025/q_noise_reading: neither a 10 pA offset nor a 1 pA spread is in the code. The build's check of
+    noise_mop_code against the paper's first argument (10) agrees only in the number, not in its meaning.
+  citation: {file: code/simulator.py, lines: "346", quote: "I_noise = TimedArray(self.noise_factor*rng.randn(round((self.end+100)/self.dt))*pA, dt=self.dt*ms)"}
+- id: q_signs_code
+  kind: possible_error
+  about: [hh_mop_released, 'bernaerts2025/q_gate_sign', 'bernaerts2025/q_iinj_sign', 'bernaerts2025/hh_bernaerts']
+  text: >
+    The code settles the two sign questions of the paper's record. Gates follow dx/dt = (alpha_x (1 - x) -
+    beta_x x) times a temperature factor (the paper prints + beta_x x: bernaerts2025/q_gate_sign). The ionic
+    currents are written g (Vm - E) inside dVm/dt = -( ... - I_inj - I_inj_noise)/(C area), so a positive
+    I_inj depolarizes (the paper writes the currents as g (E - Vm) and still subtracts I_inj:
+    bernaerts2025/q_iinj_sign). Both printed forms are slips relative to the code that produced the results.
+  citation: {file: code/simulator.py, lines: "352-361", quote: "dm/dt = (alpham*(1-m) - betam*m) * t_adj_factor_Hay : 1"}
+- id: q_q10_references
+  kind: unstated_input
+  about: [t_ref_hay_code, t_ref_pos_code, q10_hay_code, q10_pos_code, hh_mop_released]
+  text: >
+    The paper states only Q10 = 2.3. The code scales the Hay et al. gates (Nat m, h and Kv3.1 v) from 21 degC
+    and the Pospischil et al. gates (Na m_, h_, Kd n and M p) from 36 degC; the high-threshold Ca2+ gates q and
+    r are not temperature scaled at all. At 25 degC the factors are 2.3^0.4 = 1.40 and 2.3^-1.1 = 0.40, so the
+    Na, Kd and M kinetics run 2.5 times slower than at their source temperature. r_SS divides only the m_, h_ and
+    n rates, as the paper says.
+  citation: {file: code/simulator.py, lines: "324-332", quote: "t_adj_factor_Pos = Q10**((T_2 - T_1)/10)"}
+- id: q_ek_eca
+  kind: unstated_input
+  about: [EK_mop_code, ECa_mop_code, ca_in_nb, 'bernaerts2025/q_hh_not_runnable']
+  text: >
+    E_K = -98.4 mV and E_Ca = 127.2 mV (MOp) are not printed in the paper; the notebook computes them from the
+    Patch-seq solutions at 25 degC (K+ 2.5 mM out, 115 mM in; Ca2+ 2 mM out) with an intracellular Ca2+ of
+    100 nM that the notebook itself calls an estimate, not from the protocol.
+  citation: {file: code/nernst_potentials.ipynb, lines: "256", quote: "Ca_in = 0.0001 # inside Ca2+ concentration (not from protocol, estimated to be approx 100 nM)"}
+- id: q_ek_v1
+  kind: possible_error
+  about: [EK_v1_code, cmp_sim_EK_v1, cmp_sim_EK_v1_from_mop34, nernst_v1_EK, nernst_mop34_EK]
+  text: >
+    The V1 simulator is built with E_K = -101.3 mV, which is the notebook's MOp (Scala) K+ potential at 34 degC
+    (115 mM K+ inside), not its V1 (Gouwens) value -101.1 mV (114 mM inside), although E_Na (53.5 mV) does use
+    the V1 solutions. The 0.2 mV difference is small; the paper says only that the K+ and Ca2+ potentials were
+    "similar to ours".
+  citation: {file: code/build_simulations.ipynb, lines: "202", quote: "E_K=-101.3,"}
+- id: q_ena_v1_inputs
+  kind: reading
+  about: [ENa_v1_code, na_out_v1_nb, na_in_v1_nb, T_v1_nb, cmp_nernst_v1_ENa_paper, 'bernaerts2025/q_ena_v1', 'bernaerts2025/ena_v1']
+  text: >
+    Answers bernaerts2025/q_ena_v1. The notebook obtains 53.5 mV from [Na+]o = 153.25 mM (2 mM more than the
+    MOp bath), [Na+]i = 20.3 mM (10 mM more than MOp, the extra phosphocreatine disodium) and 34 degC. The paper
+    attributes the change to the phosphocreatine alone; the bath and temperature changes are in the code only.
+    The paper's record reconstructed 53.1 mV assuming the MOp bath.
+  citation: {file: code/nernst_potentials.ipynb, lines: "128-131", quote: "Na_out = 153.25 # outside Na+ concentration"}
+- id: q_mop_3rd_ap_condition
+  kind: possible_error
+  about: [hh_mop_released, cmp_map_fails, cmp_post_fails]
+  text: >
+    In the MOp feature code the 3rd-AP features (threshold, amplitude, width, AHP) are computed only
+    `if AP_count > 2`, but AP_count has already been replaced by ln(count + 3), so the test passes only for
+    5 or more APs. A simulation with 3 or 4 APs gets NaN 3rd-AP features and counts as a fail (Table 1) and is
+    dropped from the training sets, although its 3rd AP exists. The V1 class tests the raw count (line 1168).
+    Table 3 defines the features for the 3rd AP with no such condition.
+  citation: {file: code/simulator.py, lines: "577", quote: "if AP_count > 2:"}
+- id: q_vm_variance
+  kind: possible_error
+  about: [hh_mop_released, nb_mop1_vm_var, nb_mop2_vm_var, 'bernaerts2025/fig2b_vm_std_pts', 'bernaerts2025/q_table3_self_reference']
+  text: >
+    The feature named "V_m std" is the second central moment divided by 1 (std_pw = [1, std^3]), i.e. the
+    variance in mV^2: the notebook prints 293.4 and 394.2 for the two example traces. Table 3 calls it the SD,
+    Fig. 2B labels its axis "Vm std (mV)", while the text (p. 4) speaks of "the variance of the membrane
+    potential". The paper's readings of that axis are variances, not SDs.
+  citation: {file: code/simulator.py, lines: "604-613", quote: "std_pw = np.concatenate((np.ones(1), std_pw))"}
+- id: q_feature_transforms
+  kind: unstated_input
+  about: [count_offset_code, latency_offset_code, sigmoid_steepness_code, sigmoid_offset_code]
+  text: >
+    Table 3 says the marked features are log transformed and AP average amp adapt sigmoid transformed. The code
+    adds 3 to each AP count and 0.4 ms to the latency before the natural log, and uses a sigmoid centred at 1
+    with steepness 50; the paper does not state these constants, nor that the AP counts and latency (also
+    marked) are offset, nor that ISI CV and AP CV use ln.
+  citation: {file: code/simulator.py, lines: "546", quote: "AP_count=np.log(AP_count+3)"}
+- id: q_hidden_settings
+  kind: unstated_input
+  about: [dt_default_code, filter_code, dv_cutoff_code, max_interval_code, min_height_code, min_peak_code, thresh_frac_code, iinj_code]
+  text: >
+    Written only in the code: the time step 0.04 ms (exponential Euler, 800 ms runs for MOp, 1200 ms for V1),
+    the 10 kHz Bessel filter before dV/dt, the spike criteria (dV/dt above 20 V/s, peak within 5 ms, height above
+    2 mV, peak above -30 mV, threshold at 5% of the mean upstroke), and that the MOp current step is fixed at
+    100-700 ms in the TimedArray whatever start and end are passed.
+  citation: {file: code/ephys_extractor.py, lines: "58", quote: "dv_cutoff=20., max_interval=0.005, min_height=2., min_peak=-30."}
+- id: q_ljp
+  kind: unstated_input
+  about: [ljp_mop_code, ljp_v1_code]
+  text: >
+    The recorded voltages are shifted by a liquid junction potential of 15.4 mV (MOp) and 14 mV (V1) before
+    features are extracted; the paper does not mention it. Every observed feature with a voltage (and so every
+    distance of Table 1) depends on it.
+  citation: {file: code/ephys_utils.py, lines: "402", quote: "liquid_junction_potential = 15.4"}
+- id: q_v1_current_prior
+  kind: unstated_input
+  about: [prior_I_v1_code]
+  text: >
+    The 14th V1 parameter (the current step amplitude, paper p. 13) has a uniform prior from 20 to 870 pA in the
+    code; the paper does not print its range. The V1 recordings' currents span 30 to 860 pA
+    (build_amortized_posteriors.ipynb cells 7-8).
+  citation: {file: code/build_simulations.ipynb, lines: "162-163", quote: "-35, 3, 870]"}
+- id: q_npen_noise_covariance
+  kind: possible_error
+  about: [eps_2d_code, eps_2a_code, eps_2b_code, eps_2c_code, eps_2e_code, eps_3_code, eps_4_code]
+  text: >
+    Table 1 labels the training schedules "x SD noise to ephys" and the text speaks of isotropic Gaussian noise.
+    The code draws the noise from np.random.multivariate_normal(0, eps * np.diag(stats.std(axis=0))): eps times
+    the SD is used as the covariance, so the noise SD of a feature with spread s is sqrt(eps * s), not eps * s.
+    For NPE-N (eps = 0.1) a feature with SD 100 (e.g. the "V_m std", a variance) gets noise SD 3.2 (0.03 SD),
+    one with SD 1 gets 0.32 SD; the noise is neither a fixed fraction of each SD nor isotropic in the
+    standardized space, and its size depends on each feature's units.
+  citation: {file: code/build_amortized_posteriors.ipynb, lines: "718", quote: "eps*np.diag(stats_tr.std(axis=0)),"}
+- id: q_v1_prior_row_code
+  kind: possible_error
+  about: [cmp_prior_fails_v1, n_prior_v1_defined_out, 'bernaerts2025/q_v1_prior_row', 'bernaerts2025/t1_v1_post_fails']
+  text: >
+    The notebook prints that 7,982,838 of the 20,000,000 V1 prior simulations had every feature defined, so
+    random prior samples fail about 60.1% of the time, not the 52.29% the V1 prior row of Table 1 prints. 52.29%
+    is the MOp value (7,155,552 of 15,000,000 defined: 52.30%). This supports bernaerts2025/q_v1_prior_row: the
+    posterior entries of the V1 prior row repeat the MOp prior row.
+  citation: {file: code/build_simulations.ipynb, lines: "1306-1308", quote: "(# sims, # ephys features): (7982838, 23)"}
+- id: q_unchecked_table1
+  kind: choice
+  about: [cmp_map_fails, cmp_post_fails, 'bernaerts2025/t1_map_dist', 'bernaerts2025/t1_post_dist', 'bernaerts2025/t1_v1_map_fails', 'bernaerts2025/t1_v1_post_fails']
+  text: >
+    Not checked here: (1) the MAP prior row (0.00 fails, 2.63 distance), which needs best_1000_Euclidean_sims.npz
+    (Zenodo, not in the release); (2) every Euclidean distance of Table 1, which needs the observed features in
+    code/pickles/M1_features.pickle, a pandas pickle that cannot be loaded without pandas and was not unpickled;
+    (3) the V1 rows, whose stored simulation statistics are not released. The fail percentages of rows 1-9 are
+    the share of stored simulations with a NaN feature mean, as report_performances.ipynb computes them.
+- id: q_adapter
+  kind: choice
+  about: [hh_mop_released, hh_v1_released]
+  text: >
+    Brian2, torch, sbi and pandas are not installed, so simulator.py cannot be imported. The adapter reads the
+    released source and executes its own set-up statements, equation string and feature function; what is ours
+    is (1) the exponential Euler loop standing in for Brian2's `exponential_euler` state updater (all variables
+    from the values at the start of the step, the voltage recorded before the update, TimedArrays indexed by
+    step), and (2) a minimal stand-in for the DataFrame calls of ephys_extractor.py. On the notebook's two
+    example parameter sets the AP counts agree exactly and the other features within the current-noise spread,
+    which supports both. A Brian2 run (C++ code generation) may still differ in the last digits.
+  citation: {file: code/simulator.py, lines: "413", quote: "neurons = NeuronGroup(1, eqs, method='exponential_euler', name='neurons')"}
+- id: q_feature_rerun
+  kind: unexplained_difference
+  about: [run_sim_mop1, run_sim_mop2, run_sim_v1a, run_sim_v1b, cmp_v1a_ap_threshold, cmp_v1a_ahp, cmp_v1a_ap_amplitude, cmp_mop1_ap_threshold, cmp_mop1_ahp]
+  text: >
+    Rerun on the notebook's two example parameter sets, the released simulator gives the notebook's AP counts
+    (exactly, in every seed, for three of the four runs; for MOp trial_1 some seeds fire one AP fewer) and agrees with the other features to within a few tenths of a mV or ms, but many
+    comparisons come out "not reproduced". The build judges the notebook's single unseeded draw against the mean
+    of 10 seeds with its standard error, an interval sqrt(10) times narrower than the spread of one draw. Judged
+    against the spread of one draw, most differences are within about 2 SD. The exception is the first AP of V1
+    trial_1 (200 pA): the notebook's threshold (-43.23 mV), amplitude (58.36 mV), AHP (1.62 mV) and latency (about
+    27.4 ms) are 3-4 single-draw SDs from the rerun (-42.59, 57.71, 0.97, about 27.9 ms), while its 3rd-AP
+    features, counts and ISI features agree. Possible causes: one unusual noise draw, a Brian2 detail the adapter
+    does not mirror (q_adapter), or a notebook output made with an earlier version of the code. The release
+    cannot settle it, because its runs are unseeded (q_seed_bug). Halving and quartering dt changes the AP
+    count by about one spike (ref_dt_mop1, ref_dt_v1a); part of that is the per-step noise, whose power falls
+    with dt.
+  citation: {file: code/build_simulations.ipynb, lines: "603", quote: "0 -43.225838 58.361165 1.48 1.623994 -36.225071"}
+- id: q_not_read
+  kind: choice
+  about: [stored_fail_percentage, hh_mop_released]
+  text: >
+    Not run: the NPE training and the posteriors (save_posteriors/*.pickle, torch objects), the sRRR/sBNN
+    cross-validation (deploy_sRRR_and_sBNN, needs the exon counts with the MAP parameters of the
+    training-schedule pickles and glmnet/TensorFlow), the without_rSS variant (its stored statistics are on
+    Zenodo), and the figure notebooks. The pickles were not unpickled. These leave the paper's R2, distances,
+    posterior and classifier results unchecked against the code.
+- id: q_no_crossval_bernaerts2025
+  kind: choice
+  about: [hh_mop_released, hh_v1_released, nernst_notebook]
+  text: >
+    (Cross-record validation with bernaerts2025.) No validation was added in either direction, because neither
+    record holds a measurement. bernaerts2025 has no datum of origin measured: its figure readings (Figs. 2B,
+    3A, 4B, 8B, S3, S4, S13B ...) are simulation features, distances to prior simulations or model-fit errors,
+    all recorded as predicted; the Patch-seq recordings themselves (DANDI 000008) are not printed as values.
+    This record has none either: its data are code constants, notebook outputs (origin run) and values copied
+    from the paper. The shared shape of bernaerts2025/ena_v1 and hh_mop_released (a potential from a potential
+    and a temperature) is a coincidence of signature: ena_v1 is a Nernst calculation, and ENa is an input, not a
+    measurement. The release and the paper are the same work, so the code's agreement with the paper is
+    already judged by this record's comparisons (reproduction and consistency), not by validation.
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [hh_mop_released, hh_v1_released, nernst_notebook, prior_fail_percentage, stored_fail_percentage,
+          'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig', 'wahl2026/fig3b_hkln_aldo_fig',
+          'wahl2026/fig3b_hkln_k_fig', 'wahl2026/fig3b_lkhn_aldo_fig', 'wahl2026/fig3b_lkhn_k_fig',
+          'wahl2026/fig3b_lkln_aldo_fig', 'wahl2026/fig3b_lkln_k_fig']
+  text: >
+    (Cross-record validation with wahl2026.) No validation was added in either direction. wahl2026 cites
+    Bernaerts et al. (2025) once, on p. 7. The citation backs its remark that HH models show systematic
+    discrepancies when fitted to real recordings. Neither paper says its model explains the other's
+    measurements. wahl2026's only measured data are the kidney plasma potassium and aldosterone of
+    Fig. 3(b) (Dluhy et al. 1972, y axes without units). This record's models cannot give those: two are
+    cortical-neuron HH simulators, one is a Nernst potential and two count simulation failures. The HH
+    observations of wahl2026 are the ten Allen Cell Types recordings, summarized by seven statistics
+    (App. F.4.1, p. 27). None of them is printed as a value there, so the HH simulators here have
+    nothing in that record to be run against. In the other direction, this record holds no datum of origin
+    measured: its values are code constants, notebook outputs and values copied from the paper. So
+    wahl2026's models (SMC arithmetic, the M-current time-constant compression and the Ih open fraction
+    from printed LLM responses) have no measurement here to predict. See wahl2026/q_no_crossval_bernaerts_code.
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [hh_mop_released, hh_v1_released, rel_mop_reduces_to_goncalves_hh, rel_v1_reduces_to_goncalves_hh, 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right', 'goncalves2020/hh_features_obs_fig4c', 'goncalves2020/hh_features_obs_app10d', 'goncalves2020/hh_pospischil']
+  text: >-
+    (Cross-record validation with goncalves2020, the paper whose HH model the released simulator extends;
+    see rel_mop_reduces_to_goncalves_hh.) No validation was added, in either direction. goncalves2020's only
+    data of origin measured are the 15 STG pyloric statistics of the experimental observation (Appendix
+    1-figure 14c, stg_obs_app14c_left/right, z-scored with the training data): cycle period, burst
+    durations and phase gaps of a three-neuron circuit. hh_mop_released and hh_v1_released are single
+    cortical neurons under a current step and give none of these. The HH 'observation' bars of Fig. 4c and
+    Appendix 1-figure 10d are features of a simulation from unprinted ground-truth parameters (origin run),
+    not measurements, and are in seven features normalized in a way this simulator does not compute; the
+    Allen recordings of Fig. 4f are single traces not entered as data. In the other direction this record
+    holds no datum of origin measured (code constants, notebook outputs and values copied from the
+    paper), and goncalves2020's HH model is runnable: false (goncalves2020/q_hh_not_runnable), its other
+    models arithmetic on printed sizes and counts. See goncalves2020/q_no_crossval_bernaerts_code.
+  citation: {file: code/simulator.py, lines: "413", quote: "neurons = NeuronGroup(1, eqs, method='exponential_euler', name='neurons')"}
+- id: q_no_crossval_pospischil2008
+  kind: choice
+  about: [hh_mop_released, hh_v1_released, nernst_notebook, rel_mop_from_pospischil_cell, rel_v1_from_pospischil_cell,
+          rel_mop_rest_approx_pospischil_held, ref-pospischil, 'pospischil2008/fig1b_isi1_rate',
+          'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low',
+          'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high', 'pospischil2008/Rin_lts_cell',
+          'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre', 'pospischil2008/cell_held']
+  text: >-
+    (Cross-record validation with pospischil2008, whose Na, Kd and M currents the released simulator takes
+    over: "Inspired by Martin Pospischil et al.", simulator.py line 309.) No validation was added, in either
+    direction. The code only names the paper as the source of its channel kinetics. It never says its model
+    explains or was compared with that paper's recordings. pospischil2008's measurements are the F/I curves of
+    a recorded RS and FS cell (first and second ISI rates, Figs. 1b, 3b), the steady frequencies of Fig. 4 at
+    unprinted pulse amplitudes, and the input resistance and two DC-held potentials of the LTS cell of Fig. 9.
+    None of them is an output of hh_mop_released or hh_v1_released run on that cell's conditions.
+    (1) The simulators return 23 summary features (spike counts as ln(count + 3) over windows, ISI ratios and
+    CVs, latency, resting Vm). No output is an instantaneous first- or second-ISI rate, and none is a steady
+    frequency. The Fig. 4 currents are not printed in any case. (2) Input resistance is an input of the
+    simulators (Rinput), not an output. (3) rest_vm is the potential with no injected current. The MOp step is
+    fixed at 300 pA, and neither class takes a DC holding current. The Fig. 9 LTS cell also depends on
+    Pospischil's I_T, which the code does not have. So the -70 and -60 mV under -0.11 and -0.056 nA cannot
+    be produced. The shared port shape with pospischil2008/cell_held is the zero-current case that
+    rel_mop_rest_approx_pospischil_held already tests as a model-to-model relation. Pospischil's printed
+    cells could also be fed to the simulator with gNat = gKv31 = gL = 0, T = 36 degC and rSS = 1. That run
+    would be Pospischil's own fitted model executed in this code (rel_mop_from_pospischil_cell), not a test
+    of the released model, whose parameters come from mouse Patch-seq cells. In the other direction, this
+    record has no datum of origin measured (its values are code constants, notebook outputs and values copied
+    from the paper), so pospischil2008's models have nothing here to predict. See
+    pospischil2008/q_no_crossval_bernaerts_code.
+  citation: {file: code/simulator.py, lines: "309", quote: "Inspired by Martin Pospischil et al."}

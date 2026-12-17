@@ -1,0 +1,56 @@
+id: pospischil_code
+kind: software
+title: "Simplified Hodgkin-Huxley models of cortical neurons: NEURON demos (ModelDB 123623)"
+authors: [Destexhe A]
+year: 2009
+venue: ModelDB accession 123623, released with Pospischil et al. 2008 (Biol Cybern 99, 427-441)
+url: https://modeldb.science/123623
+file: corpus/action_potential/code/pospischil_code
+version: "sha256:3c5ffc2258c091be33ddd4e9d0c5165566dc48435201694fa9f82a30cbb18d71"
+licence: none stated
+language: neuron-hoc-nmodl
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "read_code-1", date: "2026-12-17"}
+notes: >
+  What the code is. The NEURON release of pospischil2008 (ModelDB 123623), by A. Destexhe (templates dated 2008,
+  demos 2009, README updates 2011-2012). Five NMODL channel files: HH_traub.mod (I_Na, I_Kd, Traub and Miles
+  kinetics with the shift vtraub), IM_cortex.mod (I_M), IL_gutnick.mod (I_L), IT_huguenard.mod (I_T) and
+  cadecay_destexhe.mod (submembrane calcium). Five one-compartment templates (sPY RS, sIN FS, sPYb IB, sPYbr
+  repetitive IB, sPYr LTS) and a demo for each (demo_PY_RS, demo_IN_FS, demo_PY_IB, demo_PY_IBR, demo_PY_LTS),
+  launched from mosinit.hoc / rundemo.hoc, which draw voltage traces under one current pulse; README.html and
+  fig5b.jpg (a NEURON window of the IB demo). No licence file or header. They implement the hand-built models of
+  Figs. 1, 3, 5 (both panels) and 8; there are no fitted models (Table 1, Figs. 2, 4), no rat IB or LTS models
+  (Figs. 6, 9), no thalamic cell (Fig. 10), no fitting code and no F/I analysis (q_relation_to_paper).
+
+  How it was read. NEURON is not installed. Every value the cells use is in data.yaml with file and line, linked
+  to the paper's value where the paper prints the same parameter. The mechanisms, NEURON's pas and IClamp and its
+  fixed-step scheme are ported line by line to Python in cell_port (model.py says which lines). class_port
+  labels the RS and FS cells by the paper's adaptation criterion, and geometry_port gives the passive totals.
+  Runs use the demos' own protocols and dt = 0.1 ms, with dt refinements that settle (q_neuron_scheme).
+
+  What the code reproduces. The capacitances and input resistances of the Figs. 1, 3, 5 and 8 captions (0.29 nF,
+  34.5 MOhm; 0.14 nF, 47 MOhm), and the templates' own comments on area, R_in and the nS to S/cm2 factor. The FS
+  demo is labelled FS (cmp_class_fig3c) and the RS demo at its own 0.75 nA RS (cmp_class_rs_demo). The IB demo
+  sits at the -85 and -70 mV labelled beside the Fig. 5b model traces at 0 and 0.05 nA DC (cmp_fig5_held_*).
+  Every caption parameter of Figs. 1, 3, 5 and 8 that the code also writes is equal to the paper's, except those
+  listed below.
+
+  What it does not reproduce. At the 0.5 nA of Fig. 1c the RS cell does not fire, so no class (cmp_class_fig1c,
+  no verdict). Against the F/I curves read from Figs. 1b, 1d, 3b and 3d (validations.yaml, by reference to the
+  paper's record) every curve comes out not reproduced. The RS cell is silent below 0.7 nA where Fig. 1d fires from 0.2 nA,
+  and the FS cell is silent at 0.2 and 0.3 nA (q_rs_threshold, q_fi_cross_record). The paper's own record finds
+  the printed models silent at low currents too, with its added V_T (pospischil2008/q_fi_vt).
+
+  Differences from the paper. (1) E_K = -100 mV in every template, against the paper's -90 mV (q_ek). (2) tau_max
+  of I_M = 1 s everywhere, against the paper's default 4 s (q_taumax); the .mod default gbar_M 1e-6 S/cm2 differs
+  from the paper's default and is never used (q_gm_default). (3) gbar_L 1.7e-4 (IB) and 2.2e-4 (IBR) S/cm2,
+  against the caption's 1e-4 and 2e-4; the code's own comments say the caption's values give regular spiking and
+  two bursts (q_gl_ib). (4) E_leak = -85 mV in the IB demo, against the caption's -70 mV but as the Fig. 5b
+  labels (q_eleak_ib). (5) The LTS template's gbar_T 0.001 S/cm2, overridden by the demo's 4e-4 (the Fig. 8
+  value); neither is the text's 0.8 mS/cm2 (q_gt). (6) I_T's tau_h has 30.8 outside the fraction and the factor
+  3^1.2, where the paper prints the whole sum over 3.7(1 + exp) (q_tau_h_it). This settles
+  pospischil2008/q_tau_u_brackets.
+  Hidden choices the paper does not state: V_T = -55 mV in every template (q_vtraub). A calcium shell with
+  Nernst E_Ca for I_T, so E_Ca is not fixed at 120 mV in the LTS cell; I_L's E_Ca is fixed by its own constants,
+  and the templates' eca = 120 is never read (q_cad). All gates start at 0 at v_init, and I_L's slow
+  inactivation makes the IB burst depend on the 500 ms delay (q_initial_state). Q10 factors (q_q10). The demos'
+  pulse amplitudes and timing (q_demo_currents). No code was copied into the record.

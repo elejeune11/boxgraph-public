@@ -1,0 +1,31 @@
+id: allen_sweep_features
+name: current step and spike count of one released Allen sweep, read from its NWB file
+role: processing
+software: true
+stated: {file: goncalves_sweeps/extract_AllenDB_python2.py, lines: "39-45", quote: "index_range = sweep_data[\"index_range\"]"}
+equation: >
+  Read /acquisition/timeseries/Sweep_N/data (V) and /stimulus/presentation/Sweep_N/data (I), times their
+  'conversion' attributes, at the 'rate' of Sweep_N/starting_time, from full_sweeps/specimen_<id>_ephys.nwb.
+  The step is the longest run of consecutive non-zero samples of I: start = first sample / rate, duration =
+  samples / rate, amplitude = median of I over it. Spikes are the shared spike_times (upward crossings of
+  0 mV, re-armed 10 mV below) between the step's first sample and the sample after its last; the class is
+  "at least 10 spikes" when that count is 10 or more.
+# Our own code: the folder releases data, not a model. Its one script (extract_AllenDB_python2.py) needs
+# Python 2 and the Allen SDK and downloads, so it is not run; this model reads the same sweep the script's
+# get_sweep reads (the Allen SDK's NwbDataSet paths) from the released NWB file instead of the pickles,
+# which are never opened. h5py is not installed, so model.py carries a small read-only HDF5 parser (numpy
+# and zlib). software: true because it reads the released folder through $BOXGRAPH_SOURCE (q_own_reader).
+inputs:
+  specimen: {quantity: allen_specimen_id, unit: dimensionless}
+  sweep: {quantity: sweep_number, unit: dimensionless}
+outputs:
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+  spike_class: {quantity: spike_count_class, unit: category, categories: ["at least 10 spikes", "fewer than 10 spikes"]}
+  amp: {quantity: stimulus_amplitude, unit: pA}
+  t_start: {quantity: stimulus_start_time, unit: s}
+  t_dur: {quantity: stimulus_duration, unit: s}
+settings:
+  threshold_mV: 0.0    # shared spike_times default
+  hysteresis_mV: 10.0  # shared spike_times default
+  min_spikes: 10       # goncalves2020's "at least 10 spikes" (p. 23)
+stochastic: false

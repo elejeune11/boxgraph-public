@@ -1,0 +1,63 @@
+id: cellml_membrane
+name: the whole CellML model (ported to Python) run with the file's own stimulus protocol
+role: model
+stated: {file: hodgkin_huxley_1952.cellml, lines: "8", quote: "This version has had a stimulus protocol component added to allow the model to simulate multiple action potentials"}
+# Port of hodgkin_huxley_1952.cellml lines 65-518 (all components) wired as lines 519-593, line by line,
+# with the rate equations of cellml_rates. Simulation metadata, line 596: maximumStepSize 0.1 (ms),
+# endingValue 30 (ms). The integrator (LSODA, rtol 1e-9, sampled every dt) and the measurements of the
+# response (the Table 4 measurements of hodgkin1952d, in the paper's convention, time from t_on) are ours.
+equation: >-
+  dV/dt = -(-i_Stim + i_Na + i_K + i_L)/Cm; i_Stim = 20 for 10 <= t <= 10.5, else 0;
+  i_Na = g_Na m^3 h (V - E_Na), E_Na = E_R + 115; i_K = g_K n^4 (V - E_K), E_K = E_R - 12;
+  i_L = g_L (V - E_L), E_L = E_R + 10.613; dx/dt = alpha_x (1 - x) - beta_x x for x = m, h, n,
+  rates as in cellml_rates; V(0) = -75, m(0) = 0.05, h(0) = 0.6, n(0) = 0.325
+built_from: [cellml_rates]
+inputs:
+  E_R: {quantity: resting_potential, unit: mV}
+  V_init: {quantity: initial_membrane_potential, unit: mV}
+  Cm: {quantity: membrane_capacitance, unit: uF/cm^2}
+  g_Na: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa_off: {quantity: na_reversal_above_rest, unit: mV}
+  g_K: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK_off: {quantity: k_reversal_below_rest, unit: mV}
+  g_L: {quantity: leak_conductance, unit: mS/cm^2}
+  EL_off: {quantity: leak_reversal_above_rest, unit: mV}
+  m_pow: {quantity: gate_exponent, unit: dimensionless}
+  n_pow: {quantity: gate_exponent, unit: dimensionless}
+  m_init: {quantity: m_inf, unit: dimensionless}
+  h_init: {quantity: h_inf, unit: dimensionless}
+  n_init: {quantity: n_inf, unit: dimensionless}
+  I_stim: {quantity: stimulus_current_density, unit: uA/cm^2}
+  t_on: {quantity: stimulus_time, unit: ms}
+  t_off: {quantity: stimulus_time, unit: ms}
+  am_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  am_v1: {quantity: rate_offset_potential, unit: mV}
+  am_v2: {quantity: rate_offset_potential, unit: mV}
+  am_s: {quantity: rate_slope_potential, unit: mV}
+  bm_a: {quantity: rate_amplitude, unit: 1/ms}
+  bm_v: {quantity: rate_offset_potential, unit: mV}
+  bm_s: {quantity: rate_slope_potential, unit: mV}
+  ah_a: {quantity: rate_amplitude, unit: 1/ms}
+  ah_v: {quantity: rate_offset_potential, unit: mV}
+  ah_s: {quantity: rate_slope_potential, unit: mV}
+  bh_a: {quantity: rate_amplitude, unit: 1/ms}
+  bh_v: {quantity: rate_offset_potential, unit: mV}
+  bh_s: {quantity: rate_slope_potential, unit: mV}
+  an_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  an_v1: {quantity: rate_offset_potential, unit: mV}
+  an_v2: {quantity: rate_offset_potential, unit: mV}
+  an_s: {quantity: rate_slope_potential, unit: mV}
+  bn_a: {quantity: rate_amplitude, unit: 1/ms}
+  bn_v: {quantity: rate_offset_potential, unit: mV}
+  bn_s: {quantity: rate_slope_potential, unit: mV}
+outputs:
+  response: {quantity: membrane_response_kind, unit: category, categories: ["action potential", "subthreshold response"]}
+  height: {quantity: spike_height, unit: mV}
+  g_peak: {quantity: total_membrane_conductance, unit: mS/cm^2}
+  max_rate: {quantity: max_rate_of_rise, unit: V/s}
+  rise: {quantity: rising_phase_duration, unit: ms}
+  peak_interval: {quantity: peak_interval, unit: ms}
+# t_end and max_step are the file's (line 596); dt, rtol and the spike level (threshold mV above E_R,
+# as in hodgkin1952d/hh_membrane_response) are ours.
+settings: {dt: 0.01, max_step: 0.1, rtol: 1.0e-9, t_end: 30.0, threshold: 50.0, hysteresis: 10.0}
+stochastic: false

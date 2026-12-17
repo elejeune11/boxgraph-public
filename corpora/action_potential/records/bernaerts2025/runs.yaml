@@ -1,0 +1,56 @@
+# ---- dataset counts ----
+- {id: run_cell_total, model: cell_total, inputs: {n_pyr: n_pyramidal, n_int: n_interneurons}, outputs: {n: n_mop_total_pred}}
+
+# ---- Table 1: percentages as counts out of N simulations ----
+- {id: run_grain_map_fails, model: percent_grain_column, inputs: {P: t1_map_fails, n_cells: n_cells_table1, n_per_cell: n_map_per_cell}, outputs: {P_k: t1_map_fails_grain}}
+- {id: run_grain_post_fails, model: percent_grain_column, inputs: {P: t1_post_fails, n_cells: n_cells_table1, n_per_cell: n_samples_posterior}, outputs: {P_k: t1_post_fails_grain}}
+- {id: run_grain_v1_map_fails, model: percent_grain_column, inputs: {P: t1_v1_map_fails, n_cells: n_v1_table1, n_per_cell: n_map_per_cell}, outputs: {P_k: t1_v1_map_fails_grain}}
+- {id: run_grain_v1_post_fails, model: percent_grain_column, inputs: {P: t1_v1_post_fails, n_cells: n_v1_table1, n_per_cell: n_samples_posterior}, outputs: {P_k: t1_v1_post_fails_grain}}
+
+# ---- Table 1: which row is best (bold) ----
+- {id: run_best_map_fails, model: best_row_fails, inputs: {P: t1_map_fails}, outputs: {best: best_map_fails_pred}}
+- {id: run_best_post_fails, model: best_row_fails, inputs: {P: t1_post_fails}, outputs: {best: best_post_fails_pred}}
+- {id: run_best_map_dist, model: best_row_distance, inputs: {D: t1_map_dist}, outputs: {best: best_map_dist_pred}}
+- {id: run_best_post_dist, model: best_row_distance, inputs: {D: t1_post_dist}, outputs: {best: best_post_dist_pred}}
+
+# ---- Table 1 entries restated in the text ----
+- {id: run_pick_npe_post_fails, model: pick_fails, inputs: {P: t1_post_fails}, settings: {row: 1}, outputs: {p: t1_npe_post_fails_value}}
+- {id: run_pick_npen_map_dist, model: pick_distance, inputs: {D: t1_map_dist}, settings: {row: 6}, outputs: {d: t1_npen_map_dist_value}}
+- {id: run_pick_npe_map_dist, model: pick_distance, inputs: {D: t1_map_dist}, settings: {row: 1}, outputs: {d: t1_npe_map_dist_value}}
+- {id: run_pick_prior_post_fails, model: pick_fails, inputs: {P: t1_post_fails}, settings: {row: 10}, outputs: {p: t1_prior_post_fails_value}}
+- id: run_defined_from_prior_fails
+  model: defined_count
+  inputs: {n_total: n_prior_sims, P_fail: t1_prior_post_fails_value}
+  outputs: {n_defined: n_prior_defined_pred}
+  note: the fail rate of 10 random prior samples per neuron (Table 1, Prior row) applied to the 15 million prior simulations
+
+# ---- classifier accuracies on a 20% test split ----
+- {id: run_acc_family_map, model: accuracy_grain, inputs: {A: acc_family_map, n_cells: n_mop_cells, f: test_fraction_printed}, outputs: {A_k: acc_family_map_grain}}
+- {id: run_acc_type_map, model: accuracy_grain, inputs: {A: acc_type_map, n_cells: n_mop_cells, f: test_fraction_printed}, outputs: {A_k: acc_type_map_grain}}
+- {id: run_acc_family_srrr, model: accuracy_grain, inputs: {A: acc_family_srrr, n_cells: n_mop_cells, f: test_fraction_printed}, outputs: {A_k: acc_family_srrr_grain}}
+- {id: run_acc_type_srrr, model: accuracy_grain, inputs: {A: acc_type_srrr, n_cells: n_mop_cells, f: test_fraction_printed}, outputs: {A_k: acc_type_srrr_grain}}
+
+# ---- Fig. 6C: multivariate R2 from the per-parameter R2 ----
+- {id: run_mean_r2, model: mean_r2, inputs: {R2: r2_per_param_fig6c}, outputs: {R2_multi: r2_multivariate_pred}}
+- {id: run_mean_r2_S14c, model: mean_r2, inputs: {R2: r2_per_param_figS14c}, outputs: {R2_multi: r2_multivariate_S14c_pred}}
+
+# ---- Fig. S11: number of neurons implied by the summed selection counts ----
+- id: run_implied_neurons_S11b_caption_runs
+  model: implied_neurons
+  inputs: {F: sel_count_figS11b, n_runs: n_runs_caption_S11, n_top: n_top_S11}
+  outputs: {n: n_neurons_S11b_10runs}
+  note: with the caption's 10 runs per neuron
+- id: run_implied_neurons_S11b_text_runs
+  model: implied_neurons
+  inputs: {F: sel_count_figS11b, n_runs: n_runs_text_S11, n_top: n_top_S11}
+  outputs: {n: n_neurons_S11b_5runs}
+  note: with the text's "five times" per neuron
+
+# ---- Fig. 6B: cross-validated R2 of the rank-2 curve at the 25 genes the text uses ----
+- {id: run_r2_at_25_fig6b, model: r2_at_genes, inputs: {R2: r2_cv_rank2_fig6b}, settings: {n_genes: 25}, outputs: {R2_at: r2_cv_25_fig6b_value}}
+
+# ---- V1 sodium reversal potential ----
+- id: run_ena_v1
+  model: ena_v1
+  inputs: {E_ours: ENa_ours, T_ours: T_mop, T_v1: T_v1, c_ours: pcr_mop, c_v1: pcr_v1, s: na_per_pcr, Na_o: na_out}
+  outputs: {E_v1: ENa_v1_pred}

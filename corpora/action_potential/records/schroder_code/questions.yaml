@@ -1,0 +1,160 @@
+- id: q_torch_standin
+  kind: choice
+  about: [additive_prior, prior_summary, prior_bounds, resample_rmse, prior_marginal]
+  text: >
+    model_specs.py imports torch only to hold two constant arrays (theta_partition, line 66;
+    node_prior_bounds, lines 68-70), and torch is not installed here. The adapters import the released module
+    with a stand-in whose torch.tensor returns a numpy array of the same numbers; no other torch call is on the
+    path of the additive model's prior and simulator. data_handling.py (which needs torch.utils.data) is not
+    imported: its get_dataset loop is restated in resample_rmse as calls to sample_model and run_model.
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "2", quote: "import torch"}
+- id: q_grid_hidden
+  kind: unstated_input
+  about: [dt_code, t_hi_code, n_grid_code, 'schroder2024/n_grid_added', 'schroder2024/t_hi_additive']
+  text: >
+    The paper says only 'an equidistant grid on the interval [0, 10]' (p. 4). The code sets dt = 0.02 and
+    t = np.arange(0, 10, dt): 500 points from 0 to 9.98, so t = 10 itself is not on the grid. schroder2024's
+    record added 200 points (n_grid_added, alternatives 100 and 1000); the released value is 500, not among
+    them. The Reference RMSE depends on the grid only through the grid mean of (t + 1)^2, so the change is
+    small, but it is a choice the paper does not print. The compiler's own default dt is 0.01
+    (additive_model_compiler.py line 31), overridden here.
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "141-144", quote: "define resolution for equidistant time points"}
+- id: q_edge_weights
+  kind: unstated_input
+  about: [w_start_l1, w_start_l2, w_start_q, w_start_sin, w_additive_pairs, w_additive_noise, w_noise_end, additive_prior]
+  text: >
+    The paper draws the prior graph's initial weights only as line widths (Fig. 3a) and never prints them
+    (schroder2024 q_additive_prior_weights). The code gives them: 2 from the start to l1, q and sin, 1 from the
+    start to l2 ('less weight for l2'), 1 between any two additive components, from each additive component to
+    each noise component and from each noise component to the end. There is no edge from the start to a noise
+    component and none between the two noise components, so every model has one or more additive components
+    and exactly one noise component. With them the prior is fully specified and computed exactly here.
+  citation: {file: sbmi/graph_prior/additive_model/model_specs.py, lines: "120-135", quote: "(0, 2, 1),  # less weight for l2"}
+- id: q_coupling_rules
+  kind: reading
+  about: [pos_coupling_factor_code, c_pos_code, c_neg_code, c_pos_printed, c_neg_printed]
+  text: >
+    A7.1 states the rules in words: edge weights of 'the direct model paths to the end node' rise with every
+    sampled component, and the weight 'between the linear components' falls, by a factor of two (c = 2 and
+    c = 0.5). The code reads the first as: every visited additive component doubles all edges into both noise
+    nodes (the end node is reached only through them); and the second as: visiting l1 halves every edge into
+    l2 and vice versa (graph_model.py lines 189-205). It also removes all edges into a visited node (unique
+    components, lines 177-186), a rule A7.1 does not name (A3 refers to rules R by superscripts). The negative
+    factor is not written as a value: it is 1/pos_coupling_factor (graph_model.py line 48).
+  citation: {file: sbmi/graph_prior/graph_model.py, lines: "48", quote: "self.neg_coupling_factor = 1 / self.pos_coupling_factor"}
+- id: q_p_n1
+  kind: reading
+  about: [p_n1_code, 'schroder2024/p_n1_added', 'schroder2024/run_additive_gt_rmse']
+  text: >
+    schroder2024's record added p(n1) = 1/2 for the share of iid noise among prior models. In the code the two
+    noise nodes have the same incoming edges, weights, couplings and outgoing edge, so p(n1) = 1/2 exactly by
+    symmetry; run_prior_summary computes it from the walk. The added value is confirmed.
+- id: q_noise_labels
+  kind: possible_error
+  about: [additive_prior, prior_marginal]
+  text: >
+    In model_dict node 100 is 'observer_noise' (iid N(0, c_1), Table S1's n1, prior U(0.1, 2)) and node 103 is
+    'increasing_noise' ((t + 1) N(0, c_1), Table S1's n2, prior U(0.5, 2)); the binary model vector orders them
+    100 then 103, and sample_additive_dataset.ipynb names them ['l1', 'l2', 'q', 'sin', 'n1', 'n2']. The graph
+    drawing of graph_layout.ipynb labels them the other way round (100 as n_2, 103 as n_1) in the saved
+    prior_additive.png. The two nodes are symmetric in the graph, so the drawing is the same either way; only a
+    reader matching the picture to Table S1 would be misled. The paper's own Fig. 3a is a different drawing.
+  citation: {file: sbmi/graph_prior/additive_model/graph_layout.ipynb, lines: "366", quote: "labels={100: \\\"$n_2$\\\", 103: \\\"$n_1$\\\"},"}
+- id: q_rmse_samples_per_obs
+  kind: choice
+  about: [resample_rmse, run_resample_rmse, rmse_prior_mean_printed, rmse_prior_sd_printed]
+  text: >
+    The release has no RMSE evaluation. Table S3 says the Reference RMSE is 'between the observations xo and
+    samples x under the ground truth model and parameters', over 1k observations, as mean (SD). Not stated: how
+    many samples x per observation, whether the RMSE is averaged per observation before the SD is taken, and
+    what the Prior column samples (here: one new model and parameter set from the prior per observation). The
+    adapter takes one sample per observation for both columns and the SD over observations (ddof = 1); the
+    observations themselves are drawn by the code's sampler and run on its grid.
+  citation: {none: "the Table S3 caption is in schroder2024 (p. 19); the code is silent"}
+- id: q_rmse_difference
+  kind: unexplained_difference
+  about: [cmp_rmse_gt_mean, cmp_rmse_gt_sd, cmp_rmse_prior_mean, cmp_rmse_prior_sd, run_resample_rmse]
+  text: >
+    The code's sampler and simulator give Reference and Prior RMSEs a little below Table S3's 6.87 (6.05) and
+    15.24 (7.95), by more than the spread of the record's own replicates. The printed values are themselves one
+    Monte-Carlo estimate over 1k observations, whose standard error is about SD/sqrt(1000) (a few tenths here,
+    larger for the heavy-tailed n2 noise); the judge counts only the computed side's spread, so part of the
+    'not reproduced' is the paper's own sampling error. The rest may come from what Table S3 leaves unstated
+    (q_rmse_samples_per_obs): several samples per observation, the test observations being a held-out part of
+    the training set, or a different grid in the paper's runs than the released dt = 0.02.
+- id: q_unused_components
+  kind: unstated_model
+  about: [resample_rmse]
+  text: >
+    CompiledAdditiveModel.run_model also handles components that are not in the released six-component
+    model_dict: offsets 20 and 21 (constants), 101 (initial-condition noise drawn as np.random.normal(c_1), i.e.
+    mean c_1 and SD 1), 102 (correlated noise smoothed by GaussKernel(0.05), with the comment '0.03 in v5, 0.05
+    in v6 #0.02'; GaussKernel is defined nowhere in the release, so this branch would fail), and 104-106, which
+    match the noise terms n3-n5 of Table S4 ((11 - t), (t^2 + 1), (11 - t^2)). A commented line keeps an
+    earlier form of n2, noise * t * 0.5. The model components of the 11- and 20-component models (Tables S2,
+    S4) are not in the release, so the 2048 and 1M combinations and those models' results cannot be checked
+    against the code.
+  citation: {file: sbmi/graph_prior/additive_model/additive_model_compiler.py, lines: "136", quote: "kernel = GaussKernel(0.05)  # 0.03 in v5, 0.05 in v6 #0.02"}
+- id: q_not_released
+  kind: unstated_model
+  about: [rmse_ref_mean_printed, rmse_prior_mean_printed]
+  text: >
+    Per the README, the mixture-of-Grassmann posterior and the Gaussian MDN with its training live in other
+    repositories (grassmann_binary_distribution; a branch of sbi), which are not part of this release. The DDM
+    and Hodgkin-Huxley simulators and priors are not released either: data_handling.py names them
+    (model_d 'ddm', 'HH') but compile_and_run_model raises NotImplementedError for both. So every result of the
+    paper that comes from a trained network (posteriors, KL, SBMI RMSE 7.05, c2st, marginal performances), and
+    every DDM and HH result, has no counterpart in this code. What the release can check is the additive
+    model's prior, priors over parameters and simulator.
+  citation: {file: sbmi/data_handling.py, lines: "446-447", quote: "raise NotImplementedError(\"not implemented yet\")"}
+- id: q_figures_by_reference
+  kind: choice
+  about: [additive_prior, prior_marginal]
+  text: >
+    The plotted priors of Figs. 3b, S1b and the prior marginals of Figs. S2b, S1c are readings of schroder2024's
+    pages, made in that record. They are compared with the code's exact prior as cross-record checks
+    (validations.yaml), purpose validation, rather than copied: a figure reading lives with the paper whose
+    page it reads, and its values were not available to this reading. The plotted prior is an empirical
+    histogram of prior draws, so it scatters around the exact prior by the draw count, which the paper does
+    not print.
+- id: q_bayes_factors_a72
+  kind: unstated_input
+  about: [additive_prior]
+  text: >
+    With the released graph the prior odds behind the Bayes factors of A7.2 (B_l1l2 = 1.02, B_l1l12 = 1.45)
+    are now computable: they are the ratios of additive_prior at the columns of the compared models. The
+    posterior odds are only plotted (Fig. 3b) and which posterior (SBMI or reference) the Bayes factors use is
+    not stated, so the factors are not recomputed here.
+  citation: {none: "A7.2 is on p. 18 of schroder2024; the code holds no Bayes factor computation"}
+- id: q_submodel_categorical
+  kind: possible_error
+  about: [additive_prior]
+  text: >
+    model_def.py's submodel.sample uses a name p that is not defined in the method when prior is
+    'categorical' (the constructor's p argument is never stored). The class is not used by the additive model
+    (which is built on graph_model.Model), so no result depends on it.
+  citation: {file: sbmi/graph_prior/model_def.py, lines: "25", quote: "s = np.random.choice(list(self.model_dict.keys()), p=p)"}
+- id: q_val_marginal_figS1c
+  kind: unexplained_difference
+  about: [prior_marginal, run_prior_marginals,'schroder2024/marg_prior_figS1c', 'schroder2024/marg_prior_figS2b']
+  text: >
+    (Cross-record check with schroder2024.) The released graph's exact prior marginals come out close to the
+    prior marginals plotted in Fig. S2b (val_marginal_figS2b) but not reproduced against those of Fig. S1c (val_marginal_figS1c). Both figures plot the
+    prior of the same graph (S1c is the MADE version of the same observation), so the code gives one set of
+    marginals for both. The difference is therefore between the two plots of one prior, not between code and
+    paper: each plot is an empirical histogram of an unstated number of prior draws, which may differ between
+    the two figures, and schroder2024's figures.md notes that the S1c prior markers sit low where posterior
+    markers cover them. Which plot holds the paper's intended prior is not stated.
+- id: q_validation_scope
+  kind: choice
+  about: [resample_rmse, additive_prior, prior_marginal, 'schroder2024/rmse_gt_fig4b', 'schroder2024/rmse_prior_figS4b', 'schroder2024/sumstats_xo_figS10d']
+  text: >
+    (Cross-record check with schroder2024.) Only the four prior validations in validations.yaml could be made.
+    The only measurement in schroder2024 (sumstats_xo_figS10d, summary statistics of the Allen recording)
+    needs the HH simulator, which is not released, and no model of either record computes those statistics.
+    Its plotted results that are not priors come from trained networks (posteriors of Figs. 3b, S1b, S1c, S2b;
+    KL, RMSE and c2st curves) or from the 11- and 20-component, DDM and HH models (Figs. S4, S6b, S11), none of
+    which are in the release. The gt-samples line of Fig. 4b (rmse_gt_fig4b) is a flat reading of the same
+    Reference RMSE 6.87 that cmp_rmse_gt_mean already compares with resample_rmse, so it is not entered again.
+    In the other direction, this record holds no measurements: its data are constants written in the code,
+    already compared with the paper's printed values in comparisons.yaml.

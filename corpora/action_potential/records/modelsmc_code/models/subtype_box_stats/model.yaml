@@ -1,0 +1,19 @@
+id: subtype_box_stats
+name: median and quartiles of -log p(xo|m) per ion-channel subtype as drawn in Fig. 5, from allen_classified.csv
+role: processing
+software: true
+stated: {file: figures/Fig_5_posterior_mass_analysis/notebooks/plotting.ipynb, lines: "199", quote: "sns.violinplot(**kw, inner=\"box\", density_norm=\"width\")"}
+equation: >
+  keep particles with -log_weight <= Q3 + 3 IQR and subtype != unknown; keep subtypes with >= 8 particles,
+  ordered by family (IM, Base, IM+IA, IM+Ih, IM+INaP, ...) and within a family by median;
+  for the k-th subtype the 25th, 50th and 75th percentiles of -log_weight
+inputs:
+  k: {quantity: channel_subtype_index, unit: dimensionless}
+outputs:
+  median: {quantity: neg_log_ml_particle, unit: dimensionless}
+  q1: {quantity: neg_log_ml_particle, unit: dimensionless}
+  q3: {quantity: neg_log_ml_particle, unit: dimensionless}
+  n: {quantity: particle_count, unit: dimensionless, description: "particles of that subtype after the filters"}
+settings:
+  min_count: 8     # notebook cell 5: MIN_COUNT = 8
+  fence_iqr: 3.0   # notebook cell 2

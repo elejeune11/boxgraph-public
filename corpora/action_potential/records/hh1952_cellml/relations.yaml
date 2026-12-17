@@ -1,0 +1,271 @@
+# The file says it is the CellML description of hodgkin1952d. Its rate equations against the paper's
+# (hodgkin1952d/hh_rates, eqns. 12, 13, 20, 21, 23, 24 at 6.3 degC). mapping: each input of b (the port)
+# as an expression in a's V (the paper's displacement); the file's constants at their written values.
+- id: rel_rates_m_h_alpha_n
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: &map
+    V_disp: "V"
+    E_R: "-75"
+    am_k: "0.1"
+    am_v1: "50"
+    am_v2: "50"
+    am_s: "10"
+    bm_a: "4"
+    bm_v: "75"
+    bm_s: "18"
+    ah_a: "0.07"
+    ah_v: "75"
+    ah_s: "20"
+    bh_a: "1"
+    bh_v: "45"
+    bh_s: "10"
+    an_k: "0.01"
+    an_v1: "65"
+    an_v2: "65"
+    an_s: "10"
+    bn_a: "0.125"
+    bn_v: "75"
+    bn_s: "80"
+  output_map: {alpha_m: alpha_m, beta_m: beta_m, alpha_h: alpha_h, beta_h: beta_h, alpha_n: alpha_n, m_inf: m_inf, h_inf: h_inf, tau_m: tau_m, tau_h: tau_h}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "596", quote: "This is the CellML description of Hodgkin and Huxley's inspirational work on a mathematical description of currents through the membrane of a nerve fibre"}
+  assumptions:
+    - "V_file = E_R - V with the file's E_R = -75 mV (line 70): the file's potentials are absolute and depolarization positive, the paper's are displacements from rest, depolarization negative"
+    - "regime: the paper's Tables 1 and 2 span V = -109 to -6 mV and its Figs. 4, 7, 9 to +30 mV"
+- id: rel_rates_beta_n
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {beta_n: beta_n, n_inf: n_inf, tau_n: tau_n}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "596", quote: "This is the CellML description of Hodgkin and Huxley's inspirational work on a mathematical description of currents through the membrane of a nerve fibre"}
+  assumptions:
+    - "as rel_rates_m_h_alpha_n, for beta_n and what depends on it (q_beta_n_sign)"
+- id: rel_rates_beta_n_corrected
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates_bn_sign
+  mapping: *map
+  output_map: {beta_n: beta_n, n_inf: n_inf, tau_n: tau_n}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: "the variant restores the minus sign of the beta_n exponent (q_beta_n_sign); with it the file's beta_n is the paper's eqn. (13) under V_file = E_R - V"
+  assumptions:
+    - "as rel_rates_m_h_alpha_n"
+# Against hodgkin1952_inact (J. Physiol. 116, 497-506), checked 2026-12-17. The file cites only hodgkin1952d,
+# so no relation is stated. One is proposed: the file's h_inf against Eq. 1 of 1952c. The shape match of
+# cellml_shock with hodgkin1952_inact/q10_to_6C (a time from a temperature) is not a relation: the file has no
+# temperature factor and cellml_shock returns action-potential times, not time constants referred by a Q10.
+# cited.yaml: no datum of either record names the other as its source, so no value is linked.
+- id: rel_h_inf_approx_inact_eq1
+  kind: approximated_by
+  a: hh1952_cellml/cellml_rates
+  b: hodgkin1952_inact/h_eq1
+  mapping: {V: "V_disp", Vh: "-2"}
+  output_map: {h: h_inf}
+  regime: {V_disp: [-30, 50], E_R: [-75, -75], am_k: [0.1, 0.1], am_v1: [50, 50], am_v2: [50, 50], am_s: [10, 10],
+           bm_a: [4, 4], bm_v: [75, 75], bm_s: [18, 18], ah_a: [0.07, 0.07], ah_v: [75, 75], ah_s: [20, 20],
+           bh_a: [1, 1], bh_v: [45, 45], bh_s: [10, 10], an_k: [0.01, 0.01], an_v1: [65, 65], an_v2: [65, 65],
+           an_s: [10, 10], bn_a: [0.125, 0.125], bn_v: [75, 75], bn_s: [80, 80]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    The file's alpha_h and beta_h are hodgkin1952d's eqns. (23)-(24) exactly under V_file = E_R - V
+    (rel_rates_m_h_alpha_n; the beta_n sign error does not touch h), so its h_inf is hodgkin1952d's
+    eqn. (25), which that paper states "approximates to the simple expression used in a previous paper"
+    for V > -30 mV (hodgkin1952d/rel_h_inf_eq25_approx_eq1), the previous paper being 1952c's Eq. 1.
+    The file itself does not mention 1952c; the relation is carried through hodgkin1952d.
+  assumptions:
+    - "the port takes the potential as the paper's displacement (V_disp, depolarization negative, 0 at rest), the same convention as 1952c's V, so V maps to V_disp unchanged"
+    - "V_h = -2 mV as in hodgkin1952d ('V_h is about -2', p. 517); 1952c fits -1.5 to -3.5 mV in fresh fibres"
+    - "the file's constants are held at their written values (lines 180-457, E_R line 70); regime V_disp from -30 mV (hodgkin1952d's 'V > -30 mV') to +50 mV (1952c Table 1 reaches +46 mV)"
+    - "tolerance 0.05 relative error is added, as in hodgkin1952d/rel_h_inf_eq25_approx_eq1"
+# Against hodgkin1952_na_k (J. Physiol. 116, 449-472), checked 2026-12-17: no relation entered. The file
+# cites only hodgkin1952d (ref-hh1952), not this paper, so none is stated. The shape match of cellml_membrane
+# with hodgkin1952_na_k/chord_conductance_na is not a relation: chord_conductance_na takes a sodium current,
+# a potential and V_Na, while cellml_membrane takes the file's 37 constants and returns measurements of a
+# simulated action potential (its g_peak is the total membrane conductance at the peak, not g_Na). The file's
+# i_Na = g_Na m^3 h (V - E_Na) uses the chord conductance only internally, with no port to map, and the link
+# already runs through hodgkin1952d. cited.yaml: no datum of either record names the other as its source.
+# Against hodgkin1952d, the whole membrane model, checked 2026-12-17. The file's equations answering the
+# paper's short shock (cellml_shock) against the paper's membrane action potential (hodgkin1952d/hh_membrane),
+# one measurement per relation. approximated_by, not same_as: the two are the same ODE under the mapping, but
+# the file's state at the shock is its written initial values (0.05, 0.6, 0.325) settled for 10 ms, not the
+# exact resting steady state the paper starts from. Conductances and reversal potentials are held at Table 3
+# values in the regime, because any other value moves the resting potential, which the two protocols then
+# treat differently; only C_M and the shock vary. The shape match of cellml_membrane with
+# hodgkin1952d/eqn1_total_current is not a relation: eqn1_total_current is a helper solving eqn. (1) for
+# -dV/dt from given currents, while cellml_membrane returns measurements of a simulated action potential
+# under the file's own current pulse, a protocol the paper does not use; the file's eqn. (1) has no port.
+# cited.yaml: every datum of this record taken from hodgkin1952d already names its from_datum.
+- id: rel_shock_fall_as_written
+  kind: approximated_by
+  a: hodgkin1952d/hh_membrane
+  b: hh1952_cellml/cellml_shock
+  mapping: &shock_map
+    E_R: "-75"
+    V_init: "-75"
+    Cm: "CM"
+    g_Na: "gNa"
+    ENa_off: "-VNa"
+    g_K: "gK"
+    EK_off: "VK"
+    g_L: "gl"
+    EL_off: "-Vl"
+    m_pow: "3"
+    n_pow: "4"
+    m_init: "0.05"
+    h_init: "0.6"
+    n_init: "0.325"
+    t_on: "10"
+    dep0: "dep0"
+    T: "T"
+    am_k: "0.1"
+    am_v1: "50"
+    am_v2: "50"
+    am_s: "10"
+    bm_a: "4"
+    bm_v: "75"
+    bm_s: "18"
+    ah_a: "0.07"
+    ah_v: "75"
+    ah_s: "20"
+    bh_a: "1"
+    bh_v: "45"
+    bh_s: "10"
+    an_k: "0.01"
+    an_v1: "65"
+    an_v2: "65"
+    an_s: "10"
+    bn_a: "0.125"
+    bn_v: "75"
+    bn_s: "80"
+  output_map: {fall: fall}
+  regime: &shock_regime {CM: [0.8, 1.2], gNa: [120, 120], gK: [36, 36], gl: [0.3, 0.3], VNa: [-115, -115], VK: [12, 12],
+           Vl: [-10.613, -10.613], Q10: [3, 3], T: [6.3, 6.3], dep0: [10, 100]}
+  tolerance: 0.02
+  provenance: stated
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "596", quote: "This is the CellML description of Hodgkin and Huxley's inspirational work on a mathematical description of currents through the membrane of a nerve fibre"}
+  assumptions: &shock_assumptions
+    - "the file's potentials are absolute, depolarization positive, rest E_R = -75 mV (line 70); the paper's are displacements, depolarization negative: E_Na = E_R + 115 is V_Na = -115 (ENa_off = -VNa), E_L = E_R + 10.613 is V_l = -10.613 (EL_off = -Vl), E_K = E_R - 12 is V_K = +12 (EK_off = VK); the rate constants as in rel_rates_m_h_alpha_n"
+    - "the shock protocol of cellml_shock is ours (the file's initial values settled for its 10 ms, then V displaced by dep0), as hh_membrane's V(0) = -dep0 with n, m, h at rest (p. 522)"
+    - "the file has no temperature factor, so T is held at the paper's 6.3 degC, where hh_membrane's factor is 1; T enters cellml_shock only through the flux formula"
+    - "regime added: C_M 0.8 to 1.2 uF/cm2 around Table 3's 1.0; shocks from 10 mV (above the 6-7 mV threshold of Fig. 12) to 100 mV (Table 4's largest)"
+    - "tolerance 0.02 relative error added: Table 4 prints the falling phase to 0.01 msec in about 2.2 msec"
+- id: rel_shock_fall_corrected
+  kind: approximated_by
+  a: hodgkin1952d/hh_membrane
+  b: hh1952_cellml/cellml_shock_bn_sign
+  mapping: *shock_map
+  output_map: {fall: fall}
+  regime: *shock_regime
+  tolerance: 0.02
+  provenance: proposed
+  reason: >
+    The variant restores the minus sign of the beta_n exponent (q_beta_n_sign); with it every equation of
+    the file is the paper's eqn. (26) with (7), (15), (16) and the rate equations (rel_rates_m_h_alpha_n,
+    rel_rates_beta_n_corrected) under V_file = E_R - V, so the two whole models should give the same
+    action potential up to the slightly different state at the shock.
+  assumptions: *shock_assumptions
+- id: rel_shock_height_corrected
+  kind: approximated_by
+  a: hodgkin1952d/hh_membrane
+  b: hh1952_cellml/cellml_shock_bn_sign
+  mapping: *shock_map
+  output_map: {height: height}
+  regime: *shock_regime
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    As rel_shock_fall_corrected, for the spike height (Table 4's first column, printed to 0.1 mV in
+    about 105 mV, so a tolerance of 0.01 is added).
+  assumptions: *shock_assumptions
+# The rate relations above (rel_rates_*) map several outputs each, which the test cannot take (one output
+# pair per relation), so they stay unverifiable. They are left as entered; the same claims follow one
+# rate per relation, with the same mapping (*map), regime and citation.
+- id: rel_rate_alpha_m
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {alpha_m: alpha_m}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: &file_cite {file: hodgkin_huxley_1952.cellml, lines: "596", quote: "This is the CellML description of Hodgkin and Huxley's inspirational work on a mathematical description of currents through the membrane of a nerve fibre"}
+  assumptions: &rate_assumptions
+    - "as rel_rates_m_h_alpha_n: V_file = E_R - V with the file's E_R = -75 mV (line 70); regime as there"
+- id: rel_rate_beta_m
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {beta_m: beta_m}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: *file_cite
+  assumptions: *rate_assumptions
+- id: rel_rate_alpha_h
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {alpha_h: alpha_h}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: *file_cite
+  assumptions: *rate_assumptions
+- id: rel_rate_beta_h
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {beta_h: beta_h}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: *file_cite
+  assumptions: *rate_assumptions
+- id: rel_rate_alpha_n
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {alpha_n: alpha_n}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: *file_cite
+  assumptions: *rate_assumptions
+- id: rel_rate_beta_n_as_written
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates
+  mapping: *map
+  output_map: {beta_n: beta_n}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: stated
+  citation: *file_cite
+  assumptions: *rate_assumptions
+- id: rel_rate_beta_n_corrected
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: hh1952_cellml/cellml_rates_bn_sign
+  mapping: *map
+  output_map: {beta_n: beta_n}
+  regime: {V: [-110, 40]}
+  tolerance: 1.0e-6
+  provenance: proposed
+  reason: "the variant restores the minus sign of the beta_n exponent (q_beta_n_sign); with it the file's beta_n is the paper's eqn. (13) under V_file = E_R - V"
+  assumptions: *rate_assumptions

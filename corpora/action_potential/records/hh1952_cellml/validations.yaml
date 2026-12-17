@@ -1,0 +1,476 @@
+# The rate curves of hodgkin1952d Figs. 4, 7 and 9 are read from that paper's figures; a figure reading
+# cannot be copied into this record, so the file's rates are run over them by reference. The curves are
+# the paper's own equations as drawn: these are reproduction checks of the code against the paper, which
+# the cross-record form can only label validation.
+- id: val_fig4_alpha_n
+  model: cellml_rates
+  inputs: &rates
+    E_R: E_R_code
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+  sweep: {V_disp: 'hodgkin1952d/fig4_alpha_n_curve'}
+  output: alpha_n
+  against: 'hodgkin1952d/fig4_alpha_n_curve'
+  purpose: validation
+  quantities: &q {'hodgkin1952d/membrane_potential_displacement': membrane_potential_displacement, 'hodgkin1952d/alpha_n': alpha_n, 'hodgkin1952d/beta_n': beta_n, 'hodgkin1952d/alpha_m': alpha_m, 'hodgkin1952d/beta_m': beta_m, 'hodgkin1952d/alpha_h': alpha_h, 'hodgkin1952d/beta_h': beta_h}
+  basis: &b "The file says it is the CellML description of hodgkin1952d (line 596); Fig. 4, 7 and 9 draw the paper's rate equations (12, 13, 20, 21, 23, 24) at 6.3 degC, which the file's rates should equal at V_file = E_R - V. A reproduction check carried across records."
+- id: val_fig4_beta_n
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig4_beta_n_curve'}
+  output: beta_n
+  against: 'hodgkin1952d/fig4_beta_n_curve'
+  purpose: validation
+  quantities: *q
+  basis: *b
+- id: val_fig4_beta_n_corr
+  model: cellml_rates_bn_sign
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig4_beta_n_curve'}
+  output: beta_n
+  against: 'hodgkin1952d/fig4_beta_n_curve'
+  purpose: validation
+  quantities: *q
+  basis: "as val_fig4_alpha_n, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig7_alpha_m
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig7_alpha_m_curve'}
+  output: alpha_m
+  against: 'hodgkin1952d/fig7_alpha_m_curve'
+  purpose: validation
+  quantities: *q
+  basis: *b
+- id: val_fig7_beta_m
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig7_beta_m_curve'}
+  output: beta_m
+  against: 'hodgkin1952d/fig7_beta_m_curve'
+  purpose: validation
+  quantities: *q
+  basis: *b
+- id: val_fig9_alpha_h
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig9_alpha_h_curve'}
+  output: alpha_h
+  against: 'hodgkin1952d/fig9_alpha_h_curve'
+  purpose: validation
+  quantities: *q
+  basis: *b
+# --- cross-validation job with hodgkin1952_hhk (Hodgkin, Huxley & Katz 1952, J. Physiol. 116, 424-448)
+# The amplitude of the action potential that a short shock above threshold produced in axon 17 at 6 degC
+# (hhk p. 434, Fig. 9), against the file's model answering a 15 mV shock (the paper's own run input).
+- id: val_hhk_shock_ap_amplitude
+  model: cellml_shock
+  inputs: &hhk_shock
+    E_R: E_R_code
+    V_init: V_init_code
+    Cm: Cm_code
+    g_Na: g_Na_code
+    ENa_off: ENa_off_code
+    g_K: g_K_code
+    EK_off: EK_off_code
+    g_L: g_L_code
+    EL_off: EL_off_code
+    m_pow: m_pow_code
+    n_pow: n_pow_code
+    m_init: m_init_code
+    h_init: h_init_code
+    n_init: n_init_code
+    t_on: t_on_code
+    T: T_63_paper
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+    dep0: dep_hhk_suprathreshold
+  output: height
+  against: 'hodgkin1952_hhk/ap_amp_shock'
+  purpose: validation
+  quantities: {'hodgkin1952_hhk/action_potential_amplitude': spike_height}
+  conditions_ok: >
+    The measurement states no temperature or shock of its own: it covers the short-shock records of Figs. 8
+    (23 degC) and 9 (axon 17, 6 degC), 'if the depolarization was more than 15 mV. (Fig. 8) or 12 mV.
+    (Fig. 9)'. The file's rates are the 6.3 degC rates, so only the Fig. 9 condition is modelled; the
+    shock is an added 15 mV (dep_hhk_suprathreshold, with alternatives), above that threshold and the shock
+    hodgkin1952d itself computes (its Table 4). The paper's
+    'about 100' is not sensitive to the shock strength above threshold (hodgkin1952d Table 4: 102 to 109 mV
+    from 7 to 100 mV shocks). Which shock is open (q_hhk_shock_choice).
+  basis: >
+    The file is the CellML description of hodgkin1952d, whose equations were built from the voltage-clamp
+    measurements of this series on axons including axon 17 and which computes the membrane action
+    potential after a short shock at 6.3 degC. hhk measured that response directly (p. 434: 'the response
+    became regenerative and produced an action potential of about 100 mV'). The action-potential amplitude
+    was not fitted: the rate equations were fitted to clamp conductances. The printed value is approximate
+    ('about'), so the build reports the model's value without a strict verdict.
+- id: val_hhk_shock_ap_amplitude_bn
+  model: cellml_shock_bn_sign
+  inputs: *hhk_shock
+  output: height
+  against: 'hodgkin1952_hhk/ap_amp_shock'
+  purpose: validation
+  quantities: {'hodgkin1952_hhk/action_potential_amplitude': spike_height}
+  conditions_ok: as val_hhk_shock_ap_amplitude
+  basis: "as val_hhk_shock_ap_amplitude, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig9_beta_h
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig9_beta_h_curve'}
+  output: beta_h
+  against: 'hodgkin1952d/fig9_beta_h_curve'
+  purpose: validation
+  quantities: *q
+  basis: *b
+# --- cross-validation job with hodgkin1952_inact (Hodgkin & Huxley 1952c, J. Physiol. 116, 497-506)
+# The file's h rates are hodgkin1952d's eqns. (23)-(24), which that paper fitted to the h and tau_h of
+# Table 1 of 1952c (hodgkin1952d Figs. 9 and 10, pp. 517-518): every comparison here is fit_quality.
+- id: val_inact_h_inf_axon38
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952_inact/h_star_38'}
+  output: h_inf
+  against: 'hodgkin1952_inact/h_star_38'
+  purpose: fit_quality
+  quantities: &q_inact {'hodgkin1952_inact/membrane_displacement': membrane_potential_displacement, 'hodgkin1952_inact/h_steady': h_inf, 'hodgkin1952_inact/inactivation_time_constant': tau_h}
+  conditions_ok: >
+    Axon 38 was at 5 degC and the file's rates are the 6.3 degC rates. h_inf = alpha_h/(alpha_h + beta_h)
+    does not depend on temperature when both rates scale with one Q10, as hodgkin1952d assumes (Fig. 9:
+    'Temperature differences were allowed for by scaling with a Q10 of 3'); hodgkin1952d Fig. 10 plots
+    axon 38 'as measured', without displacement.
+  basis: &b_inact_h >
+    hodgkin1952d fitted alpha_h and beta_h (eqns. 23-24, the file's lines 276-325) to these points:
+    Fig. 10 (p. 518) 'The experimental points are those given in Table 1 of Hodgkin & Huxley (1952c). Axon
+    38 (5 C) as measured', with the curve h_inf = alpha_h/(alpha_h + beta_h) (eqn. 25). A fit, not a test.
+- id: val_inact_h_dd_axon38
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952_inact/h_dd_38'}
+  output: h_inf
+  against: 'hodgkin1952_inact/h_dd_38'
+  purpose: fit_quality
+  quantities: *q_inact
+  conditions_ok: as val_inact_h_inf_axon38 (axon 38, 5 degC; h_inf has no temperature factor)
+  basis: >
+    The h-double-dagger row is the end level of the Fig. 3 exponentials of 1952c for the same axon 38;
+    hodgkin1952d Fig. 9 (p. 517) derives its method-B points 'from the values of tau_h and h_inf given in
+    Table 1 of Hodgkin & Huxley (1952c)', so this row too entered the fit of eqns. 23-24.
+- id: val_inact_tau_h_axon38
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952_inact/tau_s_38'}
+  output: tau_h
+  against: 'hodgkin1952_inact/tau_s_38'
+  purpose: fit_quality
+  quantities: *q_inact
+  conditions_ok: >
+    The section-sign row is axon 38's tau_h (5 degC) converted by 1952c to 6 degC with Q10 = 3; the file's
+    rates are hodgkin1952d's at 6.3 degC. The 0.3 degC left over is a factor 3^0.03 = 1.03 on tau_h, below
+    the one or two digits printed. hodgkin1952d scaled the same rows with the same Q10 of 3 before fitting.
+  basis: >
+    tau_h = 1/(alpha_h + beta_h) of the file is hodgkin1952d's; its Fig. 9 (p. 517) points by method B are
+    'the values of tau_h and h_inf given in Table 1 of Hodgkin & Huxley (1952c)', 'scaling with a Q10 of
+    3', and eqns. 23-24 were drawn through them. A fit, not a test.
+- id: val_inact_h_fig5
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952_inact/fig5_points_h'}
+  output: h_inf
+  against: 'hodgkin1952_inact/fig5_points_h'
+  purpose: fit_quality
+  quantities: *q_inact
+  conditions_ok: as val_inact_h_inf_axon38 (Fig. 5 is axon 38 at 5 degC, the h* row of Table 1 plotted)
+  basis: *b_inact_h
+# --- cross-validation job with hodgkin1952d: that paper's measurements (not its drawn equations) ---
+# The measured points of Figs. 4, 5, 7, 8, 9 and 10 are the rate constants and steady states to which
+# hodgkin1952d fitted eqns. (12)-(13), (20)-(21), (23)-(24), which are the file's rates: fit_quality.
+# The points print no error bars, so the build reports residuals without a verdict. Both records use
+# the paper's displacement V (depolarization negative); cellml_rates converts it by V_file = E_R - V.
+- id: val_fig4_alpha_n_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig4_alpha_n_pts'}
+  output: alpha_n
+  against: 'hodgkin1952d/fig4_alpha_n_pts'
+  purpose: fit_quality
+  quantities: &qm {'hodgkin1952d/membrane_potential_displacement': membrane_potential_displacement, 'hodgkin1952d/alpha_n': alpha_n, 'hodgkin1952d/beta_n': beta_n, 'hodgkin1952d/n_inf': n_inf, 'hodgkin1952d/alpha_m': alpha_m, 'hodgkin1952d/beta_m': beta_m, 'hodgkin1952d/m_inf': m_inf, 'hodgkin1952d/alpha_h': alpha_h, 'hodgkin1952d/beta_h': beta_h, 'hodgkin1952d/h_inf': h_inf}
+  conditions_ok: &c6 >
+    The points are scaled to 6 degC with a Q10 of 3 (Fig. 4 and 7 captions); the file's rates are the
+    paper's 6.3 degC rates, a factor 3^0.03 = 1.03 apart, well inside the scatter of the pooled axons.
+  basis: &bfit_n >
+    hodgkin1952d p. 511, Fig. 4: alpha_n and beta_n of axons 15-26 'Temperature differences were allowed
+    for by assuming a Q10 of 3', and 'The smooth curves were drawn from eqns. (12) and (13)', which the
+    file encodes (lines 400-457). The equations were fitted to these points, so this is fit quality.
+- id: val_fig4_beta_n_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig4_beta_n_pts'}
+  output: beta_n
+  against: 'hodgkin1952d/fig4_beta_n_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *c6
+  basis: *bfit_n
+- id: val_fig4_beta_n_pts_corr
+  model: cellml_rates_bn_sign
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig4_beta_n_pts'}
+  output: beta_n
+  against: 'hodgkin1952d/fig4_beta_n_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *c6
+  basis: "as val_fig4_beta_n_pts, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig5_n_inf_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig5_n_inf_pts'}
+  output: n_inf
+  against: 'hodgkin1952d/fig5_n_inf_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: &cinf >
+    A steady state alpha/(alpha + beta) does not depend on the temperature factor when both rates share
+    one Q10, as hodgkin1952d assumes; the axons' temperatures therefore do not enter.
+  basis: >
+    hodgkin1952d Fig. 5 (p. 511): 'experimental measurements of n, calculated from the steady potassium
+    conductance', with the curve of eqn. (9) from the rates of eqns. (12)-(13) fitted to the same axons.
+    Fit quality.
+- id: val_fig5_n_inf_pts_corr
+  model: cellml_rates_bn_sign
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig5_n_inf_pts'}
+  output: n_inf
+  against: 'hodgkin1952d/fig5_n_inf_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *cinf
+  basis: "as val_fig5_n_inf_pts, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig7_alpha_m_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig7_alpha_m_pts'}
+  output: alpha_m
+  against: 'hodgkin1952d/fig7_alpha_m_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *c6
+  basis: &bfit_m >
+    hodgkin1952d p. 515, Fig. 7: alpha_m and beta_m of axons 17, 20, 21 (and axon 41 at V = 0), 'The
+    temperature varied between 3 and 11 C and was allowed for by' a Q10 of 3; 'The smooth curves were drawn
+    from eqns. (20) and (21)', the file's lines 180-239. Fitted to these points: fit quality.
+- id: val_fig7_beta_m_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig7_beta_m_pts'}
+  output: beta_m
+  against: 'hodgkin1952d/fig7_beta_m_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *c6
+  basis: *bfit_m
+- id: val_fig8_m_inf_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig8_m_inf_pts'}
+  output: m_inf
+  against: 'hodgkin1952d/fig8_m_inf_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: *cinf
+  basis: >
+    hodgkin1952d Fig. 8 (p. 516): 'experimental points are proportional to the cube root of the sodium
+    conductance' of the axons whose alpha_m, beta_m were fitted; the curve is eqn. (22) from the same rates.
+    Fit quality.
+- id: val_fig9_alpha_h_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig9_alpha_h_pts'}
+  output: alpha_h
+  against: 'hodgkin1952d/fig9_alpha_h_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: >
+    Scaled by hodgkin1952d with a Q10 of 3 to the temperature of its equations (6.3 degC), the file's;
+    axons 37 and 39* were displaced by the paper before plotting (Fig. 9 caption), so the plotted x is used.
+  basis: &bfit_h >
+    hodgkin1952d Fig. 9 (p. 517): alpha_h and beta_h by methods A and B, 'Temperature differences were
+    allowed for by scaling with a Q10 of 3', and 'smooth curves were calculated from eqns. (23) and (24)',
+    the file's lines 276-325. Fitted to these points: fit quality.
+- id: val_fig9_beta_h_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig9_beta_h_pts'}
+  output: beta_h
+  against: 'hodgkin1952d/fig9_beta_h_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: as val_fig9_alpha_h_pts
+  basis: *bfit_h
+- id: val_fig10_h_inf_pts
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig10_h_inf_pts'}
+  output: h_inf
+  against: 'hodgkin1952d/fig10_h_inf_pts'
+  purpose: fit_quality
+  quantities: *qm
+  conditions_ok: >
+    h_oo has no temperature factor; the paper plots axons 39 and 39* already displaced by -1.5 and -12 mV
+    (Fig. 10 caption), so the plotted x is used as it stands.
+  basis: >
+    hodgkin1952d Fig. 10 (p. 518): 'The experimental points are those given in Table 1 of Hodgkin & Huxley
+    (1952c)', with eqn. (25) drawn through them from the rates of eqns. (23)-(24). Fit quality.
+
+# The measured responses of axon 17 at 6 degC to shocks of 92, 20, 12 and 9.8 nC/cm2 (Fig. 12, lower
+# family), labelled action potential or subthreshold, against the label the file's model gives for the
+# same displacement Q/C_M (added dep_fig12l_*). Nothing in the file was fitted to these responses.
+- id: val_fig12l_resp_92
+  model: cellml_shock
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_92}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_92'
+  purpose: validation
+  quantities: &qr {'hodgkin1952d/membrane_response_kind': membrane_response_kind}
+  conditions_ok: &cfig12 >
+    Axon 17 at 6 degC; the file's rates are hodgkin1952d's 6.3 degC rates. The shock is a charge, turned
+    into a displacement with an added C_M of 1 uF/cm2 (alternatives over Table 3's measured range). The
+    file's model starts from its own initial state at t = 0 and is shocked at 10 ms (q_initial_gates).
+  basis: &bfig12 >
+    hodgkin1952d p. 525 sets the calculated responses of eqn. (26) beside these 'tracings of membrane
+    action potentials recorded at 6 C from axon 17' ('the general agreement is good, as regards amplitude,
+    form and time-scale'), and p. 535 compares the thresholds. The file encodes eqn. (26) with Table 3's
+    constants, which were not fitted to axon 17's action potentials, so the label is a test.
+- id: val_fig12l_resp_92_bn
+  model: cellml_shock_bn_sign
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_92}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_92'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: "as val_fig12l_resp_92, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig12l_resp_20
+  model: cellml_shock
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_20}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_20'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: *bfig12
+- id: val_fig12l_resp_20_bn
+  model: cellml_shock_bn_sign
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_20}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_20'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: "as val_fig12l_resp_20, for the variant with the sign of the beta_n exponent restored"
+- id: val_fig12l_resp_12
+  model: cellml_shock
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_12}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_12'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: *bfig12
+- id: val_fig12l_resp_12_bn
+  model: cellml_shock_bn_sign
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_12}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_12'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: "as val_fig12l_resp_12, for the variant with the sign of the beta_n exponent restored"
+- id: val_fig12l_resp_98
+  model: cellml_shock
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_98}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_98'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: >
+    As val_fig12l_resp_92. hodgkin1952d p. 535 already finds the calculated threshold below the measured
+    one ('In the calculated series this is about 6 mV and in the experimental about 8 mV', comparing the
+    lowest point reached rather than the displacement), so a 9.8 mV displacement is expected to fire the
+    model; the alternatives show whether the label rests on the charge-to-displacement conversion.
+- id: val_fig12l_resp_98_bn
+  model: cellml_shock_bn_sign
+  inputs: {<<: *hhk_shock, dep0: dep_fig12l_98}
+  output: response
+  against: 'hodgkin1952d/resp_fig12l_98'
+  purpose: validation
+  quantities: *qr
+  conditions_ok: *cfig12
+  basis: "as val_fig12l_resp_98, for the variant with the sign of the beta_n exponent restored"
+
+# Cole & Curtis's peak membrane conductance during the impulse (25 ohm cm2, 40 mmho/cm2 as converted by
+# hodgkin1952d p. 530), against the peak total conductance of the file's membrane action potential.
+- id: val_colecurtis_gpeak
+  model: cellml_shock
+  inputs: {<<: *hhk_shock, dep0: dep_colecurtis}
+  output: g_peak
+  against: 'hodgkin1952d/cc_g_peak'
+  purpose: validation
+  quantities: {'hodgkin1952d/total_membrane_conductance': total_membrane_conductance}
+  conditions_ok: >
+    Cole & Curtis measured a propagated impulse; the file gives a membrane action potential. hodgkin1952d
+    makes the same comparison with its membrane action potential (Fig. 16, p. 529: 'We chose a membrane
+    action potential for the comparison ... because the spike duration shows that the experimental records
+    were obtained at about 6 C'), near the file's 6.3 degC, and p. 530 sets 40 mmho/cm2 against the peak
+    conductances of all its calculated action potentials, membrane and propagated. The 40 is the paper's
+    conversion of the measured 25 ohm cm2 (cc_R_peak), used because the file's output is a conductance.
+  basis: >
+    hodgkin1952d p. 530: 'our calculated action potentials agree well with Cole & Curtis's results in this
+    respect. These authors found that the average membrane resistance at the peak of the impedance change
+    was 25 ohm cm2, corresponding to a conductance of 40 m.mho/cm2.' The total conductance gNa + gK + gl
+    of eqn. (26) is what the bridge measured (p. 529); nothing in the file was fitted to it.
+- id: val_colecurtis_gpeak_bn
+  model: cellml_shock_bn_sign
+  inputs: {<<: *hhk_shock, dep0: dep_colecurtis}
+  output: g_peak
+  against: 'hodgkin1952d/cc_g_peak'
+  purpose: validation
+  quantities: {'hodgkin1952d/total_membrane_conductance': total_membrane_conductance}
+  conditions_ok: as val_colecurtis_gpeak
+  basis: "as val_colecurtis_gpeak, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"

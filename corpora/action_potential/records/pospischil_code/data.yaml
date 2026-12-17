@@ -1,0 +1,185 @@
+# Every parameter value the code writes and its models use, as written, with file and line.
+# Units: NEURON's (the .mod UNITS and PARAMETER blocks): mho/cm2 = S/cm2, mV, ms, um, uF/cm2, mM, nA.
+# Where pospischil2008 prints the same parameter for the same cell, from_source/from_datum let the build check
+# the code's value against the paper's. The five cells and the paper's figures they implement:
+#   sPY_template + demo_PY_RS.hoc   -> RS model of Fig. 1 (ferret visual cortex)
+#   sIN_template + demo_IN_FS.hoc   -> FS model of Fig. 3 ("identical to RS cells (Fig. 1), except" L, d, gleak, gKd)
+#   sPYb_template + demo_PY_IB.hoc  -> IB model of Fig. 5 (the README: "should produce a figure like figure 5B")
+#   sPYbr_template + demo_PY_IBR.hoc -> the repetitive bursting panel of Fig. 5b
+#   sPYr_template + demo_PY_LTS.hoc -> LTS model of Fig. 8 (cat; same parameters as the Fig. 8 caption)
+# A value a demo overrides is recorded where the demo sets it (the value the model uses); template and .mod
+# defaults that are overridden are recorded once, with a note, because a user of the template alone gets them.
+
+# ============================================================ .mod defaults
+# ---- HH_traub.mod (I_Na, I_Kd; SUFFIX hh2) ----
+- {id: hh_gnabar_mod, quantity: na_conductance_density, unit: S/cm^2, origin: reported, printed: ".003", citation: {file: HH_traub.mod, lines: "35", quote: "gnabar = .003 (mho/cm2)"}, note: "default; every template sets 0.05"}
+- {id: hh_gkbar_mod, quantity: kd_conductance_density, unit: S/cm^2, origin: reported, printed: ".005", citation: {file: HH_traub.mod, lines: "36", quote: "gkbar = .005 (mho/cm2)"}, from_source: pospischil2008, from_datum: gKd_default, note: "default; the templates set it again"}
+- {id: hh_ena_mod, quantity: na_reversal_potential, unit: mV, origin: reported, printed: "50", citation: {file: HH_traub.mod, lines: "38", quote: "ena = 50 (mV)"}, from_source: pospischil2008, from_datum: ENa, note: "default; the templates set ena = v_sodium = 50 again"}
+- {id: hh_ek_mod, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-90", citation: {file: HH_traub.mod, lines: "39", quote: "ek = -90 (mV)"}, from_source: pospischil2008, from_datum: EK, note: "default only: every template overrides it with ek = v_potassium = -100 (q_ek)"}
+- {id: hh_celsius_mod, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: HH_traub.mod, lines: "40", quote: "celsius = 36 (degC)"}}
+- {id: hh_vtraub_mod, quantity: threshold_shift, unit: mV, origin: reported, printed: "-63", citation: {file: HH_traub.mod, lines: "43", quote: "vtraub = -63 (mV)"}, note: "default only: every template sets vtraub_hh2 = -55 (q_vtraub)"}
+- {id: hh_q10, quantity: q10_factor, unit: dimensionless, origin: reported, printed: "3.0", citation: {file: HH_traub.mod, lines: "101", quote: "tadj = 3.0 ^ ((celsius-36)/ 10 )"}, note: "comment at line 97: 'Q10 was assumed to be 3 for both currents'; not in the paper (q_q10)"}
+- {id: hh_tref, quantity: q10_reference_temperature, unit: degC, origin: reported, printed: "36", citation: {file: HH_traub.mod, lines: "101", quote: "tadj = 3.0 ^ ((celsius-36)/ 10 )"}}
+# ---- IM_cortex.mod (I_M; SUFFIX im) ----
+- {id: im_celsius_mod, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: IM_cortex.mod, lines: "38", quote: "celsius = 36 (degC)"}}
+- {id: im_gkbar_mod, quantity: m_conductance_density, unit: S/cm^2, origin: reported, printed: "1e-6", citation: {file: IM_cortex.mod, lines: "40", quote: "gkbar = 1e-6 (mho/cm2)"}, from_source: pospischil2008, from_datum: gM_default, note: "default only; every template that inserts im sets its own gkbar_im (q_gm_default)"}
+- {id: im_taumax_mod, quantity: adaptation_tau_max, unit: ms, origin: reported, printed: "1000", citation: {file: IM_cortex.mod, lines: "41", quote: "taumax = 1000 (ms) : peak value of tau"}, from_source: pospischil2008, from_datum: tau_max_default, note: "the templates set taumax_im = 1000 again (q_taumax)"}
+- {id: im_q10, quantity: q10_factor, unit: dimensionless, origin: reported, printed: "2.3", citation: {file: IM_cortex.mod, lines: "76", quote: "tadj = 2.3 ^ ((celsius-36)/10)"}}
+- {id: im_tref, quantity: q10_reference_temperature, unit: degC, origin: reported, printed: "36", citation: {file: IM_cortex.mod, lines: "76", quote: "tadj = 2.3 ^ ((celsius-36)/10)"}}
+# ---- IT_huguenard.mod (I_T; SUFFIX it) ----
+- {id: it_celsius_mod, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: IT_huguenard.mod, lines: "43", quote: "celsius = 36 (degC)"}}
+- {id: it_gcabar_mod, quantity: t_conductance_density, unit: S/cm^2, origin: reported, printed: "0.002", citation: {file: IT_huguenard.mod, lines: "44", quote: "gcabar = 0.002 (mho/cm2)"}, note: "default only; sPYr_template sets 0.001 and demo_PY_LTS.hoc 4e-4"}
+- {id: it_q10, quantity: q10_factor, unit: dimensionless, origin: reported, printed: "3", citation: {file: IT_huguenard.mod, lines: "45", quote: "q10 = 3 : Q10 of inactivation"}}
+- {id: it_tref, quantity: q10_reference_temperature, unit: degC, origin: reported, printed: "24", citation: {file: IT_huguenard.mod, lines: "86", quote: "phi_h = q10 ^ ((celsius-24 (degC) )/10 (degC) )"}, note: "at 36 degC phi_h = 3^1.2; the paper prints the factor as 3.7 in tau_u (q_tau_h_it)"}
+- {id: it_shift_mod, quantity: t_voltage_shift, unit: mV, origin: reported, printed: "2", citation: {file: IT_huguenard.mod, lines: "46", quote: "shift = 2 (mV) : corresponds to 2mM ext Ca++"}, from_source: pospischil2008, from_datum: Vx_default, note: "no template or demo changes it"}
+- {id: it_cai_mod, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: "2.4e-4", citation: {file: IT_huguenard.mod, lines: "47", quote: "cai = 2.4e-4 (mM) : adjusted for eca=120 mV"}, note: "a PARAMETER default; with USEION ca READ cai the mechanism reads the ion's cai, which cadecay_destexhe.mod makes dynamic (q_cad)"}
+- {id: it_cao_mod, quantity: ca_concentration_outside, unit: mM, origin: reported, printed: "2", citation: {file: IT_huguenard.mod, lines: "48", quote: "cao = 2 (mM)"}}
+# ---- IL_gutnick.mod (I_L; SUFFIX ical) ----
+- {id: il_celsius_mod, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: IL_gutnick.mod, lines: "76", quote: "celsius = 36 (degC)"}}
+- {id: il_cai_mod, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: ".00024", citation: {file: IL_gutnick.mod, lines: "78", quote: "cai = .00024 (mM) : initial [Ca]i = 200 nM"}, note: "the comment says 200 nM; the value is 240 nM"}
+- {id: il_cao_mod, quantity: ca_concentration_outside, unit: mM, origin: reported, printed: "2", citation: {file: IL_gutnick.mod, lines: "79", quote: "cao = 2 (mM) : [Ca]o = 2 mM"}}
+- {id: il_gcabar_mod, quantity: l_conductance_density, unit: S/cm^2, origin: reported, printed: "1e-4", citation: {file: IL_gutnick.mod, lines: "80", quote: "gcabar = 1e-4 (mho/cm2) : Max conductance"}, from_source: pospischil2008, from_datum: gL_fig5, note: "default; the IB templates set 1e-4 again and the demos override it (q_gl_ib)"}
+# ---- cadecay_destexhe.mod (submembrane calcium; SUFFIX cad) ----
+- {id: cad_faraday, quantity: faraday_constant, unit: C/mol, origin: reported, printed: "96489", citation: {file: cadecay_destexhe.mod, lines: "39", quote: "FARADAY = 96489 (coul)"}}
+- {id: cad_depth_mod, quantity: ca_shell_depth, unit: um, origin: reported, printed: ".1", citation: {file: cadecay_destexhe.mod, lines: "44", quote: "depth = .1 (um) : depth of shell"}, note: "default only; the templates set depth_cad = 1"}
+- {id: cad_taur_mod, quantity: ca_removal_time_constant, unit: ms, origin: reported, printed: "5", citation: {file: cadecay_destexhe.mod, lines: "45", quote: "taur = 5 (ms) : rate of calcium removal"}}
+- {id: cad_cainf_mod, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: "2e-4", citation: {file: cadecay_destexhe.mod, lines: "46", quote: "cainf = 2e-4 (mM)"}, note: "default only; the templates set cainf_cad = 2.4e-4"}
+
+# ============================================================ RS cell: sPY_template + demo_PY_RS.hoc (Fig. 1)
+- {id: rs_ek, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-100", citation: {file: sPY_template, lines: "41", quote: "v_potassium = -100 // potassium reversal potential"}, from_source: pospischil2008, from_datum: EK, note: "set as ek = v_potassium (line 60); the paper's E_K is -90 mV 'unless stated', and no caption states another (q_ek)"}
+- {id: rs_ena, quantity: na_reversal_potential, unit: mV, origin: reported, printed: "50", citation: {file: sPY_template, lines: "42", quote: "v_sodium = 50 // sodium reversal potential"}, from_source: pospischil2008, from_datum: ENa}
+- {id: rs_diam, quantity: cell_diameter, unit: um, origin: reported, printed: "96", citation: {file: sPY_template, lines: "47", quote: "diam = 96"}, from_source: pospischil2008, from_datum: d_fig1}
+- {id: rs_L, quantity: cell_length, unit: um, origin: reported, printed: "96", citation: {file: sPY_template, lines: "48", quote: "L = 96 // so that area is about 29000 um2"}, from_source: pospischil2008, from_datum: L_fig1}
+- {id: rs_cm, quantity: specific_capacitance, unit: uF/cm^2, origin: reported, printed: "1", citation: {file: sPY_template, lines: "49", quote: "cm = 1"}, from_source: pospischil2008, from_datum: Cm}
+- {id: rs_e_pas, quantity: leak_reversal_potential, unit: mV, origin: reported, printed: "-70", citation: {file: sPY_template, lines: "52", quote: "e_pas = -70"}, from_source: pospischil2008, from_datum: Eleak_fig1}
+- {id: rs_g_pas, quantity: leak_conductance_density, unit: S/cm^2, origin: reported, printed: "0.0001", citation: {file: sPY_template, lines: "53", quote: "g_pas = 0.0001 // Rin = 34 Meg"}, from_source: pospischil2008, from_datum: gleak_fig1}
+- {id: rs_vtraub, quantity: threshold_shift, unit: mV, origin: reported, printed: "-55", citation: {file: sPY_template, lines: "62", quote: "vtraub_hh2 = -55 // Resting Vm, BJ was -55"}, note: "the paper gives no V_T for Fig. 1 (q_vtraub)"}
+- {id: rs_gnabar, quantity: na_conductance_density, unit: S/cm^2, origin: reported, printed: "0.05", citation: {file: sPY_template, lines: "63", quote: "gnabar_hh2 = 0.05 // McCormick=15 muS, thal was 0.09"}, from_source: pospischil2008, from_datum: gNa_fig1}
+- {id: rs_gkbar, quantity: kd_conductance_density, unit: S/cm^2, origin: reported, printed: "0.005", citation: {file: sPY_template, lines: "64", quote: "gkbar_hh2 = 0.005 // spike duration of pyr cells"}, from_source: pospischil2008, from_datum: gKd_fig1}
+- {id: rs_taumax, quantity: adaptation_tau_max, unit: ms, origin: reported, printed: "1000", citation: {file: sPY_template, lines: "68", quote: "taumax_im = 1000"}, from_source: pospischil2008, from_datum: tau_max_default, note: "the Fig. 1 caption gives no tau_max, so the paper's default 4 s would apply (q_taumax)"}
+- {id: rs_gkbar_im, quantity: m_conductance_density, unit: S/cm^2, origin: reported, printed: "7e-5", citation: {file: sPY_template, lines: "69", quote: "gkbar_im = 7e-5 // Diego's IM (copyrighted)"}, from_source: pospischil2008, from_datum: gM_fig1}
+# arithmetic the code's comments state
+- {id: rs_area_comment, quantity: membrane_area, unit: um^2, origin: derived, printed: "29000", citation: {file: sPY_template, lines: "48", quote: "so that area is about 29000 um2"}, note: "'about'; compared with the area of the 96 um cylinder"}
+- {id: rs_rin_comment, quantity: input_resistance, unit: megaohm, origin: derived, printed: "34", citation: {file: sPY_template, lines: "53", quote: "Rin = 34 Meg"}}
+- {id: rs_conv_comment, quantity: conductance_per_area_factor, unit: S/cm^2/nS, origin: derived, printed: "3.45e-6", citation: {file: sPY_template, lines: "56-57", quote: "g(S/cm2) = g(nS)*1e-9/29000e-8"}, note: "line 57: '= g(nS) * 3.45e-6', the conversion for the area of about 29000 um2"}
+# demo protocol
+- {id: rs_amp, quantity: injected_current, unit: nA, origin: reported, printed: "0.75", citation: {file: demo_PY_RS.hoc, lines: "144", quote: "CURR_AMP = 0.75 // ** was 0.9"}, note: "the Fig. 1c trace is at 0.5 nA (q_demo_currents)"}
+- {id: rs_del, quantity: pulse_delay, unit: ms, origin: reported, printed: "300", citation: {file: demo_PY_RS.hoc, lines: "149", quote: "El[i].stim.del = 300"}}
+- {id: rs_dur, quantity: pulse_duration, unit: ms, origin: reported, printed: "400", citation: {file: demo_PY_RS.hoc, lines: "150", quote: "El[i].stim.dur = 400"}}
+- {id: rs_dt, quantity: time_step, unit: ms, origin: reported, printed: "0.1", citation: {file: demo_PY_RS.hoc, lines: "168", quote: "dt = 0.1 // must be submultiple of Dt"}}
+- {id: rs_celsius, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: demo_PY_RS.hoc, lines: "173", quote: "celsius = 36"}}
+- {id: rs_vinit, quantity: initial_membrane_potential, unit: mV, origin: reported, printed: "-70", citation: {file: demo_PY_RS.hoc, lines: "174", quote: "v_init = -70"}}
+
+# ============================================================ FS cell: sIN_template + demo_IN_FS.hoc (Fig. 3)
+- {id: fs_ek, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-100", citation: {file: sIN_template, lines: "34", quote: "v_potassium = -100 // potassium reversal potential"}, from_source: pospischil2008, from_datum: EK}
+- {id: fs_ena, quantity: na_reversal_potential, unit: mV, origin: reported, printed: "50", citation: {file: sIN_template, lines: "35", quote: "v_sodium = 50 // sodium reversal potential"}, from_source: pospischil2008, from_datum: ENa}
+- {id: fs_diam, quantity: cell_diameter, unit: um, origin: reported, printed: "67", citation: {file: sIN_template, lines: "40", quote: "diam = 67"}, from_source: pospischil2008, from_datum: d_fig3}
+- {id: fs_L, quantity: cell_length, unit: um, origin: reported, printed: "67", citation: {file: sIN_template, lines: "41", quote: "L = 67 // so that area is about 14000 um2"}, from_source: pospischil2008, from_datum: L_fig3}
+- {id: fs_cm, quantity: specific_capacitance, unit: uF/cm^2, origin: reported, printed: "1", citation: {file: sIN_template, lines: "42", quote: "cm = 1"}, from_source: pospischil2008, from_datum: Cm}
+- {id: fs_e_pas, quantity: leak_reversal_potential, unit: mV, origin: reported, printed: "-70", citation: {file: sIN_template, lines: "45", quote: "e_pas = -70"}, from_source: pospischil2008, from_datum: Eleak_fig1, note: "Fig. 3: 'parameters were identical to RS cells (Fig. 1), except' L, d, gleak and gKd"}
+- {id: fs_g_pas, quantity: leak_conductance_density, unit: S/cm^2, origin: reported, printed: "0.00015", citation: {file: sIN_template, lines: "47", quote: "g_pas = 0.00015 // Rin = 48Meg"}, from_source: pospischil2008, from_datum: gleak_fig3, note: "line 46 keeps a commented-out 'g_pas = 5e-5'"}
+- {id: fs_vtraub, quantity: threshold_shift, unit: mV, origin: reported, printed: "-55", citation: {file: sIN_template, lines: "56", quote: "vtraub_hh2 = -55 // resting Vm, BJ was -55"}, note: "the paper gives no V_T for Fig. 3 (q_vtraub)"}
+- {id: fs_gnabar, quantity: na_conductance_density, unit: S/cm^2, origin: reported, printed: "0.05", citation: {file: sIN_template, lines: "57", quote: "gnabar_hh2 = 0.05 // McCormick=15 muS, thal was 0.09"}, from_source: pospischil2008, from_datum: gNa_fig1}
+- {id: fs_gkbar, quantity: kd_conductance_density, unit: S/cm^2, origin: reported, printed: "0.01", citation: {file: sIN_template, lines: "60", quote: "gkbar_hh2 = 0.01 // spike duration of interneurons"}, from_source: pospischil2008, from_datum: gKd_fig3, note: "lines 58-59 keep commented-out values 0.007 and 0.004"}
+- {id: fs_area_comment, quantity: membrane_area, unit: um^2, origin: derived, printed: "14000", citation: {file: sIN_template, lines: "41", quote: "so that area is about 14000 um2"}}
+- {id: fs_rin_comment, quantity: input_resistance, unit: megaohm, origin: derived, printed: "48", citation: {file: sIN_template, lines: "47", quote: "Rin = 48Meg"}}
+- {id: fs_amp, quantity: injected_current, unit: nA, origin: reported, printed: "0.5", citation: {file: demo_IN_FS.hoc, lines: "138", quote: "CURR_AMP = 0.5"}}
+- {id: fs_del, quantity: pulse_delay, unit: ms, origin: reported, printed: "300", citation: {file: demo_IN_FS.hoc, lines: "143", quote: "El[i].stim.del = 300"}}
+- {id: fs_dur, quantity: pulse_duration, unit: ms, origin: reported, printed: "400", citation: {file: demo_IN_FS.hoc, lines: "144", quote: "El[i].stim.dur = 400"}}
+- {id: fs_dt, quantity: time_step, unit: ms, origin: reported, printed: "0.1", citation: {file: demo_IN_FS.hoc, lines: "162", quote: "dt = 0.1 // must be submultiple of Dt"}}
+- {id: fs_celsius, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: demo_IN_FS.hoc, lines: "167", quote: "celsius = 36"}}
+- {id: fs_vinit, quantity: initial_membrane_potential, unit: mV, origin: reported, printed: "-70", citation: {file: demo_IN_FS.hoc, lines: "168", quote: "v_init = -70"}}
+
+# ============================================================ IB cell: sPYb_template + demo_PY_IB.hoc (Fig. 5)
+# The template's g_pas (line 49), gnabar_hh2 (59), gkbar_hh2 (60) and gkbar_im (64) are set again by the demo to
+# the same values; the demo's lines are recorded. sPYbr_template is the same file under another template name.
+- {id: ib_ek, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-100", citation: {file: sPYb_template, lines: "37", quote: "v_potassium = -100 // potassium reversal potential"}, from_source: pospischil2008, from_datum: EK}
+- {id: ib_ena, quantity: na_reversal_potential, unit: mV, origin: reported, printed: "50", citation: {file: sPYb_template, lines: "38", quote: "v_sodium = 50 // sodium reversal potential"}, from_source: pospischil2008, from_datum: ENa}
+- {id: ib_diam, quantity: cell_diameter, unit: um, origin: reported, printed: "96", citation: {file: sPYb_template, lines: "43", quote: "diam = 96"}, from_source: pospischil2008, from_datum: d_fig5}
+- {id: ib_L, quantity: cell_length, unit: um, origin: reported, printed: "96", citation: {file: sPYb_template, lines: "44", quote: "L = 96 // so that area is about 29000 um2"}, from_source: pospischil2008, from_datum: L_fig5}
+- {id: ib_cm, quantity: specific_capacitance, unit: uF/cm^2, origin: reported, printed: "1", citation: {file: sPYb_template, lines: "45", quote: "cm = 1"}, from_source: pospischil2008, from_datum: Cm}
+- {id: ib_e_pas_template, quantity: leak_reversal_potential, unit: mV, origin: reported, printed: "-70", citation: {file: sPYb_template, lines: "48", quote: "e_pas = -70"}, from_source: pospischil2008, from_datum: Eleak_fig5, note: "overridden by demo_PY_IB.hoc line 136 (e_pas = -85); not used by the demo (q_eleak_ib)"}
+- {id: ib_vtraub, quantity: threshold_shift, unit: mV, origin: reported, printed: "-55", citation: {file: sPYb_template, lines: "58", quote: "vtraub_hh2 = -55 // Resting Vm, BJ was -55"}}
+- {id: ib_taumax, quantity: adaptation_tau_max, unit: ms, origin: reported, printed: "1000", citation: {file: sPYb_template, lines: "63", quote: "taumax_im = 1000"}, from_source: pospischil2008, from_datum: tau_max_default, note: "the Fig. 5 caption gives no tau_max (q_taumax)"}
+- {id: ib_depth, quantity: ca_shell_depth, unit: um, origin: reported, printed: "1", citation: {file: sPYb_template, lines: "67", quote: "depth_cad = 1 // McCormick= 0.1 um"}}
+- {id: ib_taur, quantity: ca_removal_time_constant, unit: ms, origin: reported, printed: "5", citation: {file: sPYb_template, lines: "68", quote: "taur_cad = 5 // McCormick=1 ms !!!"}}
+- {id: ib_cainf, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: "2.4e-4", citation: {file: sPYb_template, lines: "69", quote: "cainf_cad = 2.4e-4 // McCormick=0"}}
+- {id: ib_cai, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: "2.4e-4", citation: {file: sPYb_template, lines: "73", quote: "cai = 2.4e-4"}, note: "the initial ion concentration; cad's INITIAL then sets cai = cainf_cad, the same value"}
+- {id: ib_cao, quantity: ca_concentration_outside, unit: mM, origin: reported, printed: "2", citation: {file: sPYb_template, lines: "74", quote: "cao = 2"}}
+- {id: ib_eca, quantity: ca_reversal_potential, unit: mV, origin: reported, printed: "120", citation: {file: sPYb_template, lines: "75", quote: "eca = 120"}, from_source: pospischil2008, from_datum: ECa, note: "set but never used: IL_gutnick.mod computes its own Nernst potential from cai and cao (lines 102-103) (q_cad)"}
+- {id: ib_gcabar_template, quantity: l_conductance_density, unit: S/cm^2, origin: reported, printed: "1e-4", citation: {file: sPYb_template, lines: "76", quote: "gcabar_ical = 1e-4"}, from_source: pospischil2008, from_datum: gL_fig5, note: "overridden by demo_PY_IB.hoc line 133 (1.7e-4) (q_gl_ib)"}
+- {id: ib_gcabar, quantity: l_conductance_density, unit: S/cm^2, origin: reported, printed: "1.7e-4", citation: {file: demo_PY_IB.hoc, lines: "133", quote: "gcabar_ical = 1.7e-4"}, from_source: pospischil2008, from_datum: gL_fig5, note: "the demo's comment (lines 126-130): '0.00017 -> one burst, then RS'; the caption's 0.0001 is 'RS behavior' there (q_gl_ib)"}
+- {id: ib_gkbar_im, quantity: m_conductance_density, unit: S/cm^2, origin: reported, printed: "3e-5", citation: {file: demo_PY_IB.hoc, lines: "134", quote: "gkbar_im = 3e-5"}, from_source: pospischil2008, from_datum: gM_fig5}
+- {id: ib_g_pas, quantity: leak_conductance_density, unit: S/cm^2, origin: reported, printed: "1e-5", citation: {file: demo_PY_IB.hoc, lines: "135", quote: "g_pas = 1e-5"}, from_source: pospischil2008, from_datum: gleak_fig5}
+- {id: ib_e_pas, quantity: leak_reversal_potential, unit: mV, origin: reported, printed: "-85", citation: {file: demo_PY_IB.hoc, lines: "136", quote: "e_pas = -85"}, from_source: pospischil2008, from_datum: Eleak_fig5, note: "the caption prints E_leak = -70 mV; the Fig. 5b model trace at 0 nA is labelled -85 mV (q_eleak_ib)"}
+- {id: ib_gnabar, quantity: na_conductance_density, unit: S/cm^2, origin: reported, printed: "0.05", citation: {file: demo_PY_IB.hoc, lines: "137", quote: "gnabar_hh2 = 0.05"}, from_source: pospischil2008, from_datum: gNa_fig5}
+- {id: ib_gkbar, quantity: kd_conductance_density, unit: S/cm^2, origin: reported, printed: "0.005", citation: {file: demo_PY_IB.hoc, lines: "138", quote: "gkbar_hh2 = 0.005"}, from_source: pospischil2008, from_datum: gKd_fig5}
+- {id: ib_amp, quantity: injected_current, unit: nA, origin: reported, printed: "0.15", citation: {file: demo_PY_IB.hoc, lines: "157", quote: "CURR_AMP = 0.15"}, note: "the Fig. 5b model traces are labelled 0.15 nA as well (not in the paper's record)"}
+- {id: ib_del, quantity: pulse_delay, unit: ms, origin: reported, printed: "500", citation: {file: demo_PY_IB.hoc, lines: "162", quote: "El[i].stim.del = 500"}}
+- {id: ib_dur, quantity: pulse_duration, unit: ms, origin: reported, printed: "2000", citation: {file: demo_PY_IB.hoc, lines: "163", quote: "El[i].stim.dur = 2000"}}
+- {id: ib_dt, quantity: time_step, unit: ms, origin: reported, printed: "0.1", citation: {file: demo_PY_IB.hoc, lines: "179", quote: "dt = 0.1 // must be submultiple of Dt"}}
+- {id: ib_celsius, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: demo_PY_IB.hoc, lines: "184", quote: "celsius = 36"}}
+- {id: ib_vinit, quantity: initial_membrane_potential, unit: mV, origin: reported, printed: "-84", citation: {file: demo_PY_IB.hoc, lines: "185", quote: "v_init = -84"}}
+
+# ============================================================ IBR cell: demo_PY_IBR.hoc (bottom panel of Fig. 5b)
+# Everything else as the IB cell (sPYbr_template = sPYb_template; demo lines 135-139, 158, 163-164, 181, 186-187
+# repeat the IB demo's values).
+- {id: ibr_gcabar, quantity: l_conductance_density, unit: S/cm^2, origin: reported, printed: "2.2e-4", citation: {file: demo_PY_IBR.hoc, lines: "134", quote: "gcabar_ical = 2.2e-4"}, from_source: pospischil2008, from_datum: gL_fig5_bottom, note: "the demo's comment: '0.00022 -> repetitive bursting', '0.0002 -> two bursts, then RS' (q_gl_ib)"}
+
+# ============================================================ LTS cell: sPYr_template + demo_PY_LTS.hoc (Fig. 8)
+- {id: lts_ek, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-100", citation: {file: sPYr_template, lines: "43", quote: "v_potassium = -100 // potassium reversal potential"}, from_source: pospischil2008, from_datum: EK}
+- {id: lts_ena, quantity: na_reversal_potential, unit: mV, origin: reported, printed: "50", citation: {file: sPYr_template, lines: "44", quote: "v_sodium = 50 // sodium reversal potential"}, from_source: pospischil2008, from_datum: ENa}
+- {id: lts_diam, quantity: cell_diameter, unit: um, origin: reported, printed: "96", citation: {file: sPYr_template, lines: "49", quote: "diam = 96"}, from_source: pospischil2008, from_datum: d_fig8}
+- {id: lts_L, quantity: cell_length, unit: um, origin: reported, printed: "96", citation: {file: sPYr_template, lines: "50", quote: "L = 96 // so that area is about 29000 um2"}, from_source: pospischil2008, from_datum: L_fig8}
+- {id: lts_cm, quantity: specific_capacitance, unit: uF/cm^2, origin: reported, printed: "1", citation: {file: sPYr_template, lines: "51", quote: "cm = 1"}, from_source: pospischil2008, from_datum: Cm}
+- {id: lts_vtraub, quantity: threshold_shift, unit: mV, origin: reported, printed: "-55", citation: {file: sPYr_template, lines: "64", quote: "vtraub_hh2 = -55 // Resting Vm, BJ was -55"}}
+- {id: lts_taumax, quantity: adaptation_tau_max, unit: ms, origin: reported, printed: "1000", citation: {file: sPYr_template, lines: "69", quote: "taumax_im = 1000"}, from_source: pospischil2008, from_datum: tau_max_default}
+- {id: lts_depth, quantity: ca_shell_depth, unit: um, origin: reported, printed: "1", citation: {file: sPYr_template, lines: "73", quote: "depth_cad = 1 // McCormick= 0.1 um"}}
+- {id: lts_taur, quantity: ca_removal_time_constant, unit: ms, origin: reported, printed: "5", citation: {file: sPYr_template, lines: "74", quote: "taur_cad = 5 // McCormick=1 ms !!!"}}
+- {id: lts_cainf, quantity: ca_concentration_inside_rest, unit: mM, origin: reported, printed: "2.4e-4", citation: {file: sPYr_template, lines: "75", quote: "cainf_cad = 2.4e-4 // McCormick=0"}}
+- {id: lts_cao, quantity: ca_concentration_outside, unit: mM, origin: reported, printed: "2", citation: {file: sPYr_template, lines: "80", quote: "cao = 2"}}
+- {id: lts_eca, quantity: ca_reversal_potential, unit: mV, origin: reported, printed: "120", citation: {file: sPYr_template, lines: "81", quote: "eca = 120"}, from_source: pospischil2008, from_datum: ECa, note: "set but never read: IT_huguenard.mod reads cai and cao and computes its own carev (lines 26, 67) (q_cad)"}
+- {id: lts_gcabar_it_template, quantity: t_conductance_density, unit: S/cm^2, origin: reported, printed: "0.001", citation: {file: sPYr_template, lines: "82", quote: "gcabar_it = 0.001 // specific to LTS pyr cell"}, from_source: pospischil2008, from_datum: gT_text, note: "overridden by demo_PY_LTS.hoc line 135 (4e-4); linked to the text's 0.8 mS/cm2 (q_gt)"}
+- {id: lts_gcabar_it, quantity: t_conductance_density, unit: S/cm^2, origin: reported, printed: "4e-4", citation: {file: demo_PY_LTS.hoc, lines: "135", quote: "gcabar_it = 4e-4"}, from_source: pospischil2008, from_datum: gT_fig8, note: "comment line 132: 'T-current density adjusted to delaPena & Geigo-Barrientos'"}
+- {id: lts_gkbar_im, quantity: m_conductance_density, unit: S/cm^2, origin: reported, printed: "3e-5", citation: {file: demo_PY_LTS.hoc, lines: "136", quote: "gkbar_im = 3e-5"}, from_source: pospischil2008, from_datum: gM_fig8}
+- {id: lts_g_pas, quantity: leak_conductance_density, unit: S/cm^2, origin: reported, printed: "1e-5", citation: {file: demo_PY_LTS.hoc, lines: "137", quote: "g_pas = 1e-5"}, from_source: pospischil2008, from_datum: gleak_fig8}
+- {id: lts_e_pas, quantity: leak_reversal_potential, unit: mV, origin: reported, printed: "-85", citation: {file: demo_PY_LTS.hoc, lines: "138", quote: "e_pas = -85"}, from_source: pospischil2008, from_datum: Eleak_fig8, note: "the comments (lines 143-152) give -75 mV with 0.12 nA for regular spiking, -60 mV with -0.075 nA for LTS, -85 mV with 0.15 nA for bursting"}
+- {id: lts_gnabar, quantity: na_conductance_density, unit: S/cm^2, origin: reported, printed: "0.05", citation: {file: demo_PY_LTS.hoc, lines: "139", quote: "gnabar_hh2 = 0.05"}, from_source: pospischil2008, from_datum: gNa_fig8}
+- {id: lts_gkbar, quantity: kd_conductance_density, unit: S/cm^2, origin: reported, printed: "0.005", citation: {file: demo_PY_LTS.hoc, lines: "140", quote: "gkbar_hh2 = 0.005"}, from_source: pospischil2008, from_datum: gKd_fig8}
+- {id: lts_amp, quantity: injected_current, unit: nA, origin: reported, printed: "0.15", citation: {file: demo_PY_LTS.hoc, lines: "173", quote: "CURR_AMP = 0.15"}}
+- {id: lts_del, quantity: pulse_delay, unit: ms, origin: reported, printed: "400", citation: {file: demo_PY_LTS.hoc, lines: "178", quote: "El[i].stim.del = 400"}}
+- {id: lts_dur, quantity: pulse_duration, unit: ms, origin: reported, printed: "400", citation: {file: demo_PY_LTS.hoc, lines: "179", quote: "El[i].stim.dur = 400"}}
+- {id: lts_celsius, quantity: temperature, unit: degC, origin: reported, printed: "36", citation: {file: demo_PY_LTS.hoc, lines: "199", quote: "celsius = 36"}}
+- {id: lts_vinit, quantity: initial_membrane_potential, unit: mV, origin: reported, printed: "-84", citation: {file: demo_PY_LTS.hoc, lines: "200", quote: "v_init = -84"}}
+
+# ============================================================ what pospischil2008 prints for these models (copied from its record)
+- {id: C_fig1_paper, quantity: whole_cell_capacitance, unit: nF, origin: derived, printed: "0.29", citation: {none: "printed in pospischil2008, p. 6, Fig. 1 caption; copied from that record"}, from_source: pospischil2008, from_datum: C_fig1}
+- {id: Rin_fig1_paper, quantity: input_resistance, unit: megaohm, origin: derived, printed: "34.5", citation: {none: "printed in pospischil2008, p. 6, Fig. 1 caption; copied from that record"}, from_source: pospischil2008, from_datum: Rin_fig1}
+- {id: C_fig3_paper, quantity: whole_cell_capacitance, unit: nF, origin: derived, printed: "0.14", citation: {none: "printed in pospischil2008, p. 8, Fig. 3 caption; copied from that record"}, from_source: pospischil2008, from_datum: C_fig3}
+- {id: Rin_fig3_paper, quantity: input_resistance, unit: megaohm, origin: derived, printed: "47", citation: {none: "printed in pospischil2008, p. 8, Fig. 3 caption; copied from that record"}, from_source: pospischil2008, from_datum: Rin_fig3}
+- {id: C_fig5_paper, quantity: whole_cell_capacitance, unit: nF, origin: derived, printed: "0.29", citation: {none: "printed in pospischil2008, p. 9, Fig. 5 caption; copied from that record"}, from_source: pospischil2008, from_datum: C_fig5}
+- {id: C_fig8_paper, quantity: whole_cell_capacitance, unit: nF, origin: derived, printed: "0.29", citation: {none: "printed in pospischil2008, p. 11, Fig. 8 caption; copied from that record"}, from_source: pospischil2008, from_datum: C_fig8}
+- {id: I_fig1c_paper, quantity: injected_current, unit: nA, origin: reported, printed: "0.5", citation: {none: "printed in pospischil2008, p. 6, Fig. 1 caption ('left 0.5 nA injected'); copied from that record"}, from_source: pospischil2008, from_datum: I_fig1c}
+- id: class_fig1c_paper
+  quantity: cell_class
+  unit: category
+  origin: predicted
+  category: "RS"
+  categories: ["FS", "RS", "IB", "LTS"]
+  conditions: {injected_current: "0.5 nA"}
+  citation: {none: "printed in pospischil2008, p. 6: the RS model of Fig. 1c reproduces 'firing characteristics of RS cells'; copied from that record"}
+  from_source: pospischil2008
+  from_datum: class_fig1c_model
+- id: class_fig3c_paper
+  quantity: cell_class
+  unit: category
+  origin: predicted
+  category: "FS"
+  categories: ["FS", "RS", "IB", "LTS"]
+  citation: {none: "printed in pospischil2008, p. 7: the model of Fig. 3c reproduces 'the intrinsic firing characteristics of FS cells'; copied from that record"}
+  from_source: pospischil2008
+  from_datum: class_fig3c_model
+- {id: Idc_fig5_zero_paper, quantity: dc_current, unit: nA, origin: reported, printed: "0", citation: {none: "printed in pospischil2008, p. 9, Fig. 5b, label of the left model panel; copied from that record"}, from_source: pospischil2008, from_datum: Idc_fig5_zero}
+- {id: Idc_fig5_dc_paper, quantity: dc_current, unit: nA, origin: reported, printed: "0.05", citation: {none: "printed in pospischil2008, p. 9, Fig. 5b, label of the right model panel; copied from that record"}, from_source: pospischil2008, from_datum: Idc_fig5_dc}
+- {id: Vheld_fig5_zero_paper, quantity: held_potential, unit: mV, origin: predicted, printed: "-85", conditions: {dc_current: "0 nA"}, citation: {none: "printed in pospischil2008, p. 9, Fig. 5b, label beside the model trace at 0 nA DC; copied from that record"}, from_source: pospischil2008, from_datum: Vheld_fig5_zero}
+- {id: Vheld_fig5_dc_paper, quantity: held_potential, unit: mV, origin: predicted, printed: "-70", conditions: {dc_current: "0.05 nA"}, citation: {none: "printed in pospischil2008, p. 9, Fig. 5b, label beside the model trace at 0.05 nA DC; copied from that record"}, from_source: pospischil2008, from_datum: Vheld_fig5_dc}

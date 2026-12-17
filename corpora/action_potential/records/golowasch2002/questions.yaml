@@ -1,0 +1,251 @@
+- id: q_kinetics_unprinted
+  kind: unstated_model
+  about: [stg_liu_burster, tau_factor_added]
+  text: >-
+    The paper prints none of its model's kinetics; they are "exactly as described in Liu et al.
+    (1998)", which is not in the corpus. The record rebuilds them from the prinz2003 record's Table 1
+    with every time constant halved, because Prinz et al. say they doubled the Liu et al. time
+    constants. Whether that recovers the Liu et al. functions exactly (and whether Liu et al.'s Na+
+    and Ca2+ kinetics match Prinz et al.'s in every other constant) is not checked here; a record of
+    Liu et al. (1998) would settle it.
+  citation: {page: 1, printed_page: "1129", quote: "are exactly as described in Liu et al. (1998)", where: "Methods"}
+- id: q_constants_unprinted
+  kind: unstated_input
+  about: [ENa_added, EK_added, Eleak_added, C_added, area_added, f_added, Ca0_added, Ca_out_added, T_added, V0_added, Ca_init_added]
+  text: >-
+    Reversal potentials, capacitance, membrane area, the Ca2+ current-to-concentration factor, resting
+    and extracellular Ca2+, temperature and the initial state are not printed. The record takes the
+    prinz2003 record's values; ENa, Eleak and T have alternatives.
+- id: q_ca_ratio_direction
+  kind: reading
+  about: [ca_ratio_printed, stg_liu_burster]
+  text: >-
+    "We fixed the ratio of the maximal conductances of the fast and slow Ca2+ currents ... at 1.25":
+    the record reads this as gCaT / gCaS = 1.25, so gCaS = 0.8 gCaT, with gmaxCa the fast component.
+    The other reading, gCaS = 1.25 gCaT, is possible and would change the Ca2+ drive.
+  citation: {page: 1, printed_page: "1129", quote: "(CaT and CaS in Liu et al. 1998) at 1.25", where: "Methods"}
+- id: q_classification_rule
+  kind: unstated_model
+  about: [stg_liu_burster, area_limit_added]
+  text: >-
+    The paper classifies each neuron as silent, tonic, or bursting with a number of spikes per burst,
+    but gives no rule, and none for telling a one-spike burster ("a single action potential at the
+    peak of a slow membrane potential depolarization") from a slow tonic spiker. The record's rule is
+    in model.py: shared spike detection at 0 mV, bursts split at intervals longer than half the
+    longest, and for one spike per cycle the area under V between -40 and -15 mV per cycle (the
+    prinz2003 record's measure, after Goldman et al. 2001) against an added limit of 0.2 mV s. In a
+    trial sample of the reconstructed model, one-spike-per-cycle neurons fell into two groups, near
+    0.04-0.09 mV s (both gNa and gKd large) and near 0.23-0.33 mV s (gNa or gKd small), so a limit
+    between them separates the paper's L-shaped region; at Prinz et al.'s 0.4 mV s no neuron would
+    count as a one-spike burster.
+- id: q_integration
+  kind: numerics
+  about: [stg_liu_burster, ref_avg_dt_spikes]
+  text: >-
+    The paper integrates with "a second-order accurate, stable method with adaptive step size"; the
+    record uses the exponential method for V and [Ca2+] and forward Euler for the gates at a fixed
+    0.05 ms (the prinz2003 record's scheme), refined on the averaged model. Simulated durations
+    (10 s transient and 5 s measured for single neurons; 3 s and 4 s in the population models) are
+    the reader's; the paper prints none.
+  citation: {page: 1, printed_page: "1129", quote: "using a second-order accurate, stable", where: "Methods"}
+- id: q_population_size
+  kind: choice
+  about: [run_population, stg_population, run_ellipse, stg_ellipse]
+  text: >-
+    The paper simulates 2000 random neurons and 500 inside the ellipse. One call of the record's
+    population models simulates 60 neurons (about half a minute) and the build repeats it over 4
+    seeds, so the count of one-spike bursters is estimated from 240 neurons and their means and SDs
+    from about 20; the comparisons carry that sampling error. The paper's own random draws cannot be
+    reproduced, so only agreement within sampling error is possible.
+- id: q_ellipse_unprinted
+  kind: unstated_input
+  about: [stg_ellipse, run_ellipse, pct_ellipse_printed]
+  text: >-
+    The 1 SD ellipse is "defined by the covariances of the sampled one-spike bursters", but only the
+    SDs are printed, not the covariances, nor how points were drawn inside the ellipse (uniformly or
+    otherwise, in 5 dimensions or in the gNa-gKd plane of Fig. 3A), nor what was done with negative
+    conductances (gKd's 1 SD range, 38.0 +/- 50.6, goes below zero). The record draws uniformly inside
+    the 5-dimensional ellipsoid with no correlations and sets negative values to zero.
+  citation: {page: 2, printed_page: "1130", quote: "by the covariances of the sampled one-spike bursters were", where: Results}
+- id: q_n_spike_averaging
+  kind: unstated_input
+  about: [stg_population]
+  text: >-
+    The paper says that a model built by averaging over all n-spike bursters (n > 1) produces n spikes
+    per burst, but prints neither those averages nor their counts, so the claim is not compared here.
+  citation: {page: 3, printed_page: "1131", quote: "a model built by averaging parameters over all n-spike bursters", where: Discussion}
+- id: q_figures_not_read
+  kind: reading
+  about: [n_one_spike_printed]
+  text: >-
+    The figures were not read in this job (see figures.md): Fig. 1 (22 measured peak conductances per
+    current, whose printed means, SDs and 3.1-4.0-fold ranges could be checked against the points) and
+    Fig. 3C (histograms of gmaxNa and gmaxKd over the one-spike bursters, whose counts should sum to
+    164) remain to be read.
+- id: q_fold_range_wording
+  kind: reading
+  about: [fold_gKd_fig1, fold_gKCa_fig1, fold_gA_fig1]
+  text: >-
+    (Audit.) The Results say the measurements "show a three- to fourfold variability in peak
+    conductance (Fig. 1)", while the Fig. 1 caption prints 2.9 for gA, just below threefold (rounding,
+    not an error). The Fig. 1 means, SDs and fold ranges are now in data.yaml (measured) so that a
+    figure reading of the 22 points can check them.
+  citation: {page: 2, printed_page: "1130", quote: "show a three- to fourfold variability in peak conductance", where: Results}
+- id: q_ca_buffer_audit
+  kind: reading
+  about: [stg_liu_burster, tau_Ca_printed, tau_factor_added]
+  text: >-
+    (Audit, second reader.) The paper says Ca2+ buffering follows Liu et al. (1998) "but with a
+    buffering time constant of 200 ms", implying Liu et al. used another value; prinz2003 also uses
+    200 ms. The record halves every gating time constant of the prinz2003 kinetics (tau_factor 0.5)
+    but keeps the buffering time constant at the printed 200 ms, which is right as printed; whether
+    the other Ca2+ constants taken from prinz2003 (f, [Ca]_0, the 3 uM of the KCa activation) are
+    Liu et al.'s unchanged is not checked and rests on q_kinetics_unprinted.
+  citation: {page: 1, printed_page: "1129", quote: "buffering time constant of 200 ms", where: "Methods"}
+- id: q_added_alternatives_audit
+  kind: reading
+  about: [f_added, Ca_out_added, EK_added]
+  text: >-
+    (Audit, second reader.) f_added (14.96 uM/nA), Ca_out_added (3 mM) and EK_added (-80 mV) carry no
+    alternatives. They set the Ca2+ drive of IKCa and E_Ca, which the paper ties to the switch between
+    one- and multi-spike bursting, so they could change the activity labels. The paper prints none of
+    them. Alternatives (for example f halved and doubled, Ca_out near the roughly 13 mM of
+    crab saline) would show whether the label verdicts depend on them. Not changed: these are the first
+    reader's added inputs.
+- id: q_fig3c_total
+  kind: unexplained_difference
+  about: [fig3c_na_data, fig3c_kd_data, cmp_fig3c_na_total, cmp_fig3c_kd_total, n_one_spike_printed]
+  text: >-
+    (Figure reading.) Read bin by bin and rounded to whole neurons, both Fig. 3C histograms (gmaxNa
+    and gmaxKd) add up to one more neuron than the 164 one-spike bursters the text prints, and they
+    agree with each other. Each bar is read to about a quarter of a neuron, so a misread bar is
+    unlikely; the difference may be a neuron counted in the histograms but not in the text, or the
+    other way round. The comparisons cmp_fig3c_na_total and cmp_fig3c_kd_total carry it.
+  citation: {page: 2, printed_page: "1130", quote: "distribution histograms showing the number of one spike bursting", where: "Fig. 3C"}
+- id: q_fig1_fold_uncertainty
+  kind: reading
+  about: [cmp_fig1_kd_fold, cmp_fig1_kca_fold, cmp_fig1_a_fold, fig1_kd_data, fig1_kca3_data, fig1_a_data]
+  text: >-
+    (Figure reading.) The fold ranges are checked as the ratio of the highest to the lowest triangle
+    of each Fig. 1 column. The figure is a coarse bitmap and the point a triangle marks (its box centre
+    or its centroid) is unknown, so each read value carries about +-0.03 nS (in the readings), which the
+    ratio does not carry: a ratio a few percent from the printed one-decimal value is within reading
+    error, not a disagreement. The overlapping triangles in between cannot be read, so the printed means
+    and SDs of Fig. 1 cannot be checked against the points.
+- id: q_crossval_beattie2018
+  kind: choice
+  about: [stg_liu_burster, stg_population, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1]
+  text: >-
+    (Cross-validation with beattie2018.) No model of this record predicts a measurement of beattie2018,
+    so no validation was added. Beattie et al. measure hERG1a (Kv11.1) currents in CHO cells at room
+    temperature: inactivation, deactivation and recovery time constants and normalised peak currents
+    under voltage-clamp protocols. The STG model here (stg_liu_burster and the models built on it) has
+    no hERG/IKr current; its K+ currents are Kd, KCa and A of a crab stomatogastric neuron, so run on
+    any input it gives a burst pattern, not a hERG time constant. Sharing a dimension with
+    beattie2018/herg_pr4_tau_inact (a time) does not make the outputs the same quantity. Beattie et al.
+    cite this paper only for the idea of the 'failure of averaging' (p. 13), not for any value.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+
+# ---- added by the cross-validation job with connor1977 ----
+- id: q_no_validation_connor1977
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, fold_gKd_fig1, fold_gKCa_fig1, fold_gA_fig1, fig1_kd_data, fig1_kca3_data, fig1_a_data, 'connor1977/tauB_fig3a', 'connor1977/tp_fig3a', 'connor1977/Binf_fig3b', 'connor1977/A3inf_fig3b', 'connor1977/taun_fig5', 'connor1977/minf_fig1a', 'connor1977/hinf_fig1a', 'connor1977/minf_fig1b', 'connor1977/hinf_fig1b', 'connor1977/ik_fig4_73']
+  text: >-
+    (Cross-validation with connor1977.) No validation was added in either direction. Neither paper
+    cites the other. (1) connor1977's measurements are voltage-clamp gating data of crab walking-leg
+    axons: the I_A inactivation time constant, time to peak and steady states (Figs. 3A, 3B), the delayed-K
+    tau_n (Fig. 5), the Na m_oo and h_oo (Fig. 1) and delayed K currents in nA for one axon (Fig. 4). The
+    models here (stg_liu_burster and stg_population, stg_ellipse built on it) are reconstructed with Liu et
+    al.'s (1998) STG kinetics and expose only an activity label, spikes per burst and a cycle period.
+    None of these is a gate steady state, a time constant or a clamp current, and the Liu et al. kinetics
+    were written for STG somata, not crab axons, so none of them predicts any of those measurements.
+    (2) This record's measurements (Fig. 1: peak gKd, gKCa and gA of 22 IC neurons, in nS at +20 mV, with
+    their fold ranges) are cell-to-cell conductance values. In connor1977 the maximal conductances are
+    model inputs per cm2 (gK, gA), not outputs, and no model there predicts IC-neuron conductances, a
+    total cell conductance or their spread, so they have no target here.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+
+# ---- added by the cross-validation job with drion2015 ----
+- id: q_no_validation_drion2015
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, fold_gKd_fig1, fold_gKCa_fig1, fold_gA_fig1, fig1_kd_data, fig1_kca3_data, fig1_a_data, 'drion2015/cs_dic_fast_v', 'drion2015/fig6_stg_IA_data', 'drion2015/fig6_stg_ICa_data', 'drion2015/fig6_stg_fi_black_curve', 'drion2015/q_no_validation_golowasch2002']
+  text: >-
+    (Cross-validation with drion2015.) No validation was added in either direction. Neither paper cites
+    the other (drion2015's ref. 34, Goldman et al. 2001, shares this paper's Liu et al. 1998 lineage).
+    (1) drion2015 reports simulations only: it has no origin measured in data.yaml, and its figures.md
+    says every datum read is predicted. Its STG row of Fig. 6 (gs(Vth) sensitivities and FI curves of the
+    ref. 34 model) is a model result with unprinted conductances, so the models here have no measurement
+    there to predict. (2) This record's measurements (peak gKd, gKCa and gA of 22 IC neurons, whole-cell
+    in nS at +20 mV, means, SDs and fold ranges) are not outputs of any drion2015 model: there maximal
+    conductances are per-cm2 inputs of the Connor-Stevens membrane, and the outputs are dynamic input
+    conductances, firing rates, IV currents and bifurcation currents. The shared port shape of
+    stg_population and drion2015/cs_dic_fast_v (conductance densities in, a conductance density out) is a
+    dimensional coincidence: population means and SDs of maximal conductances versus a fast DIC against V.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+
+# ---- added by the cross-validation job with prinz2003 ----
+- id: q_no_validation_prinz2003
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, fold_gKd_fig1, fold_gKCa_fig1, fold_gA_fig1, fig1_kd_data, fig1_kca3_data, fig1_a_data, 'prinz2003/pd_prc_fig9b', 'prinz2003/stg_neuron', 'prinz2003/stg_prc', 'prinz2003/q_no_crossval_golowasch2002']
+  text: >-
+    (Cross-validation with prinz2003.) No validation was added in either direction; see
+    prinz2003/q_no_crossval_golowasch2002. prinz2003 cites this paper only for the failure of averaging
+    (its p. 1). prinz2003's one measurement is the PRC of synaptically isolated PD neurons (Fig. 9B); the
+    models here give an activity label, spikes per burst and a cycle period, no phase response, and
+    neither paper sets them up as a PD neuron. This record's measurements (peak gKd, gKCa and gA of 22 IC
+    neurons in nS at +20 mV, with means, SDs and fold ranges) are conductances, which in prinz2003's
+    models are per-cm2 inputs on a grid, never outputs, so no prinz2003 model predicts them.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+
+# ---- added by the cross-validation job with wahl2026 ----
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, fold_gKd_fig1, fold_gKCa_fig1, fold_gA_fig1, fig1_kd_data, fig1_kca3_data, fig1_a_data, 'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig', 'wahl2026/q_no_crossval_golowasch2002']
+  text: >-
+    (Cross-validation with wahl2026.) No validation was added in either direction. Neither paper cites
+    the other. (1) wahl2026's only measurements are the kidney data of its Fig. 3(b) (plasma potassium and
+    aldosterone under four K/Na diets, unlabelled units); the models here (stg_liu_burster and stg_population,
+    stg_ellipse built on it) simulate a crab STG neuron and give an activity label, spikes per burst and
+    population statistics of conductances, never a hormone or plasma ion level. (2) This record's
+    measurements (peak gKd, gKCa and gA of 22 IC neurons in nS at +20 mV, means, SDs and fold ranges) are not
+    outputs of any wahl2026 model: those are arithmetic about its SMC algorithm and two gating calculations
+    quoted from LLM responses (M-current time constant, Ih open fraction), and its HH base simulator is not
+    modelled there and has no IC-neuron conductances. The shared theme (many parameter sets fit one
+    behaviour) is not a shared measured quantity.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+
+# ---- added by the cross-validation job with pospischil2008 ----
+- id: q_no_crossval_pospischil2008
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low', 'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high', 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre', 'pospischil2008/q_no_crossval_golowasch2002']
+  text: >-
+    (Cross-validation with pospischil2008.) No validation was added in either direction; see
+    pospischil2008/q_no_crossval_golowasch2002. pospischil2008 cites this paper once, for the complex relation
+    between model output and parameters (its p. 1), and compares none of its data with this paper's models.
+    Its measurements are of ferret, guinea-pig and cat cortical and thalamic cells: first- and second-ISI
+    rates against injected current (Figs. 1b, 3b), steady firing frequencies (Fig. 4), an input resistance
+    and held potentials under DC current (Fig. 9). The models here (stg_liu_burster, and stg_population and
+    stg_ellipse built on it) are a reconstructed crab STG neuron (Liu et al. 1998 kinetics) with no current
+    injection port; they give an activity label, spikes per burst, a cycle period and population statistics
+    of conductances, not an ISI rate under a step, an input resistance or a held potential, and none of
+    those cells' size or conductances would come from either paper. The shared port shape of
+    stg_liu_burster and pospischil2008/table1_row is a dimensional coincidence.
+  citation: {page: 1, printed_page: "1129", quote: "measure the peak conductances of three", where: Methods}
+- id: q_crossval_schroder2024_none
+  kind: choice
+  about: [stg_liu_burster, stg_population, stg_ellipse, gKd_meas_fig1, gKCa_meas_fig1, gA_meas_fig1, 'schroder2024/sumstats_xo_figS10d', 'schroder2024/hh_prior_spiking']
+  text: >
+    (Cross-validation job with schroder2024.) No validation was added in either direction. The pair was
+    proposed because schroder2024 cites "J 2002", but that is Roitman & Shadlen (2002), monkey LIP
+    decision data, not this paper; neither paper cites the other. This record's models (the Liu et al.
+    STG burster, its random population and the 1 SD ellipse sampling, and arithmetic on its own figures)
+    give an activity label, spikes per burst and population statistics of crab STG model neurons.
+    schroder2024's one recorded measurement, sumstats_xo_figS10d, is ten summary statistics of a mouse
+    cortical Allen Cell Types recording, normalized by an unprinted rule, under a current step whose
+    amplitude and cell size are not printed; no model here gives those statistics for that cell.
+    Its other measurement, the Roitman & Shadlen decision times of Fig. 6, is not recorded (not
+    readable). Conversely, this record's measurements (peak gKd, gKCa, gA of IC neurons at +20 mV and
+    their fold ranges) are not an output of any schroder2024 model: its HH model is a prior over
+    Pospischil-type cortical models, and its other models are arithmetic on model posteriors and DDM
+    or additive-model bounds.
+  citation: {page: 2, printed_page: "1130", quote: "inferior cardiac (IC) neuron of 22 different preparations", where: "Fig. 1 caption"}

@@ -1,0 +1,267 @@
+- id: q_hh_not_runnable
+  kind: unstated_model
+  about: [hh_bernaerts]
+  text: >
+    The HH-based model is printed as its current-balance equation and current forms only. The rate
+    functions of the eight gates are "as previously described" in refs. 23 and 24; E_K+ and E_Ca2+ are not
+    printed (only E_Na+ = 69.0 mV, p. 13); nor the reference temperature of the Q10 = 2.3 scaling, how r_SS
+    multiplies the Na and Kd rates, how the three passive parameters C, R_input and tau set the membrane area
+    and g_leak, the time step or the noise process. No parameter set behind a printed trace or feature
+    (MAP estimates, closest prior simulations, family averages of Fig. 8) is printed as numbers. Every
+    result of this model (Table 1 distances and fail rates, traces and features in Figs. 2, 3, 8, S1-S10)
+    therefore cannot be recomputed from the paper; the released code (github.com/berenslab/hh_sbi) may
+    make it runnable once attached as a code record.
+  citation: {page: 12, quote: "constants depend on the membrane voltage Vm (t), as previously"}
+- id: q_gate_sign
+  kind: possible_error
+  about: [hh_bernaerts]
+  text: >
+    The gate equation is printed dx/dt = alpha_x(Vm)(1 - x) + beta_x(Vm) x. With a positive closing rate
+    beta_x the gate could never relax towards zero; the usual HH form, which the paper's ref. 23 uses, is
+    dx/dt = alpha_x (1 - x) - beta_x x. Not corrected here because the model is not runnable.
+  citation: {page: 12, quote: "follow dynamics dx dt = αx (Vm (t))(1 − x) + βx (Vm (t))x, where"}
+- id: q_noise_reading
+  kind: reading
+  about: [hh_bernaerts, noise_mean_printed, noise_second_printed]
+  text: >
+    The current noise is printed I_noise ~ N(10 pA; 1 pA) "at every time point". Read as N(mean, SD) it is a
+    10 pA DC offset with 1 pA fluctuations, which would hardly model "small membrane voltage fluctuations";
+    it may instead mean zero mean and 10 pA SD, or N(mu, sigma^2). Which parameterization, and how it scales
+    with the time step, is not said.
+  citation: {page: 12, quote: "Inoise ∼ N(10 pA; 1 pA) at every time point"}
+- id: q_v1_prior_row
+  kind: possible_error
+  about: [t1_v1_post_fails, t1_v1_post_dist, t1_post_fails, t1_post_dist]
+  text: >
+    The "Prior, V1" row of Table 1 prints Posterior Fails 52.29 and Posterior Eucl. distance 11.79 ± 3.31,
+    exactly the values of the MOp "Prior" row, although the V1 prior simulations come from a model with one
+    more parameter (20 million prior samples, p. 14) and another set of cells. Its MAP distance (3.69 ±
+    1.48) differs from the MOp row (2.63 ± 0.81). The posterior entries of the V1 prior row may have been
+    copied from the MOp row.
+  citation: {page: 6, quote: "Final three rows show NPE, NPE-N, and prior performance on a second mouse visual"}
+- id: q_bold_post_dist
+  kind: possible_error
+  about: [best_post_dist, t1_post_dist]
+  text: >
+    The caption says bold values show the best row in each column (excluding the prior row). In the Posterior
+    Eucl. distance column the bold is on 0.1 SD noise to ephys (NPE-N), 5.11 ± 3.03, but Data augmentation
+    prints the smaller mean 4.91 ± 3.12. The text's choice of NPE-N as a compromise (p. 12) is not at issue;
+    the bold marking does not follow the stated rule.
+  citation: {page: 6, quote: "Bold values show best rows in each column"}
+- id: q_table1_v1_n
+  kind: reading
+  about: [n_v1_table1, t1_v1_map_fails, t1_v1_post_fails, t1_v1_map_dist, t1_v1_post_dist]
+  text: >
+    The Table 1 caption gives "mean ± SD over n = 955 MOp neurons" for every row; the number of V1 cells
+    behind the three V1 rows is not stated. The MAP fail percentages 7.13 and 1.31 are fractions k/4107
+    (293 and 54 cells) but not k/3559, which supports the whole V1 dataset of 4,107 interneurons.
+  citation: {page: 6, quote: "mean ± SD over n = 955 MOp neurons"}
+- id: q_accuracy_split
+  kind: unexplained_difference
+  about: [acc_family_srrr, acc_type_srrr, acc_family_map, acc_type_map]
+  text: >
+    With a single 20% test split of 955 cells (191 test cells), 75.4% and 24.6% (MAP-parameter classifier)
+    are 144/191 and 47/191, but 75.0% and 26.0% (sRRR-prediction classifier) are not k/191 to one decimal
+    (143/191 = 74.9%, 50/191 = 26.2%); they are 144/192 and 50/192. The two classifiers may have used
+    different test sets, several splits averaged, or a different cell count; the paper does not say.
+    The build calls all four reproduced because the printed 20% allows test sets of 187 to 196 cells; no
+    single test-set size gives all four.
+  citation: {page: 7, quote: "on the family and cell-type levels (accuracy 75:0% vs. 26:0%) as"}
+- id: q_multivariate_r2
+  kind: unstated_model
+  about: [mean_r2, r2_multivariate_fig6c]
+  text: >
+    Fig. 6C prints "Multivariate R2 = 0.20" without saying how it is computed. The record takes it as the
+    mean of the per-parameter R2 of Z-scored targets (a reconstruction). It is in-sample (entire dataset),
+    while the 0.17 ± 0.03 of the text is cross-validated.
+  citation: {page: 11, quote: "Rank-2 sRRR model predictive performance for each model parameter, using the entire dataset"}
+- id: q_ena_v1
+  kind: unstated_input
+  about: [ena_v1, ENa_v1, na_out, na_per_pcr]
+  text: >
+    E_Na+ = 53.5 mV for the V1 data is said to follow from 10 mM instead of 5 mM phosphocreatine disodium,
+    but the solutions ([Na+]o, [Na+]i), the temperature used in the Nernst equation and the calculation
+    are not printed. The reconstruction (2 Na+ per salt, equal [Na+]o, V1 potential at 34 degC) depends on
+    the assumed [Na+]o; the paper also does not say whether the 9 degC temperature difference entered.
+  citation: {page: 14, quote: "5 mM). The latter implied setting the Nernst potential for sodium"}
+- id: q_table3_self_reference
+  kind: possible_error
+  about: [hh_bernaerts]
+  text: >
+    Table 3 defines "3rd AP width" as "analogous to 3rd AP width but for the 3rd AP", a self-reference;
+    "analogous to AP width" is presumably meant. The feature definitions are recorded only in words here.
+  citation: {page: 14, quote: "analogous to 3rd AP width but for the 3rd AP"}
+- id: q_lamp5_count
+  kind: reading
+  about: [n_interneurons]
+  text: >
+    The interneuron count 677 is split as 289 Pvalb, 240 Sst, 54 Vip and 11 Sncg (594); the remaining 83,
+    presumably Lamp5 (a family shown in Figs. 2 and 5), are not printed, so the split cannot be checked.
+  citation: {page: 3, quote: "consisting of 289 Pvalb, 240 Sst, 54 Vip, and 11 Sncg neurons"}
+- id: q_sbi_not_reproducible
+  kind: unstated_input
+  about: [t1_map_dist, t1_post_dist, r2_srrr_cv, r2_sbnn_cv]
+  text: >
+    The paper's main results (NPE/NPE-N posteriors, Table 1 distances and fail rates, the sRRR and sBNN fits,
+    Fig. 7 distances 18.02 vs. 50.15 to 126.02, classifier accuracies) are outputs of trained networks and
+    regressions on the Patch-seq data (DANDI 000008) and the released code, neither attached. The record
+    checks only the arithmetic among the printed numbers; the results themselves await code and data records.
+  citation: {page: 15, quote: "Code to train density neural networks, analyze their performance, and"}
+- id: q_iinj_sign
+  kind: possible_error
+  about: [hh_bernaerts, Iinj_printed]
+  text: >
+    (Audit.) The voltage equation is printed dVm/dt = (1/C)(I_Na + ... + I_leak - I_inj - I_noise) with
+    every ionic current written as g(E_x - Vm), i.e. positive when inward and depolarizing. With that sign
+    convention a positive injected current I_inj = 300 pA enters with a minus sign and would hyperpolarize
+    the cell, although the paper describes depolarizing steps that elicit APs. Either I_inj (and I_noise)
+    should enter with a plus sign, or the stimulus is meant as -300 pA in this convention. Not corrected:
+    the model is not runnable here.
+  citation: {page: 11, quote: "The HH-based model solves the following ordinary differential", where: "Eq. on pp. 10-11"}
+- id: q_figS14c_unread
+  kind: reading
+  about: [r2_multivariate_figS14c, mean_r2]
+  text: >
+    (Audit.) Fig. S14C prints "Multivariate R2=0.12" for the V1 dataset, the analogue of Fig. 6C's 0.20.
+    The 14 per-parameter R2 points are plotted only; the figure job should read them (as fig6c_r2) and the
+    record should then run mean_r2 on them against r2_multivariate_figS14c. The 14 V1 parameters include
+    the extra current-step parameter (labelled "I").
+  citation: {page: 32, quote: "Analogous to Fig. 6, but for mouse visual cortex"}
+- id: q_s11_counts
+  kind: possible_error
+  about: [sel_count_figS11b, n_cells_figS11b_caption, n_runs_text_S11, n_runs_caption_S11, n_cells_feature_sel_text]
+  text: >
+    (Figure job.) The 23 bars of Fig. S11b, read by code, sum to about 2500 selections. With the caption's
+    10 repeated runs per neuron and five features per run (as Fig. S11a, whose 13 bars sum to 50 for one
+    neuron, also shows), that is 50 neurons, matching the text's "subset of 50 neurons" but not the caption's
+    "Summary across all 955 MOp neurons" (955 neurons would give 47,750). The text also says the algorithm
+    was run "five times" per neuron, which would make the bars sum to 1250 for 50 neurons. Either the caption
+    of S11b (955) and the text's "five times" are slips, or the procedure differs from what is printed.
+  citation: {page: 29, quote: "Summary across all 955 MOp neurons, of which features are strongly"}
+- id: q_fit_error_dots_missing
+  kind: reading
+  about: [fit_error_figS8a_npe, fit_error_figS8a_npen, fit_error_figS9a_npen, fit_error_figS10a_npen]
+  text: >
+    (Figure job.) In the per-feature fit-error plots some dots are absent or cannot be read: in Fig. S10A
+    the bottom three rows (AP count, AP count 2nd half, AP count 1st half) have no green NPE-N dot; in
+    Figs. S8A (row 22, 3rd AP amplitude) and S9A (row 21, latency) the green dot lies almost wholly under the
+    white background of the voltage-trace inset. The readings leave those rows out. Whether a missing dot
+    means an undefined feature of the NPE-N MAP simulation is not said.
+  citation: {page: 28, quote: "NPE vs NPE-N, illustration 6: Sst Th_1 interneuron"}
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [hh_bernaerts, q_hh_not_runnable, 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right', 'goncalves2020/hh_pospischil']
+  text: >-
+    (Cross-record validation with goncalves2020.) No validation was added in either direction. goncalves2020
+    has only two measured data: the z-scored STG summary features of the Haddad and Marder recording
+    (Appendix 1-figure 14c). No model of this record simulates a pyloric circuit. hh_bernaerts is a
+    single-compartment cortical neuron, and it is runnable: false anyway (q_hh_not_runnable). The other models
+    here only do arithmetic on Table 1, the classifier and the regressions. goncalves2020's eight Allen Cell
+    Types recordings are named by cell and sweep, but no feature of them is recorded as a measured datum. This
+    record has no datum of origin measured, so goncalves2020's models have nothing here to predict
+    (goncalves2020/q_no_crossval_bernaerts2025). The paper cites ref. 25 for the method (NPE, p. 4) and for
+    parameter degeneracy in HH-based models (p. 8), never as data its model explains.
+  citation: {page: 8, quote: "certainty-aware method showed the well-known parameter"}
+- id: q_no_crossval_gouwens2018
+  kind: choice
+  about: [ena_v1, hh_bernaerts, ENa_v1, q_hh_not_runnable, q_ena_v1, 'gouwens2018/ena_printed', 'gouwens2018/ena_from_solutions', 'gouwens2018/fig4b_experiment_fi', 'gouwens2018/fig6g_experiment_fi', 'gouwens2018/fig6h_experiment_fi', 'gouwens2018/fig6i_dots_experiment_rheo', 'gouwens2018/fig6j_dots_experiment_slope', 'gouwens2018/fig6e_red_experiment_dot', 'gouwens2018/fig6f_red_experiment_dot', 'gouwens2018/ljp']
+  text: >-
+    (Cross-record validation with gouwens2018.) No validation was added, in either direction. The paper cites
+    gouwens2018 (ref. 28) only for genetic-algorithm fitting and for multi-compartment models of defined cell
+    classes (pp. 4, 8, 10), never as data its model explains. Its V1 recordings, and the E_Na+ = 53.5 mV that
+    ena_v1 reconstructs for them, belong to ref. 16 (Gouwens et al. 2020, Patch-seq, 10 mM phosphocreatine
+    disodium), not to gouwens2018. ena_v1 cannot be judged against gouwens2018's E_Na = +53 mV for two
+    reasons. First, that value is derived from solutions (origin derived), not measured. Second, the
+    internal solution gouwens2018 prints (p. 11) contains no phosphocreatine and no Na+ salt, so it is not
+    the condition ena_v1 models. The two values agree to within 0.5 mV, but that is a coincidence of two
+    settings, not a test. gouwens2018's measurements are the f-I curves, rheobases, slopes and ramp
+    features of example Allen cells, the training errors and the classification accuracies. Of this
+    record's models only hh_bernaerts could give the electrophysiological ones, and it is runnable: false
+    (q_hh_not_runnable), with no parameter set for those cells. The remaining models do arithmetic on
+    Table 1 and the regressions. This record has no datum of origin measured, so gouwens2018's models
+    (Nernst potentials and processing of f-I curves) have nothing here to predict. See
+    gouwens2018/q_no_crossval_bernaerts2025.
+  citation: {page: 14, printed_page: "13", quote: "to ENa+ = 53:5 mV instead of ENa+ = 69:0 mV (ours)", where: text}
+- id: q_no_crossval_pospischil2008
+  kind: choice
+  about: [hh_bernaerts, q_hh_not_runnable, 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig1b_isi2_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low', 'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high', 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre', 'pospischil2008/cell_pulse', 'pospischil2008/cell_class']
+  text: >-
+    (Cross-record validation with pospischil2008.) No validation was added, in either direction. The paper
+    takes pospischil2008 (ref. 23) as the basis of its model ("a previously established 'minimal'
+    Hodgkin-Huxley (HH)-based model", p. 3; rate functions "as previously described", p. 12), never as data
+    its model explains or is compared with. pospischil2008's measurements are the F/I curves of a recorded
+    RS cell (Fig. 1b) and FS cell (Fig. 3b), the steady frequencies of the Fig. 4 cell, and the input
+    resistance and held potentials of the Fig. 9 LTS cell (ferret and rat cortex and thalamus). Of this
+    record's models only hh_bernaerts could give such quantities, and it is runnable: false
+    (q_hh_not_runnable); nor does the paper fit or print a parameter set for those cells. The other models
+    here do arithmetic on Table 1, the classifiers and the regressions. In the other direction, this record
+    has no datum of origin measured: its Patch-seq electrophysiology (955 MOp, 4,107 V1 cells) appears only
+    as features of unnamed cells in plots and as distances to model simulations, so pospischil2008's
+    cell_pulse and cell_class have no measured quantity here to predict, and no printed inputs (size, leak,
+    conductances, V_T) for any of these cells to run on. See pospischil2008/q_no_crossval_bernaerts2025.
+  citation: {page: 3, printed_page: "2", quote: "a wide range of neuronal families", where: text}
+- id: q_no_crossval_teeter2018
+  kind: choice
+  about: [hh_bernaerts]
+  text: >
+    (Cross-validation job with teeter2018.) No validation is added in either direction. Neither paper cites
+    the other. The two records share a data source: the V1 dataset here (4,107 Gouwens et al. Patch-seq cells,
+    1 s current steps, p. 14) comes from the same Allen pipeline as teeter2018's Cell Types recordings. But
+    this record has no datum of origin measured. Its electrophysiology appears only as features of unnamed
+    example cells (Fig. 2B x values) and as distances to simulations, so teeter2018's GLIF1-GLIF5 and
+    glif_rheobase have no measured quantity here to predict. They also have no printed R, C, E_L or Theta_inf
+    for any of these MOp or V1 cells to run on. Running them on teeter2018's transgenic-line medians against
+    one MOp example cell would compare different neurons. In the other direction, teeter2018's measurements
+    (explained variance of its own GLIF fits, clustering ARI/AVOI, SI Table 2-6 medians, the long-square
+    I_threshold of SI Table 6) can only be predicted by hh_bernaerts. That model is runnable: false
+    (q_hh_not_runnable), and the paper prints no parameter set for any Allen cell or Cre line. See
+    teeter2018/q_no_crossval_bernaerts2025.
+  citation: {page: 14, printed_page: "13", quote: "We extracted electrophysiological feature values (Table 3) of", where: text}
+- id: q_no_crossval_hodgkin1952d
+  kind: choice
+  about: [hh_bernaerts, ena_v1, q_hh_not_runnable, ENa_ours, ENa_v1, 'hodgkin1952d/VNa_mean', 'hodgkin1952d/VNa_range', 'hodgkin1952d/hh_anode_break', 'hodgkin1952d/hh_membrane']
+  text: >
+    (Cross-validation job with hodgkin1952d, ref. 22.) No validation is added in either direction. The paper
+    cites hodgkin1952d only as the origin of single-compartment conductance-based models ("conductance-based
+    models with single compartments22-24", p. 3), never as data its models explain. hodgkin1952d's
+    measurements are squid giant axon values: the Table 3 C_M, V_Na, V_K, V_l, g_K, g_l and g_Na, the Table 5
+    ion fluxes, the fibre's conduction velocity, the rate constants of Figs. 4-10 and the membrane traces of
+    Figs. 12-14 and 22. Of this record's models only hh_bernaerts could give membrane responses, and it is
+    runnable: false (q_hh_not_runnable). It also describes a mouse cortical neuron with its own channels, not a squid axon.
+    ena_v1 shares a port shape with hodgkin1952d/hh_anode_break (a potential from a potential and a
+    temperature). But it gives the absolute Nernst Na+ potential of the V1 recording solution, from the MOp
+    solution's 69.0 mV and the extra phosphocreatine disodium. hodgkin1952d's V_Na (mean -109 mV) is the Na
+    equilibrium displacement from the resting potential of a squid axon in sea water. That is a different quantity
+    of a different preparation with no printed internal Na+ or salt change, so it is not mapped. In the other
+    direction this record has no datum of origin measured. Its Patch-seq electrophysiology appears only as
+    features of unnamed cells in plots and as distances to simulations, and a squid-axon model run on the
+    squid parameters cannot predict a mouse cortical feature. See hodgkin1952d/q_no_crossval_bernaerts2025.
+  citation: {page: 3, printed_page: "2", quote: "conductance-based models with single compartments22", where: text}
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [hh_bernaerts, q_hh_not_runnable, 'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig', 'wahl2026/mcurrent_tau_compression', 'wahl2026/ih_open_fraction']
+  text: >-
+    (Cross-record validation with wahl2026.) No validation was added in either direction. wahl2026
+    (later than this paper) cites it only as evidence that HH models show systematic mismatch to real
+    recordings (wahl2026 p. 7). This paper addresses that mismatch, the "domain gap", by adding noise
+    to the summary statistics (NPE-N, p. 9). Neither paper claims that one's model explains the
+    other's measurements. wahl2026's only measured data are the kidney plasma potassium and
+    aldosterone values of its Fig. 3(b) (Dluhy et al. 1972). No model of this record gives a quantity
+    of that kind: hh_bernaerts is a cortical neuron, and it is runnable: false anyway
+    (q_hh_not_runnable). wahl2026's HH data are 10 Allen Cell Types recordings that it does not print
+    as values. This record has no datum of origin measured, so wahl2026's models (SMC arithmetic and
+    two gating calculations from LLM responses) have nothing here to predict. See
+    wahl2026/q_no_crossval_bernaerts2025.
+  citation: {page: 9, printed_page: "8", quote: "We overcame the challenge of the remaining domain gap by", where: text}
+- id: q_no_crossval_bernaerts_code
+  kind: choice
+  about: [hh_bernaerts, ena_v1]
+  text: >
+    (Cross-record validation with bernaerts_code, the code released with this paper.) No validation was added
+    in either direction, because neither record holds a measurement. This record has no datum of origin
+    measured: the Patch-seq recordings are not printed as values, and every figure reading (Figs. 2B, 3A, 4B,
+    8B, S3, S4, S13B ...) is a simulation feature, a distance to prior simulations or a model-fit error, recorded
+    as predicted. bernaerts_code holds code constants, notebook outputs (origin run) and values copied from this
+    paper. ena_v1 and bernaerts_code/hh_mop_released share only a signature; ENa is an input, not a
+    measurement. The code's agreement with this paper is judged by bernaerts_code's own comparisons. See
+    bernaerts_code/q_no_crossval_bernaerts2025.

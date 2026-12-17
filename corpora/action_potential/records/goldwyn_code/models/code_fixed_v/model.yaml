@@ -1,0 +1,32 @@
+id: code_fixed_v
+name: the released solver driven along a prescribed voltage trace, mean and variance of the open fractions over repeated trials
+role: model
+software: true
+built_from: [code_isi]
+stated: {file: StochasticHH_ObjectOriented.py, lines: "273-281", quote: "Compute Fraction of open channels"}
+equation: >
+  The code's NaFraction = max(0, min(m^3 h + NaFluctuation, 1)) and KFraction = max(0, min(n^4 + KFluctuation, 1))
+  (lines 280-281), with m, h, n and the fluctuations stepped by the code (lines 245-267) along V(t). V(t) is
+  prescribed by zeroing gNa, gK, gL and giving I[i-1] = C (V*(t_i) - V*(t_{i-1}))/dt (lines 284-285);
+  mean and variance (ddof 1) across n_trials trials at the times `at`.
+inputs:
+  V: {quantity: membrane_potential, unit: mV, curve: {quantity: time, unit: ms}, description: "the prescribed trajectory (goldwyn2011 reads it from Fig. 1A)"}
+  area: {quantity: membrane_area, unit: um^2}
+outputs:
+  mean_na: {quantity: mean_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  mean_k: {quantity: mean_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}}
+  var_na: {quantity: var_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}, description: "of the code's NaFractionArray, after its bounds to [0, 1]"}
+  var_k: {quantity: var_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}, description: "of the code's KFractionArray, after its bounds"}
+  var_na_unbounded: {quantity: var_open_na, unit: dimensionless, curve: {quantity: time, unit: ms}, description: "before the bounds: of NaFluctuationArray for VClamp and FoxLuSystemSize, otherwise as var_na"}
+  var_k_unbounded: {quantity: var_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}, description: "before the bounds: of KFluctuationArray for VClamp and FoxLuSystemSize, otherwise as var_k"}
+settings:
+  noise_model: FoxLuSystemSize   # the code's noiseModel string
+  dt: 0.01                       # the code's default step and goldwyn2011's
+  t_burn: 20.0                   # ms the trace is held at its first value before it starts (the code starts at V = 0, gates at rest, no fluctuation)
+  n_trials: 200                  # goldwyn2011 uses 5,000; fewer here so a run takes minutes (q_n_trials)
+  at: [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]   # times to report, ms on the trace's axis
+  seed: 20111117
+stochastic: true
+# Adapter (model.py): runs Neuron.solveStochasticModel n_trials times, seeding numpy's global generator once.
+# The voltage-clamp construction is ours (the released class cannot hold V to a trace); it adds nothing to the
+# code's gating or noise updates, which see exactly V*(t) at each step.

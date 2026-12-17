@@ -1,0 +1,66 @@
+# Port to Python (our code) of the released NEURON cells: the five mechanisms (.mod files) and NEURON's pas
+# and IClamp, as the templates insert them and the demos run them. model.py says which file and lines each
+# part ports. NEURON is not installed; the port follows NEURON's fixed-step scheme (q_neuron_scheme).
+# Outputs: the first and second ISI rates during the pulse (spikes by the corpus's shared spikes.spike_times,
+# 0 mV threshold, 10 mV hysteresis) and the potential at the pulse onset (t = del: the level the trace sits at
+# before the pulse). The cell class is given by class_port, which runs this model.
+id: cell_port
+name: "the released single-compartment cell (hh2 + im + ical + it + cad + pas, IClamp), NEURON fixed-step scheme (Python port)"
+role: model
+stated: {file: HH_traub.mod, lines: "67-71", quote: "ina = gnabar * m*m*m*h * (v - ena)"}
+described_from: pospischil2008
+equation: >
+  cm dv/dt = -g_pas (v - e_pas) - gnabar m^3 h (v - ena) - gkbar n^4 (v - ek) - gkbar_im m_im (v - ek)
+  - gcabar_ical mL^2 hL (v - carev) - gcabar_it mT_inf^2 hT (v - carev) + I(t)/area;
+  hh2 (v2 = v - vtraub): am = 0.32 vtrap(13 - v2, 4), bm = 0.28 vtrap(v2 - 40, 5), ah = 0.128 exp((17 - v2)/18),
+  bh = 4/(1 + exp((40 - v2)/5)), an = 0.032 vtrap(15 - v2, 5), bn = 0.5 exp((10 - v2)/40), rates times
+  tadj = 3^((celsius - 36)/10); im: m_inf = 1/(1 + exp(-(v + 35)/10)), tau_m = taumax/tadj/(3.3 exp((v + 35)/20)
+  + exp(-(v + 35)/20)), tadj = 2.3^((celsius - 36)/10); ical: am = 0.055 (-27 - v)/(exp((-27 - v)/3.8) - 1),
+  bm = 0.94 exp((-75 - v)/17), ah = 0.000457 exp((-13 - v)/50), bh = 0.0065/(exp((-15 - v)/28) + 1);
+  it (Vm = v + shift): m_inf = 1/(1 + exp(-(Vm + 57)/6.2)), h_inf = 1/(1 + exp((Vm + 81)/4)),
+  tau_h = (30.8 + (211.4 + exp((Vm + 113.2)/5))/(1 + exp((Vm + 84)/3.2)))/phi_h, phi_h = q10^((celsius - 24)/10);
+  carev = 1e3 R T/(2 F) ln(cao/cai): for ical with its own constant PARAMETERs cai_il, cao_il (it does not read
+  the ion's cai), for it with the ion's cai and cao; cad: dcai/dt = max(0, -10000 ica/(2 F depth)) + (cainf - cai)/taur.
+  All states start at 0 at v = v_init (cai at cainf).
+inputs:
+  diam: {quantity: cell_diameter, unit: um}
+  L: {quantity: cell_length, unit: um}
+  cm: {quantity: specific_capacitance, unit: uF/cm^2}
+  g_pas: {quantity: leak_conductance_density, unit: S/cm^2}
+  e_pas: {quantity: leak_reversal_potential, unit: mV}
+  gnabar: {quantity: na_conductance_density, unit: S/cm^2}
+  gkbar: {quantity: kd_conductance_density, unit: S/cm^2}
+  vtraub: {quantity: threshold_shift, unit: mV}
+  ena: {quantity: na_reversal_potential, unit: mV}
+  ek: {quantity: k_reversal_potential, unit: mV}
+  q10_hh: {quantity: q10_factor, unit: dimensionless}
+  tref_hh: {quantity: q10_reference_temperature, unit: degC}
+  gkbar_im: {quantity: m_conductance_density, unit: S/cm^2}
+  taumax: {quantity: adaptation_tau_max, unit: ms}
+  q10_im: {quantity: q10_factor, unit: dimensionless}
+  tref_im: {quantity: q10_reference_temperature, unit: degC}
+  gcabar_ical: {quantity: l_conductance_density, unit: S/cm^2}
+  gcabar_it: {quantity: t_conductance_density, unit: S/cm^2}
+  shift: {quantity: t_voltage_shift, unit: mV}
+  q10_it: {quantity: q10_factor, unit: dimensionless}
+  tref_it: {quantity: q10_reference_temperature, unit: degC}
+  cai_il: {quantity: ca_concentration_inside_rest, unit: mM}
+  cao_il: {quantity: ca_concentration_outside, unit: mM}
+  cao: {quantity: ca_concentration_outside, unit: mM}
+  cainf: {quantity: ca_concentration_inside_rest, unit: mM}
+  depth: {quantity: ca_shell_depth, unit: um}
+  taur: {quantity: ca_removal_time_constant, unit: ms}
+  faraday: {quantity: faraday_constant, unit: C/mol}
+  celsius: {quantity: temperature, unit: degC}
+  v_init: {quantity: initial_membrane_potential, unit: mV}
+  I_amp: {quantity: injected_current, unit: nA}
+  I_dc: {quantity: dc_current, unit: nA}
+  t_del: {quantity: pulse_delay, unit: ms}
+  t_dur: {quantity: pulse_duration, unit: ms}
+outputs:
+  f1: {quantity: first_isi_rate, unit: Hz}
+  f2: {quantity: second_isi_rate, unit: Hz}
+  v_hold: {quantity: held_potential, unit: mV}
+# dt: the demos' 0.1 ms; v_spike: the shared spike threshold (its default)
+settings: {dt: 0.1, v_spike: 0.0}
+stochastic: false

@@ -1,0 +1,121 @@
+# The F/I curves of pospischil2008 (Figs. 1b, 1d, 3b, 3d) are read from the figures in that record; a figure
+# reading cannot be copied into this record (its values are read from the paper's PDF at each build), so the
+# code's RS and FS cells are run over them here, by reference. The model panels (Figs. 1d, 3d) are the paper's
+# own model output: these are the reproduction checks of the code against the paper, which the cross-record form
+# can only label validation (q_fi_cross_record). The recorded cells (Figs. 1b, 3b) are independent data.
+# Protocol: the demos' own (pulse after 300 ms at v_init = -70 mV, 400 ms long), the pulse amplitude swept.
+- id: val_fig1d_isi1
+  model: cell_port
+  inputs: &rs {diam: rs_diam, L: rs_L, cm: rs_cm, g_pas: rs_g_pas, e_pas: rs_e_pas, gnabar: rs_gnabar, gkbar: rs_gkbar, vtraub: rs_vtraub,
+               ena: rs_ena, ek: rs_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: rs_gkbar_im, taumax: rs_taumax, q10_im: im_q10, tref_im: im_tref,
+               gcabar_ical: gL_none, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+               cao: it_cao_mod, cainf: cad_cainf_mod, depth: cad_depth_mod, taur: cad_taur_mod, faraday: cad_faraday, celsius: rs_celsius,
+               v_init: rs_vinit, I_dc: Idc_none, t_del: rs_del, t_dur: rs_dur}
+  sweep: {I_amp: 'pospischil2008/fig1d_isi1_rate'}
+  output: f1
+  against: 'pospischil2008/fig1d_isi1_rate'
+  purpose: validation
+  quantities: &q {'pospischil2008/injected_current': injected_current, 'pospischil2008/first_isi_rate': first_isi_rate, 'pospischil2008/second_isi_rate': second_isi_rate}
+  basis: &brs "sPY_template is the RS model of Fig. 1 (every parameter the Fig. 1 caption prints is the template's: L = d = 96 um, gleak 1e-4 S/cm2, E_leak -70 mV, gNa 0.05, gKd 0.005, gM 7e-5 S/cm2) and adds the values the caption leaves out (V_T = -55 mV, tau_max = 1 s, E_K = -100 mV). Fig. 1d is that model's F/I relation, first ISI. The printed side is the paper's own model curve, so this is a reproduction check of the released code against the paper, carried across records."
+- id: val_fig1d_isi2
+  model: cell_port
+  inputs: *rs
+  sweep: {I_amp: 'pospischil2008/fig1d_isi2_rate'}
+  output: f2
+  against: 'pospischil2008/fig1d_isi2_rate'
+  purpose: validation
+  quantities: *q
+  basis: *brs
+- id: val_fig1b_isi1
+  model: cell_port
+  inputs: *rs
+  sweep: {I_amp: 'pospischil2008/fig1b_isi1_rate'}
+  output: f1
+  against: 'pospischil2008/fig1b_isi1_rate'
+  purpose: validation
+  quantities: *q
+  basis: &brs_cell "sPY_template is the RS model of Fig. 1, which the paper offers as a model of the ferret RS cell whose F/I relation is Fig. 1b, its model F/I 'computed identically as for the experiments shown in b' (p. 6)."
+- id: val_fig1b_isi2
+  model: cell_port
+  inputs: *rs
+  sweep: {I_amp: 'pospischil2008/fig1b_isi2_rate'}
+  output: f2
+  against: 'pospischil2008/fig1b_isi2_rate'
+  purpose: validation
+  quantities: *q
+  basis: *brs_cell
+- id: val_fig3d_isi1
+  model: cell_port
+  inputs: &fs {diam: fs_diam, L: fs_L, cm: fs_cm, g_pas: fs_g_pas, e_pas: fs_e_pas, gnabar: fs_gnabar, gkbar: fs_gkbar, vtraub: fs_vtraub,
+               ena: fs_ena, ek: fs_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: gM_none, taumax: im_taumax_mod, q10_im: im_q10, tref_im: im_tref,
+               gcabar_ical: gL_none, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+               cao: it_cao_mod, cainf: cad_cainf_mod, depth: cad_depth_mod, taur: cad_taur_mod, faraday: cad_faraday, celsius: fs_celsius,
+               v_init: fs_vinit, I_dc: Idc_none, t_del: fs_del, t_dur: fs_dur}
+  sweep: {I_amp: 'pospischil2008/fig3d_isi1_rate'}
+  output: f1
+  against: 'pospischil2008/fig3d_isi1_rate'
+  purpose: validation
+  quantities: *q
+  basis: "sIN_template is the FS model of Fig. 3 (L = d = 67 um, gleak 1.5e-4 S/cm2, gKd 0.01 S/cm2, the rest as Fig. 1) with V_T = -55 mV and E_K = -100 mV, which the caption leaves out. Fig. 3d is that model's F/I relation (the stack of its overlapping ISI curves). The printed side is the paper's own model curve: a reproduction check carried across records."
+- id: val_fig3b_isi1
+  model: cell_port
+  inputs: *fs
+  sweep: {I_amp: 'pospischil2008/fig3b_isi1_rate'}
+  output: f1
+  against: 'pospischil2008/fig3b_isi1_rate'
+  purpose: validation
+  quantities: *q
+  basis: "sIN_template is the FS model of Fig. 3, offered as a model of the ferret FS cell whose F/I relation is Fig. 3b ('computed identically as for experiments in b', p. 8)."
+
+# The recorded rat LTS cell of Fig. 9 (cross-validation job with pospischil2008). The code releases no Fig. 9 cell
+# (sPYr is the cat LTS model of Fig. 8), so its geometry and its mechanisms are run here with the paper's Fig. 9
+# parameters, all taken by reference from the paper's record. The paper made that model match this cell, so these
+# are fits, not tests (q_fig9_cross_record).
+- id: val_rin_fig9_cell
+  model: geometry_port
+  inputs: {diam: 'pospischil2008/d_fig9', L: 'pospischil2008/L_fig9', cm: 'pospischil2008/Cm', g_pas: 'pospischil2008/gleak_fig9'}
+  output: Rin
+  against: 'pospischil2008/Rin_lts_cell'
+  purpose: fit_quality
+  quantities: {'pospischil2008/cell_diameter': cell_diameter, 'pospischil2008/cell_length': cell_length, 'pospischil2008/specific_capacitance': specific_capacitance,
+               'pospischil2008/leak_conductance_density': leak_conductance_density, 'pospischil2008/input_resistance': input_resistance}
+  basis: >-
+    The Fig. 9 model 'changed the parameters such that it matches the input resistance of this LTS neuron (which was
+    210 M for this particular cell)' (pospischil2008 p. 9). geometry_port is the code's one-compartment cylinder
+    (NEURON area pi diam L, leak only), here with the Fig. 9 caption's L = d = 89.2 um and gleak 1.9e-5 S/cm2. The
+    parameters were chosen to fit this value: fit_quality.
+- id: val_held_fig9_dc
+  model: cell_port
+  inputs: &lts9 {diam: 'pospischil2008/d_fig9', L: 'pospischil2008/L_fig9', cm: 'pospischil2008/Cm', g_pas: 'pospischil2008/gleak_fig9',
+                 e_pas: 'pospischil2008/Eleak_fig9', gnabar: 'pospischil2008/gNa_fig9', gkbar: 'pospischil2008/gKd_fig9', vtraub: 'pospischil2008/VT_fig9',
+                 ena: 'pospischil2008/ENa', ek: 'pospischil2008/EK', q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: 'pospischil2008/gM_fig9',
+                 taumax: 'pospischil2008/tau_max_default', q10_im: im_q10, tref_im: im_tref, gcabar_ical: gL_none, gcabar_it: 'pospischil2008/gT_fig9',
+                 shift: 'pospischil2008/Vx_fig9', q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+                 cao: lts_cao, cainf: lts_cainf, depth: lts_depth, taur: lts_taur, faraday: cad_faraday, celsius: lts_celsius,
+                 v_init: vinit_fig9_added, I_amp: Iamp_zero_fig9_added, I_dc: 'pospischil2008/Idc_fig9', t_del: t_hold_fig9_added, t_dur: lts_dur}
+  output: v_hold
+  against: 'pospischil2008/Vheld_fig9_dc'
+  purpose: fit_quality
+  quantities: &q9 {'pospischil2008/cell_diameter': cell_diameter, 'pospischil2008/cell_length': cell_length, 'pospischil2008/specific_capacitance': specific_capacitance,
+                   'pospischil2008/leak_conductance_density': leak_conductance_density, 'pospischil2008/leak_reversal_potential': leak_reversal_potential,
+                   'pospischil2008/na_conductance_density': na_conductance_density, 'pospischil2008/kd_conductance_density': kd_conductance_density,
+                   'pospischil2008/threshold_shift': threshold_shift, 'pospischil2008/na_reversal_potential': na_reversal_potential,
+                   'pospischil2008/k_reversal_potential': k_reversal_potential, 'pospischil2008/m_conductance_density': m_conductance_density,
+                   'pospischil2008/adaptation_tau_max': adaptation_tau_max, 'pospischil2008/t_conductance_density': t_conductance_density,
+                   'pospischil2008/t_voltage_shift': t_voltage_shift, 'pospischil2008/dc_current': dc_current, 'pospischil2008/held_potential': held_potential}
+  basis: &b9 >-
+    The Fig. 9 model is the paper's LTS cell made to match this recorded cell and shown 'for the exact same protocol as
+    for the experiments' (pospischil2008 p. 9); the caption's DC currents brought the cell to -70 and -60 mV. cell_port
+    is the code's implementation of the same mechanisms (I_Na, I_Kd, I_M, I_T with the code's calcium shell and
+    Nernst E_Ca of about 120 mV), run with every parameter the Fig. 9 caption prints, the paper's E_Na and E_K
+    (Sect. 2.2.1) and default tau_max (Fig. 9 gives none), and the code's Q10s, temperature and calcium constants of
+    its LTS template. The model was adjusted to this cell, so this is fit_quality; the paper's record makes the same
+    comparison with its own steady-state model (pospischil2008/cmp_fig9_held_dc).
+- id: val_held_fig9_pre
+  model: cell_port
+  inputs: {<<: *lts9, I_dc: 'pospischil2008/Ipre_fig9'}
+  output: v_hold
+  against: 'pospischil2008/Vheld_fig9_pre'
+  purpose: fit_quality
+  quantities: *q9
+  basis: *b9

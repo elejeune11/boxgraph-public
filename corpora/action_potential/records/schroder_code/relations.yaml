@@ -1,0 +1,41 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_gt_rmse_by_released_code
+  kind: approximated_by
+  a: schroder2024/additive_gt_rmse
+  b: schroder_code/resample_rmse
+  mapping:
+    n_obs: "n_obs"
+  output_map: {gt_mean: rmse_mean}
+  regime: {n_obs: [1000, 1000], n_grid: [500, 500], t_lo: [0, 0], t_hi: [9.98, 9.98], p_n1: [0.5, 0.5],
+           n1_lo: [0.1, 0.1], n1_hi: [2, 2], n2_lo: [0.5, 0.5], n2_hi: [2, 2]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    schroder2024 says 'Code is available at https://github.com/mackelab/simulation_based_model_inference'
+    (p. 13), the repository of schroder_code. The paper's Reference RMSE of Table S3 (additive_gt_rmse, written
+    from its words) and the adapter around the released sampler and simulator (resample_rmse) compute the same
+    quantity: the RMSE between an observation and a second noise draw of the same model and parameters, mean
+    over 1k prior draws. additive_gt_rmse keeps only the noise (the deterministic part cancels) with p_n1 and the
+    grid as inputs; resample_rmse runs the whole released model, whose grid is np.arange(0, 10, 0.02) (500 points,
+    0 to 9.98), whose p(n1) is exactly 1/2 and whose noise bounds are those of Table S1. The regime is pinned to
+    those released values. Both are Monte-Carlo estimates with their own seeds over 1k observations (RMSE SD about
+    6 around a mean of about 7, so a standard error near 3%), hence approximated_by with a 5% tolerance.
+  assumptions:
+    - "the paper's grid on [0, 10] has an unstated number of points; here it is set to the code's 500 points ending at 9.98"
+    - "the RMSE evaluation is not in the released code (the adapter's loop and RMSE are the reader's), so this is not a relation the code states"
+- id: rel_n_models_by_released_prior
+  kind: same_as
+  a: schroder2024/n_possible_additive_models
+  b: schroder_code/prior_summary
+  mapping: {}
+  output_map: {n_models: n_models}
+  regime: {N: [6, 6], Nn: [2, 2]}
+  provenance: proposed
+  reason: >
+    The paper counts the possible additive models from its words, (2^(N - Nn) - 1) Nn with N = 6 components of
+    which Nn = 2 are mutually exclusive noise components (Sect. 3.1, Table S1: 30 models); the released prior graph
+    (model_specs.py), which the paper names as its code (p. 13, 'Code is available at'), gives the number of models
+    with nonzero prior probability. At the released configuration (six components, two noise nodes) the two counts
+    are the same quantity.
+  assumptions:
+    - "prior_summary has no inputs (the released graph is fixed), so the relation holds only at N = 6, Nn = 2"

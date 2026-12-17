@@ -1,0 +1,36 @@
+id: hh_code_features
+name: released HH simulator and moment summary statistics, features normalized by their prior SD (Fig. 4c)
+stated: {file: HodgkinHuxleyBioPhys.py, lines: "189-195", quote: "for i in range(1, t.shape[0]):"}
+equation: >
+  exponential-Euler step of C dV/dt = sum_c g_c (E_c - V) + I + nois_fact*randn/sqrt(dt), gates
+  q <- q_inf(V) + (q - q_inf(V)) exp(-dt/tau_q(V)), q in {m, h, n, p} (Pospischil et al. 2008 kinetics);
+  features [spike count, rest_pot, rest_pot_std, mean, moment 2, moment 3/std^3, moment 4/std^4] from
+  HodgkinHuxleyStatsMoments.calc; each divided by its SD over simulations from the uniform prior of utils.prior
+software: true
+stochastic: true
+inputs:
+  gNa: {quantity: max_sodium_conductance, unit: mS/cm^2}
+  gK: {quantity: max_potassium_conductance, unit: mS/cm^2}
+  gl: {quantity: leak_conductance, unit: mS/cm^2}
+  gM: {quantity: max_m_conductance, unit: mS/cm^2}
+  tau_max: {quantity: adaptation_time_constant_scale, unit: ms}
+  minus_VT: {quantity: spike_threshold_parameter_negated, unit: mV}
+  noise: {quantity: noise_factor, unit: uA/cm^2*ms^0.5}
+  minus_El: {quantity: leak_reversal_potential_negated, unit: mV}
+  duration: {quantity: simulation_duration, unit: ms}
+  dt: {quantity: time_step, unit: ms}
+  t_on: {quantity: stimulus_onset, unit: ms}
+  curr_level: {quantity: step_current_amplitude, unit: uA}
+  V0: {quantity: initial_membrane_potential, unit: mV}
+outputs:
+  f_norm: {quantity: hh_feature_normalized, unit: dimensionless, curve: {quantity: hh_feature_index, unit: dimensionless}}
+  f_norm_sd: {quantity: hh_feature_normalized_sd, unit: dimensionless, curve: {quantity: hh_feature_index, unit: dimensionless}}
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+  rest_pot: {quantity: resting_potential, unit: mV}
+settings:
+  seed: 0          # added: the code takes a seed but the paper gives none
+  n_reps: 100      # the paper's "100 simulations with the same parameter set" (Fig. 4c caption)
+  n_prior: 200     # added: the number of prior simulations behind sigma_f,PRIOR is not given (q_prior_sample_count)
+  n_xcorr: 0       # added: gives the paper's seven features (q_feature_settings)
+  n_mom: 4
+  n_summary: 7

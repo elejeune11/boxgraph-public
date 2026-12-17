@@ -1,0 +1,50 @@
+id: code_isi_fixed
+name: the released solver under constant current, with the three Fox and Lu matrix lines corrected (ISI mean and CV)
+role: model
+software: true
+variant_of: code_isi
+built_from: [code_isi]
+stated: {file: StochasticHH_ObjectOriented.py, lines: "173-174", quote: "Conductance Noise (FL Channel Model)"}
+equation: >
+  As code_isi, with three lines of the released file replaced as text before it is executed (model.py of
+  code_isi, FIXES): line 368 S = dot(u*sqrt(s), v); line 192 the second row of A_K with 2*betan(V) in its
+  third column; line 203 4*alphan(V)*X[0] in D_K[1,1]. Everything else runs as released.
+corrections:
+  - equation: "StochasticHH_ObjectOriented.py line 368 (mysqrtm)"
+    change: "S = dot(u*sqrt(s), v), the matrix product U diag(sqrt(s)) V^T, instead of u*sqrt(s)*v, which numpy evaluates elementwise"
+    evidence: >
+      The function is commented 'Computing matrix square roots with SVD' (line 365) and is used as S with
+      S S^T = D (lines 208-210); for the Na+ diffusion matrix at rest the released form gives S S^T off D by
+      96% of D's largest entry (the [7,7] entry 4.4e-8 against 3.6e-7), the matrix product by 1e-15. The
+      README says the file re-implements Goldwyn's MATLAB code, where U*sqrt(S)*V' is a matrix product.
+  - equation: "StochasticHH_ObjectOriented.py line 192 (A_K, second row)"
+    change: "(4 alpha_n, -3 alpha_n - beta_n, 2 beta_n, 0, 0) instead of (4 alpha_n, -3 alpha_n - beta_n, 0, 0, 0)"
+    evidence: >
+      A_K is the generator of the K+ channel's 5-state chain (states with 0-4 open n gates): every column of
+      a generator sums to zero, and the code's third column sums to -2 beta_n (the rate 2 beta_n out of
+      state 2 into state 1 appears on the diagonal, line 193, but not as the inflow into state 1). The
+      corresponding Na+ rows (lines 181-188) have all their inflows.
+  - equation: "StochasticHH_ObjectOriented.py line 203 (D_K, entry [1,1])"
+    change: "4 alpha_n X[0] + (3 alpha_n + beta_n) X[1] + 2 beta_n X[2] instead of 4 alpha_n X[1] + ..."
+    evidence: >
+      The diagonal of the diffusion matrix is the total flux through a state; the flux into state 1 from
+      state 0 is 4 alpha_n X[0], as the code itself writes in the off-diagonal entries of the same row and
+      of row 0 (-(4*alphan(V)*X[0] + betan(V)*X[1]), lines 202-203), and as every other diagonal entry is
+      written (lines 204-206, and the Na+ matrix DNa).
+inputs:
+  I: {quantity: applied_current_density, unit: uA/cm^2}
+  area: {quantity: membrane_area, unit: um^2}
+  sigma: {quantity: current_noise_amplitude, unit: uA/cm^2*ms^0.5}
+outputs:
+  mean_isi: {quantity: mean_isi, unit: ms}
+  cv_isi: {quantity: cv_isi, unit: dimensionless}
+settings:
+  noise_model: FoxLuSystemSize
+  fixes: [sqrtm_product, ak_row2, dk_diag2]
+  dt: 0.01
+  t_max: 1000.0
+  n_isi: 500
+  threshold: 50.0
+  hysteresis: 40.0
+  seed: 20111117
+stochastic: true

@@ -1,0 +1,63 @@
+id: bernaerts_code
+kind: software
+title: "hh_sbi: code and processed data released with Bernaerts et al. 2025 (HH simulator, feature extraction, NPE training schedules, sRRR)"
+authors: [Bernaerts Y, Deistler M, Gonçalves PJ, Beck J, Stimberg M, Scala F, Tolias AS, Macke JH, Kobak D, Berens P]
+year: 2025
+url: https://github.com/berenslab/hh_sbi
+doi: 10.5281/zenodo.7716391
+version: "sha256:b58f5d13e0d95b632e0ebded140764ff8fb1e64e3cd3f213b92c2a0d3ca0c87e"
+licence: GPL-3.0-only
+language: python
+file: corpus/action_potential/code/bernaerts_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  What the code is. The GitHub/Zenodo release of bernaerts2025 (README names the paper; LICENSE GPL-3.0; no
+  version tag, year taken from the paper). Python. code/simulator.py holds the HH model as Brian2 equations in
+  two classes, EphysModel (MOp: 13 parameters, 300 pA step from 100 to 700 ms, 25 degC) and EphysModel_Gouwens
+  (V1: a 14th parameter for the step amplitude, 1 s step, 34 degC), each with its 23 summary statistics
+  (_calculate_summary_statistics) built on ephys_extractor.py and ephys_features.py (modified AllenSDK code).
+  Notebooks: nernst_potentials (reversal potentials), build_simulations (prior, simulator set-up, 15 and 20
+  million prior simulations), build_amortized_posteriors (training schedules of Table 1, NPE with sbi),
+  report_performances (Table 1 fails and distances), deploy_sRRR_and_sBNN (regressions), figures/. Stored
+  outputs: save_sims/*.npz (23 statistics of the MAP and 10-sample posterior simulations of 955 MOp cells for
+  each of the 9 training schedules), pickles of posteriors and parameters (torch/pandas objects, not unpickled
+  here), data/ (Patch-seq metadata, exon counts, cluster annotation). Raw recordings (DANDI 000008) and the
+  prior simulation sets (Zenodo) are not included. Nothing of the code is copied here.
+
+  How it is run. Brian2, torch, sbi and pandas are not installed. The adapters read the released files at run
+  time: hh_mop_released and hh_v1_released execute simulator.py's own set-up statements, Brian2 equation string
+  and feature function from its AST, with our exponential Euler loop for Brian2's state updater and a minimal
+  stand-in for the DataFrame calls of the extractor (q_adapter); nernst_notebook executes the notebook's
+  cells; stored_fail_percentage reads the stored .npz statistics as report_performances does. No training
+  was rerun.
+
+  What it reproduces. (1) Table 1 fail percentages: all 18 MOp entries of rows 1-9 (MAP over 955, posterior
+  over 9550 simulations) come out exactly from the released statistics, with the notebook's mapping of rows
+  to training schedules. The prior row's 52.29% agrees with the notebook's printed count of defined prior
+  simulations (7,155,552 of 15 million: 52.30%, close; the table's value comes from a random draw). The V1 prior
+  row's 52.29% does not: the V1 counts give 60.09%, which supports bernaerts2025/q_v1_prior_row
+  (q_v1_prior_row_code). (2) Nernst potentials: the notebook reruns to its printed outputs and gives the paper's
+  E_Na = 69.0 mV (MOp) and 53.5 mV (V1). The V1 value also uses a 2 mM higher bath Na+ and 34 degC, which the
+  paper does not mention (q_ena_v1_inputs, answering bernaerts2025/q_ena_v1). (3) The simulator, rerun on the
+  notebook's two example parameter sets for both classes, gives the notebook's AP counts (in every seed for
+  three of the four runs, within one AP for the fourth). Its other
+  features agree to within the current-noise spread, except the first AP of one V1 example (q_feature_rerun).
+  Because the release's runs are unseeded, the comparisons are against means of 10 seeds (q_seed_bug).
+  (4) The prior ranges of Table 2, Q10 = 2.3, 300 pA, 100/700 ms, 25/34 degC and 15 million prior
+  simulations are written in the code as printed.
+
+  Differences from the paper. The gate equations use - beta_x x and a depolarizing I_inj, resolving the
+  paper's printed signs (q_signs_code). The current noise has zero mean and SD 10 pA per 0.04 ms step, not
+  N(10 pA; 1 pA) (q_noise_code). Q10 is referenced to 21 degC (Hay gates) and 36 degC (Pospischil gates), and
+  the Ca2+ gates are not scaled (q_q10_references). The "Vm std" feature is the variance (q_vm_variance). In
+  the MOp class, 3rd-AP features need 5 APs, not 3, because the test is applied to ln(count + 3)
+  (q_mop_3rd_ap_condition). This inflates the fail percentages. The "x SD noise" of the training schedules
+  is eps times the SD used as a variance (q_npen_noise_covariance). The V1 E_K is the MOp solution's value at
+  34 degC (q_ek_v1).
+
+  Hidden choices written only in the code: E_K and E_Ca (q_ek_eca); the transform offsets (q_feature_transforms);
+  the time step, filter and spike criteria (q_hidden_settings); the liquid junction potentials 15.4 and 14 mV
+  (q_ljp); and the V1 current prior, 20-870 pA (q_v1_current_prior).
+
+  Not checked: the Table 1 distances, the MAP prior row and the V1 rows (q_unchecked_table1); the posteriors,
+  sRRR/sBNN R2 and the classifiers (q_not_read).

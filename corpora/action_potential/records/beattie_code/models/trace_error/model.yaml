@@ -1,0 +1,45 @@
+id: trace_error
+name: error (eq. F.10) of the cell-specific and averaged-data hERG models against one cell's recording, as the released goodness-of-fit scripts compute it
+role: model
+software: true
+stated: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "212", quote: "cell_specific_diff = sum((sqrt((E-I).^2)))/length(I)"}
+equation: >
+  MexHH.c: dy1/dt = -k12 y1 + k21 y2 + k41 y4 - k14 y1; dy2/dt = -k23 y2 + k32 y3 + k12 y1 - k21 y2;
+  dy3/dt = -k34 y3 + k43 y4 + k23 y2 - k32 y3; y4 = 1 - y1 - y2 - y3; k43 = k12 = P0 exp(P1 v),
+  k34 = k21 = P2 exp(-P3 v), k32 = k41 = P4 exp(P5 v), k23 = k14 = P6 exp(-P7 v); y(0) = 0; X = y3.
+  SimulatingData.m: erev = (R T / F) log(k_o / K_i), T = 273.15 + temperature; I = g X (V - erev).
+  CalculatingGoodnessOfFit*.m: error = sum(sqrt((E - I)^2)) / length(I), over the whole trace
+  (sine wave: capacitive spikes removed); averaged model scaled by s = v*0.01 + 0.000001,
+  v = argmin over a = 0.000001:0.01:5 of sum((D_sine - a I_av,sine)^2)/length.
+inputs:
+  cell: {quantity: cell_number, unit: dimensionless, description: "cell 1-9 (ExperimentalData/cell_index.txt gives its recording)"}
+  T: {quantity: temperature, unit: degC, curve: {quantity: cell_number, unit: dimensionless}, description: temperature each script assigns to each recording}
+  R: {quantity: gas_constant, unit: mJ/mol/K}
+  F: {quantity: faraday_constant, unit: C/mol}
+  K_i: {quantity: k_concentration_in, unit: mM}
+  K_o: {quantity: k_concentration_out, unit: mM}
+  a_start: {quantity: conductance_scale_factor, unit: dimensionless}
+  a_step: {quantity: conductance_scale_factor, unit: dimensionless}
+  a_end: {quantity: conductance_scale_factor, unit: dimensionless}
+  keep_start: {quantity: sample_index, unit: dimensionless, curve: {quantity: segment_index, unit: dimensionless}}
+  keep_end: {quantity: sample_index, unit: dimensionless, curve: {quantity: segment_index, unit: dimensionless}}
+outputs:
+  err_specific: {quantity: rms_current_error, unit: nA, description: the cell-specific model (maximum-likelihood row of the cell's MCMC chain)}
+  err_average: {quantity: rms_current_error, unit: nA, description: "the averaged-data model, its conductance scaled to the cell's sine-wave recording"}
+settings:
+  protocol: sine_wave      # sine_wave | ap | steady_activation | deactivation | inactivation (file names in Protocols/ and ExperimentalData/)
+  substeps: 1              # pieces per 0.1 ms sample inside the analytic sine of protocol 1 (our numerical choice; refined)
+  index_offset: 1          # s = v*0.01 + a_start with MATLAB's 1-based v, as coded (0 would be the grid minimiser)
+stochastic: false
+# Our Python port, not the authors' code (MATLAB and the compiled Mex files cannot run here).
+# `software: true` only so the build hands the model the released folder ($BOXGRAPH_SOURCE), from
+# which it reads Protocols/<protocol>_protocol.mat, ExperimentalData/<ref>/<protocol>_<ref>_dofetilide_subtracted_leak_subtracted.mat,
+# ExperimentalData/cell_index.txt and the MCMCResults chains; its outputs are therefore labelled
+# `run`. Ported lines: MexHH.c 32-93 (output X(1) = 0, X(k) = y3 at (k-1)*0.1 ms), 96-257 (protocol 1
+# with the 0.1 ms shift; file protocols read sample by sample); SimulatingData.m 8, 16, 34-123, 155,
+# 245-275; FindingBestFitsAfterMCMC.m 1-33 with `[i,v] = max(likelihood)`; CalculatingGoodnessOfFitSineWave.m
+# 86-125 and 228-229; CalculatingGoodnessOfFitActionPotential.m 65-121 and 212-214; the Pr3/Pr4/Pr5
+# scripts' (SteadyActivation, Deactivation, Inactivation) lines 84-128 and 229-233. CVODE (BDF, rtol = atol = 1e-8,
+# max step 0.1 ms) is replaced by the exact matrix-exponential solution of the same linear equations
+# (piecewise-constant clamp) and, inside the analytic sine, a mid-point exponential per piece
+# (`substeps` pieces per 0.1 ms sample; refinement ref_sine_substeps).

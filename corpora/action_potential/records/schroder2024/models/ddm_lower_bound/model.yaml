@@ -1,0 +1,43 @@
+id: ddm_lower_bound
+name: DDM lower bound of Table 1 (xo against a 400-trial resample from the ground truth), boundary as printed
+role: model
+stated: {page: 7, quote: "resampling 400 trials with the ground truth parameters. Mean and", where: "Table 1 caption; A7.3"}
+equation: >
+  dz = d(z, t) dt + dW, z0 = 0; decision when |d(z, t)| >= b(t) (printed; read as |z| >= b(t));
+  d = theta1 (constant) or theta1 + theta2 z (leaky); b = theta1 (constant) or b(t) = theta1 - exp(-t/theta2)
+  (exponentially collapsing, as printed); decision time = first-passage time + ndt. Model prior of Fig. 5b
+  (ddm_model_prior); trials undecided after 10 s; datapoints with more than 300 undecided of 400 excluded.
+  Measures |mu - mu_hat|, |sigma - sigma_hat| of decision times and |%correct - %correct_hat| between xo and
+  a resample; mean and SD over 1k test points.
+from_words: true
+built_from: [ddm_model_prior]
+inputs:
+  dc1_lo: {quantity: ddm_drift, unit: 1/s}
+  dc1_hi: {quantity: ddm_drift, unit: 1/s}
+  dl1_lo: {quantity: ddm_drift, unit: 1/s}
+  dl1_hi: {quantity: ddm_drift, unit: 1/s}
+  dl2_lo: {quantity: ddm_leak, unit: 1/s}
+  dl2_hi: {quantity: ddm_leak, unit: 1/s}
+  bc1_lo: {quantity: ddm_bound_height, unit: dimensionless}
+  bc1_hi: {quantity: ddm_bound_height, unit: dimensionless}
+  be1_lo: {quantity: ddm_bound_height, unit: dimensionless}
+  be1_hi: {quantity: ddm_bound_height, unit: dimensionless}
+  be2_lo: {quantity: ddm_bound_collapse_time, unit: s}
+  be2_hi: {quantity: ddm_bound_collapse_time, unit: s}
+  ndt_lo: {quantity: ddm_nondecision_time, unit: s}
+  ndt_hi: {quantity: ddm_nondecision_time, unit: s}
+  n_trials: {quantity: trial_count, unit: dimensionless}
+  t_max: {quantity: ddm_max_decision_time, unit: s}
+  max_undecided: {quantity: undecided_trial_limit, unit: dimensionless}
+  n_test: {quantity: observation_count, unit: dimensionless}
+  n_train: {quantity: datapoint_count, unit: dimensionless}
+outputs:
+  dmu_mean: {quantity: dt_mean_absdiff_mean, unit: s}
+  dmu_sd: {quantity: dt_mean_absdiff_sd, unit: s}
+  dsigma_mean: {quantity: dt_sd_absdiff_mean, unit: s}
+  dsigma_sd: {quantity: dt_sd_absdiff_sd, unit: s}
+  dcorrect_mean: {quantity: correct_pct_absdiff_mean, unit: percent}
+  dcorrect_sd: {quantity: correct_pct_absdiff_sd, unit: percent}
+  n_kept: {quantity: datapoint_count, unit: dimensionless}
+settings: {seed: 0, dt: 0.005, batch: 50, c_leak_bc: 0.5}
+stochastic: true

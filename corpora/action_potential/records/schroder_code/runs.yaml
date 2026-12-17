@@ -1,0 +1,37 @@
+# ---- counts and factors of the released additive model
+- id: run_prior_summary
+  model: prior_summary
+  inputs: {}
+  outputs: {n_models: n_models_code, n_params: n_params_code, n_components: n_components_code, p_n1: p_n1_code,
+            c_pos: c_pos_code, c_neg: c_neg_code, n_grid: n_grid_code}
+
+# ---- the released parameter priors, parameter by parameter (index of Table S1's rows, flattened)
+- id: run_prior_bounds
+  model: prior_bounds
+  inputs: {}
+  sweep: {i: bounds_lo_printed}
+  outputs: {lo: bounds_lo_run, hi: bounds_hi_run}
+
+# ---- RMSE to a ground-truth resample and to a prior-predictive sample (Table S3)
+- id: run_resample_rmse
+  model: resample_rmse
+  inputs: {n_obs: n_obs_printed}
+  settings: {seed: 0, max_len_token: 20}
+  outputs: {gt_mean: rmse_gt_mean_code, gt_sd: rmse_gt_sd_code, prior_mean: rmse_prior_mean_code, prior_sd: rmse_prior_sd_code}
+  note: >
+    1k observations as Table S3; max_len_token = 20 as sample_additive_dataset.ipynb (get_dataset); one
+    resample per observation for both columns (q_rmse_samples_per_obs). Replicates differ by seed.
+
+# ---- exact prior of each plotted model and component (compared with schroder2024's figures in validations.yaml)
+- id: run_prior_columns
+  model: additive_prior
+  inputs: {}
+  sweep: {k: sigma_row_fig3b}
+  outputs: {p: prior_columns_code}
+  note: "one run per plotted column of Fig. 3b (the sweep takes the columns of its printed Σ row)"
+- id: run_prior_marginals
+  model: prior_marginal
+  inputs: {}
+  sweep: {k: params_per_comp_code}
+  note: "one run per component l1, l2, q, sin, n1, n2 (the sweep takes the rows of theta_partition)"
+  outputs: {p: prior_marginals_code}

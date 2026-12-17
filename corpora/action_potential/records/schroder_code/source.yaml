@@ -1,0 +1,52 @@
+id: schroder_code
+kind: software
+title: "simulation_based_model_inference: graph prior over model components and data handling for SBMI"
+authors: [Schröder C]
+year: 2024
+url: https://github.com/mackelab/simulation_based_model_inference
+language: Python
+licence: MIT (LICENSE, Copyright (c) 2024 mackelab)
+version: "sha256:4fc7dfe2c26161c8ca7d728b3523d88af60d176e6152b297ebead07d547a7eaa"
+file: corpus/action_potential/code/schroder_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  What the code is: the released part of schroder2024's SBMI code (package sbmi, setup.py; the package is
+  named 'GrassmannBinaryDistribution' there, version 0.0). sbmi/graph_prior/graph_model.py defines the model
+  prior as a directed graph with dynamically changing weights (ModelGraph: random walk get_random_walk,
+  update rules update_dynamic_properties; Model: sample_model = walk + parameter draws + compile);
+  sbmi/graph_prior/additive_model/model_specs.py instantiates the six-component additive model of Sect. 3.1
+  and Table S1 (components, edge weights, couplings, uniform parameter priors, dt) as `additivemodel`;
+  additive_model_compiler.py compiles a sampled walk with sympy and simulates it with its noise
+  (run_model); sbmi/data_handling.py samples training sets and converts between token lists, binary
+  model vectors and flattened parameters; model_def.py is an older unused base class. Two notebooks
+  (sample_additive_dataset, graph_layout) are the entry points: they sample datasets, plot the empirical
+  model prior and draw the prior graph (prior_additive.png). Not released (README): the mixture-of-Grassmann
+  model posterior, the Gaussian MDN and its training (other repositories), and the DDM and Hodgkin-Huxley
+  simulators (data_handling names them but raises NotImplementedError). Nothing was retrained.
+
+  How it was read: the code is Python and runs here, through adapters that import it from
+  $BOXGRAPH_SOURCE with a stand-in for torch (not installed; used only to hold two constant arrays,
+  q_torch_standin). The adapters compute the code's model prior exactly, by following every branch of its
+  own walk with its own update rule, and run its own sampler and simulator.
+
+  What it reproduces: the 30 possible models (Sect. 3.1), the seven parameters and six components of
+  Table S1, every parameter prior bound of Table S1, and the factors c = 2 and c = 0.5 of A7.1 (consistency).
+  The code supplies what the paper leaves out: the prior graph's edge weights (q_edge_weights; only line
+  widths in Fig. 3a), p(n1) = 1/2 exactly (confirming the value schroder2024's record added, q_p_n1), and
+  the data grid dt = 0.02 on [0, 10), 500 points, which differs from the 200 points that record added and
+  leaves t = 10 off the grid (q_grid_hidden). The coupling rules are the code's reading of A7.1's words, plus
+  an unstated rule that removes the edges into a visited node (q_coupling_rules).
+
+  What it does not reproduce: the Reference RMSE 6.87 (6.05) and the Prior RMSE 15.24 (7.95) of Table S3,
+  recomputed with the code's sampler and simulator over 1k observations, come out a little lower, by more
+  than the record's replicate spread but by about the paper's own Monte-Carlo error (q_rmse_difference;
+  the number of samples per observation is not stated, q_rmse_samples_per_obs). The exact prior is set
+  against the empirical priors plotted in Figs. 3b and S1b and the prior marginals of Figs. S2b and S1c as
+  cross-record checks (validations.yaml, q_figures_by_reference). Not checkable against this code: every
+  result of a trained network, every DDM and HH result, the 11- and 20-component models (2048 and 1M
+  combinations), and the Bayes factors of A7.2 (q_not_released, q_unused_components, q_bayes_factors_a72).
+
+  Other differences and oddities: graph_layout.ipynb labels the two noise nodes the other way round from
+  Table S1 (q_noise_labels); the compiler holds branches for components not in the released model,
+  one of which calls an undefined GaussKernel (q_unused_components); model_def.py's categorical prior uses an
+  undefined name (q_submodel_categorical).

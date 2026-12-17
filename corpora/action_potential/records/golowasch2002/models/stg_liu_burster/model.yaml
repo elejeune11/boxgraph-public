@@ -1,0 +1,45 @@
+id: stg_liu_burster
+name: single-compartment STG model neuron with five voltage-dependent conductances, simulated and classified by spikes per burst
+role: model
+stated: {page: 1, printed_page: "1129", quote: "standard Hodgkin-Huxley equations to describe five voltage-depen", where: "Methods, Model description"}
+reconstructed: >-
+  The paper takes the kinetics "exactly as described in Liu et al. (1998)" and prints none of them,
+  nor its rule for counting spikes per burst; Liu et al. (1998) is not in the corpus. The reader
+  rebuilds the kinetics from the prinz2003 record's Table 1 (Liu et al.'s currents with time constants
+  doubled) and classifies the activity by a rule of its own.
+equation: >-
+  Hodgkin-Huxley currents gNa, gKd, gA, gKCa, gCa (CaT + CaS with gCaT/gCaS = 1.25) and a fixed leak;
+  kinetics of Liu et al. (1998); Ca2+ buffering as in Liu et al. with a time constant of 200 ms
+  (Methods, p. 1). Not printed in the paper; the code states the reconstruction.
+inputs:
+  gNa: {quantity: g_na_max, unit: mS/cm^2}
+  gKd: {quantity: g_kd_max, unit: mS/cm^2}
+  gCaT: {quantity: g_ca_max, unit: mS/cm^2}
+  gA: {quantity: g_a_max, unit: mS/cm^2}
+  gKCa: {quantity: g_kca_max, unit: mS/cm^2}
+  gleak: {quantity: g_leak, unit: mS/cm^2}
+  ca_ratio: {quantity: ca_fast_slow_ratio, unit: dimensionless}
+  ENa: {quantity: na_reversal, unit: mV}
+  EK: {quantity: k_reversal, unit: mV}
+  Eleak: {quantity: leak_reversal, unit: mV}
+  A: {quantity: membrane_area, unit: cm^2}
+  C: {quantity: membrane_capacitance, unit: nF}
+  tau_Ca: {quantity: ca_buffer_time_constant, unit: ms}
+  f: {quantity: ca_current_to_concentration, unit: uM/nA}
+  Ca0: {quantity: resting_ca, unit: uM}
+  Ca_out: {quantity: extracellular_ca, unit: mM}
+  T: {quantity: temperature, unit: K}
+  V0: {quantity: initial_potential, unit: mV}
+  Ca_init: {quantity: initial_ca, unit: uM}
+  tau_factor: {quantity: time_constant_factor, unit: dimensionless}
+  area_limit: {quantity: one_spike_area_limit, unit: mV*s}
+outputs:
+  activity:
+    quantity: activity_pattern
+    unit: category
+    categories: [silent, tonic spiking, one-spike burster, two-spike burster, three-spike burster, four-spike burster, five-spike burster, irregular]
+    description: "the reader's rule (model.py); None with a single spike or fewer than two complete cycles in the window"
+  spikes_per_burst: {quantity: spikes_per_burst, unit: dimensionless}
+  period: {quantity: cycle_period, unit: s}
+settings: {dt: 0.05, t_transient: 10000.0, t_measure: 5000.0, spike_threshold: 0.0, gap_fraction: 0.5, regular_ratio: 1.5}
+stochastic: false

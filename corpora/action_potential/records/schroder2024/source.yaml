@@ -1,0 +1,56 @@
+id: schroder2024
+kind: article
+title: Simultaneous Identification of Models and Parameters of Scientific Simulators
+authors: [Schröder C, Macke JH]
+year: 2024
+venue: Proceedings of the 41st International Conference on Machine Learning (ICML 2024), PMLR 235
+file: corpus/action_potential/2024_Schroder_Macke_SBMI.pdf
+url: https://github.com/mackelab/simulation_based_model_inference
+page_range: [1, 33]
+pages: {1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "11", 12: "12", 13: "13", 14: "14", 15: "15", 16: "16", 17: "17", 18: "18", 19: "19", 20: "20", 21: "21", 22: "22", 23: "23", 24: "24", 25: "25", 26: "26", 27: "27", 28: "28", 29: "29", 30: "30", 31: "31", 32: "32", 33: "33"}
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-16"}
+notes: >
+  A methods paper (SBMI: neural posterior estimation over which components a simulator has and their
+  parameters, with a mixture-of-Grassmann posterior over binary model vectors and a Gaussian MDN over
+  parameters), shown on an additive 'symbolic regression' model, drift-diffusion models (DDM) and a
+  Hodgkin-Huxley model with a channel library (leak, K, Km, Na, CaL, noise; Pospischil et al. 2008
+  kinetics) on synthetic traces and ten Allen Cell Types recordings. Almost every result is the output of
+  trained networks (posteriors, KL, c2st, RMSE of posterior predictives, MSE of summary statistics) and
+  cannot be recomputed without the released code and data, which are not attached (they are to come as
+  separate code and data records). The record checks what the printed equations and inputs do produce:
+  (1) the counts 2^11 = 2048 and 2^20 ≈ 1M of model-component combinations (Fig. S4);
+  (2) the DDM Bayes factor B = 2.32 of the example observation from the printed posteriors 0.75/0.25 and
+  the model prior of Fig. 5b with the stated factor-two rule, computed exactly by enumerating random walks
+  (gives 2.25; q_bf_ddm_prior, q_ddm_rule_name);
+  (3) the 'Reference' RMSE of Table S3, 6.87 (6.05), between an observation and a resample from its
+  ground-truth additive model: only the noise component matters, with p(n1) = 1/2 and the grid size added;
+  (4) the 'lower bound' column of Table 1 (|mu - mu_hat|, |sigma - sigma_hat|, deviation of % correct,
+  each as mean and SD over 1k test points) and the ≈180k datapoints kept of 200k, by simulating the DDM as
+  printed and as a variant with the collapsing boundary theta1 exp(-t/theta2) (the printed theta1 -
+  exp(-t/theta2) does not collapse; q_ddm_boundary_form). Simulation by Euler-Maruyama rather than pyDDM's
+  Fokker-Planck solver; undecided trials left out of the decision-time statistics;
+  (5) the number of spiking models among prior draws of the HH model (41k of 100k; 439 of the 1k test
+  traces), by simulating the printed current balance with Pospischil kinetics under the prior of Fig. S8
+  and Table S12, counting spikes with the corpus's shared spike code. The reversal potentials, initial
+  state, step onset and capacitance are added (from Goncalves et al. 2020 and Pospischil et al. 2008);
+  the prior bounds' units are not printed and are read as S/cm^2 (q_hh_units).
+  Left out: the Grassmann and MoGr formulas (no printed numbers), network sizes and training settings
+  (Tables S5, S6, S8, S13, batch sizes, 500k/200k/100k samples except where they feed a count), the
+  additive-model Bayes factors 1.02 and 1.45 and the prior RMSE 15.24 (they need the unprinted edge
+  weights of Fig. 3a; q_additive_prior_weights), the marginal performances, KL, correlation 0.85, c2st
+  modes and percentiles, SBMI posterior-predictive measures and the Table S9-S11 values (outputs of the
+  trained networks or of fits to the Roitman & Shadlen data, not attached), the MSE-on-densities row of
+  Table 1 (pyDDM's loss on solved densities), the 31k spiking models under the 'fully connected' prior
+  (not specified; q_hh_full_prior), the 99,895 finite simulations, and the 24 summary statistics. No figure
+  was digitized in this pass (q_figures_not_read): the model priors and posteriors, SBC curves and
+  posterior-predictive plots are left for a figure pass.
+  Figure pass (2026-12-16, figures.yaml / figures.md): calibrated readings by the record's code of the model
+  priors and posteriors (Figs. 3b, S1b, S6b, S11 a2/b2), the component marginals (S1c, S2b), the KL and RMSE
+  curves with SD bars and the gt-samples and prior lines (Figs. 4a-b, S4), the c2st histograms (Figs. 4c-d,
+  S12a), the summary-statistic bars (S10c-d, the Allen recording's as a measurement) and the HH parameter
+  posterior modes and ground truths (S11 a1/b1). New checks: the stated DDM prior against the plotted one (it
+  differs; the plotted prior gives B = 2.35, matching 2.32: q_fig_ddm_plotted_prior), the HH prior graph against
+  Fig. S11 (close), marginals summed from Fig. 3b/S1b against S2b/S1c, the gt-samples lines against
+  additive_gt_rmse and Table S3, the c2st modes and percentiles against the caption (q_fig_c2st_mode), and the
+  500k RMSE against Table S3 (q_fig_rmse_500k). Fig. 6 (measured decision-time histograms) is left out: its bars
+  are hidden under the posterior bands; Fig. S3's scatter is too overlapped to separate.

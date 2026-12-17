@@ -1,0 +1,39 @@
+id: hh_bernaerts
+name: single-compartment HH-based model of a cortical neuron (Pospischil-type channels plus Nat, Kv3.1, rSS)
+role: model
+stated: {page: 11, printed_page: "10", quote: "The HH-based model solves the following ordinary differential", where: "methods, ODE on pp. 10-11"}
+equation: >
+  dVm/dt = (1/C)(INa + INat + IKd + IM + IKv3.1 + IL + Ileak - Iinj - Inoise);
+  INa = gNa m^3 h (ENa+ - Vm); INat = gNat m^3 h (ENa+ - Vm) [hatted gates]; IKd = gKd n^4 (EK+ - Vm);
+  IM = gM p (EK+ - Vm); IKv3.1 = gKv3.1 v (EK+ - Vm); IL = gL q^2 r (ECa2+ - Vm); Ileak = gleak (Eleak - Vm);
+  dx/dt = alpha_x(Vm)(1 - x) + beta_x(Vm) x
+described_from: pospischil2008
+inputs:
+  C: {quantity: specific_capacitance, unit: uF/cm^2}
+  Rinput: {quantity: input_resistance, unit: Mohm}
+  tau: {quantity: membrane_time_constant, unit: ms}
+  gNat: {quantity: nat_conductance_density, unit: mS/cm^2}
+  gNa: {quantity: na_conductance_density, unit: mS/cm^2}
+  gKd: {quantity: kd_conductance_density, unit: mS/cm^2}
+  gM: {quantity: m_conductance_density, unit: mS/cm^2}
+  gKv31: {quantity: kv31_conductance_density, unit: mS/cm^2}
+  gL: {quantity: l_conductance_density, unit: mS/cm^2}
+  Eleak: {quantity: leak_reversal_potential, unit: mV}
+  tau_max: {quantity: adaptation_tau_max, unit: ms}
+  VT: {quantity: threshold_parameter, unit: mV}
+  rSS: {quantity: rate_to_steady_state, unit: dimensionless}
+  ENa: {quantity: sodium_reversal_potential, unit: mV}
+  Iinj: {quantity: injected_current, unit: pA}
+outputs:
+  n_spikes: {quantity: spike_count, unit: dimensionless}
+settings: {seed: 0}    # added: the paper gives no seed; the model is not runnable
+stochastic: true
+runnable: false
+not_runnable_reason: >
+  Only the current-balance equation and the current forms are printed. The rate functions alpha_x and
+  beta_x of the eight gates are deferred to refs. 23 and 24 ("as previously described"); E_K and E_Ca are
+  not printed; the reference temperature of the Q10 = 2.3 scaling, how r_SS enters the Na and Kd rates,
+  how C, R_input and tau (three free parameters) fix the membrane area and g_leak, the time step and the
+  noise process are not given; the printed gate equation has + beta_x x (q_gate_sign). No parameter set
+  (MAP or prior sample) behind any printed trace or feature is printed as numbers, so the model cannot be
+  run on the paper's own inputs. Released code (github.com/berenslab/hh_sbi) is not attached to this record.

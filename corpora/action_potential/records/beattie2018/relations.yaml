@@ -1,0 +1,64 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's port units
+- id: rel_nernst_eq8_hodgkin1952_na_k_eq3
+  kind: same_as
+  a: hodgkin1952_na_k/nernst_shift_eq3
+  b: beattie2018/nernst_eq8
+  mapping: {T: "T", z: "1", K_out: "1", K_in: "ratio"}
+  output_map: {E_K: dE}
+  regime: {ratio: [0.1, 1], T: [273, 310]}
+  provenance: proposed
+  reason: >
+    Both are the Nernst equation for a monovalent cation, (RT/F) ln of a
+    concentration ratio: Hodgkin & Katz's Eq. 3 gives the shift of the sodium
+    potential, (RT/F) ln([Na]o/[Na]'o), and Beattie et al.'s Eq. 8 gives the
+    potassium reversal potential, (RT/zF) ln([K]out/[K]in). With z = 1 and the
+    concentration ratio [K]in/[K]out standing for [Na]'o/[Na]o the two forms are
+    one. Only the form is shared: a shift of the sodium potential and a
+    potassium reversal potential are different quantities. Neither paper states
+    the link; Beattie et al. cite only the later Hodgkin & Huxley (1952)
+    J Physiol 117 paper, not this one.
+- id: rel_nernst_eq8_hodgkin1952_components_concentration_cell
+  kind: same_as
+  a: hodgkin1952_components/concentration_cell
+  b: beattie2018/nernst_eq8
+  mapping: {T: "T + 273.15", z: "1", K_out: "1000*K_ref", K_in: "1000*K_test"}
+  output_map: {E_K: dEK}
+  regime: {K_test: [0.001, 0.5], K_ref: [0.001, 0.5], T: [0, 40]}
+  provenance: proposed
+  reason: >
+    Both are the Nernst equation for potassium. Hodgkin & Huxley's "ordinary equation for a
+    concentration cell" (p. 21, not printed) gives the change of the potassium potential,
+    -(RT/F) ln([K]test/[K]ref) with potentials outside minus inside, and Beattie et al.'s
+    Eq. 8 gives E_K = (RT/zF) ln([K]out/[K]in). With z = 1, the reference solution's
+    concentration standing for [K]out and the test solution's for [K]in, the two are one.
+    T is in degC in the first and K in the second, and concentrations in mol/kg and mM
+    (taken as 1 mol/kg = 1000 mM, which the ratio does not depend on). Only the form is
+    shared: a change of potassium potential between two solutions and a reversal potential
+    across a membrane are different quantities. Neither paper states the link; Beattie et
+    al. cite Hodgkin & Huxley's later J Physiol 117 paper, not this one.
+#
+# beattie_code (the paper's released MATLAB code, relation job beattie2018+beattie_code, 2026-12-17).
+# The paper says "All simulations were performed in MATLAB" with code available to download (p. 8) and
+# that "All computational codes ... are openly available" at github.com/mirams/sine-wave (p. 16), so
+# the code is stated to be the paper's own implementation. One relation is entered: Eq. 8 and
+# SimulatingData.m's erev. Not entered, because the atlas tests relations on single values and these
+# code models take or give whole curves (and read the released files): herg_pr3_iv vs
+# beattie_code/iv_peak_tail (the paper says the Pr3 I-V comes from "a MatLab script (included in code
+# download)", p. 24; the code's model takes a cell number and reads its MCMC chain, so its inputs
+# cannot be written in P1..P8 either), sine_max_eq1 vs beattie_code/sine_protocol_max (the code's
+# step times are a curve port), and the hERG ODE (herg_pr4_iv, herg_pr4_tau_inact, herg_pr5_tau_deact)
+# vs beattie_code/trace_error (an error against recordings, no shared output). Those agreements are
+# checked as data instead: the code's records link its values to this record's (from_datum) and the
+# figure readings of Figs. 5D and 7B are linked to the released figure files in cited.yaml.
+- id: rel_nernst_eq8_code
+  kind: same_as
+  a: beattie2018/nernst_eq8
+  b: beattie_code/nernst_code
+  mapping: {temperature: "T - 273.15", R: "8314.462618", F: "96485.33212", K_i: "K_in", K_o: "K_out"}
+  regime: {T: [288, 313], z: [1, 1], K_out: [1, 20], K_in: [100, 160]}
+  provenance: stated
+  citation: {page: 8, quote: "All simulations were performed in MATLAB", where: "text after Eq. 8 (valence 'in this case 1'); code deposition p. 16"}
+  assumptions:
+    - "z = 1: the paper says the valence is 'in this case 1' (p. 8); the code has no z"
+    - "the code takes the temperature in degC and adds 273.15 (SimulatingData.m line 253); Eq. 8 takes T in K"
+    - "R and F are mapped to the CODATA values nernst_eq8 uses (8314.462618 mJ/(mol K), 96485.33212 C/mol), so the test is of the form; the code's own constants (R = 8314, F = 96485) are data, sim_R and sim_F, and shift E_K by under 0.01 %"

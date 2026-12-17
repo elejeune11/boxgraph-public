@@ -1,0 +1,171 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's own port units.
+#
+# goldwyn2011 (the paper whose MATLAB code this file re-implements), checked 2026-12-17.
+# The code states the relation: "This code is a re-implementation of Matlab code written by Joshua Goldwyn"
+# (line 6), the code released with goldwyn2011 (ModelDB 138950), and names its noise models after the paper's:
+# "FoxLuSystemSize - system size conductance noise, Fox and Lu model" (line 45), 'Current', 'Subunit', 'VClamp'.
+# The record's ISI adapter code_isi fixes noiseModel = 'FoxLuSystemSize' in its settings, and a relation runs
+# each model with its own settings, so the relation that can be tested is with goldwyn2011/syst_size_isi
+# (Eqs. 1**, 2, 6-9 under DC current). Both are stochastic simulations of one model by two codes with their
+# own seeds and budgets (the paper's record: 50 membranes, 500 intervals; the code's adapter: one membrane,
+# 1,000 ms), so the relation is approximated_by, one output per relation.
+# Not entered:
+# - current_noise_isi and subunit_isi with code_isi: the port shapes match (I, sigma), but code_isi as a model
+#   is the Fox and Lu noise; the code's 'Current' and 'Subunit' runs are settings of the validations
+#   (val_fig2a_current, val_fig2a_subunit, ...) against the paper's Fig. 2 readings, which already test them.
+#   No helper model is added: the code states its models by name, not in a form that needs one.
+# - the fixed-voltage models (code_fixed_v, code_fixed_v_fixed with syst_size_fixed_v, subunit_fixed_v,
+#   binomial_open_stats): all take or give whole curves, and relations are tested on single values; the
+#   validations compare them with the paper's Fig. 1 readings.
+# - channel_counts with goldwyn2011/channel_count_scaling: the code's densities 60 and 18 per um2 are the
+#   paper's 6,000 and 1,800 channels for 100 um2 (cmp_N_Na_100, cmp_N_K_100 in this record already compare
+#   them); channel_count_scaling is the reader's reconstruction (constant density) and the code never states
+#   it, so a relation would be a test of two two-line formulas with nothing stated behind it.
+# cited.yaml: every datum here that names goldwyn2011 as its source already carries from_datum (area_default,
+# noise_std_default, sigma_paper, area_paper, N_Na_paper, N_K_paper). goldwyn2011's data name only ref-27, and
+# the code releases no numbers of its own that the paper prints (no data files, no stored results), so no
+# figure reading of the paper can be linked to released values.
+- id: rel_syst_size_code_mean_isi
+  kind: approximated_by
+  a: goldwyn2011/syst_size_isi
+  b: goldwyn_code/code_isi
+  mapping: {I: "I", area: "N_Na/60", sigma: "0"}
+  output_map: {mean_isi: mean_isi}
+  regime: {I: [4, 12], C: [1, 1], gNa: [120, 120], gK: [36, 36], gL: [0.3, 0.3], ENa: [115, 115],
+           EK: [-12, -12], EL: [10.6, 10.6], N_Na: [6000, 6000], N_K: [1800, 1800]}
+  tolerance: 0.15
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "6", quote: "This code is a re-implementation of Matlab code written by Joshua Goldwyn"}
+  assumptions:
+    - "the code's 'FoxLuSystemSize' noise model (lines 45, 173-210, 260-267) is the paper's system-size model, Eqs. 1**, 6-9; the paper's MATLAB code itself could not be obtained (q_python_port)"
+    - "area = N_Na/60: the code sets NNa = round(area*60), NK = round(area*18) (lines 118-119), so the paper's 6,000 and 1,800 channels are area 100 um2; N_K is then 1,800, as the regime holds it. sigma is not used by this noise model"
+    - "the code fixes C, gNa, gK, gL, EK, EL at HH's values (as the regime) and ENa at 120 mV, where the paper uses 115 (q_ena_120); the regime holds the paper's values, so a difference may come from ENa as well as from the code's matrix errors (q_sqrtm, q_ak_row, q_dk_entry)"
+    - "regime of I: 4-12 uA/cm2, the part of Fig. 2's range (0-12) where both fire; tolerance 0.15 (added): the sampling error of the mean of one seeded 1,000 ms run (tens of intervals at CV up to about 0.6) is below about 10%"
+- id: rel_syst_size_code_cv_isi
+  kind: approximated_by
+  a: goldwyn2011/syst_size_isi
+  b: goldwyn_code/code_isi
+  mapping: {I: "I", area: "N_Na/60", sigma: "0"}
+  output_map: {cv_isi: cv_isi}
+  regime: {I: [4, 12], C: [1, 1], gNa: [120, 120], gK: [36, 36], gL: [0.3, 0.3], ENa: [115, 115],
+           EK: [-12, -12], EL: [10.6, 10.6], N_Na: [6000, 6000], N_K: [1800, 1800]}
+  tolerance: 0.25
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "6", quote: "This code is a re-implementation of Matlab code written by Joshua Goldwyn"}
+  assumptions:
+    - "mapping and regime as in rel_syst_size_code_mean_isi"
+    - "tolerance 0.25 (added): the CV of tens of intervals from one seeded run has a larger sampling error than the mean"
+- id: rel_syst_size_code_fixed_mean_isi
+  kind: approximated_by
+  a: goldwyn2011/syst_size_isi
+  b: goldwyn_code/code_isi_fixed
+  mapping: {I: "I", area: "N_Na/60", sigma: "0"}
+  output_map: {mean_isi: mean_isi}
+  regime: {I: [4, 12], C: [1, 1], gNa: [120, 120], gK: [36, 36], gL: [0.3, 0.3], ENa: [115, 115],
+           EK: [-12, -12], EL: [10.6, 10.6], N_Na: [6000, 6000], N_K: [1800, 1800]}
+  tolerance: 0.15
+  provenance: proposed
+  reason: >
+    The code states that it re-implements the paper's code (line 6); code_isi_fixed is that code with the three
+    Fox and Lu matrix lines corrected (sqrtm product, A_K row 2, D_K[1,1]; evidence in its model.yaml), which
+    makes its open-fraction variances at rest match the paper's Eqs. 12-13 as the paper says the model should.
+    If the remaining difference from the paper's system-size model is only ENa (120 against 115 mV), the
+    corrected code should give the paper model's ISI statistics within the sampling error of one run.
+  assumptions:
+    - "mapping and regime as in rel_syst_size_code_mean_isi; the code's ENa = 120 mV is not corrected (q_ena_120)"
+- id: rel_syst_size_code_fixed_cv_isi
+  kind: approximated_by
+  a: goldwyn2011/syst_size_isi
+  b: goldwyn_code/code_isi_fixed
+  mapping: {I: "I", area: "N_Na/60", sigma: "0"}
+  output_map: {cv_isi: cv_isi}
+  regime: {I: [4, 12], C: [1, 1], gNa: [120, 120], gK: [36, 36], gL: [0.3, 0.3], ENa: [115, 115],
+           EK: [-12, -12], EL: [10.6, 10.6], N_Na: [6000, 6000], N_K: [1800, 1800]}
+  tolerance: 0.25
+  provenance: proposed
+  reason: >
+    As rel_syst_size_code_fixed_mean_isi, for the CV of the intervals.
+  assumptions:
+    - "mapping and regime as in rel_syst_size_code_mean_isi; tolerance as in rel_syst_size_code_cv_isi"
+
+# hodgkin1952d, checked 2026-12-17. The code's docstring heads its six rate functions (lines 341-363)
+# "Subunit kinetics (Hodgkin and Huxley parameters)" (line 337). The helper model code_rates (added for these
+# relations) evaluates the released functions; hodgkin1952d/hh_rates is HH's eqns. 12, 13, 20, 21, 23, 24.
+# HH measure V from rest with depolarization negative, the code with depolarization positive, so the code's
+# V is -V (both in mV); rates are 1/ms in both. One output per relation, so one relation per rate.
+# Not entered: code_isi, code_fixed_v and their corrected variants are stochastic, with noise models
+# (FoxLuSystemSize as their settings fix) and ISI or open-fraction-variance outputs that no hodgkin1952d model
+# has; HH's membrane models give spike shapes after a shock, not intervals under DC current, and the
+# fixed-voltage models take whole curves. channel_counts has no counterpart in HH.
+- id: rel_hh_rates_code_alpha_m
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {alpha_m: alpha_m}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"
+- id: rel_hh_rates_code_beta_m
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {beta_m: beta_m}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"
+- id: rel_hh_rates_code_alpha_h
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {alpha_h: alpha_h}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"
+- id: rel_hh_rates_code_beta_h
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {beta_h: beta_h}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"
+- id: rel_hh_rates_code_alpha_n
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {alpha_n: alpha_n}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"
+- id: rel_hh_rates_code_beta_n
+  kind: same_as
+  a: hodgkin1952d/hh_rates
+  b: goldwyn_code/code_rates
+  mapping: {V: "-V"}
+  output_map: {beta_n: beta_n}
+  regime: {V: [-110, 40]}
+  provenance: stated
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative (p. 505); the code's V is from rest with depolarization positive, so the code's V is HH's -V"
+    - "regime added: HH's V from -110 mV (a 110 mV depolarization, beyond the spike) to +40 mV (hyperpolarization)"

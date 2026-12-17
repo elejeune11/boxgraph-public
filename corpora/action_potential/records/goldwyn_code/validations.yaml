@@ -1,0 +1,257 @@
+# The released code run against what goldwyn2011 plots for the same models. These are reproductions of the
+# paper's own results by its code; a comparison with another record's datum can only be entered as a
+# validation. The paper's curves and points are read from its figures by its record (goldwyn2011), and the
+# Fig. 1 trajectory is its reading of the Markov chain trace of Fig. 1A.
+#
+# Fig. 1 (fixed voltage trace, 100 um2): code_fixed_v repeats the code's own solver n_trials times along the
+# trace (one call, replicates 1: the trials are inside it; its variances carry their sampling error).
+- id: val_fig1b_mean_na
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: ODE, n_trials: 1, at: [40, 50, 60, 64, 66, 67, 67.5, 68, 68.25, 68.5, 68.75, 69.25, 69.5, 70, 70.5, 71, 72, 73, 74, 76, 78, 80, 84, 88]}
+  replicates: 1
+  output: mean_na
+  against: goldwyn2011/mean_na_fig1b
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/mean_open_na: mean_open_na}
+  basis: "Fig. 1B is m^3 h of the deterministic gating (Eq. 10) along the Fig. 1A trace; the code's 'ODE' model steps the same gating with the same rates (lines 245-247, 341-363) and its NaFraction is m^3 h."
+- id: val_fig1b_mean_k
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: ODE, n_trials: 1, at: [40, 50, 60, 64, 66, 67, 67.5, 68, 68.25, 68.5, 68.75, 69, 69.25, 69.5, 70, 70.5, 71, 72, 73, 74, 76, 78, 80, 84, 88]}
+  replicates: 1
+  output: mean_k
+  against: goldwyn2011/mean_k_fig1b
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/mean_open_k: mean_open_k}
+  basis: "Fig. 1B's K+ curve is n^4 (Eq. 11) along the Fig. 1A trace; the code's 'ODE' KFraction is n^4."
+
+# Fox and Lu's system-size model as released (red curves of the left insets)
+- id: val_fig1c_inset_syst
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: FoxLuSystemSize}
+  replicates: 1
+  output: var_na
+  against: goldwyn2011/var_na_syst_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "Fig. 1C's red curve is the variance of the Na+ open fraction of Fox and Lu's system-size model over 5,000 runs on the Fig. 1A trace; the code's 'FoxLuSystemSize' noise model is that model (lines 173-210, 260-267). 200 trials here (q_n_trials)."
+- id: val_fig1c_inset_syst_unbounded
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: FoxLuSystemSize}
+  replicates: 1
+  output: var_na_unbounded
+  against: goldwyn2011/var_na_syst_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "As val_fig1c_inset_syst, the variance taken before the code bounds the open fraction to [0, 1] (line 280); the paper does not say which it plots (q_bounds)."
+- id: val_fig1d_inset_syst
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: FoxLuSystemSize}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_syst_fig1d_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "Fig. 1D inset, red: the K+ variance of the system-size model on the Fig. 1A trace; the code's 'FoxLuSystemSize'."
+
+# The same with the three matrix lines corrected (code_fixed_v_fixed)
+- id: val_fig1c_inset_syst_fixed
+  model: code_fixed_v_fixed
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  replicates: 1
+  output: var_na
+  against: goldwyn2011/var_na_syst_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "As val_fig1c_inset_syst, with the matrix square root and the two K+ matrix entries corrected (q_sqrtm, q_ak_row, q_dk_entry)."
+- id: val_fig1c_inset_syst_fixed_unbounded
+  model: code_fixed_v_fixed
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  replicates: 1
+  output: var_na_unbounded
+  against: goldwyn2011/var_na_syst_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "As val_fig1c_inset_syst_fixed, before the code's bounds to [0, 1] (q_bounds)."
+- id: val_fig1d_inset_syst_fixed
+  model: code_fixed_v_fixed
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_syst_fig1d_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "As val_fig1d_inset_syst, with the three matrix lines corrected."
+- id: val_fig1c_inset_exact_fixed_unbounded
+  model: code_fixed_v_fixed
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  replicates: 1
+  output: var_na_unbounded
+  against: goldwyn2011/var_na_exact_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "The paper's claim (p. 5) that the system-size model captures the exact (binomial, Eq. 12) Na+ variance, tested with the corrected code; the exact curve is the Markov chain's."
+- id: val_fig1d_inset_exact_fixed
+  model: code_fixed_v_fixed
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_exact_fig1d_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "The paper's claim (p. 6) that Fox and Lu's model is most consistent with the binomial K+ variance (Eq. 13), tested with the corrected code."
+
+# The subunit noise model (blue)
+- id: val_fig1c_inset_subunit
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: Subunit, n_trials: 1000}
+  replicates: 1
+  output: var_na
+  against: goldwyn2011/var_na_subunit_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "Fig. 1C inset, blue: the subunit noise model (Eqs. 2*, 3) on the Fig. 1A trace; the code's 'Subunit' noise (lines 128-132, 245-252). 1,000 trials (q_n_trials)."
+- id: val_fig1d_inset_subunit
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: Subunit, n_trials: 1000}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_subunit_fig1d_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "Fig. 1D inset, blue: the subunit model's K+ variance; the code's 'Subunit'."
+- id: val_fig1d_main_subunit
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: Subunit, n_trials: 1000, at: [67, 67.5, 68, 68.5, 69, 69.5, 70, 70.5, 71, 72, 73, 74, 76, 78, 80]}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_subunit_fig1d
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "Fig. 1D main panel, blue: the subunit model's K+ variance around the spike; the code's 'Subunit'."
+
+# The voltage clamp conductance noise model of Linaro et al. (green): the paper defines it only by [38], and its
+# record cannot run it; the code implements it (lines 139-170, 255-259)
+- id: val_fig1c_inset_vclamp
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: VClamp, n_trials: 300}
+  replicates: 1
+  output: var_na
+  against: goldwyn2011/var_na_vclamp_fig1c_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_na: var_open_na}
+  basis: "Fig. 1C inset, green: 'The voltage clamp conductance noise model is defined as in [38]' (p. 5); the code's 'VClamp' noise is labelled 'Linaro et al Voltage Clamp' (line 138). 300 trials (q_n_trials)."
+- id: val_fig1d_inset_vclamp
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: VClamp, n_trials: 300}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_vclamp_fig1d_inset
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "Fig. 1D inset, green; the code's 'VClamp'."
+- id: val_fig1d_main_vclamp
+  model: code_fixed_v
+  inputs: {V: goldwyn2011/V_fig1a, area: area_paper}
+  settings: {noise_model: VClamp, n_trials: 300, at: [67, 67.5, 68, 69, 69.5, 70, 70.5, 71, 72, 73, 74, 76, 78]}
+  replicates: 1
+  output: var_k
+  against: goldwyn2011/var_k_vclamp_fig1d
+  quantities: {goldwyn2011/membrane_potential: membrane_potential, goldwyn2011/time: time, goldwyn2011/var_open_k: var_open_k}
+  basis: "Fig. 1D main panel, green, around the spike; the code's 'VClamp'."
+
+# Fig. 2: ISI mean and CV under constant current, 100 um2. The paper: ten repeats of 500 intervals each; here two
+# seeds of 1,000 ms (Fox and Lu, voltage clamp) or 2,000 ms (subunit, current) each (q_isi_budget). The mean and
+# CV of one model at the same currents come from the same calls.
+- id: val_fig2a_syst
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2A_syst}
+  settings: {noise_model: FoxLuSystemSize}
+  replicates: 2
+  output: mean_isi
+  against: goldwyn2011/fig2A_syst
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/mean_isi: mean_isi}
+  basis: "Fig. 2A, red: mean ISI of Fox and Lu's system-size model under DC input; the code's 'FoxLuSystemSize' with free voltage. sigma (noiseSTD) is not used by this noise model."
+- id: val_fig2b_syst
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2B_syst}
+  settings: {noise_model: FoxLuSystemSize}
+  replicates: 2
+  output: cv_isi
+  against: goldwyn2011/fig2B_syst
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/cv_isi: cv_isi}
+  basis: "Fig. 2B, red: CV of the ISIs of the system-size model; the code's 'FoxLuSystemSize'."
+- id: val_fig2a_syst_fixed
+  model: code_isi_fixed
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2A_syst}
+  replicates: 2
+  output: mean_isi
+  against: goldwyn2011/fig2A_syst
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/mean_isi: mean_isi}
+  basis: "As val_fig2a_syst, with the three matrix lines corrected."
+- id: val_fig2b_syst_fixed
+  model: code_isi_fixed
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2B_syst}
+  replicates: 2
+  output: cv_isi
+  against: goldwyn2011/fig2B_syst
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/cv_isi: cv_isi}
+  basis: "As val_fig2b_syst, with the three matrix lines corrected."
+- id: val_fig2a_subunit
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2A_subunit}
+  settings: {noise_model: Subunit, t_max: 2000.0}
+  replicates: 2
+  output: mean_isi
+  against: goldwyn2011/fig2A_subunit
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/mean_isi: mean_isi}
+  basis: "Fig. 2A, blue: the subunit noise model; the code's 'Subunit'. sigma is not used by it."
+- id: val_fig2b_subunit
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2B_subunit}
+  settings: {noise_model: Subunit, t_max: 2000.0}
+  replicates: 2
+  output: cv_isi
+  against: goldwyn2011/fig2B_subunit
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/cv_isi: cv_isi}
+  basis: "Fig. 2B, blue: the subunit model's CV; the code's 'Subunit'."
+- id: val_fig2a_current
+  model: code_isi
+  inputs: {area: area_paper, sigma: sigma_paper}
+  sweep: {I: goldwyn2011/fig2A_current}
+  settings: {noise_model: Current, t_max: 2000.0}
+  replicates: 2
+  output: mean_isi
+  against: goldwyn2011/fig2A_current
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/mean_isi: mean_isi}
+  basis: "Fig. 2A, cyan: the current noise model with xi_V = 1.94 eta(t) (p. 6); the code's 'Current' with noiseSTD = 1.94 (its default is 10, q_noise_std_default)."
+- id: val_fig2b_current
+  model: code_isi
+  inputs: {area: area_paper, sigma: sigma_paper}
+  sweep: {I: goldwyn2011/fig2B_current}
+  settings: {noise_model: Current, t_max: 2000.0}
+  replicates: 2
+  output: cv_isi
+  against: goldwyn2011/fig2B_current
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/cv_isi: cv_isi}
+  basis: "Fig. 2B, cyan: the current noise model's CV; the code's 'Current' with noiseSTD = 1.94."
+- id: val_fig2a_vclamp
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2A_vclamp}
+  settings: {noise_model: VClamp}
+  replicates: 2
+  output: mean_isi
+  against: goldwyn2011/fig2A_vclamp
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/mean_isi: mean_isi}
+  basis: "Fig. 2A, green: the voltage clamp conductance noise model of [38]; the code's 'VClamp'. sigma is not used by it."
+- id: val_fig2b_vclamp
+  model: code_isi
+  inputs: {area: area_paper, sigma: noise_std_default}
+  sweep: {I: goldwyn2011/fig2B_vclamp}
+  settings: {noise_model: VClamp}
+  replicates: 2
+  output: cv_isi
+  against: goldwyn2011/fig2B_vclamp
+  quantities: {goldwyn2011/applied_current_density: applied_current_density, goldwyn2011/cv_isi: cv_isi}
+  basis: "Fig. 2B, green: the voltage clamp model's CV; the code's 'VClamp'."

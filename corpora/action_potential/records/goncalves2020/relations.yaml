@@ -72,3 +72,35 @@
     (6^8 grid neurons, 2^8 hypercube corners). The two counts are one formula. The form is a plain
     power, so it says nothing about the neuron models themselves. goncalves2020 records no model of
     the STG neuron or circuit, and that circuit comes from Prinz et al. (2004), not from prinz2003.
+- id: rel_hh_pospischil_code
+  kind: same_as
+  a: goncalves2020/hh_pospischil
+  b: goncalves_code/hh_code_features
+  mapping:
+    gNa: "gNa"
+    gK: "gK"
+    gl: "gl"
+    gM: "gM"
+    tau_max: "tau_max"
+    minus_VT: "-VT"
+    noise: "sigma"
+    minus_El: "-El"
+    curr_level: "Iinj*pi*4.9e-5"
+    duration: "120"
+    dt: "0.01"
+    t_on: "10"
+    V0: "-70"
+  output_map: {n_spikes: n_spikes}
+  regime: {gNa: [0.5, 80], gK: [0.0001, 15], gl: [0.0001, 0.6], gM: [0.0001, 0.6], tau_max: [50, 3000],
+           VT: [-90, -40], sigma: [0.0001, 0.15], El: [-100, -35], ENa: [53, 53], EK: [-107, -107],
+           Cm: [1, 1], Iinj: [0, 6.5]}
+  provenance: stated
+  citation: {page: 28, quote: "All code and associated data are available at https://github.com/mackelab/delfi/", where: "Data availability"}
+  assumptions:
+    - "the paper says its code is in the repository IdentifyMechanisticModels_2020 (p. 28), the source of goncalves_code; it does not say which file implements which model, so the identification of hh_pospischil with HodgkinHuxleyBioPhys.py rests on the code's matching current balance (Na m^3 h, Kd n^4, M p, leak, noise) and its E_Na = 53 mV, E_K = -107 mV (linked by from_datum)"
+    - "hh_pospischil is not runnable (its kinetics, Cm and stimulus are deferred to Pospischil et al. 2008), so the relation cannot be tested; the code is the only runnable form"
+    - "the code integrates by exponential Euler at dt = 0.01 ms and adds noise as nois_fact*randn/sqrt(dt): the discretisation of sigma eta(t) with white eta, so noise = sigma; the paper gives sigma no unit and no discretisation (goncalves_code q_noise_units)"
+    - "the code's parameters are -V_T and -E_leak (goncalves_code q_sign_convention), hence minus_VT = -VT and minus_El = -El; the regime is the prior of p. 23 read with that convention"
+    - "the code's step is curr_level [uA] over a disk of radius 70 um (area pi*4.9e-5 cm^2), so curr_level = Iinj*pi*4.9e-5; the regime's upper end 6.5 uA/cm^2 is about twice the code's 0.5 nA step density"
+    - "ENa, EK and Cm are constants of the code (53 mV, -107 mV, 1 uF/cm2), so their regime is pinned; duration 120 ms, onset 10 ms and V0 = -70 mV are the code's stimulus settings, which the paper does not print (goncalves_code q_hidden_stimulus)"
+    - "only the spike count is mapped: the code's other outputs (normalized moments) have no port in hh_pospischil, and the code's n_spikes is a mean over n_reps noisy repetitions where the paper's model gives one trace"

@@ -1,0 +1,403 @@
+# ===== Code/MexHH.c: the four-state HH-style hERG model and the sine-wave protocol (protocol 1)
+- {id: mex_A1, quantity: sine_amplitude, unit: mV, origin: reported, printed: "54", from_source: beattie2018, from_datum: A1, citation: {file: Code/MexHH.c, lines: "109", quote: "double C[6] = {54, 26, 10, 0.007/(2*M_PI), 0.037/(2*M_PI), 0.19/(2*M_PI)};"}}
+- {id: mex_A2, quantity: sine_amplitude, unit: mV, origin: reported, printed: "26", from_source: beattie2018, from_datum: A2, citation: {file: Code/MexHH.c, lines: "109", quote: "double C[6] = {54, 26, 10"}}
+- {id: mex_A3, quantity: sine_amplitude, unit: mV, origin: reported, printed: "10", from_source: beattie2018, from_datum: A3, citation: {file: Code/MexHH.c, lines: "109", quote: "double C[6] = {54, 26, 10"}}
+- {id: mex_omega1, quantity: angular_frequency, unit: 1/ms, origin: reported, printed: "0.007", from_source: beattie2018, from_datum: omega1, note: "written as the frequency 0.007/(2*M_PI) inside sin(2*M_PI*C[3]*...), i.e. the angular frequency 0.007 rad/ms", citation: {file: Code/MexHH.c, lines: "109", quote: "0.007/(2*M_PI)"}}
+- {id: mex_omega2, quantity: angular_frequency, unit: 1/ms, origin: reported, printed: "0.037", from_source: beattie2018, from_datum: omega2, note: "written as 0.037/(2*M_PI) inside sin(2*M_PI*C[4]*...)", citation: {file: Code/MexHH.c, lines: "109", quote: "0.037/(2*M_PI)"}}
+- {id: mex_omega3, quantity: angular_frequency, unit: 1/ms, origin: reported, printed: "0.19", from_source: beattie2018, from_datum: omega3, note: "written as 0.19/(2*M_PI) inside sin(2*M_PI*C[5]*...)", citation: {file: Code/MexHH.c, lines: "109", quote: "0.19/(2*M_PI)"}}
+- {id: mex_offset, quantity: sine_offset_potential, unit: mV, origin: reported, printed: "-30", from_source: beattie2018, from_datum: sine_offset, citation: {file: Code/MexHH.c, lines: "144", quote: "v=-30+C[0]*(sin(2*M_PI*C[3]*(t-2500-shift)))"}}
+- {id: mex_t0, quantity: sine_time_offset, unit: ms, origin: reported, printed: "2500", from_source: beattie2018, from_datum: t0, note: "the sine is evaluated at t - 2500 - shift", citation: {file: Code/MexHH.c, lines: "144", quote: "(t-2500-shift)"}}
+- {id: mex_shift, quantity: protocol_time_shift, unit: ms, origin: reported, printed: "0.1", note: "added to every step time and to t0 of the simulated sine-wave protocol; not in the paper (Readme.md lines 165-169 explains it as a one-sample digitiser offset)", citation: {file: Code/MexHH.c, lines: "102", quote: "double shift = 0.1;"}}
+- id: mex_step_times
+  quantity: step_change_time
+  unit: ms
+  origin: reported
+  from_source: beattie2018
+  from_datum: pr7_step_times_printed
+  note: "the times written in the protocol-1 branch (each then delayed by shift = 0.1 ms): 250+shift, 300+shift, 500+shift, 1500+shift, 2000+shift, 3000+shift, 6500+shift, 7000+shift"
+  citation: {file: Code/MexHH.c, lines: "111-151", quote: "if (t>=250+shift && t<300+shift)"}
+  table: {index_quantity: step_change_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8"], values: ["250", "300", "500", "1500", "2000", "3000", "6500", "7000"]}
+- {id: mex_t_end, quantity: protocol_duration, unit: ms, origin: reported, printed: "8000", from_source: beattie2018, from_datum: pr7_duration_printed, citation: {file: Code/MexHH.c, lines: "151", quote: "if (t>= 7000+shift && t<8000+shift)"}}
+- {id: mex_v_hold, quantity: membrane_potential, unit: mV, origin: reported, printed: "-80", from_source: beattie2018, from_datum: v_hold, citation: {file: Code/MexHH.c, lines: "113", quote: "v = -80;"}}
+- {id: mex_v_leak, quantity: membrane_potential, unit: mV, origin: reported, printed: "-120", from_source: beattie2018, from_datum: v_leak, citation: {file: Code/MexHH.c, lines: "118", quote: "v = -120;"}}
+- {id: mex_v_act, quantity: membrane_potential, unit: mV, origin: reported, printed: "40", note: "the 1 s activation step of Pr7", citation: {file: Code/MexHH.c, lines: "128", quote: "v = 40;"}}
+- {id: mex_reltol, quantity: solver_tolerance, unit: dimensionless, origin: reported, printed: "1 x 10^-8", note: "the paper prints 10^-8 for both tolerances (p. 8); its record has no datum for it", citation: {file: Code/MexHH.c, lines: "49", quote: "realtype reltol = 1e-8;"}}
+- {id: mex_abstol, quantity: solver_tolerance, unit: dimensionless, origin: reported, printed: "1 x 10^-8", note: "for each of the three state variables", citation: {file: Code/MexHH.c, lines: "46-48", quote: "NV_Ith_S(abstol, 0) = 1e-8;"}}
+- {id: mex_max_step, quantity: solver_max_step, unit: ms, origin: reported, printed: "0.1", note: "not in the paper", citation: {file: Code/MexHH.c, lines: "73", quote: "flag = CVodeSetMaxStep(cvode_mem, 0.1);"}}
+
+# ===== Code/SimulatingData.m: sampling, initial state, Nernst potential
+- {id: sim_dt, quantity: sampling_interval, unit: ms, origin: reported, printed: "0.1", citation: {file: Code/SimulatingData.m, lines: "155", quote: "X=MexHH([0:0.1:ProtocolLength],IC,params);"}}
+- {id: sim_ic, quantity: initial_state_occupancy, unit: dimensionless, origin: reported, printed: "0.0", note: "y1 = y2 = y3 = 0, so the fourth state (both gates closed: the model's C) starts at 1; not in the paper", citation: {file: Code/SimulatingData.m, lines: "16", quote: "IC = [0.0,0.0,0.0];"}}
+- {id: sim_F, quantity: faraday_constant, unit: C/mol, origin: reported, printed: "96485", citation: {file: Code/SimulatingData.m, lines: "247", quote: "F = 96485;"}}
+- {id: sim_R, quantity: gas_constant, unit: mJ/mol/K, origin: reported, printed: "8314", note: "no unit written; 8314 makes R T / F come out in mV, i.e. mJ/(mol K)", citation: {file: Code/SimulatingData.m, lines: "249", quote: "R = 8314;"}}
+- {id: sim_K_i, quantity: k_concentration_in, unit: mM, origin: reported, printed: "130", from_source: beattie2018, from_datum: k_pipette, citation: {file: Code/SimulatingData.m, lines: "250", quote: "K_i = 130;"}}
+- {id: sim_K_o, quantity: k_concentration_out, unit: mM, origin: reported, printed: "4", from_source: beattie2018, from_datum: k_bath, citation: {file: Code/SimulatingData.m, lines: "251", quote: "k_o = 4;"}}
+
+# ===== temperatures each script assigns to each recording (the same blocks in every fitting and
+# goodness-of-fit script; cited here in CalculatingGoodnessOfFitActionPotential.m), in the paper's cell order
+- id: temperature_cells
+  quantity: temperature
+  unit: degC
+  origin: reported
+  note: "cell 1 = 16713003: 21.3, 2 = 16715049: 21.4, 3 = 16708016: 21.8, 4 = 16708060: 21.7, 5 = 16713110: 21.4, 6 = 16708118: 21.7, 7 = 16704007: 21.2, 8 = 16704047: 21.6, 9 = 16707014: 21.4 (cell numbers from ExperimentalData/cell_index.txt); the paper prints only the range and mean"
+  citation: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "22-64", quote: "% Identify temperature for experiment"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["21.3", "21.4", "21.8", "21.7", "21.4", "21.7", "21.2", "21.6", "21.4"]}
+- {id: temp_fig1, quantity: temperature, unit: degC, origin: reported, printed: "21.5", from_source: beattie2018, from_datum: temp_mean, note: "the temperature Fig. 1 (all literature models) is simulated at", citation: {file: Code/PlottingFigure1AllModels.m, lines: "3", quote: "temperature=21.5;"}}
+- {id: temp_fig3, quantity: temperature, unit: degC, origin: reported, printed: "21.5", from_source: beattie2018, from_datum: temp_mean, note: "the code's comment says this is the mean of the experiment temperatures", citation: {file: Code/PlottingFigure3.m, lines: "5", quote: "temperature = 21.5; % Temperature corresponds to mean of experiment temperatures"}}
+- {id: cell_1, quantity: cell_number, unit: dimensionless, origin: reported, printed: "1", citation: {file: ExperimentalData/cell_index.txt, lines: "3", quote: "cell 1 = 16713003"}}
+- {id: cell_2, quantity: cell_number, unit: dimensionless, origin: reported, printed: "2", citation: {file: ExperimentalData/cell_index.txt, lines: "4", quote: "cell 2 = 16715049"}}
+- {id: cell_3, quantity: cell_number, unit: dimensionless, origin: reported, printed: "3", citation: {file: ExperimentalData/cell_index.txt, lines: "5", quote: "cell 3 = 16708016"}}
+- {id: cell_4, quantity: cell_number, unit: dimensionless, origin: reported, printed: "4", citation: {file: ExperimentalData/cell_index.txt, lines: "6", quote: "cell 4 = 16708060"}}
+- {id: cell_5, quantity: cell_number, unit: dimensionless, origin: reported, printed: "5", citation: {file: ExperimentalData/cell_index.txt, lines: "7", quote: "cell 5 = 16713110"}}
+- {id: cell_6, quantity: cell_number, unit: dimensionless, origin: reported, printed: "6", citation: {file: ExperimentalData/cell_index.txt, lines: "8", quote: "cell 6 = 16708118"}}
+- {id: cell_7, quantity: cell_number, unit: dimensionless, origin: reported, printed: "7", citation: {file: ExperimentalData/cell_index.txt, lines: "9", quote: "cell 7 = 16704007"}}
+- {id: cell_8, quantity: cell_number, unit: dimensionless, origin: reported, printed: "8", citation: {file: ExperimentalData/cell_index.txt, lines: "10", quote: "cell 8 = 16704047"}}
+- {id: cell_9, quantity: cell_number, unit: dimensionless, origin: reported, printed: "9", citation: {file: ExperimentalData/cell_index.txt, lines: "11", quote: "cell 9 = 16707014"}}
+
+# ===== prior and fitting (sampling_prior.m, objective_without_capacitance.m, FullGlobalSearch.m,
+# AdaptiveMCMCStartingBestCMAES.m)
+- {id: prior_A_upper, quantity: rate_prefactor_bound, unit: 1/ms, origin: reported, printed: "1 x 10^3", note: "the paper prints the same bound, 1000 ms^-1 (p. 26); its record has no datum for it", citation: {file: Code/sampling_prior.m, lines: "39", quote: "upper_alpha = 1e3;"}}
+- {id: prior_A_lower, quantity: rate_prefactor_bound, unit: 1/ms, origin: reported, printed: "1 x 10^-7", note: "the paper prints 10^-7 (p. 26); no datum in its record", citation: {file: Code/sampling_prior.m, lines: "40", quote: "lower_alpha = 1e-7;"}}
+- {id: prior_B_upper, quantity: rate_sensitivity_bound, unit: 1/mV, origin: reported, printed: "0.4", note: "the paper prints 0.4 mV^-1 (p. 26); no datum in its record", citation: {file: Code/sampling_prior.m, lines: "42", quote: "upper_beta = 0.4;"}}
+- {id: prior_B_lower, quantity: rate_sensitivity_bound, unit: 1/mV, origin: reported, printed: "1 x 10^-7", citation: {file: Code/sampling_prior.m, lines: "43", quote: "lower_beta = 1e-7;"}}
+- id: prior_G_lower_cells
+  quantity: conductance_lower_bound
+  unit: uS
+  origin: reported
+  note: "per recording, in cell order (16713003 0.0478, 16715049 0.0255, 16708016 0.0417, 16708060 0.0305, 16713110 0.0612, 16708118 0.0170, 16704007 0.0886, 16704047 0.0434, 16707014 0.0203); units not written (G multiplies mV to give the recordings' nA); the values are not printed in the paper, which describes only how they were estimated (Appendix B2.2)"
+  citation: {file: Code/sampling_prior.m, lines: "4-31", quote: "%Lower and upper bounds on conductance parameter as estimated from experimental data"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0478", "0.0255", "0.0417", "0.0305", "0.0612", "0.0170", "0.0886", "0.0434", "0.0203"]}
+- {id: prior_G_lower_average, quantity: conductance_lower_bound, unit: uS, origin: reported, printed: "0.0410", note: "for the averaged data", citation: {file: Code/sampling_prior.m, lines: "34", quote: "lower_conductance = 0.0410;"}}
+- {id: prior_G_factor, quantity: conductance_bound_factor, unit: dimensionless, origin: reported, printed: "10", note: "the paper says the upper bound is 10 times the lower (p. 26); no datum in its record", citation: {file: Code/sampling_prior.m, lines: "36", quote: "upper_conductance= 10.*lower_conductance;"}}
+- {id: rate_upper_code, quantity: transition_rate_bound, unit: 1/ms, origin: reported, printed: "1000", note: "largest transition rate over max(V) and min(V) of the protocol (CheckingRanges.m); the paper prints 1000 ms^-1 (p. 26), no datum in its record", citation: {file: Code/objective_without_capacitance.m, lines: "13", quote: "if r>1000||r<1.67e-5"}}
+- {id: rate_lower_code, quantity: transition_rate_bound, unit: 1/ms, origin: reported, printed: "1.67 x 10^-5", from_source: beattie2018, from_datum: rate_bound_printed, citation: {file: Code/objective_without_capacitance.m, lines: "13", quote: "if r>1000||r<1.67e-5"}}
+- {id: noise_samples, quantity: sample_count, unit: dimensionless, origin: reported, printed: "2000", note: "noise = std of the first 2000 samples (200 ms at 10 kHz) of the recording, as the paper says (p. 29)", citation: {file: Code/FullGlobalSearch.m, lines: "77", quote: "noise = std(D(1:2000));"}}
+- {id: cmaes_restarts, quantity: cmaes_restart_count, unit: dimensionless, origin: reported, printed: "25", note: "not printed in the paper, which says only 'from different starting points'", citation: {file: Code/FullGlobalSearch.m, lines: "85", quote: "for m = 1:25"}}
+- {id: cmaes_tolfun, quantity: cmaes_tolerance, unit: dimensionless, origin: reported, printed: "1 x 10^-4", note: "not in the paper", citation: {file: Code/FullGlobalSearch.m, lines: "112", quote: "opts.TolFun = 1e-4;"}}
+- {id: cmaes_start_upper, quantity: start_parameter_bound, unit: dimensionless, origin: reported, printed: "0.1", note: "starts 11-15 of the 25 (the paper prints [10^-7, 0.1], p. 27; no datum in its record)", citation: {file: Code/FullGlobalSearch.m, lines: "101", quote: "X0=(0.1-1e-7).*rand(length(X0),1)+1e-7;"}}
+- {id: mcmc_iterations, quantity: mcmc_iteration_count, unit: dimensionless, origin: reported, printed: "250000", note: "the paper prints 250,000 samples (p. 28); no datum in its record. The comment two lines above says 25000", citation: {file: Code/AdaptiveMCMCStartingBestCMAES.m, lines: "116", quote: "for j = 1:1:250000"}}
+- {id: mcmc_iterations_comment, quantity: mcmc_iteration_count, unit: dimensionless, origin: reported, printed: "25000", note: "a comment, not used by the code", citation: {file: Code/AdaptiveMCMCStartingBestCMAES.m, lines: "113", quote: "% Start of MCMC chain which is run for 25000 iterations"}}
+- {id: mcmc_burn_in, quantity: mcmc_iteration_count, unit: dimensionless, origin: reported, printed: "50000", note: "for Fig. F7 (the paper prints 50,000, p. 28; no datum in its record); the maximum-likelihood parameters are taken over the whole chain, burn-in included", citation: {file: Readme.md, lines: "136", quote: "with first 50000 interations discarded as burn in"}}
+- {id: mcmc_target_acceptance, quantity: acceptance_rate_target, unit: dimensionless, origin: reported, printed: "0.234", note: "not in the paper", citation: {file: Code/AdaptiveMCMCStartingBestCMAES.m, lines: "181", quote: "d=d+(((j+1)^-0.7)*(E-0.234));"}}
+- {id: mcmc_adapt_exponent, quantity: adaptation_exponent, unit: dimensionless, origin: reported, printed: "0.7", note: "not in the paper", citation: {file: Code/AdaptiveMCMCStartingBestCMAES.m, lines: "175", quote: "cov_m_t = ((1-((j+1)^-0.7)).*cov_m_t)"}}
+
+# ===== capacitive spikes left out of the sine-wave likelihood and error: J = [I(1:2499); I(2549:2999); ...; I(70049:end)]
+- id: spike_keep_start
+  quantity: sample_index
+  unit: dimensionless
+  origin: reported
+  note: "first sample (1-based) of each kept section"
+  citation: {file: Code/objective_without_capacitance.m, lines: "27", quote: "J = [I(1:2499);I(2549:2999);I(3049:4999);I(5049:14999);I(15049:19999);I(20049:29999);I(30049:64999);I(65049:69999);I(70049:end)];"}
+  table: {index_quantity: segment_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["1", "2549", "3049", "5049", "15049", "20049", "30049", "65049", "70049"]}
+- id: spike_keep_end
+  quantity: sample_index
+  unit: dimensionless
+  origin: reported
+  note: "last sample (1-based) of each kept section; the ninth runs to the end of the trace ('end')"
+  citation: {file: Code/objective_without_capacitance.m, lines: "27", quote: "J = [I(1:2499);I(2549:2999);I(3049:4999);I(5049:14999);I(15049:19999);I(20049:29999);I(30049:64999);I(65049:69999);I(70049:end)];"}
+  table: {index_quantity: segment_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8"], values: ["2499", "2999", "4999", "14999", "19999", "29999", "64999", "69999"]}
+
+# ===== scaling of the averaged model's conductance to a cell (every CalculatingGoodnessOfFit*.m)
+- {id: scale_a_start, quantity: conductance_scale_factor, unit: dimensionless, origin: reported, printed: "0.000001", citation: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "108", quote: "for a = 0.000001:0.01:5"}}
+- {id: scale_a_step, quantity: conductance_scale_factor, unit: dimensionless, origin: reported, printed: "0.01", citation: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "108", quote: "for a = 0.000001:0.01:5"}}
+- {id: scale_a_end, quantity: conductance_scale_factor, unit: dimensionless, origin: reported, printed: "5", citation: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "108", quote: "for a = 0.000001:0.01:5"}}
+
+# ===== the Pr3 peak-tail I-V (PlottingSteadyActivationPeakCurrentCurves4.m, Fig. 5D left)
+- id: pr3_vsteps_code
+  quantity: membrane_potential
+  unit: mV
+  origin: reported
+  citation: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "182", quote: "V=[-60,-40,-20,0,20,40,60];"}
+  table: {index_quantity: sweep_index, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7"], values: ["-60", "-40", "-20", "0", "20", "40", "60"]}
+- {id: pr3_window_first, quantity: sample_index, unit: dimensionless, origin: reported, printed: "56292", note: "peak window of sweep i: samples 56292 + 82580 (i-1) to 57292 + 82580 (i-1); the paper prints 5.6292-5.7292 s", citation: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "187", quote: "D=I(56292+(82580*(i-1)):57292+82580*(i-1));"}}
+- {id: pr3_window_last, quantity: sample_index, unit: dimensionless, origin: reported, printed: "57292", citation: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "187", quote: "D=I(56292+(82580*(i-1)):57292+82580*(i-1));"}}
+- {id: pr3_sweep_samples, quantity: sample_count, unit: dimensionless, origin: reported, printed: "82580", note: "samples per sweep of Protocols/steady_activation_protocol.mat (8.258 s)", citation: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "187", quote: "D=I(56292+(82580*(i-1)):57292+82580*(i-1));"}}
+- id: sexp_cell5
+  quantity: peak_tail_current
+  unit: nA
+  origin: measured
+  note: "'Experimental peak currents identified manually' for 16713110 (Cell 5), in the order of the step voltages V of line 182 (the index here); unit not written (the recordings are in nA). Not printed in the paper"
+  citation: {file: Code/PlottingSteadyActivationPeakCurrentCurves4.m, lines: "241", quote: "SExp = [0.0201,0.0357,0.2412,1.21,1.6253,1.6373,1.6473];"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-60", "-40", "-20", "0", "20", "40", "60"], values: ["0.0201", "0.0357", "0.2412", "1.21", "1.6253", "1.6373", "1.6473"]}
+
+# ===== values printed in beattie2018 (copied from its record; the build checks each against it)
+- {id: p_ek_fig1, quantity: k_reversal_potential, unit: mV, origin: reported, printed: "-88.4", from_source: beattie2018, from_datum: ek_fig1, citation: {none: "printed in beattie2018 p. 3, Fig. 1 legend; not in the code"}}
+- {id: p_temp_range, quantity: temperature, unit: degC, origin: measured, printed: "21 to 22", from_source: beattie2018, from_datum: temp_range, citation: {none: "printed in beattie2018 p. 20, Appendix B1.2; not in the code"}}
+- {id: p_v_max, quantity: protocol_max_potential, unit: mV, origin: derived, printed: "58.25", from_source: beattie2018, from_datum: v_max_printed, citation: {none: "printed in beattie2018 p. 26, Appendix B2.3; not in the code"}}
+- {id: p_d6_pr7, quantity: rms_current_error, unit: nA, origin: run, printed: "0.0203", conditions: {cell_number: "5"}, from_source: beattie2018, from_datum: d6_new_pr7, citation: {none: "printed in beattie2018 p. 32, Table D6 (new model, Cell 5, Pr7); not in the code"}}
+- {id: p_d6_ap, quantity: rms_current_error, unit: nA, origin: run, printed: "0.0453", conditions: {cell_number: "5"}, from_source: beattie2018, from_datum: d6_new_ap, citation: {none: "printed in beattie2018 p. 32, Table D6 (Pr6); not in the code"}}
+- {id: p_d6_pr3, quantity: rms_current_error, unit: nA, origin: run, printed: "0.0437", conditions: {cell_number: "5"}, from_source: beattie2018, from_datum: d6_new_pr3, citation: {none: "printed in beattie2018 p. 32, Table D6 (Pr3); not in the code"}}
+- {id: p_d6_deact, quantity: rms_current_error, unit: nA, origin: run, printed: "0.1317", conditions: {cell_number: "5"}, from_source: beattie2018, from_datum: d6_new_deact, citation: {none: "printed in beattie2018 p. 32, Table D6 (deactivation); not in the code"}}
+- {id: p_d6_inact, quantity: rms_current_error, unit: nA, origin: run, printed: "0.0700", conditions: {cell_number: "5"}, from_source: beattie2018, from_datum: d6_new_inact, citation: {none: "printed in beattie2018 p. 32, Table D6 (inactivation); not in the code"}}
+
+# ===== maximum-likelihood parameters (GettingAllParameters.m writes them; rows P1..P8, G_Kr; columns
+# cells 1..9 then the averaged-data model), released as Figures/figure_7/parameters_each_cell_and_average.txt
+- {id: P1_c1_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "1.9800407 x 10^-4", from_source: beattie2018, from_datum: P1_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "1.9800407e-04"}}
+- {id: P1_c2_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.2386896 x 10^-4", from_source: beattie2018, from_datum: P1_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "3.2386896e-04"}}
+- {id: P1_c3_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "4.7770613 x 10^-4", from_source: beattie2018, from_datum: P1_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "4.7770613e-04"}}
+- {id: P1_c4_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.4137858 x 10^-4", from_source: beattie2018, from_datum: P1_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "6.4137858e-04"}}
+- {id: P1_c5_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "2.2602608 x 10^-4", from_source: beattie2018, from_datum: P1_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "2.2602608e-04"}}
+- {id: P1_c6_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.1839568 x 10^-4", from_source: beattie2018, from_datum: P1_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "6.1839568e-04"}}
+- {id: P1_c7_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.4045015 x 10^-4", from_source: beattie2018, from_datum: P1_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "5.4045015e-04"}}
+- {id: P1_c8_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.1335661 x 10^-4", from_source: beattie2018, from_datum: P1_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "3.1335661e-04"}}
+- {id: P1_c9_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.6194432 x 10^-4", from_source: beattie2018, from_datum: P1_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "5.6194432e-04"}}
+- {id: P1_avg_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.9992917 x 10^-4", from_source: beattie2018, from_datum: P1_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "3.9992917e-04"}}
+- {id: P2_c1_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.9330752 x 10^-2", from_source: beattie2018, from_datum: P2_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "5.9330752e-02"}}
+- {id: P2_c2_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.5267721 x 10^-2", from_source: beattie2018, from_datum: P2_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "6.5267721e-02"}}
+- {id: P2_c3_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.6127952 x 10^-2", from_source: beattie2018, from_datum: P2_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "6.6127952e-02"}}
+- {id: P2_c4_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.7735703 x 10^-2", from_source: beattie2018, from_datum: P2_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "5.7735703e-02"}}
+- {id: P2_c5_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.9916885 x 10^-2", from_source: beattie2018, from_datum: P2_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "6.9916885e-02"}}
+- {id: P2_c6_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.5794149 x 10^-2", from_source: beattie2018, from_datum: P2_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "6.5794149e-02"}}
+- {id: P2_c7_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.8442250 x 10^-2", from_source: beattie2018, from_datum: P2_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "4.8442250e-02"}}
+- {id: P2_c8_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.8137533 x 10^-2", from_source: beattie2018, from_datum: P2_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "4.8137533e-02"}}
+- {id: P2_c9_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.3342206 x 10^-2", from_source: beattie2018, from_datum: P2_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "4.3342206e-02"}}
+- {id: P2_avg_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.7913173 x 10^-2", from_source: beattie2018, from_datum: P2_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "2", quote: "5.7913173e-02"}}
+- {id: P3_c1_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "7.1687958 x 10^-5", from_source: beattie2018, from_datum: P3_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "7.1687958e-05"}}
+- {id: P3_c2_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "7.8194745 x 10^-5", from_source: beattie2018, from_datum: P3_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "7.8194745e-05"}}
+- {id: P3_c3_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.1610824 x 10^-5", from_source: beattie2018, from_datum: P3_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "5.1610824e-05"}}
+- {id: P3_c4_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.8027222 x 10^-5", from_source: beattie2018, from_datum: P3_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "5.8027222e-05"}}
+- {id: P3_c5_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.4480994 x 10^-5", from_source: beattie2018, from_datum: P3_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "3.4480994e-05"}}
+- {id: P3_c6_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "1.2754180 x 10^-4", from_source: beattie2018, from_datum: P3_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "1.2754180e-04"}}
+- {id: P3_c7_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.5855003 x 10^-5", from_source: beattie2018, from_datum: P3_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "6.5855003e-05"}}
+- {id: P3_c8_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.0647118 x 10^-5", from_source: beattie2018, from_datum: P3_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "5.0647118e-05"}}
+- {id: P3_c9_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "1.2399993 x 10^-4", from_source: beattie2018, from_datum: P3_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "1.2399993e-04"}}
+- {id: P3_avg_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.5077656 x 10^-5", from_source: beattie2018, from_datum: P3_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "3", quote: "6.5077656e-05"}}
+- {id: P4_c1_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.9333556 x 10^-2", from_source: beattie2018, from_datum: P4_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.9333556e-02"}}
+- {id: P4_c2_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.9695014 x 10^-2", from_source: beattie2018, from_datum: P4_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.9695014e-02"}}
+- {id: P4_c3_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.2327742 x 10^-2", from_source: beattie2018, from_datum: P4_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "5.2327742e-02"}}
+- {id: P4_c4_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.1712313 x 10^-2", from_source: beattie2018, from_datum: P4_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "5.1712313e-02"}}
+- {id: P4_c5_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.4614420 x 10^-2", from_source: beattie2018, from_datum: P4_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "5.4614420e-02"}}
+- {id: P4_c6_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.7940085 x 10^-2", from_source: beattie2018, from_datum: P4_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "3.7940085e-02"}}
+- {id: P4_c7_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.5730073 x 10^-2", from_source: beattie2018, from_datum: P4_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.5730073e-02"}}
+- {id: P4_c8_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.9104335 x 10^-2", from_source: beattie2018, from_datum: P4_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.9104335e-02"}}
+- {id: P4_c9_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.4401602 x 10^-2", from_source: beattie2018, from_datum: P4_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.4401602e-02"}}
+- {id: P4_avg_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "4.8691167 x 10^-2", from_source: beattie2018, from_datum: P4_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "4", quote: "4.8691167e-02"}}
+- {id: P5_c1_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "1.0480524 x 10^-1", from_source: beattie2018, from_datum: P5_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "1.0480524e-01"}}
+- {id: P5_c2_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "8.0452863 x 10^-2", from_source: beattie2018, from_datum: P5_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "8.0452863e-02"}}
+- {id: P5_c3_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "1.3750805 x 10^-1", from_source: beattie2018, from_datum: P5_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "1.3750805e-01"}}
+- {id: P5_c4_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "8.9272062 x 10^-2", from_source: beattie2018, from_datum: P5_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "8.9272062e-02"}}
+- {id: P5_c5_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "8.7324056 x 10^-2", from_source: beattie2018, from_datum: P5_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "8.7324056e-02"}}
+- {id: P5_c6_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "8.1030436 x 10^-2", from_source: beattie2018, from_datum: P5_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "8.1030436e-02"}}
+- {id: P5_c7_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.2722578 x 10^-2", from_source: beattie2018, from_datum: P5_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "6.2722578e-02"}}
+- {id: P5_c8_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "7.2254050 x 10^-2", from_source: beattie2018, from_datum: P5_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "7.2254050e-02"}}
+- {id: P5_c9_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "6.5877041 x 10^-2", from_source: beattie2018, from_datum: P5_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "6.5877041e-02"}}
+- {id: P5_avg_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "8.0743591 x 10^-2", from_source: beattie2018, from_datum: P5_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "5", quote: "8.0743591e-02"}}
+- {id: P6_c1_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "1.3878947 x 10^-2", from_source: beattie2018, from_datum: P6_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "1.3878947e-02"}}
+- {id: P6_c2_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "2.5156277 x 10^-3", from_source: beattie2018, from_datum: P6_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "2.5156277e-03"}}
+- {id: P6_c3_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "9.3803645 x 10^-3", from_source: beattie2018, from_datum: P6_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "9.3803645e-03"}}
+- {id: P6_c4_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "5.6966590 x 10^-3", from_source: beattie2018, from_datum: P6_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "5.6966590e-03"}}
+- {id: P6_c5_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "8.9130201 x 10^-3", from_source: beattie2018, from_datum: P6_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "8.9130201e-03"}}
+- {id: P6_c6_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "1.6535134 x 10^-2", from_source: beattie2018, from_datum: P6_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "1.6535134e-02"}}
+- {id: P6_c7_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "8.6609741 x 10^-3", from_source: beattie2018, from_datum: P6_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "8.6609741e-03"}}
+- {id: P6_c8_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.3197341 x 10^-3", from_source: beattie2018, from_datum: P6_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "6.3197341e-03"}}
+- {id: P6_c9_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "2.8176061 x 10^-3", from_source: beattie2018, from_datum: P6_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "2.8176061e-03"}}
+- {id: P6_avg_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "6.7536613 x 10^-3", from_source: beattie2018, from_datum: P6_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "6", quote: "6.7536613e-03"}}
+- {id: P7_c1_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.8258854 x 10^-3", from_source: beattie2018, from_datum: P7_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "3.8258854e-03"}}
+- {id: P7_c2_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "4.9206878 x 10^-3", from_source: beattie2018, from_datum: P7_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "4.9206878e-03"}}
+- {id: P7_c3_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.9180982 x 10^-3", from_source: beattie2018, from_datum: P7_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "3.9180982e-03"}}
+- {id: P7_c4_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.8715103 x 10^-3", from_source: beattie2018, from_datum: P7_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "5.8715103e-03"}}
+- {id: P7_c5_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.1511258 x 10^-3", from_source: beattie2018, from_datum: P7_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "5.1511258e-03"}}
+- {id: P7_c6_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "9.1605062 x 10^-3", from_source: beattie2018, from_datum: P7_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "9.1605062e-03"}}
+- {id: P7_c7_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.3815437 x 10^-3", from_source: beattie2018, from_datum: P7_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "5.3815437e-03"}}
+- {id: P7_c8_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.9813971 x 10^-3", from_source: beattie2018, from_datum: P7_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "5.9813971e-03"}}
+- {id: P7_c9_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "3.6344527 x 10^-3", from_source: beattie2018, from_datum: P7_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "3.6344527e-03"}}
+- {id: P7_avg_code, quantity: rate_prefactor, unit: 1/ms, origin: run, printed: "5.1568504 x 10^-3", from_source: beattie2018, from_datum: P7_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "7", quote: "5.1568504e-03"}}
+- {id: P8_c1_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.5952757 x 10^-2", from_source: beattie2018, from_datum: P8_cell1, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.5952757e-02"}}
+- {id: P8_c2_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.2426655 x 10^-2", from_source: beattie2018, from_datum: P8_cell2, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.2426655e-02"}}
+- {id: P8_c3_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.7515283 x 10^-2", from_source: beattie2018, from_datum: P8_cell3, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.7515283e-02"}}
+- {id: P8_c4_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.2442543 x 10^-2", from_source: beattie2018, from_datum: P8_cell4, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.2442543e-02"}}
+- {id: P8_c5_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.1583391 x 10^-2", from_source: beattie2018, from_datum: P8_cell5, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.1583391e-02"}}
+- {id: P8_c6_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "2.5255419 x 10^-2", from_source: beattie2018, from_datum: P8_cell6, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "2.5255419e-02"}}
+- {id: P8_c7_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.1758791 x 10^-2", from_source: beattie2018, from_datum: P8_cell7, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.1758791e-02"}}
+- {id: P8_c8_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.2767604 x 10^-2", from_source: beattie2018, from_datum: P8_cell8, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.2767604e-02"}}
+- {id: P8_c9_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.4303199 x 10^-2", from_source: beattie2018, from_datum: P8_cell9, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.4303199e-02"}}
+- {id: P8_avg_code, quantity: rate_voltage_sensitivity, unit: 1/mV, origin: run, printed: "3.3407235 x 10^-2", from_source: beattie2018, from_datum: P8_avg, citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "8", quote: "3.3407235e-02"}}
+- {id: G_c1_code, quantity: conductance, unit: uS, origin: run, printed: "1.3507476 x 10^-1", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "1.3507476e-01"}}
+- {id: G_c2_code, quantity: conductance, unit: uS, origin: run, printed: "9.0196196 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "9.0196196e-02"}}
+- {id: G_c3_code, quantity: conductance, unit: uS, origin: run, printed: "1.0106453 x 10^-1", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "1.0106453e-01"}}
+- {id: G_c4_code, quantity: conductance, unit: uS, origin: run, printed: "7.4143359 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "7.4143359e-02"}}
+- {id: G_c5_code, quantity: conductance, unit: uS, origin: run, printed: "1.5239599 x 10^-1", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "1.5239599e-01"}}
+- {id: G_c6_code, quantity: conductance, unit: uS, origin: run, printed: "2.1839213 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "2.1839213e-02"}}
+- {id: G_c7_code, quantity: conductance, unit: uS, origin: run, printed: "1.5529592 x 10^-1", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "1.5529592e-01"}}
+- {id: G_c8_code, quantity: conductance, unit: uS, origin: run, printed: "9.8449404 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "9.8449404e-02"}}
+- {id: G_c9_code, quantity: conductance, unit: uS, origin: run, printed: "5.1414608 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "5.1414608e-02"}}
+- {id: G_avg_code, quantity: conductance, unit: uS, origin: run, printed: "6.7265104 x 10^-2", note: "G_Kr; the paper prints it in Table F11 (p. 36) but its record has no datum for it", citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "9", quote: "6.7265104e-02"}}
+
+# ===== normalised Pr3 peak-tail I-V curves released with the figures (outputs of the authors' MATLAB runs)
+- id: iv_fig5_prediction_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 5D (left), the cell-specific model for Cell 5 (16713110), as plotted"
+  citation: {file: Figures/figure_5/figure_5_steady_activation/figure_5_steady_activation_iv_curve/figure_5_steady_activation_iv_prediction.txt, lines: "1-7", quote: "6.5741565e-03"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["6.5741565 x 10^-3", "3.5502634 x 10^-2", "1.9376170 x 10^-1", "6.3246894 x 10^-1", "9.7835429 x 10^-1", "9.9915251 x 10^-1", "1.0000000"]}
+- id: iv_fig5_experiment_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: measured
+  note: "Fig. 5D (left), Cell 5's recording (hand-picked peaks SExp normalised)"
+  citation: {file: Figures/figure_5/figure_5_steady_activation/figure_5_steady_activation_iv_curve/figure_5_steady_activation_iv_experiment.txt, lines: "1-7", quote: "1.2201785e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["1.2201785 x 10^-2", "2.1671827 x 10^-2", "1.4642142 x 10^-1", "7.3453530 x 10^-1", "9.8664481 x 10^-1", "9.9392946 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c1_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 1"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_1_steady_activation_peak_sim.txt, lines: "1-7", quote: "8.3999445e-03"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["8.3999445 x 10^-3", "3.3643327 x 10^-2", "1.7330383 x 10^-1", "5.4511228 x 10^-1", "9.2857206 x 10^-1", "9.9594692 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c2_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 2"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_2_steady_activation_peak_sim.txt, lines: "1-7", quote: "7.2479098e-03"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["7.2479098 x 10^-3", "3.9593026 x 10^-2", "2.2986663 x 10^-1", "6.9954814 x 10^-1", "9.7522184 x 10^-1", "9.9807043 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c3_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 3"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_3_steady_activation_peak_sim.txt, lines: "1-7", quote: "1.5803248e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["1.5803248 x 10^-2", "6.9226654 x 10^-2", "3.4820829 x 10^-1", "8.3946126 x 10^-1", "9.9021053 x 10^-1", "9.9920897 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c4_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 4"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_4_steady_activation_peak_sim.txt, lines: "1-7", quote: "2.6715435e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["2.6715435 x 10^-2", "1.1703937 x 10^-1", "4.6785474 x 10^-1", "8.9102361 x 10^-1", "9.9062311 x 10^-1", "9.9916287 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c5_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 5"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_5_steady_activation_peak_sim.txt, lines: "1-7", quote: "6.5924242e-03"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["6.5924242 x 10^-3", "3.5579168 x 10^-2", "1.9404289 x 10^-1", "6.3284782 x 10^-1", "9.7838195 x 10^-1", "9.9915237 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c6_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 6"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_6_steady_activation_peak_sim.txt, lines: "1-7", quote: "1.5450938e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["1.5450938 x 10^-2", "7.1671873 x 10^-2", "3.4050520 x 10^-1", "8.1208849 x 10^-1", "9.7613368 x 10^-1", "9.9745311 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c7_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 7"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_7_steady_activation_peak_sim.txt, lines: "1-7", quote: "4.7370636e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["4.7370636 x 10^-2", "1.5236571 x 10^-1", "4.7344502 x 10^-1", "8.5130036 x 10^-1", "9.8230800 x 10^-1", "9.9783602 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c8_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 8"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_8_steady_activation_peak_sim.txt, lines: "1-7", quote: "2.9751728e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["2.9751728 x 10^-2", "1.0139234 x 10^-1", "3.4183978 x 10^-1", "7.2378045 x 10^-1", "9.6380296 x 10^-1", "9.9731992 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c9_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the cell-specific model of Cell 9"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_9_steady_activation_peak_sim.txt, lines: "1-7", quote: "4.1886495e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["4.1886495 x 10^-2", "1.2455011 x 10^-1", "4.1635755 x 10^-1", "7.9713586 x 10^-1", "9.6468780 x 10^-1", "9.9495285 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_avg_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: run
+  note: "Fig. 7B, the averaged-data model"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/average_cell_steady_activation_peak_sim.txt, lines: "1-7", quote: "1.8036472e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["1.8036472 x 10^-2", "7.5864065 x 10^-2", "3.2958238 x 10^-1", "7.7792343 x 10^-1", "9.8043691 x 10^-1", "9.9815976 x 10^-1", "1.0000000"]}
+- id: iv_fig7b_c5_exp_file
+  quantity: normalised_peak_current
+  unit: dimensionless
+  origin: measured
+  note: "Fig. 7B, Cell 5's recording"
+  citation: {file: Figures/figure_7/steady_activation_peak_current_figure_7_b/cell_5_steady_activation_peak_exp.txt, lines: "1-7", quote: "1.2201785e-02"}
+  table: {index_quantity: membrane_potential, index_unit: mV, index: ["-6.0000000 x 10^1", "-4.0000000 x 10^1", "-2.0000000 x 10^1", "0.0000000", "2.0000000 x 10^1", "4.0000000 x 10^1", "6.0000000 x 10^1"], values: ["1.2201785 x 10^-2", "2.1671827 x 10^-2", "1.4642142 x 10^-1", "7.3453530 x 10^-1", "9.8664481 x 10^-1", "9.9392946 x 10^-1", "1.0000000"]}
+
+# ===== Table F12 of beattie2018 (p. 38), copied as printed (the build checks the two columns its record holds)
+- id: p_f12_sine_spec
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Sine Wave (Pr 7) Spec.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0151", "0.0164", "0.0253", "0.0258", "0.0203", "0.0113", "0.0495", "0.0294", "0.0183"]}
+- id: p_f12_sine_avg
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Sine Wave (Pr 7) Aver.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0367", "0.0271", "0.0406", "0.0318", "0.0228", "0.0205", "0.0631", "0.0352", "0.0195"]}
+- id: p_f12_ap_spec
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  from_datum: f12_ap_specific
+  note: "Table F12, column 'APs (Pr 6) Spec.'"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0283", "0.0295", "0.0415", "0.0359", "0.0453", "0.0216", "0.0777", "0.0482", "0.0314"]}
+- id: p_f12_ap_avg
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  from_datum: f12_ap_average
+  note: "Table F12, column 'APs (Pr 6) Aver.'"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0567", "0.0343", "0.0681", "0.0411", "0.0535", "0.0250", "0.0885", "0.0507", "0.0306"]}
+- id: p_f12_pr3_spec
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  from_datum: f12_pr3_specific
+  note: "Table F12, column 'Steady Act. (Pr 3) Spec.'"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0332", "0.0270", "0.0658", "0.0701", "0.0437", "0.0264", "0.1446", "0.0551", "0.0361"]}
+- id: p_f12_pr3_avg
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  from_datum: f12_pr3_average
+  note: "Table F12, column 'Steady Act. (Pr 3) Aver.'"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0770", "0.0334", "0.1111", "0.0580", "0.0591", "0.0206", "0.1198", "0.0603", "0.0321"]}
+- id: p_f12_deact_spec
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Deact. (Pr 4) Spec.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0925", "0.0656", "0.0785", "0.0878", "0.1317", "0.0504", "0.1824", "0.0927", "0.0506"]}
+- id: p_f12_deact_avg
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Deact. (Pr 4) Aver.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.1138", "0.0619", "0.0869", "0.0846", "0.1608", "0.0435", "0.2016", "0.1265", "0.0462"]}
+- id: p_f12_inact_spec
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Inact. ( Pr 5) Spec.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0312", "0.0219", "0.0537", "0.0522", "0.0700", "0.0170", "0.0655", "0.0510", "0.0294"]}
+- id: p_f12_inact_avg
+  quantity: rms_current_error
+  unit: nA
+  origin: run
+  from_source: beattie2018
+  note: "Table F12, column 'Inact. ( Pr 5) Aver.'; beattie2018's record holds no datum for this column, so it is copied from the page"
+  citation: {none: "printed in beattie2018 p. 38, Table F12; not in the code"}
+  table: {index_quantity: cell_number, index_unit: dimensionless, index: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], values: ["0.0372", "0.0237", "0.0731", "0.0563", "0.0668", "0.0183", "0.0740", "0.0526", "0.0294"]}

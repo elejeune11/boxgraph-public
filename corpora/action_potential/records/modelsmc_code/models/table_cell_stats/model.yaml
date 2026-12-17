@@ -1,0 +1,24 @@
+id: table_cell_stats
+name: median and 90% bootstrap CI of the best particles' -log p(xo|m) over the runs of one experiment (Tables 1, G-1, 2)
+role: processing
+software: true
+stochastic: true
+stated: {file: tables/Tab_1_main_table/compute_table.py, lines: "195", quote: "median = float(np.median(values))"}
+equation: >
+  values = neg_log_marginal_NLE of run_*/best_particle/best_particle_info.csv (one per run);
+  median = median(values); CI = [q_(alpha/2), q_(1-alpha/2)] of the medians of n_bootstrap resamples
+  of the values with replacement, alpha = 1 - ci/100
+inputs: {}
+outputs:
+  median: {quantity: neg_log_marginal_likelihood, unit: dimensionless}
+  ci_lo: {quantity: neg_log_ml_ci_lower, unit: dimensionless}
+  ci_hi: {quantity: neg_log_ml_ci_upper, unit: dimensionless}
+  n_runs: {quantity: run_count, unit: dimensionless, description: "number of runs whose info file was read"}
+settings:
+  folder: main_results/allen/modelsmc/sonnet   # the experiment folder <task>/<method>/<llm>
+  subdir: best_particle
+  info_file: best_particle_info.csv
+  metric: neg_log_marginal_NLE
+  ci: 90.0            # compute_table.py default (--ci)
+  n_bootstrap: 10000  # compute_table.py default (--n-bootstrap)
+  seed: 0             # added: the release does not seed its generator (q_bootstrap_unseeded)

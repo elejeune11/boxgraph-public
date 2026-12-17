@@ -1,0 +1,61 @@
+id: hh_mop_released
+name: released MOp HH simulator (simulator.py, class EphysModel) with its 23 summary statistics
+role: model
+software: true
+stated: {file: code/simulator.py, lines: "413", quote: "neurons = NeuronGroup(1, eqs, method='exponential_euler', name='neurons')"}
+equation: >
+  the Brian2 equations of EphysModel._sim_Brian2 (simulator.py lines 350-411): dVm/dt = -(gNat m^3 h (Vm-ENa)
+  + gNa m_^3 h_ (Vm-ENa) + gKd n^4 (Vm-EK) + gM p (Vm-EK) + gKv31 v (Vm-EK) + gL q^2 r (Vm-ECa) + gleak (Vm-El)
+  - I_inj - I_inj_noise)/(C area); dx/dt = (alpha_x (1-x) - beta_x x) * Q10 factor [/ rSS for m_, h_, n];
+  area = tau/(C R_input), gleak = 1/(R_input area); I_inj = 300 pA from 100 to 700 ms; I_inj_noise = 10 pA
+  x N(0,1) per time step; exponential Euler, dt = 0.04 ms, 800 ms; then _calculate_summary_statistics
+  (lines 477-634) with ephys_extractor.py and ephys_features.py
+inputs:
+  C: {quantity: specific_capacitance, unit: uF/cm^2}
+  Rinput: {quantity: input_resistance, unit: Mohm}
+  tau: {quantity: membrane_time_constant, unit: ms}
+  gNat: {quantity: nat_conductance_density, unit: mS/cm^2}
+  gNa: {quantity: na_conductance_density, unit: mS/cm^2}
+  gKd: {quantity: kd_conductance_density, unit: mS/cm^2}
+  gM: {quantity: m_conductance_density, unit: mS/cm^2}
+  gKv31: {quantity: kv31_conductance_density, unit: mS/cm^2}
+  gL: {quantity: l_conductance_density, unit: mS/cm^2}
+  Eleak: {quantity: leak_reversal_potential, unit: mV}
+  tau_max: {quantity: adaptation_tau_max, unit: ms, description: "theta[10]; the code multiplies it by second and divides by 1000 in tau_p, i.e. it is in ms"}
+  VT: {quantity: threshold_parameter, unit: mV}
+  rSS: {quantity: rate_to_steady_state, unit: dimensionless}
+  T: {quantity: temperature, unit: degC}
+  E_Na: {quantity: sodium_reversal_potential, unit: mV}
+  E_K: {quantity: potassium_reversal_potential, unit: mV}
+  E_Ca: {quantity: calcium_reversal_potential, unit: mV}
+  t_on: {quantity: stimulus_time, unit: ms, description: "start: the feature window; the current step itself is fixed at 100-700 ms in the code"}
+  t_off: {quantity: stimulus_time, unit: ms, description: "end: the feature window; the run lasts end + 100 ms"}
+  noise_factor: {quantity: noise_current, unit: pA, description: "SD of the Gaussian current noise drawn anew every time step"}
+outputs:
+  ap_threshold: {quantity: ap_threshold_feature, unit: mV}
+  ap_amplitude: {quantity: ap_amplitude_feature, unit: mV}
+  ap_width: {quantity: ap_width_feature, unit: ms}
+  ahp: {quantity: ahp_feature, unit: mV}
+  ap3_threshold: {quantity: ap3_threshold_feature, unit: mV}
+  ap3_amplitude: {quantity: ap3_amplitude_feature, unit: mV}
+  ap3_width: {quantity: ap3_width_feature, unit: ms}
+  ahp3: {quantity: ahp3_feature, unit: mV}
+  ap_count: {quantity: ap_count_feature, unit: dimensionless, description: "ln(AP count + 3)"}
+  ap_count_8th: {quantity: ap_count_8th_feature, unit: dimensionless, description: "ln(count + 3)"}
+  ap_count_quarter: {quantity: ap_count_quarter_feature, unit: dimensionless, description: "ln(count + 3)"}
+  ap_count_half1: {quantity: ap_count_1st_half_feature, unit: dimensionless, description: "ln(count + 3)"}
+  ap_count_half2: {quantity: ap_count_2nd_half_feature, unit: dimensionless, description: "ln(count + 3)"}
+  ap_amp_adapt: {quantity: ap_amp_adapt_feature, unit: dimensionless, description: "ln(2nd/1st AP height)"}
+  ap_avg_amp_adapt: {quantity: ap_avg_amp_adapt_feature, unit: dimensionless, description: "sigmoid(x, offset 1, steepness 50)"}
+  ap_cv: {quantity: ap_cv_feature, unit: dimensionless, description: "ln(CV of AP heights)"}
+  isi_adapt: {quantity: isi_adapt_feature, unit: dimensionless, description: "ln(ISI2/ISI1)"}
+  isi_cv: {quantity: isi_cv_feature, unit: dimensionless, description: "ln(CV of ISIs)"}
+  latency: {quantity: latency_feature, unit: dimensionless, description: "ln(latency in ms + 0.4)"}
+  rest_vm: {quantity: rest_vm_feature, unit: mV}
+  vm_mean: {quantity: vm_mean_feature, unit: mV}
+  vm_var: {quantity: vm_variance_feature, unit: mV**2, description: "the column the code names 'V_m std': the 2nd central moment"}
+  vm_skew: {quantity: vm_skewness_feature, unit: dimensionless}
+settings:
+  dt: 0.04     # ms, the constructor's dt (build_simulations.ipynb cell 14)
+  seed: 0      # added: the released runs are unseeded (seed=None); one seed per replicate here
+stochastic: true

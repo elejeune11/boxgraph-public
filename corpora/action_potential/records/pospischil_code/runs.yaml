@@ -1,0 +1,91 @@
+# ---------------------------------------------------------------- passive totals of the templates' cylinders
+- {id: run_geom_rs, model: geometry_port, inputs: {diam: rs_diam, L: rs_L, cm: rs_cm, g_pas: rs_g_pas}, outputs: {area: area_rs_pred, C: C_rs_pred, Rin: Rin_rs_pred, conv: conv_rs_pred}}
+- {id: run_geom_fs, model: geometry_port, inputs: {diam: fs_diam, L: fs_L, cm: fs_cm, g_pas: fs_g_pas}, outputs: {area: area_fs_pred, C: C_fs_pred, Rin: Rin_fs_pred, conv: conv_fs_pred}}
+- {id: run_geom_ib, model: geometry_port, inputs: {diam: ib_diam, L: ib_L, cm: ib_cm, g_pas: ib_g_pas}, outputs: {area: area_ib_pred, C: C_ib_pred, Rin: Rin_ib_pred, conv: conv_ib_pred}}
+- {id: run_geom_lts, model: geometry_port, inputs: {diam: lts_diam, L: lts_L, cm: lts_cm, g_pas: lts_g_pas}, outputs: {area: area_lts_pred, C: C_lts_pred, Rin: Rin_lts_pred, conv: conv_lts_pred}}
+
+# ---------------------------------------------------------------- RS cell (sPY_template, demo_PY_RS.hoc)
+# The Ca parameters of the RS and FS cells are .mod defaults and have no effect (no Ca current).
+- id: run_rs_demo
+  model: cell_port
+  inputs: &rs_demo {diam: rs_diam, L: rs_L, cm: rs_cm, g_pas: rs_g_pas, e_pas: rs_e_pas, gnabar: rs_gnabar, gkbar: rs_gkbar, vtraub: rs_vtraub,
+                    ena: rs_ena, ek: rs_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: rs_gkbar_im, taumax: rs_taumax, q10_im: im_q10, tref_im: im_tref,
+                    gcabar_ical: gL_none, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+                    cao: it_cao_mod, cainf: cad_cainf_mod, depth: cad_depth_mod, taur: cad_taur_mod, faraday: cad_faraday, celsius: rs_celsius,
+                    v_init: rs_vinit, I_amp: rs_amp, I_dc: Idc_none, t_del: rs_del, t_dur: rs_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_rs_demo_pred, f2: f2_rs_demo_pred, v_hold: v_rs_demo_pred}
+  note: "the demo as released: 0.75 nA for 400 ms after 300 ms at v_init = -70 mV"
+- id: run_class_rs_demo
+  model: class_port
+  inputs: *rs_demo
+  outputs: {cls: cls_rs_demo_pred}
+- id: run_class_rs_fig1c
+  model: class_port
+  inputs: {diam: rs_diam, L: rs_L, cm: rs_cm, g_pas: rs_g_pas, e_pas: rs_e_pas, gnabar: rs_gnabar, gkbar: rs_gkbar, vtraub: rs_vtraub,
+           ena: rs_ena, ek: rs_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: rs_gkbar_im, taumax: rs_taumax, q10_im: im_q10, tref_im: im_tref,
+           gcabar_ical: gL_none, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+           cao: it_cao_mod, cainf: cad_cainf_mod, depth: cad_depth_mod, taur: cad_taur_mod, faraday: cad_faraday, celsius: rs_celsius,
+           v_init: rs_vinit, I_amp: I_fig1c_paper, I_dc: Idc_none, t_del: rs_del, t_dur: rs_dur}
+  outputs: {cls: cls_rs_fig1c_pred}
+  note: "the demo with the 0.5 nA of the Fig. 1c trace ('left 0.5 nA injected') instead of the demo's 0.75 nA"
+
+# ---------------------------------------------------------------- FS cell (sIN_template, demo_IN_FS.hoc)
+- id: run_fs_demo
+  model: cell_port
+  inputs: &fs_demo {diam: fs_diam, L: fs_L, cm: fs_cm, g_pas: fs_g_pas, e_pas: fs_e_pas, gnabar: fs_gnabar, gkbar: fs_gkbar, vtraub: fs_vtraub,
+                    ena: fs_ena, ek: fs_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: gM_none, taumax: im_taumax_mod, q10_im: im_q10, tref_im: im_tref,
+                    gcabar_ical: gL_none, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+                    cao: it_cao_mod, cainf: cad_cainf_mod, depth: cad_depth_mod, taur: cad_taur_mod, faraday: cad_faraday, celsius: fs_celsius,
+                    v_init: fs_vinit, I_amp: fs_amp, I_dc: Idc_none, t_del: fs_del, t_dur: fs_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_fs_demo_pred, f2: f2_fs_demo_pred, v_hold: v_fs_demo_pred}
+  note: "the demo as released: 0.5 nA for 400 ms after 300 ms; no I_M (taumax unused)"
+- id: run_class_fs_demo
+  model: class_port
+  inputs: *fs_demo
+  outputs: {cls: cls_fs_demo_pred}
+
+# ---------------------------------------------------------------- IB cell (sPYb_template, demo_PY_IB.hoc) at the two DC levels of Fig. 5b
+- id: run_ib_dc0
+  model: cell_port
+  inputs: {diam: ib_diam, L: ib_L, cm: ib_cm, g_pas: ib_g_pas, e_pas: ib_e_pas, gnabar: ib_gnabar, gkbar: ib_gkbar, vtraub: ib_vtraub,
+           ena: ib_ena, ek: ib_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: ib_gkbar_im, taumax: ib_taumax, q10_im: im_q10, tref_im: im_tref,
+           gcabar_ical: ib_gcabar, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+           cao: ib_cao, cainf: ib_cainf, depth: ib_depth, taur: ib_taur, faraday: cad_faraday, celsius: ib_celsius,
+           v_init: ib_vinit, I_amp: ib_amp, I_dc: Idc_fig5_zero_paper, t_del: ib_del, t_dur: ib_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_ib_dc0_pred, f2: f2_ib_dc0_pred, v_hold: v_ib_dc0_pred}
+  note: "the demo as released (no DC); v_hold is the potential at the pulse onset, 500 ms after the start at v_init = -84 mV"
+- id: run_ib_dc005
+  model: cell_port
+  inputs: {diam: ib_diam, L: ib_L, cm: ib_cm, g_pas: ib_g_pas, e_pas: ib_e_pas, gnabar: ib_gnabar, gkbar: ib_gkbar, vtraub: ib_vtraub,
+           ena: ib_ena, ek: ib_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: ib_gkbar_im, taumax: ib_taumax, q10_im: im_q10, tref_im: im_tref,
+           gcabar_ical: ib_gcabar, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+           cao: ib_cao, cainf: ib_cainf, depth: ib_depth, taur: ib_taur, faraday: cad_faraday, celsius: ib_celsius,
+           v_init: ib_vinit, I_amp: ib_amp, I_dc: Idc_fig5_dc_paper, t_del: ib_del, t_dur: ib_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_ib_dc005_pred, f2: f2_ib_dc005_pred, v_hold: v_ib_dc005_pred}
+  note: "the IB demo with the 0.05 nA DC of the right model panel of Fig. 5b, applied from t = 0 (the demos have no DC; q_dc_protocol)"
+
+# ---------------------------------------------------------------- IBR and LTS demos as released (no printed value to compare: traces only)
+- id: run_ibr_demo
+  model: cell_port
+  inputs: {diam: ib_diam, L: ib_L, cm: ib_cm, g_pas: ib_g_pas, e_pas: ib_e_pas, gnabar: ib_gnabar, gkbar: ib_gkbar, vtraub: ib_vtraub,
+           ena: ib_ena, ek: ib_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: ib_gkbar_im, taumax: ib_taumax, q10_im: im_q10, tref_im: im_tref,
+           gcabar_ical: ibr_gcabar, gcabar_it: gT_none, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+           cao: ib_cao, cainf: ib_cainf, depth: ib_depth, taur: ib_taur, faraday: cad_faraday, celsius: ib_celsius,
+           v_init: ib_vinit, I_amp: ib_amp, I_dc: Idc_none, t_del: ib_del, t_dur: ib_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_ibr_demo_pred, f2: f2_ibr_demo_pred, v_hold: v_ibr_demo_pred}
+  note: "demo_PY_IBR.hoc: as the IB demo but gcabar_ical = 2.2e-4; the IB data stand for the IBR demo's identical lines"
+- id: run_lts_demo
+  model: cell_port
+  inputs: {diam: lts_diam, L: lts_L, cm: lts_cm, g_pas: lts_g_pas, e_pas: lts_e_pas, gnabar: lts_gnabar, gkbar: lts_gkbar, vtraub: lts_vtraub,
+           ena: lts_ena, ek: lts_ek, q10_hh: hh_q10, tref_hh: hh_tref, gkbar_im: lts_gkbar_im, taumax: lts_taumax, q10_im: im_q10, tref_im: im_tref,
+           gcabar_ical: gL_none, gcabar_it: lts_gcabar_it, shift: it_shift_mod, q10_it: it_q10, tref_it: it_tref, cai_il: il_cai_mod, cao_il: il_cao_mod,
+           cao: lts_cao, cainf: lts_cainf, depth: lts_depth, taur: lts_taur, faraday: cad_faraday, celsius: lts_celsius,
+           v_init: lts_vinit, I_amp: lts_amp, I_dc: Idc_none, t_del: lts_del, t_dur: lts_dur}
+  settings: {dt: 0.1}
+  outputs: {f1: f1_lts_demo_pred, f2: f2_lts_demo_pred, v_hold: v_lts_demo_pred}
+  note: "demo_PY_LTS.hoc as released (0.15 nA for 400 ms after 400 ms, e_pas = -85 mV: the comment's 'bursting' setting)"

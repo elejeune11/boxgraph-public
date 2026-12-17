@@ -1,0 +1,197 @@
+- id: q_true_params
+  kind: reading
+  about: [gNa_true_code, gK_true_code, gl_true_code, gM_true_code, tau_max_true_code, minus_VT_true_code, noise_true_code, minus_El_true_code, cmp_code_fig4c_obs, cmp_code_app10d_obs]
+  text: >
+    goncalves2020 never prints the ground-truth parameters behind the 'observation' of Fig. 4 and Appendix
+    1-figure 10 (goncalves2020/q_hh_not_runnable). The code's obs_params (gNa 50, gK 5, gl 0.1, gM 0.07
+    mS/cm2, tau_max 600 ms, -V_T 60 mV, noise 0.1, -E_leak 70 mV) is the only parameter set it names
+    "Parameters for x_o", and its step current (utils.syn_current: 0-120 ms, step from 10 to 110 ms) matches the
+    0-120 ms trace of Fig. 4c, so the comparisons take it as that ground truth. The code does not say so, and
+    the scripts that made the figures are not in this release. Several of these values equal pospischil2008's
+    Fig. 1 cell (gleak 1e-4 S/cm2, gNa 0.05, gKd 0.005, gM 7e-5 S/cm2, E_leak -70 mV); neither the code nor the
+    paper says they were taken from there, so no from_datum link is made.
+  citation: {file: utils.py, lines: "12-28", quote: "true_params = np.array([50., 5., 0.1, 0.07, 6e2, 60., 0.1, 70.])"}
+- id: q_feature_settings
+  kind: choice
+  about: [hh_code_features, run_code_fig4c_obs]
+  text: >
+    The paper's seven features (spike count, mean and SD of the resting potential, and four voltage moments)
+    come out of HodgkinHuxleyStatsMoments only with n_xcorr = 0, n_mom = 4, n_summary = 7. Those settings are
+    not written anywhere in the released code: the class defaults are n_xcorr = 5, n_mom = 5, n_summary = 13,
+    syn_obs_stats passes n_summary = 10, and allen_obs_stats passes 13, which give the spike count, five
+    autocorrelations and the resting potential instead. The run sets the three values that give the paper's
+    seven features in the paper's order; the scripts that called the code for the paper are not released.
+  citation: {file: HodgkinHuxleyStatsMoments.py, lines: "12", quote: "def __init__(self, t_on, t_off, n_xcorr=5, n_mom=5, n_summary=13, seed=None):"}
+- id: q_m2_is_variance
+  kind: unexplained_difference
+  about: [hh_code_features, p_fig4c_obs, cmp_code_fig4c_obs]
+  text: >
+    The paper calls the fifth feature the standard deviation m2 (goncalves2020 p. 10 caption and p. 23). The
+    code computes spstats.moment(v, [2, 3, 4]) divided by [1, std^3, std^4]: the second entry is the variance
+    (mV^2), not the standard deviation, while the third and fourth are the standardized skewness and the
+    (non-excess) kurtosis. The comparison is made with the code as written. Since every feature is divided by
+    its own SD over the prior, a variance and an SD give different normalized values for the same trace.
+  citation: {file: HodgkinHuxleyStatsMoments.py, lines: "97-99", quote: "moments = spstats.moment(x['data'][(t > t_on) & (t < t_off)], np.linspace(2,self.n_mom,self.n_mom-1))/std_pw"}
+- id: q_sign_convention
+  kind: reading
+  about: [minus_VT_true_code, minus_El_true_code, minus_VT_low_code, minus_VT_high_code, minus_El_low_code, minus_El_high_code]
+  text: >
+    The code's parameter vector holds -V_T and -E_leak, not V_T and E_l: it sets Vt = -params[5] and
+    E_leak = -params[7], and labels them '-V_T' and '-E_leak'. Its prior bounds (40 to 90 and 35 to 100) are
+    therefore bounds on -V_T and -E_leak in mV. This answers goncalves2020/q_hh_prior_units: p. 23 lists the
+    parameters as (gNa, gK, gl, gM, tau_max, V_T, sigma, E_l) with positive bounds, while its figure axes are
+    labelled -V_T and -E_l. Those bounds, printed on p. 23 without units, equal the code's 16 values exactly.
+    Units in the code are given only for gNa (mS/cm2) and tau_max (ms) in comments; the others are read off
+    the code's dimensions.
+  citation: {file: HodgkinHuxleyBioPhys.py, lines: "44", quote: "Vt = -self.params[0,5]"}
+- id: q_noise_units
+  kind: unstated_input
+  about: [noise_true_code, noise_low_code, noise_high_code]
+  text: >
+    The intrinsic noise is added to the current density as nois_fact*randn()/sqrt(dt) at every step, inside
+    the steady-state voltage of the exponential-Euler update. nois_fact therefore has units of uA/cm2 times
+    sqrt(ms): a white-noise current whose effect per step scales as sqrt(dt). The paper writes only "sigma
+    eta(t), the intrinsic neural Gaussian noise" with no units or discretisation; goncalves2020's record
+    declared sigma as a current density, which the code's value is not.
+  citation: {file: HodgkinHuxleyBioPhys.py, lines: "192-194", quote: "+I[i-1]+nois_fact*self.rng.randn()/(tstep**0.5) )/(tau_V_inv*C)"}
+- id: q_hidden_stimulus
+  kind: choice
+  about: [duration_code, dt_code, t_on_code, curr_level_code, soma_radius_code, V0_code]
+  text: >
+    Choices the code makes and the paper does not print: the step of 5e-4 uA (0.5 nA) is divided by a soma
+    area pi r^2 with r = 70 um (the area of a disk, not the 4 pi r^2 of a sphere), giving 3.25 uA/cm2; the
+    trace lasts 120 ms with the step from 10 to 110 ms; dt = 0.01 ms; V0 = -70 mV with every gate at its
+    steady state at V0; integration is exponential Euler with all gates updated from the new V. The code's
+    utils.allen_obs_data also divides the recorded Allen currents by the same pi (70 um)^2.
+  citation: {file: utils.py, lines: "44", quote: "A_soma = np.pi*((70.*1e-4)**2)  # cm2"}
+- id: q_hidden_feature_rules
+  kind: choice
+  about: [spike_clip_code, spike_merge_code, rest_window_code]
+  text: >
+    Feature rules in the code that the paper does not print: a spike is a local maximum above -10 mV with
+    positive slope before it, counted only strictly between t_on and t_off, with peaks closer than 0.5 ms
+    merged; the resting-potential SD uses only the last 10% of the pre-stimulus window (from 0.9 t_on to
+    t_on, here 9-10 ms) while its mean uses all of it; the voltage moments use the trace strictly inside the
+    step. The numerical guards Exp(z) = exp(-500) for z < -500 and efun's series below |z| = 1e-4 are also
+    the code's own.
+  citation: {file: HodgkinHuxleyStatsMoments.py, lines: "46-50", quote: "# put everything to -10 that is below -10 or has negative slope"}
+- id: q_prior_sample_count
+  kind: numerics
+  about: [hh_code_features, run_code_fig4c_obs]
+  text: >
+    The normalizer sigma_f,PRIOR is the SD of each feature over simulations from the prior; neither the paper
+    nor the code says how many were used (the paper trained on 100,000 prior simulations). The run uses 200
+    prior draws with seed 0 to keep the validation within minutes: the SD of a feature is then known to about
+    1/sqrt(2 x 199) = 5%, which scales every normalized value by the same relative uncertainty and is larger
+    than the figure readings' +-0.014 for features near -5 or -3.7. No refinement over n_prior is entered for
+    that reason; the 100 repetitions per parameter set are the paper's own number.
+- id: q_unused_currents
+  kind: reading
+  about: [E_Ca_code, Vx_code, gbar_L_code, gbar_T_code]
+  text: >
+    The simulator also carries the high-threshold (L, gates q and r) and low-threshold (T, gates s and u)
+    Ca2+ currents of Pospischil et al. (2008), commented "to generate burst", with E_Ca = 120 mV and Vx = 2 mV;
+    their conductances are fixed at 0, so they never act. The 2-parameter reduced model (lines 18-28, fixed
+    g_leak 0.1, gbar_M 0.07, tau_max 600, V_T -60, noise 0.1, E_leak -70) and the Gaussian prior option are
+    not used by the paper and not run. The Cython variant needs a compile step and is not run; the pure-Python
+    HodgkinHuxleyBioPhys.py is.
+  citation: {file: HodgkinHuxleyBioPhys.py, lines: "60-64", quote: "# to generate burst"}
+- id: q_allen_loader
+  kind: possible_error
+  about: []
+  text: >
+    utils.allen_obs_data, the loader for the Allen recordings, is not run: it downloads through the Allen SDK
+    unless a pickled support file exists, and none is included. As written its download branch would fail
+    after the download: line 127 calls io.save, but utils.py never imports or defines io. Its default cell
+    and sweep (464212183, 33) are not among the eight (cell, sweep) pairs the paper lists (p. 23), and it
+    cuts 1450 ms from 815 ms into the sweep, values the paper does not print. The comment on line 106 says
+    get_sweep "works with python2 and fails with python3".
+  citation: {file: utils.py, lines: "127", quote: "io.save((real_data_obs,I_real_data,dt,t_on,t_off), real_data_path)"}
+- id: q_fig4c_close_not_within
+  kind: unexplained_difference
+  about: [cmp_code_fig4c_obs, cmp_code_app10d_obs, f_norm_code, p_fig4c_obs, p_app10d_obs]
+  text: >
+    The code's x_o features, normalized by 200 prior simulations, are sp 0.596, rpot -5.17, m1 -3.65,
+    m2 0.995, m3 0.913, m4 0.927. Fig. 4(c) shows 0.583, -5.000, -3.677, 0.963, 0.858, 0.846, and Appendix
+    1-figure 10(d) shows 0.594, -5.005, -3.544, 0.999, 0.871, 1.007. Every feature has the right sign and is
+    within 3-10% of both panels, which supports q_true_params. Most still fall outside the figure readings'
+    +-0.014, so the verdicts are not reproduced. The size of the misses matches the normalizer's sampling
+    error (q_prior_sample_count). A trial with 100 prior draws instead of 200 moved the same features by 2-14%
+    (rpot -5.02, m1 -3.29, m2 1.08, m3 0.85, m4 0.81). The SD across the 100 repetitions is below 0.01 in
+    these units, so the means themselves are stable. The two paper panels also differ from each other by up
+    to 0.16 (m4), more than their reading precision allows (goncalves2020/q_fig_hh_observation_differs). This
+    is what normalizers from different prior samples would produce. No result here shows a disagreement
+    beyond that sampling. The number of prior simulations the paper used is not printed, so the comparison
+    cannot be tightened.
+- id: q_delfi_stubs
+  kind: choice
+  about: [hh_code_features]
+  text: >
+    The released files import the delfi toolbox (BaseSimulator, BaseSummaryStats, Identity, Uniform,
+    Gaussian), which is not included or installed. The adapter supplies minimal stand-ins: a seed and a
+    RandomState, gen_newseed drawing rng.randint(0, 2**31) per simulation, and a Uniform that only holds its
+    bounds. The simulator's random numbers come from HodgkinHuxleyBioPhys's own RandomState seeded by that
+    draw, so the traces depend on the stand-in's seed sequence but not on its form. The Fig. 4c simulations
+    in the paper used unrecorded seeds, so only statistical agreement can be expected.
+- id: q_no_validation_pospischil2008
+  kind: choice
+  about: [hh_code_features]
+  text: >
+    Cross-validation with pospischil2008 found no measurement this model predicts, so no validation is
+    entered. goncalves_code holds no measured data, so only one direction is possible: hh_code_features
+    predicting pospischil2008's recordings. The measurements there are: the first- and second-ISI rates
+    of the recorded RS cell (Fig. 1b) and the first-ISI rate of the FS cell (Fig. 3b) against current;
+    the steady frequencies 21, 29 and 34 Hz of Fig. 4; the 210 MOhm input resistance of the LTS cell; and
+    the -70 and -60 mV that cell is held at by DC currents of -0.11 and -0.056 nA (Fig. 9).
+    (1) None of these is an output of the model. Its outputs are prior-normalized moment features, the
+    spike count in a 100 ms step and the mean potential before the step. It gives no instantaneous ISI
+    rate, steady frequency or input resistance. A count over 100 ms that includes the onset is not the
+    steady frequency of Fig. 4, whose pulse amplitudes are not printed anyway.
+    (2) rest_pot is computed at zero current before the step (t < t_on). It cannot carry the DC holding
+    currents of Fig. 9. That cell's model also needs I_T, while the code fixes gbar_T = 0 with no input to
+    change it (q_unused_currents). goncalves_code/rel_code_from_pospischil_cell already explains why the
+    shape match with pospischil2008/cell_held is not a relation.
+    (3) pospischil2008 prints no zero-current resting potential of a recorded cell.
+    The model's kinetics are Pospischil's. The F/I curves are already checked against
+    pospischil2008/cell_pulse, the same kinetics with the paper's own pulse protocol and outputs.
+- id: q_no_validation_allen_cells_data
+  kind: choice
+  about: [hh_code_features, q_allen_loader, q_true_params, 'allen_cells_data/nspk_table_518290966', 'allen_cells_data/nspk_table_509881736', 'allen_cells_data/nspk_table_566517779', 'allen_cells_data/nspk_table_567399060', 'allen_cells_data/nspk_table_569469018', 'allen_cells_data/nspk_table_532571720', 'allen_cells_data/nspk_table_555060623', 'allen_cells_data/nspk_table_534524026', 'allen_cells_data/nspk_table_532355382', 'allen_cells_data/nspk_table_526950199']
+  text: >-
+    (Cross-record validation with allen_cells_data, the recordings this code was written to fit.) No
+    validation is entered, in either direction. (a) The only values of the recordings that hh_code_features
+    could give are the ten sweeps' spike counts (allen_cells_data/nspk_table_*, the Allen tables' num_spikes,
+    which that record's own count reproduces), as its n_spikes output, with the recorded step (1 s from
+    1.02 s, 90 to 250 pA) supplied through duration, t_on and curr_level. But the count depends on the cell's
+    eight parameters, and no parameter set for any Allen cell exists in either release or in goncalves2020:
+    the posteriors of Fig. 4f / Appendix 1-figure 9 are plotted as marginals, their modes are not printed, and
+    the code holds only obs_params, the ground truth of the synthetic observation (q_true_params), and the prior
+    bounds. Running the cells with obs_params or any other chosen set would make the verdict a statement
+    about an added parameter vector, not about the model, so no added input can stand in. Had the posteriors
+    been released, the result would still be fit_quality, not validation: goncalves2020 (p. 11) "inferred HH
+    parameters for eight in vitro recordings from the Allen Cell Types database", from summary statistics of
+    which the spike count is the first. The loader that would feed the recordings to the model
+    (utils.allen_obs_data) is not run (q_allen_loader). The resting potential and moments of the recordings
+    are not values in allen_cells_data, so there is nothing else to compare. (b) In the other direction this
+    record holds no measurement: its data are the code's constants and copies of goncalves2020's figure
+    readings of simulated features, which allen_cells_data/allen_sweep_features (a reader of NWB sweeps) does
+    not predict. See allen_cells_data/q_no_validation_goncalves_code.
+  citation: {file: utils.py, lines: "83", quote: "def allen_obs_data(ephys_cell=464212183,sweep_number=33,A_soma=np.pi*(70.*1e-4)**2):"}
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [hh_code_features, p_fig4c_obs, p_app10d_obs, cmp_code_fig4c_obs, cmp_code_app10d_obs, 'goncalves2020/stg_obs_app14c_left', 'goncalves2020/stg_obs_app14c_right', 'goncalves2020/q_no_crossval_goncalves_code']
+  text: >-
+    (Cross-record validation with goncalves2020, the paper this code was released with, ref-goncalves2020.)
+    No validation is entered, in either direction. (a) goncalves2020's only measurements (origin measured)
+    are the 15 z-scored pyloric statistics of the Haddad and Marder STG recording (Appendix 1-figure 14c).
+    hh_code_features simulates one HH neuron under a current step and returns prior-normalized voltage
+    moments, a spike count and a pre-step mean potential; it has no pyloric-circuit output, so it predicts
+    none of them. (b) What hh_code_features does predict in that paper, the 'observation' features of
+    Fig. 4c and Appendix 1-figure 10d, are outputs of the same simulator at ground-truth parameters, not
+    measurements; they are already compared here as reproductions (cmp_code_fig4c_obs, cmp_code_app10d_obs),
+    and re-entering them as validations would count one comparison twice. The Allen recordings of Fig. 4f
+    are not data in goncalves2020, and no fitted parameter set for them exists in either record
+    (q_no_validation_allen_cells_data); a comparison would in any case be fit_quality. (c) In the other
+    direction this record holds no measurement, and goncalves2020's HH model is not runnable
+    (goncalves2020/q_hh_not_runnable).
+  citation: {file: utils.py, lines: "28", quote: "true_params = np.array([50., 5., 0.1, 0.07, 6e2, 60., 0.1, 70.])"}

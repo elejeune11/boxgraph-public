@@ -1,0 +1,34 @@
+id: code_isi
+name: the released stochastic HH solver (Neuron.solveStochasticModel) under constant current, ISI mean and CV
+role: model
+software: true
+stated: {file: StochasticHH_ObjectOriented.py, lines: "231-236", quote: "USING EULER FOR ODEs"}
+equation: >
+  StochasticHH_ObjectOriented.py lines 238-295, one Euler (Euler-Maruyama, Gillespie) step per sample:
+  x += dt*(alpha_x(V)(1-x) - beta_x(V) x) + noise_x (x = m, h, n; noise only for 'Subunit');
+  NaFraction = max(0, min(m^3 h + NaFluctuation, 1)), KFraction = max(0, min(n^4 + KFluctuation, 1))
+  ('VClamp': sums of OU processes; 'FoxLuSystemSize': last state of the linear SDE dX = A X dt + S dW;
+  'MarkovChain': open channels / N from a Gillespie step);
+  V += dt*(-gNa NaFraction (V - ENa) - gK KFraction (V - EK) - gL (V - EL) + I)/C + sqrt(dt)*noiseSTD*randn/C
+  (the last term only for 'Current'). The module's parameters (gNa, ENa, ...) and NNa = round(area*60),
+  NK = round(area*18) are the code's.
+inputs:
+  I: {quantity: applied_current_density, unit: uA/cm^2, description: "constant input current, the code's inputCurrent from t = 0"}
+  area: {quantity: membrane_area, unit: um^2, description: "the code's area; sets NNa and NK"}
+  sigma: {quantity: current_noise_amplitude, unit: uA/cm^2*ms^0.5, description: "the code's noiseSTD; used only by the 'Current' noise model"}
+outputs:
+  mean_isi: {quantity: mean_isi, unit: ms}
+  cv_isi: {quantity: cv_isi, unit: dimensionless}
+settings:
+  noise_model: FoxLuSystemSize   # the code's noiseModel string: ODE, Current, Subunit, VClamp, FoxLuSystemSize, MarkovChain
+  dt: 0.01                       # the code's default step (line 60) and goldwyn2011's (p. 5)
+  t_max: 1000.0                  # simulated ms per membrane (one seed); goldwyn2011 takes 500 intervals per repeat
+  n_isi: 500                     # at most this many intervals after the first spike
+  threshold: 50.0                # spike detection on the code's voltageArray (the corpus's spike_times), mV
+  hysteresis: 40.0
+  seed: 20111117                 # numpy's global generator, which the code draws from (randn, rand)
+stochastic: true
+# The adapter (model.py) loads the released Python 2 file from $BOXGRAPH_SOURCE, rewriting only the print
+# statements and one mis-indented line so that Python 3 can execute it, and calls Neuron.solveStochasticModel.
+# Spike detection and ISI statistics are ours (the code has none): an upward crossing of 50 mV after the
+# trace has been below 10 mV, intervals after the first spike, CV = SD (ddof 1) / mean.

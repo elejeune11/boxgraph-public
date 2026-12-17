@@ -1,0 +1,167 @@
+- id: q_sqrtm
+  kind: possible_error
+  about: [code_isi, code_fixed_v, code_isi_fixed, code_fixed_v_fixed]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "366-369", quote: "S = u*sqrt(s)*v"}
+  text: >
+    mysqrtm, the matrix square root S of the diffusion matrices of Fox and Lu's model (S S^T = D, used as
+    S dW in lines 264-265), computes u*sqrt(s)*v with numpy arrays, which is an elementwise product of
+    U diag(sqrt(s)) with V^T, not the matrix product U diag(sqrt(s)) V^T of the MATLAB original. For the Na+
+    matrix at rest S S^T misses D by 96% of D's largest entry. The released 'FoxLuSystemSize' model therefore
+    has far less Na+ noise than Fox and Lu's (at rest a variance of about 1e-9 against the binomial 1.5e-8),
+    which is what the paper says the model captures. The variant code_*_fixed applies the matrix product.
+
+- id: q_ak_row
+  kind: possible_error
+  about: [code_isi, code_fixed_v, code_isi_fixed, code_fixed_v_fixed]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "192", quote: "(4*alphan(V), -3*alphan(V)-betan(V), 0, 0, 0),"}
+  text: >
+    The second row of the K+ drift matrix A_K lacks the inflow 2 beta_n from state 2 (the column sums to
+    -2 beta_n instead of 0), so the K+ fluctuations of the released system-size model relax with a matrix that
+    is not the chain's generator. Corrected in the variant code_*_fixed.
+
+- id: q_dk_entry
+  kind: possible_error
+  about: [code_isi, code_fixed_v, code_isi_fixed, code_fixed_v_fixed]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "203", quote: "(4*alphan(V)*X[1]+(3*alphan(V)+ betan(V))*X[1] + 2*betan(V)*X[2])"}
+  text: >
+    The diagonal entry D_K[1,1] reads 4 alpha_n X[1] where the flux from state 0 is 4 alpha_n X[0] (the
+    off-diagonal entries of the same row write X[0]). At rest this makes the entry 18% too large. Corrected
+    in the variant code_*_fixed. The Na+ matrices (ANa, DNa) were checked entry by entry and have no such slip.
+
+- id: q_ena_120
+  kind: unexplained_difference
+  about: [ENa_code, code_isi]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "24", quote: "ENa = 120 # Na reversal potential (mV)"}
+  text: >
+    The code's Na+ reversal potential is 120 mV from rest; HH 1952 chose 115 mV (Table 3, -115 in its sign
+    convention), and goldwyn2011 says only 'standard parameter values for the HH equations [20]' (p. 5); its
+    record takes 115. The other HH constants in the code are HH 1952's. With 120 the resting state is not
+    exactly V = 0, where the code starts (the noise-free model drifts by about 0.1 mV), and spiking under DC
+    input is easier: the noise-free code fires repetitively at 6 uA/cm2. This changes the Fig. 2 ISI
+    statistics but not Fig. 1, where the voltage is prescribed. Whether the paper's MATLAB code used 120 too
+    is not known (q_python_port).
+
+- id: q_noise_std_default
+  kind: choice
+  about: [noise_std_default, sigma_paper]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "71", quote: "noiseSTD = 10"}
+  text: >
+    The default current-noise intensity is 10; goldwyn2011 uses 1.94 for 100 um2, chosen to match the Markov
+    chain's mean ISI (p. 6). The code says nothing of the 1.94. The validations of the current noise model
+    give noiseSTD = 1.94 (the paper's value); the code's noise term, sqrt(dt)*noiseSTD*randn/C added to V,
+    supports the paper record's reading of sigma's unit (uA/cm2 ms^0.5, goldwyn2011 q_sigma_unit).
+
+- id: q_area_unit
+  kind: reading
+  about: [area_default, na_density_code, k_density_code]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "118-119", quote: "NNa = round(area*60) # number of Na channels"}
+  text: >
+    The code gives no unit for `area` and multiplies it by bare 60 and 18; the README says the default is 'an
+    area of 100 cm**2'. With goldwyn2011's 6,000 Na+ and 1,800 K+ channels in 100 um2 (p. 5) the factors are
+    densities per um2 and the area is in um2, as recorded here; in cm2 the same numbers would be absurdly
+    small densities. The README's unit is taken as a slip.
+
+- id: q_python_port
+  kind: choice
+  about: [code_isi, code_fixed_v]
+  text: >
+    This is Alan Leggitt's 2012 Python re-implementation (ModelDB 144499) of the MATLAB code that goldwyn2011
+    supplies on ModelDB (accession 138950, which could not be downloaded: NOTE_MODELDB_SOURCE.txt). The paper
+    also says its simulations are 'based on the work of [38] and [27]' and that its code is 'available upon
+    request' (p. 5). So a difference between this code and the paper's figures may come from the port (the
+    README notes a 'state variable permutation bug fix' of 2012-05-15) and not from the code the paper ran.
+    The errors of q_sqrtm, q_ak_row and q_dk_entry look like translation slips; the MATLAB original is not here
+    to tell.
+
+- id: q_bounds
+  kind: choice
+  about: [code_fixed_v, code_fixed_v_fixed]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "279-281", quote: "Impose bounds on fractions to avoid <0 or >1 in dV/dt equation"}
+  text: >
+    The code bounds the open fractions m^3 h + fluctuation and n^4 + fluctuation to [0, 1] before using and
+    saving them. Near rest the mean Na+ open fraction (about 1e-4) is comparable to its standard deviation
+    (about 1.2e-4 for 6,000 channels), so the bound removes much of the Na+ variance of the conductance-noise
+    models (with the corrected square root, about 1.0e-8 bounded against 1.7e-8 unbounded at rest). The paper
+    does not say whether it bounds the fractions, or which it plots; both are compared.
+
+- id: q_n_trials
+  kind: numerics
+  about: [code_fixed_v, code_fixed_v_fixed]
+  text: >
+    goldwyn2011 estimates each variance from 5,000 repeated simulations (Fig. 1 caption). The released code
+    is a pure Python loop (about 1 s per trial of the Fox and Lu model on the 30-59 ms window), so the
+    validations use 200 trials (Fox and Lu), 300 (voltage clamp) and 1,000 (subunit), each with one fixed seed
+    (20111117). The relative standard error of a variance from n trials is about sqrt(2/(n - 1)): 10%, 8% and
+    4.5%; it is carried as each point's spread.
+
+- id: q_isi_budget
+  kind: numerics
+  about: [code_isi, code_isi_fixed]
+  text: >
+    Fig. 2 takes ten repeated measurements of 500 intervals per current. Here each current is run with two
+    seeds (20111117, 20111118) for 1,000 ms (Fox and Lu, voltage clamp) or 2,000 ms (subunit, current noise),
+    which gives tens of intervals at high current and few or none at 0-2 uA/cm2, where the mean ISI is long;
+    a current with fewer than two intervals has no value. Intervals are counted from the first spike, so the
+    approach from rest is left out.
+
+- id: q_voltage_drive
+  kind: choice
+  about: [code_fixed_v, code_fixed_v_fixed]
+  text: >
+    The released Neuron class cannot hold the voltage to a prescribed trace, which Fig. 1 needs. The adapter
+    zeroes the module's gNa, gK and gL for the call and feeds a current that moves the code's own V onto the
+    trace sample by sample; the gating and noise updates are the code's and see the trace exactly. The code
+    always starts at V = 0 with the gates at rest and no fluctuation, so the trace (read from goldwyn2011 Fig. 1A
+    from 30.2 ms) is held at its first value for 20 ms before it starts; the paper does not say how its runs
+    began.
+
+- id: q_markov_not_run
+  kind: numerics
+  about: [code_isi]
+  text: >
+    The code's 'MarkovChain' model (a Gillespie step per sample, lines 459-600) runs at about 2 ms per 0.01 ms
+    step with 6,000 + 1,800 channels, so 5,000 trials of Fig. 1 or 500 intervals of Fig. 2 would take days. It
+    is not run here; the Markov chain's results (the 'exact' curves and the black points of Fig. 2) are not
+    regenerated from the code.
+
+- id: q_python2
+  kind: choice
+  about: [code_isi]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "59", quote: "print \"Using default time vector\""}
+  text: >
+    The file is Python 2 ('print "..."' statements, lines 59-73, and a line indented with a space before its
+    tabs, line 493) and does not run under Python 3 as released. The adapter rewrites only those lines, as
+    text, in memory; nothing else is changed. It also needs pylab (matplotlib) for its imports.
+- id: q_crossval_goldwyn2011_none
+  kind: choice
+  about: [code_isi, code_isi_fixed, code_fixed_v, code_fixed_v_fixed]
+  text: >
+    (Cross-validation job with goldwyn2011.) No new validation is added. goldwyn2011 records no measured
+    datum: its Fig. 1, 2 and 4 readings are all model outputs (origin predicted), and the code's runs
+    against them are the entries already in validations.yaml (the code checked against the paper's own
+    plotted results, not against data). This record holds only the code's parameters (origin reported),
+    with no recorded output, so goldwyn2011's models (current_noise_isi, syst_size_isi, subunit_isi and
+    the fixed-voltage models) have no measurement here to predict either.
+- id: q_crossval_hodgkin1952d_none
+  kind: choice
+  about: [code_rates, code_isi, code_isi_fixed, code_fixed_v, code_fixed_v_fixed, channel_counts]
+  text: >
+    (Cross-validation job with hodgkin1952d, ref-hh.) No validation is added, in either direction. This
+    record has no measured datum, so hodgkin1952d's models have nothing here to predict. Of hodgkin1952d's
+    measurements: (1) the rate-constant and steady-state points of its Figs. 4, 5, 7, 8, 9 and 10
+    (fig4_*_pts ... fig10_pts) are the points HH drew eqns. (12)-(13), (20)-(21) and (23)-(25) through,
+    and code_rates writes out those same equations, so a run would be fit quality, the same check as
+    hodgkin1952d's own fit_fig* comparisons. It is also not runnable as a sweep: the points are indexed by
+    hodgkin1952d's membrane_potential_displacement (depolarization negative), and code_rates takes V with
+    depolarization positive (the convention of the code, cited.yaml negates the reversal potentials for
+    this reason); the two are not the same quantity, a validation cannot negate a swept index, and no
+    model in either record does. (2) The tracings of membrane action potentials and of anode break
+    (fig12l_*, fig13_lower, fig14_lower, fig22_B) are time courses after a shock or after release from a
+    held potential, at 6-20.5 degC; no model here gives a voltage trace or a spike height (code_isi gives
+    ISI statistics under constant current, code_fixed_v the gating along a prescribed V), and the code has
+    no temperature factor. (3) Table 3's experimental constants (C_M, gbar, V_Na, V_K, V_l: means and
+    ranges) are inputs of the code (C_code, gNa_code, ...), not outputs of any of its models; the code's
+    values are linked to HH's chosen ones in data.yaml and cited.yaml. (4) Table 5's ion fluxes per
+    impulse and the fibre radius are outputs or inputs of no model here. (5) The 4 mV e-fold of g_Na is
+    hodgkin1952_na_k's measurement, which no model here computes. hodgkin1952d prints no repetitive
+    firing frequency or interval that code_isi under the 'ODE' noise model could be judged against.

@@ -1,0 +1,253 @@
+# Differences between the released code and pospischil2008 are findings about the code (or about what the paper
+# leaves out), not corrections of either.
+- id: q_relation_to_paper
+  kind: reading
+  about: [cell_port, rs_diam, fs_diam, ib_gcabar, lts_gcabar_it]
+  text: >-
+    The code is the NEURON implementation the paper's authors released (ModelDB 123623; headers 'Alain Destexhe,
+    CNRS, 2008' for the templates and '2009' for the demos, each citing pospischil2008). It holds the five
+    hand-built cells of Figs. 1 (RS), 3 (FS), 5 (IB, top and bottom panels) and 8 (LTS, cat), with every
+    parameter their captions print, but none of the fitted models (Table 1, Figs. 2, 4), the rat IB and LTS
+    models of Figs. 6 and 9, the thalamic relay cell of Fig. 10, the fitting procedure (Eq. 5) or any F/I
+    analysis. The demos only draw voltage traces.
+  citation: {file: sPY_template, lines: "5-11", quote: "One compartment model and currents derived from:"}
+- id: q_vtraub
+  kind: unstated_input
+  about: [rs_vtraub, fs_vtraub, ib_vtraub, lts_vtraub, hh_vtraub_mod, cell_port]
+  text: >-
+    Every template sets V_T (vtraub_hh2) = -55 mV, a value the paper never prints: the captions of Figs. 1, 3, 5
+    and 8 give no V_T and Sect. 2.2.1 has no default. The .mod default is -63 mV. The paper's record had to add
+    V_T for its F/I checks (the Table 1 class means, -61.5 and -61.84 mV); the code supplies the authors' own
+    value. The comment 'Resting Vm, BJ was -55' gives no source for it.
+  citation: {file: sPY_template, lines: "62", quote: "vtraub_hh2 = -55 // Resting Vm, BJ was -55"}
+- id: q_ek
+  kind: unexplained_difference
+  about: [rs_ek, fs_ek, ib_ek, lts_ek, hh_ek_mod]
+  text: >-
+    Every template sets E_K = -100 mV (ek = v_potassium), while the paper says E_K = -90 mV 'unless stated' (Sect.
+    2.2.1) and no caption of Figs. 1, 3, 5 or 8 states another value. The .mod default is the paper's -90 mV.
+    The code's cells therefore differ from the printed models in E_K for both I_Kd and I_M; the build's check of
+    rs_ek etc. against pospischil2008/EK shows it.
+  citation: {file: sPY_template, lines: "41", quote: "v_potassium = -100"}
+- id: q_taumax
+  kind: unexplained_difference
+  about: [rs_taumax, ib_taumax, lts_taumax, im_taumax_mod]
+  text: >-
+    tau_max of I_M is 1000 ms everywhere in the code (.mod default and every template), while the paper's default
+    is 4 s (Sect. 2.2.2, 'unless stated'), and the captions of Figs. 1, 5 and 8 give no tau_max. Only the rat IB
+    model of Fig. 6 (not in the code) prints 1000 ms. Either the default of Sect. 2.2.2 is not what the authors
+    used, or the code differs from the figures.
+  citation: {file: sPY_template, lines: "68", quote: "taumax_im = 1000"}
+- id: q_gm_default
+  kind: unexplained_difference
+  about: [im_gkbar_mod]
+  text: >-
+    The .mod default gkbar of I_M is 1e-6 S/cm2 (0.001 mS/cm2); the paper's default gbar_M is 0.004 mS/cm2 (Sect.
+    2.2.2). No cell in the code uses the default (each template sets its own gkbar_im), so it has no effect here.
+  citation: {file: IM_cortex.mod, lines: "40", quote: "gkbar = 1e-6 (mho/cm2)"}
+- id: q_gl_ib
+  kind: unexplained_difference
+  about: [ib_gcabar, ib_gcabar_template, ibr_gcabar, il_gcabar_mod, run_ibr_demo]
+  text: >-
+    The Fig. 5 caption gives gbar_L = 0.0001 S/cm2 (0.0002 for the bottom, repetitively bursting panel). The IB
+    demo uses 1.7e-4 and the IBR demo 2.2e-4, and the demo's own comments say '0.0001 -> RS behavior',
+    '0.00017 -> one burst, then RS', '0.0002 -> two bursts, then RS', '0.00022 -> repetitive bursting'. By the
+    code's comments, the caption's two values would give no burst and two bursts, not the initial burst and the
+    repetitive bursting Fig. 5b shows. The template sets 1e-4 (the caption's value) and the demo overrides it.
+    The port, run at the four densities while it was being written, behaved as the comments say (a doublet at
+    1.7e-4, repeated bursts at 2.2e-4, regular spiking at 1e-4); the record keeps only the two demos' runs.
+  citation: {file: demo_PY_IB.hoc, lines: "126-130", quote: "0.00022 -> repetitive bursting"}
+- id: q_eleak_ib
+  kind: possible_error
+  about: [ib_e_pas, ib_e_pas_template, cmp_fig5_held_zero, cmp_fig5_held_dc, Vheld_fig5_zero_paper]
+  text: >-
+    The IB demo sets E_leak = -85 mV; the Fig. 5 caption prints E_leak = -70 mV, but the model trace of Fig. 5b
+    at 0 nA is labelled -85 mV and the one at 0.05 nA DC -70 mV (pospischil2008/q_fig5_rest raised this). The
+    code supports the reading that the caption's -70 mV is a misprint (or the template's value, which the demo
+    overrides): cmp_fig5_held_zero and cmp_fig5_held_dc test the code's IB cell against both labels.
+  citation: {file: demo_PY_IB.hoc, lines: "136", quote: "e_pas = -85"}
+- id: q_gt
+  kind: unexplained_difference
+  about: [lts_gcabar_it, lts_gcabar_it_template, it_gcabar_mod]
+  text: >-
+    The LTS demo uses gbar_T = 4e-4 S/cm2, the Fig. 8 caption's value; the template sets 0.001 S/cm2 (1 mS/cm2) and
+    the .mod default is 0.002. The text (Sect. 3.4) says 0.8 mS/cm2 'was needed' for this model
+    (pospischil2008/q_gT_density); the code's template value is neither. The demo's comment 'T-current density
+    adjusted to delaPena & Geigo-Barrientos' cites a work the paper does not cite.
+  citation: {file: demo_PY_LTS.hoc, lines: "132-135", quote: "gcabar_it = 4e-4"}
+- id: q_tau_h_it
+  kind: reading
+  about: [cell_port, it_q10, it_tref]
+  text: >-
+    In IT_huguenard.mod the inactivation time constant is tau_h = (30.8 + (211.4 + exp[(Vm + 113.2)/5]) /
+    (1 + exp[(Vm + 84)/3.2])) / phi_h, with phi_h = 3^((celsius - 24)/10): the constant 30.8 is outside the fraction,
+    and the factor is 3^1.2 at 36 degC, which the paper prints rounded as 3.7. The paper prints tau_u with the whole
+    sum over 3.7 (1 + exp[...]) (pospischil2008/q_tau_u_brackets). The code resolves that bracket question: the
+    printed form differs from the code, and the paper's record implements the printed form.
+  citation: {file: IT_huguenard.mod, lines: "102", quote: "tau_h = 30.8 + (211.4 + exp((Vm+113.2)/5)) / (1 + exp((Vm+84)/3.2))"}
+- id: q_cad
+  kind: unstated_model
+  about: [cell_port, ib_depth, ib_taur, ib_cainf, lts_depth, lts_taur, lts_cainf, cad_faraday, ib_eca, lts_eca, it_cai_mod]
+  text: >-
+    The IB, IBR and LTS templates insert a submembrane calcium mechanism (cadecay_destexhe.mod: shell depth 1 um,
+    removal time constant 5 ms, resting [Ca]i 2.4e-4 mM, influx only) that the paper does not mention (only the
+    README lists 'intracellular calcium dynamics'). It matters only for I_T: IT_huguenard.mod reads the ion's cai
+    and computes its reversal potential by Nernst from it, so in the LTS cell E_Ca falls while Ca enters, instead
+    of the fixed 120 mV of Sect. 2.2.3. IL_gutnick.mod does not read cai (its USEION line reads eca), so its
+    reversal potential is fixed by its own constants (about 120 mV for 2.4e-4 and 2 mM). The 'eca = 120' the
+    templates set is read by no current. The comment 'initial [Ca]i = 200 nM' beside 0.00024 mM in IL_gutnick.mod
+    disagrees with its value. cad's FARADAY (96489) differs slightly from NEURON's built-in value used for the Nernst
+    potentials.
+  citation: {file: cadecay_destexhe.mod, lines: "68-75", quote: "cai' = drive_channel + (cainf-cai)/taur"}
+- id: q_initial_state
+  kind: unstated_input
+  about: [cell_port, rs_vinit, ib_vinit, lts_vinit]
+  text: >-
+    Every gate starts at 0, not at its steady state: hh2 sets m = h = n = 0, im m = 0, it h = 0, and ical's INITIAL
+    sets neither m nor h (NEURON then starts them at 0). The cells start at v_init (-70 mV for RS and FS, -84 mV for
+    the others) and are left for the pulse delay (300, 400 or 500 ms). I_L's inactivation gate relaxes over hundreds
+    of ms, so whether the IB cell bursts depends on that delay. The paper describes no initial condition.
+  citation: {file: IL_gutnick.mod, lines: "116-121", quote: "m = alpha_m / (alpha_m + beta_m)"}
+- id: q_q10
+  kind: reading
+  about: [hh_q10, im_q10, it_q10, hh_tref, im_tref, it_tref]
+  text: >-
+    The channel files carry temperature factors the paper does not print: Q10 = 3 for I_Na and I_Kd and 2.3 for I_M
+    (reference 36 degC), and 3 for the inactivation of I_T (reference 24 degC); I_L has none. All demos run at
+    36 degC, so only the I_T factor (3^1.2) acts; the paper says its kinetics are at 36 degC and prints that factor
+    as 3.7.
+  citation: {file: HH_traub.mod, lines: "97", quote: "Q10 was assumed to be 3 for both currents"}
+- id: q_rin_comments
+  kind: reading
+  about: [rs_rin_comment, fs_rin_comment, rs_area_comment, fs_area_comment, cmp_rin_fs_comment, cmp_rin_rs_comment]
+  text: >-
+    The templates state input resistances in comments ('Rin = 34 Meg' for the RS and 'Rin = 48Meg' for the FS
+    cylinder), and areas 'about 29000' and 'about 14000 um2'. They are rounded figures beside the code, not values
+    it uses; the paper prints 34.5 and 47 MOhm for the same cylinders. The build compares them with the port.
+  citation: {file: sIN_template, lines: "47", quote: "Rin = 48Meg"}
+- id: q_demo_currents
+  kind: reading
+  about: [rs_amp, fs_amp, ib_amp, lts_amp, run_rs_demo, run_class_rs_fig1c, cmp_class_fig1c, cmp_class_rs_demo]
+  text: >-
+    The demos inject 0.75 nA (RS; the comment says it 'was 0.9'), 0.5 nA (FS) and 0.15 nA (IB, IBR, LTS), each after
+    300-500 ms for 400 or 2000 ms. The Fig. 1c model trace is at 0.5 nA; the Fig. 3c amplitude is not printed. The
+    RS cell is classed both at the paper's 0.5 nA (run_class_rs_fig1c) and at the demo's 0.75 nA
+    (run_class_rs_demo).
+  citation: {file: demo_PY_RS.hoc, lines: "144", quote: "CURR_AMP = 0.75 // ** was 0.9"}
+- id: q_rs_threshold
+  kind: unexplained_difference
+  about: [cmp_class_fig1c, run_class_rs_fig1c, cell_port, pospischil2008/fig1d_isi1_rate]
+  text: >-
+    With the code's own parameters the RS cell does not fire at the 0.5 nA of the Fig. 1c trace (the port gives no
+    spike there, so no class), although the caption shows the model adapting at 0.5 nA and Fig. 1d shows it firing
+    from 0.2 nA. It fires at the demo's 0.75 nA, and the demo's comment says the amplitude was once 0.9 nA. The
+    threshold depends on V_T and E_K, which the paper does not give or gives differently (q_vtraub, q_ek).
+    The FS cell likewise stays silent at the lowest currents of Fig. 3d. In validations.yaml both F/I curves
+    and both recorded cells come out not reproduced. The paper's record finds the printed model silent at 0.2 nA with its added V_T
+    (pospischil2008/q_fi_vt). Unless the port is wrong (q_neuron_scheme), the released RS cell is not the model
+    whose F/I relation Fig. 1d plots.
+  citation: {file: demo_PY_RS.hoc, lines: "144", quote: "CURR_AMP = 0.75 // ** was 0.9"}
+- id: q_dc_protocol
+  kind: choice
+  about: [run_ib_dc005, run_ib_dc0, Idc_fig5_dc_paper]
+  text: >-
+    The demos have no DC current. For the right model panel of Fig. 5b (0.05 nA DC) the DC is applied from t = 0 in
+    the port, and the level is read at the pulse onset (500 ms, the IB demo's delay) as the trace's baseline. The
+    cell's membrane time constant is about C/g_leak = 100 ms, so the baseline has settled by then except for the slow
+    I_M and I_L gates; the paper does not say how long its DC was applied.
+- id: q_neuron_scheme
+  kind: numerics
+  about: [cell_port, ref_dt_rs, ref_dt_fs, ref_dt_ib]
+  text: >-
+    NEURON is not installed, so the code could not be run as released. The port reproduces NEURON's fixed-step
+    scheme as the demos leave it (secondorder = 0): currents at the present states, backward Euler on v, then
+    every state advanced at the new v (hh2 by its own exponential update with dt, im, ical and it by cnexp, cad by
+    backward Euler), the IClamp sampled at mid-step, dt = 0.1 ms, I_M's exptable linearly interpolated over its
+    10000-interval TABLE. The Nernst potentials use NEURON's 2019 SI constants (older NEURON versions differ in
+    the sixth digit). The port was not checked against NEURON output; the README's fig5b.jpg (a NEURON window of
+    the IB demo) shows the same pattern as the port's IB run by eye (initial spikes near 600 ms, then single spikes
+    about every 300 ms), which gets no verdict. The dt refinements say how far the port is from converged; they do
+    not test equivalence with NEURON. As a check while writing the record (not kept as a run), pospischil2008's
+    own cell_pulse, a separate integrator that starts from steady state, was run with the RS and FS templates'
+    values: it gave the same firing thresholds as the port, so the RS cell's silence at 0.5 nA (q_rs_threshold)
+    is not an artefact of the port's scheme or initial state.
+- id: q_class_rule
+  kind: choice
+  about: [class_port, cmp_class_fig1c, cmp_class_fig3c, cmp_class_rs_demo]
+  text: >-
+    The class (class_port) is decided as in pospischil2008's cell_class: the shared adaptation index of the spikes during the
+    pulse, FS at or below 0.001, RS at or above 0.005, otherwise (or with fewer than three spikes) undecided. The
+    thresholds are that record reader's numbers (pospischil2008/q_class_rule). The rule cannot say IB or LTS, so it
+    is compared only for the RS and FS cells.
+- id: q_fi_cross_record
+  kind: reading
+  about: [cell_port, pospischil2008/fig1d_isi1_rate, pospischil2008/fig1d_isi2_rate, pospischil2008/fig3d_isi1_rate, pospischil2008/fig1b_isi1_rate, pospischil2008/fig1b_isi2_rate, pospischil2008/fig3b_isi1_rate]
+  text: >-
+    The F/I curves are read from the paper's figures in pospischil2008's record and cannot be copied into a
+    software record. The code's RS and FS cells are run over them in validations.yaml, which labels every such
+    check validation; for Figs. 1d and 3d (the paper's own model curves) read the verdict as reproduction of the
+    paper by its code. The pulse protocol is the demos' (400 ms after 300 ms at -70 mV); the paper does not print
+    its F/I protocol (pospischil2008/q_fi_pulse).
+- id: q_il_singular
+  kind: numerics
+  about: [cell_port]
+  text: >-
+    IL_gutnick.mod computes alpha_m = 0.055 (-27 - v)/(exp((-27 - v)/3.8) - 1) without the vtrap guard the other
+    files use; it is 0/0 at v = -27 mV exactly. The port keeps the expression as written; no run lands on that value.
+  citation: {file: IL_gutnick.mod, lines: "127", quote: "alpha_m = 0.055 * (-27-v) / (exp((-27-v)/3.8) - 1)"}
+- id: q_no_validation_gouwens2018
+  kind: choice
+  about: [cell_port, class_port, geometry_port, 'gouwens2018/fig4b_experiment_fi', 'gouwens2018/fig6g_experiment_fi', 'gouwens2018/fig6h_experiment_fi', 'gouwens2018/fig6i_dots_experiment_rheo', 'gouwens2018/fig6j_dots_experiment_slope', 'gouwens2018/ljp']
+  text: >-
+    (Cross-validation job with gouwens2018.) No validation is added. The released cells are generic cortical
+    RS/FS/IB/LTS templates (for the ferret and cat cells of pospischil2008, at 36 degC), not models of the
+    Allen mouse cells whose f-I curves, rheobases, slopes and ramp features gouwens2018 measures at 34 degC.
+    The size, leak, conductance densities and V_T of those cells are printed nowhere, so a run on their
+    conditions would rest entirely on added inputs. cell_port's outputs (first- and second-ISI rate of a
+    400 ms pulse, held potential) are not gouwens2018's mean rate over a 1 s step, and class_port's FS/RS
+    label has no measured counterpart there. Neither source cites the other. This record holds no
+    measurement for gouwens2018's models to predict. See gouwens2018/q_no_validation_pospischil_code and
+    pospischil2008/q_no_validation_gouwens2018.
+  citation: {none: "neither source cites the other; the job's finding"}
+- id: q_no_validation_teeter2018
+  kind: choice
+  about: [cell_port, class_port, geometry_port, 'teeter2018/Ithreshold_clusters', 'teeter2018/EL_groups', 'teeter2018/thinf_groups', 'teeter2018/EL_inh', 'teeter2018/EL_exc', 'teeter2018/glif1', 'teeter2018/glif_rheobase']
+  text: >-
+    (Cross-validation job with teeter2018.) No validation is added in either direction. This record is released
+    software and holds no measurement, so teeter2018's GLIF models have nothing here to be judged against. The
+    pairing's stated reason, that teeter2018 cites 'A 2009' as ref-15, does not hold: teeter2018's ref. 15 is
+    Mihalas and Niebur 2009 (Neural Comput. 21, 704-718), not this code (Destexhe 2009); neither source cites the
+    other. glif1 shares cell_port's port shape (a rate from a current) only by dimension: glif1 gives the mean
+    rate over a 1 s step, cell_port the first- and second-ISI rates of a 400 ms pulse. In the other direction,
+    teeter2018's measurements (explained variances and clustering scores of GLIF fits, medians of E_L and
+    Theta_inf, the rheobase medians Ithreshold_clusters of mouse visual cortex cells at 34 degC) are not outputs
+    of the released cells: they are the ferret and cat RS/FS/IB/LTS templates of pospischil2008 at 36 degC, and
+    no size, leak, conductance densities or V_T of the Allen cells or clusters are printed, so a run on their
+    conditions would judge added values only. cell_port's v_hold at zero current is the template's own rest,
+    not that of any Allen group. See teeter2018/q_no_validation_pospischil_code.
+  citation: {none: "neither source cites the other; the job's finding"}
+- id: q_fig9_cross_record
+  kind: choice
+  about: [geometry_port, cell_port, t_hold_fig9_added, vinit_fig9_added, 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/Vheld_fig9_pre', 'pospischil2008/EK']
+  text: >-
+    (Cross-validation job with pospischil2008.) The code releases no model of the rat LTS cell of Fig. 9; its LTS
+    template is the cat cell of Fig. 8. The cell's measured input resistance (210 MOhm) and held potentials (-70 and
+    -60 mV under -0.11 and -0.056 nA) are judged with the code's geometry and mechanisms run on the Fig. 9 caption's
+    parameters. Open choices: (1) E_K is the paper's -90 mV (Sect. 2.2.1, 'unless stated'), not the -100 mV every
+    template writes (q_ek); with -100 mV the held potentials fall by about 0.4 and 0.7 mV (a check while writing, not
+    kept). (2) tau_max is the paper's default 4 s, which the Fig. 9 caption leaves to apply, not the templates' 1 s;
+    it does not move a steady potential. (3) The DC is on from t = 0 and the potential is read after 3 s, starting
+    at -70 mV; both are added, with alternatives. (4) E_Ca comes from the code's calcium shell (LTS template
+    constants), not the paper's fixed 120 mV. All three are fit_quality: the paper made the model match this cell.
+  citation: {none: "the job's choice; pospischil2008 p. 9 says the Fig. 9 model matches 'the input resistance of this LTS neuron'"}
+- id: q_no_validation_fig4
+  kind: choice
+  about: [cell_port, 'pospischil2008/f_exp_fig4_low', 'pospischil2008/f_exp_fig4_mid', 'pospischil2008/f_exp_fig4_high']
+  text: >-
+    (Cross-validation job with pospischil2008.) The steady firing frequencies of the recorded rat FS cell of Fig. 4
+    (21, 29 and 34 Hz) are not used. The code releases no fitted model (the Fig. 4 model is a fit), and the three
+    pulse amplitudes are not printed, so cell_port with the Fig. 4 parameters would run at added currents only, and
+    its outputs are first- and second-ISI rates, not the steady frequency the caption prints. The paper's record
+    compares them with its own fit (pospischil2008/cmp_fig4_f_*). pospischil2008's own models predict nothing in
+    this record: it is released software and holds no measurement.
+  citation: {none: "the job's finding"}

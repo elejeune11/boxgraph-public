@@ -1090,7 +1090,8 @@ three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952)
 pharmacology and gating (tetrodotoxin, TEA, gating currents, sodium inactivation, Shaker kinetic
 models, subunit stoichiometry and the structure of KcsA); and fitted models of cell types and their
 inference (Prinz 2003, Pospischil 2008, Drion 2015, Gouwens 2018, Teeter 2018, Gonçalves 2020, Wahl
-2026). Thirty-one papers, read as one batch.
+2026). Thirty-one papers read as one batch, then six more with nine released code and data sources
+(batches 3 and 4): forty-six sources.
 
 **Batch 1** (2026-12-09 to 12-10). All 375 jobs passed: 31 read, 31 audit, 31 figure, 141 relate and
 141 validate. $702.09 recorded: read $143.71, audit $41.61, figures $310.61, relate $78.36, validate
@@ -1184,6 +1185,74 @@ What does not agree (not yet reviewed by a person; 73 possible errors were recom
 - goncalves2020, clay2008, armstrong1973, armstrong1977, connor1977, drion2015, fitzhugh1961,
   hoshi1990, wahl2026: smaller slips of sign, subscript, label or count, each in the record's
   questions.
+
+
+**Batches 3 and 4** (2026-12-16 to 12-17), the papers and code behind the claim that a model is a
+distribution, not a single fit. Batch 3 read six papers: Golowasch et al. 2002 (averaging the
+conductances of many neurons gives a model that fires like none of them), Goldwyn and Shea-Brown 2011
+(where to add channel noise to the Hodgkin–Huxley equations), Brette 2015 (single-compartment models of
+spike initiation), Beattie et al. 2018 (an 8-second sine-wave protocol fitted to hERG currents, with its
+supplement), Schröder and Macke 2024 (inferring a model's components with its parameters) and Bernaerts
+et al. 2025 (Hodgkin–Huxley models of 955 mouse motor-cortex and V1 neurons fitted by simulation-based
+inference, with its supplement). All 112 jobs passed: 6 read, 6 audit, 6 figure, 47 relate and 47
+validate; $220.81 recorded (read $66.84, audit $8.47, figures $91.72, relate $21.74, validate $32.03).
+Batch 4 read nine released sources: the code and data of Beattie, Bernaerts and Schröder; a Python port
+of Goldwyn and Shea-Brown's code (ModelDB 144499); the code of Gonçalves 2020 and of Pospischil 2008
+(NEURON files, run here as a Python port of their equations); the Hodgkin–Huxley model in CellML; the
+ModelSMC release of Wahl 2026; and the Allen Cell Types recordings of the ten cells that Gonçalves and
+Wahl fit. All 63 jobs passed: 9 read, 27 relate and 27 validate; $106.67 recorded (read $61.45, relate
+$20.25, validate $24.97); six calls stopped before reporting their cost. Not attached, and so not
+checked: Bernaerts's raw Patch-seq recordings and simulated training sets, the two repositories
+Schröder's method imports, and Beattie's licence page for the data (the code's licence is there). No
+SBI network was retrained, no `.pkl` file was opened, and nothing that needs an API key was run.
+
+The build now: 2530 comparisons (1575 reproduced, 222 close, 536 not reproduced, 197 no verdict), 110
+relations (67 verified, 8 not verified, 1 refuted, 1 ambiguous, 33 unverifiable), 13 families, 116
+cross-paper checks, 170 validations and 333 findings. What the released sources show:
+
+- The CellML Hodgkin–Huxley model matches the 1952 rates except β_n, whose exponent has lost its minus
+  sign (relation refuted). With the sign restored its rates are the same as Hodgkin and Huxley's and its
+  response to a shock approximates theirs; as released it does not (35% off).
+- Goldwyn and Shea-Brown's system-size noise, run in the Python port, misses the paper's interspike
+  intervals by 74–89%; with the port's three slips fixed (an elementwise matrix square root, a missing
+  2β_n in the potassium drift, one wrong diffusion entry) the error falls to 36% and one of the two
+  comparisons holds. Its deterministic rates are Hodgkin and Huxley's.
+- Beattie's release gives back the paper's fitted parameters (95 consistency checks hold) except Cell
+  4's P1 (6.414e-4 against 6.741e-4 printed). Its sine-wave models predict the Pr3 peak-tail I–V
+  within a few percent of the peak at most voltages but up to 10–18% at one or two, so every whole
+  curve counts as not reproduced at the precision its points can be read: 39 of 40 validations.
+- Pospischil's code, ported, reproduces the paper's geometry and pulse responses (relations verified);
+  its IB demo sets a leak reversal of −85 mV where the caption prints −70.
+- Bernaerts's simulators reproduce 57 of 95 of the paper's numbers; its relations to Pospischil and
+  Gonçalves are unverifiable (the fitted posteriors are not printed as numbers). ModelSMC's recorded
+  results give back 86 of 93 printed values, and the Allen recordings 30 of 40 of the features the
+  papers quote.
+- Golowasch's averaged model, run by the reader, gives 8 of 12 of its printed behaviours.
+
+What does not agree (not yet reviewed by a person; 34 possible errors were recomputed independently,
+23 confirmed, of which 5 sit in code that is never run, and 10 are matters of wording):
+
+- hh1952_cellml: β_n = 0.125·exp(+(V+75)/80), so potassium deactivation grows with depolarization.
+- goldwyn_code: the square root of the diffusion matrix is taken elementwise (S·Sᵀ misses D_Na by
+  96% of its largest entry), A_K's second row lacks the +2β_n inflow, and D_K[1,1] is 18% too large
+  at rest.
+- bernaerts2025: the V1 prior row of Table 1 repeats the MOp row's values (the released notebook
+  gives a 60.1% failure rate, not 52.29%); the printed gate equation has +β·x and the injected current
+  enters with a sign that would hyperpolarize (the code has both right); a value in bold is not the
+  column's best; Fig. S11b's bars fit 50 neurons × 10 runs, not "all 955".
+- bernaerts_code: the third-spike features test the log-transformed spike count, so 3 or 4 spikes
+  count as a failure; "Vm SD" is the variance (mV²); the noise added in NPE-N uses ε·SD as a
+  covariance; the V1 simulator uses E_K = −101.3 mV, not Gouwens's −101.1.
+- schroder2024: the "exponentially collapsing" boundary θ1 − exp(−t/θ2) rises with time; the
+  decision rule is printed on the drift, not the state.
+- beattie2018 and beattie_code: Table F12's column heads swap protocols 4 and 5; Cell 4's P1 differs
+  by 5% between Table F11 and the release; the release scales two literature models to the sine-wave
+  trace where its comment says the action-potential trace.
+- pospischil_code: the IB demo's leak reversal (−85 mV) against the caption's −70 mV.
+- modelsmc_code: the six model families printed sum to 1436 of the 1445 models in the release; two
+  families (9 models) are left out.
+- brette2015, beattie2018, schroder2024, schroder_code: figure references, captions and labels (Fig.
+  3C for 3B, "left" twice, 5 lines for 6, Pr6 for Pr7).
 
 ## Known limits
 

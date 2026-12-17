@@ -1,0 +1,21 @@
+id: stored_fail_percentage
+name: Table 1 fail percentage of a training schedule from the released stored summary statistics
+role: processing
+software: true
+stated: {file: code/report_performances.ipynb, lines: "225", quote: "highest_post_stats_nans=np.isnan(highest_post_stats.mean(axis=1))"}
+equation: >
+  Fails (%) = 100 * #{simulations with NaN mean of the 23 features} / #{simulations}, over
+  save_sims/highest_posterior_samples_summ_stats_<schedule>.npz (one MAP simulation per cell, 955) or
+  save_sims/posterior_samples_10_random_summ_stats_<schedule>.npz (10 posterior samples per cell, 9550)
+inputs:
+  row: {quantity: table_row, unit: dimensionless, description: "row of Table 1 (MOp rows 1-10)"}
+outputs:
+  fails: {quantity: fail_percentage, unit: percent}
+  n_sims: {quantity: n_simulations, unit: dimensionless, description: "number of stored simulations the percentage is over"}
+settings:
+  kind: map            # map | posterior: which stored file
+  # Table 1 rows 1-9 -> the notebook's training-schedule keys (build_amortized_posteriors.ipynb markdown
+  # cells 21-45: 0 standard NPE, 1 best Euclidean, 2a-2e noise 0.001, 0.01, 0.05, 0.1 (NPE-N), 1 SD,
+  # 3 noise to ephys and parameters, 4 data augmentation); row 10 (prior) has no released file
+  schedules: ["0", "1", "2a", "2b", "2c", "2d", "2e", "3", "4", null]
+stochastic: false

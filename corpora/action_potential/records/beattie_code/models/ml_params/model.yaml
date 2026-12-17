@@ -1,0 +1,28 @@
+id: ml_params
+name: maximum-likelihood parameters of a recording, taken from its released MCMC chain
+role: processing
+software: true
+built_from: [trace_error]
+stated: {file: Code/GettingAllParameters.m, lines: "24-27", quote: "T=importdata('MCMCChain_16713110_hh_sine_wave_30082148.mat');"}
+equation: "[i,v] = max(L); P = T(v,:) over the concatenated MCMCLikelihood_<ref>_hh_sine_wave* (L) and MCMCChain_ (T) files"
+inputs:
+  cell: {quantity: cell_number, unit: dimensionless, description: "cell 1-9 (ExperimentalData/cell_index.txt); ignored when the setting exp_ref names the recording"}
+outputs:
+  P1: {quantity: rate_prefactor, unit: 1/ms}
+  P2: {quantity: rate_voltage_sensitivity, unit: 1/mV}
+  P3: {quantity: rate_prefactor, unit: 1/ms}
+  P4: {quantity: rate_voltage_sensitivity, unit: 1/mV}
+  P5: {quantity: rate_prefactor, unit: 1/ms}
+  P6: {quantity: rate_voltage_sensitivity, unit: 1/mV}
+  P7: {quantity: rate_prefactor, unit: 1/ms}
+  P8: {quantity: rate_voltage_sensitivity, unit: 1/mV}
+  G: {quantity: conductance, unit: uS}
+settings:
+  exp_ref: ""       # a recording name ('average' for the averaged data); empty: the cell's recording
+stochastic: false
+# Our port (software: true only to read MCMCResults/ and ExperimentalData/cell_index.txt from
+# $BOXGRAPH_SOURCE). FindingBestFitsAfterMCMC.m lines 1-33 concatenates every likelihood file whose
+# name matches MCMCLikelihood_<ref>_hh_sine_wave and its chain twin; GettingAllParameters.m lines
+# 8-47 then takes the row of the largest likelihood (the first, if tied), over the whole chain:
+# burn-in is not removed. The chain is in the parameters' own units (the Mex file's P0..P7 = the
+# paper's P1..P8, then the conductance).

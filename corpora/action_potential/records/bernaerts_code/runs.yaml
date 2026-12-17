@@ -1,0 +1,113 @@
+# ---- Nernst potentials: the notebook's own cells, rerun ----
+- id: run_nernst_mop
+  model: nernst_notebook
+  inputs: {}
+  settings: {cells: [6, 13, 20]}
+  outputs: {E_Na: nernst_mop_ENa, E_K: nernst_mop_EK, E_Ca: nernst_mop_ECa}
+  note: "the MOp (Scala) solutions at 25 degC"
+- id: run_nernst_mop34
+  model: nernst_notebook
+  inputs: {}
+  settings: {cells: [6, 8, 13, 15, 20, 22]}   # the 34 degC cells reuse the concentrations set by the 25 degC cells before them
+  outputs: {E_Na: nernst_mop34_ENa, E_K: nernst_mop34_EK, E_Ca: nernst_mop34_ECa}
+  note: "the MOp solutions at 34 degC (the notebook's 'What if it were 34 degree Celsius' cells)"
+- id: run_nernst_v1
+  model: nernst_notebook
+  inputs: {}
+  settings: {cells: [10, 17, 24]}
+  outputs: {E_Na: nernst_v1_ENa, E_K: nernst_v1_EK, E_Ca: nernst_v1_ECa}
+  note: "the V1 (Gouwens) solutions at 34 degC"
+
+# ---- Table 1 fail percentages from the released stored summary statistics ----
+- id: run_map_fails
+  model: stored_fail_percentage
+  inputs: {}
+  sweep: {row: t1_map_fails_paper}
+  settings: {kind: map, schedules: ["0", "1", "2a", "2b", "2c", "2d", "2e", "3", "4", null]}
+  outputs: {fails: map_fails_code, n_sims: map_nsims_code}
+  note: "rows 1-9 from save_sims/highest_posterior_samples_summ_stats_<schedule>.npz; row 10 (prior) has no released file"
+- id: run_post_fails
+  model: stored_fail_percentage
+  inputs: {}
+  sweep: {row: t1_post_fails_paper}
+  settings: {kind: posterior, schedules: ["0", "1", "2a", "2b", "2c", "2d", "2e", "3", "4", null]}
+  outputs: {fails: post_fails_code, n_sims: post_nsims_code}
+  note: "rows 1-9 from save_sims/posterior_samples_10_random_summ_stats_<schedule>.npz"
+
+# ---- the prior rows: undefined share of the whole prior batch, from the notebook's printed counts ----
+- id: run_prior_fails_mop
+  model: prior_fail_percentage
+  inputs: {n_total: n_prior_mop_total_out, n_defined: n_prior_mop_defined_out}
+  outputs: {fails: prior_fails_mop}
+- id: run_prior_fails_v1
+  model: prior_fail_percentage
+  inputs: {n_total: n_prior_v1_total_out, n_defined: n_prior_v1_defined_out}
+  outputs: {fails: prior_fails_v1}
+
+# ---- the released simulator on the notebook's two example parameter sets (cells 16, 17, 22, 23) ----
+- id: run_sim_mop1
+  model: hh_mop_released
+  inputs: {C: tr1_C, Rinput: tr1_Rinput, tau: tr1_tau, gNat: tr1_gNat, gNa: tr1_gNa, gKd: tr1_gKd, gM: tr1_gM,
+           gKv31: tr1_gKv31, gL: tr1_gL, Eleak: tr1_Eleak, tau_max: tr1_tau_max, VT: tr1_VT, rSS: tr1_rSS,
+           T: T_mop_code, E_Na: ENa_mop_code, E_K: EK_mop_code, E_Ca: ECa_mop_code, t_on: start_mop_code,
+           t_off: end_mop_code, noise_factor: noise_mop_code}
+  settings: {dt: 0.04, seed: 0}
+  replicates: 10
+  outputs: {ap_threshold: sim_mop1_ap_threshold, ap_amplitude: sim_mop1_ap_amplitude, ap_width: sim_mop1_ap_width,
+            ahp: sim_mop1_ahp, ap3_threshold: sim_mop1_ap3_threshold, ap3_amplitude: sim_mop1_ap3_amplitude,
+            ap3_width: sim_mop1_ap3_width, ahp3: sim_mop1_ahp3, ap_count: sim_mop1_ap_count,
+            ap_count_8th: sim_mop1_ap_count_8th, ap_amp_adapt: sim_mop1_ap_amp_adapt,
+            ap_avg_amp_adapt: sim_mop1_ap_avg_amp_adapt, ap_cv: sim_mop1_ap_cv, isi_adapt: sim_mop1_isi_adapt,
+            isi_cv: sim_mop1_isi_cv, latency: sim_mop1_latency, rest_vm: sim_mop1_rest_vm, vm_mean: sim_mop1_vm_mean,
+            vm_var: sim_mop1_vm_var, vm_skew: sim_mop1_vm_skew}
+  note: >
+    trial_1 with the MOp simulator as cell 14 builds it. The notebook's run is unseeded; here 10 seeds of the
+    same noise process (q_seed_bug), so the computed value is the mean with its sampling error.
+- id: run_sim_mop2
+  model: hh_mop_released
+  inputs: {C: tr2_C, Rinput: tr2_Rinput, tau: tr2_tau, gNat: tr2_gNat, gNa: tr2_gNa, gKd: tr2_gKd, gM: tr2_gM,
+           gKv31: tr2_gKv31, gL: tr2_gL, Eleak: tr2_Eleak, tau_max: tr2_tau_max, VT: tr2_VT, rSS: tr2_rSS,
+           T: T_mop_code, E_Na: ENa_mop_code, E_K: EK_mop_code, E_Ca: ECa_mop_code, t_on: start_mop_code,
+           t_off: end_mop_code, noise_factor: noise_mop_code}
+  settings: {dt: 0.04, seed: 0}
+  replicates: 10
+  outputs: {ap_threshold: sim_mop2_ap_threshold, ap_amplitude: sim_mop2_ap_amplitude, ap_width: sim_mop2_ap_width,
+            ahp: sim_mop2_ahp, ap3_threshold: sim_mop2_ap3_threshold, ap3_amplitude: sim_mop2_ap3_amplitude,
+            ap3_width: sim_mop2_ap3_width, ahp3: sim_mop2_ahp3, ap_count: sim_mop2_ap_count,
+            ap_count_8th: sim_mop2_ap_count_8th, ap_amp_adapt: sim_mop2_ap_amp_adapt,
+            ap_avg_amp_adapt: sim_mop2_ap_avg_amp_adapt, ap_cv: sim_mop2_ap_cv, isi_adapt: sim_mop2_isi_adapt,
+            isi_cv: sim_mop2_isi_cv, latency: sim_mop2_latency, rest_vm: sim_mop2_rest_vm, vm_mean: sim_mop2_vm_mean,
+            vm_var: sim_mop2_vm_var, vm_skew: sim_mop2_vm_skew}
+  note: trial_2 with the MOp simulator; 10 seeds
+- id: run_sim_v1a
+  model: hh_v1_released
+  inputs: {C: tr1_C, Rinput: tr1_Rinput, tau: tr1_tau, gNat: tr1_gNat, gNa: tr1_gNa, gKd: tr1_gKd, gM: tr1_gM,
+           gKv31: tr1_gKv31, gL: tr1_gL, Eleak: tr1_Eleak, tau_max: tr1_tau_max, VT: tr1_VT, rSS: tr1_rSS, I: tr1_I_v1,
+           T: T_v1_code, E_Na: ENa_v1_code, E_K: EK_v1_code, E_Ca: ECa_v1_code, t_on: start_v1_code,
+           t_off: end_v1_code, noise_factor: noise_v1_code}
+  settings: {dt: 0.04, seed: 0}
+  replicates: 10
+  outputs: {ap_threshold: sim_v1a_ap_threshold, ap_amplitude: sim_v1a_ap_amplitude, ap_width: sim_v1a_ap_width,
+            ahp: sim_v1a_ahp, ap3_threshold: sim_v1a_ap3_threshold, ap3_amplitude: sim_v1a_ap3_amplitude,
+            ap3_width: sim_v1a_ap3_width, ahp3: sim_v1a_ahp3, ap_count: sim_v1a_ap_count,
+            ap_count_8th: sim_v1a_ap_count_8th, ap_amp_adapt: sim_v1a_ap_amp_adapt,
+            ap_avg_amp_adapt: sim_v1a_ap_avg_amp_adapt, ap_cv: sim_v1a_ap_cv, isi_adapt: sim_v1a_isi_adapt,
+            isi_cv: sim_v1a_isi_cv, latency: sim_v1a_latency, rest_vm: sim_v1a_rest_vm, vm_mean: sim_v1a_vm_mean,
+            vm_var: sim_v1a_vm_var, vm_skew: sim_v1a_vm_skew}
+  note: trial_1 of cell 17 (200 pA step) with the V1 simulator as cell 14 builds it; 10 seeds
+- id: run_sim_v1b
+  model: hh_v1_released
+  inputs: {C: tr2_C, Rinput: tr2_Rinput, tau: tr2_tau, gNat: tr2_gNat, gNa: tr2_gNa, gKd: tr2_gKd, gM: tr2_gM,
+           gKv31: tr2_gKv31, gL: tr2_gL, Eleak: tr2_Eleak, tau_max: tr2_tau_max, VT: tr2_VT, rSS: tr2_rSS, I: tr2_I_v1,
+           T: T_v1_code, E_Na: ENa_v1_code, E_K: EK_v1_code, E_Ca: ECa_v1_code, t_on: start_v1_code,
+           t_off: end_v1_code, noise_factor: noise_v1_code}
+  settings: {dt: 0.04, seed: 0}
+  replicates: 10
+  outputs: {ap_threshold: sim_v1b_ap_threshold, ap_amplitude: sim_v1b_ap_amplitude, ap_width: sim_v1b_ap_width,
+            ahp: sim_v1b_ahp, ap3_threshold: sim_v1b_ap3_threshold, ap3_amplitude: sim_v1b_ap3_amplitude,
+            ap3_width: sim_v1b_ap3_width, ahp3: sim_v1b_ahp3, ap_count: sim_v1b_ap_count,
+            ap_count_8th: sim_v1b_ap_count_8th, ap_amp_adapt: sim_v1b_ap_amp_adapt,
+            ap_avg_amp_adapt: sim_v1b_ap_avg_amp_adapt, ap_cv: sim_v1b_ap_cv, isi_adapt: sim_v1b_isi_adapt,
+            isi_cv: sim_v1b_isi_cv, latency: sim_v1b_latency, rest_vm: sim_v1b_rest_vm, vm_mean: sim_v1b_vm_mean,
+            vm_var: sim_v1b_vm_var, vm_skew: sim_v1b_vm_skew}
+  note: trial_2 of cell 17 (500 pA step) with the V1 simulator; 10 seeds

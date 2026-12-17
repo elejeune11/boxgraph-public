@@ -1,0 +1,284 @@
+# ---------------------------------------------------------------- Eq. 8
+- id: run_nernst_mean
+  model: nernst_eq8
+  inputs: {T: temp_mean, z: z_k, K_out: k_bath, K_in: k_pipette}
+  outputs: {E_K: ek_nernst_pred}
+# ---------------------------------------------------------------- Eq. 1 and the Pr7 timeline
+- {id: run_period1, model: sine_periods, inputs: {omega: omega1}, outputs: {period: period1_pred}}
+- {id: run_period2, model: sine_periods, inputs: {omega: omega2}, outputs: {period: period2_pred}}
+- {id: run_period3, model: sine_periods, inputs: {omega: omega3}, outputs: {period: period3_pred}}
+- id: run_sine_range
+  model: sine_range
+  inputs: {V0: sine_offset, A1: A1, A2: A2, A3: A3}
+  outputs: {A_sum: amp_sum_pred, V_lower: v_lower_pred, V_upper: v_upper_pred}
+- id: run_sine_max
+  model: sine_max_eq1
+  inputs: {V0: sine_offset, A1: A1, A2: A2, A3: A3, w1: omega1, w2: omega2, w3: omega3, t0: t0, t_start: pr7_t_sine_start, t_end: pr7_t_sine_end}
+  settings: {dt_ms: 0.01}
+  outputs: {V_max: v_max_pred}
+- id: run_pr7_timeline
+  model: pr7_timeline
+  inputs: {d_hold1: pr7_d_hold1, d_leak: pr7_d_leak, d_hold2: pr7_d_hold2, d_act: pr7_d_act, d_close1: pr7_d_close1, d_hold3: pr7_d_hold3, d_sine: pr7_d_sine, d_close2: pr7_d_close2, d_hold4: pr7_d_hold4}
+  outputs: {total: pr7_duration_pred, step_times: pr7_step_times_pred, added_steps: pr7_added_steps_pred}
+# ---------------------------------------------------------------- prior bound, dofetilide block
+- {id: run_rate_bound, model: rate_bound, inputs: {T: one_minute}, outputs: {k_min: rate_bound_pred}}
+- {id: run_hill_block, model: hill_block, inputs: {C: dofetilide_conc, IC50: dofetilide_ic50, n: hill_one}, outputs: {block: block_pred}}
+# ---------------------------------------------------------------- the hERG model, Cell 5, validation protocols
+- id: run_pr3_cell5
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5,
+           E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak,
+           V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail,
+           window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell5_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature (21.5 degC); Cell 5's own temperature is not printed. The normalised I-V does not depend on G_Kr, which is therefore not an input."
+- id: run_pr4_cell5
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5,
+           E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak,
+           V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_model_fig5d}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_cell5_pred}
+- id: run_pr5_cell5
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5,
+           E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak,
+           V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_model_fig5d}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_cell5_pred, tau_deact: tau_deact_cell5_pred}
+# ---------------------------------------------------------------- claims derived from the error tables
+- id: run_d6_excess
+  model: d6_excess
+  inputs: {e_new: d6_new_ap, e_lit1: d6_wang_ap, e_lit2: d6_diveroli_ap, e_lit3: d6_mazhari_ap, e_lit4: d6_tentusscher_ap, e_lit5: d6_zeng_ap}
+  outputs: {excess_min: lit_excess_min_pred, excess_max: lit_excess_max_pred}
+- id: run_f12_ap
+  model: f12_contrast
+  inputs: {spec: f12_ap_specific, aver: f12_ap_average}
+  settings: {first_cell: 1, last_cell: 9}
+  outputs: {n_better: n_cells_ap_better_pred, max_reduction: ap_max_improvement_pred, worst_excess: ap_worse_by_pred}
+- id: run_f12_pr3_top5
+  model: f12_contrast
+  inputs: {spec: f12_pr3_specific, aver: f12_pr3_average}
+  settings: {first_cell: 1, last_cell: 5}
+  outputs: {n_better: n_cells_pr3_better_pred}
+# ---------------------------------------------------------------- added by the audit
+- {id: run_pr3_sweeps, model: step_count, inputs: {V_first: pr3_v_first, V_last: pr3_v_last, dV: pr3_v_increment}, outputs: {n: pr3_n_sweeps_pred}}
+- {id: run_pr4_sweeps, model: step_count, inputs: {V_first: pr4_v_first, V_last: pr4_v_last, dV: pr4_v_increment}, outputs: {n: pr4_n_sweeps_pred}}
+- {id: run_pr5_sweeps, model: step_count, inputs: {V_first: pr5_v_first, V_last: pr5_v_last, dV: pr5_v_increment}, outputs: {n: pr5_n_sweeps_pred}}
+- id: run_d6_rank_pr7
+  model: d6_rank
+  inputs: {e_new: d6_new_pr7, e_wang: d6_wang_pr7, e_diveroli: d6_diveroli_pr7, e_mazhari: d6_mazhari_pr7, e_tentusscher: d6_tentusscher_pr7, e_zeng: d6_zeng_pr7}
+  outputs: {best: d6_best_pr7_pred, worst_structure: d6_worst_structure_pr7_pred}
+- id: run_d6_rank_ap
+  model: d6_rank
+  inputs: {e_new: d6_new_ap, e_wang: d6_wang_ap, e_diveroli: d6_diveroli_ap, e_mazhari: d6_mazhari_ap, e_tentusscher: d6_tentusscher_ap, e_zeng: d6_zeng_ap}
+  outputs: {best: d6_best_ap_pred, worst_structure: d6_worst_structure_ap_pred}
+- id: run_d6_rank_pr3
+  model: d6_rank
+  inputs: {e_new: d6_new_pr3, e_wang: d6_wang_pr3, e_diveroli: d6_diveroli_pr3, e_mazhari: d6_mazhari_pr3, e_tentusscher: d6_tentusscher_pr3, e_zeng: d6_zeng_pr3}
+  outputs: {best: d6_best_pr3_pred, worst_structure: d6_worst_structure_pr3_pred}
+- id: run_d6_rank_deact
+  model: d6_rank
+  inputs: {e_new: d6_new_deact, e_wang: d6_wang_deact, e_diveroli: d6_diveroli_deact, e_mazhari: d6_mazhari_deact, e_tentusscher: d6_tentusscher_deact, e_zeng: d6_zeng_deact}
+  outputs: {best: d6_best_deact_pred, worst_structure: d6_worst_structure_deact_pred}
+- id: run_d6_rank_inact
+  model: d6_rank
+  inputs: {e_new: d6_new_inact, e_wang: d6_wang_inact, e_diveroli: d6_diveroli_inact, e_mazhari: d6_mazhari_inact, e_tentusscher: d6_tentusscher_inact, e_zeng: d6_zeng_inact}
+  outputs: {best: d6_best_inact_pred, worst_structure: d6_worst_structure_inact_pred}
+# ---------------------------------------------------------------- figure pass: every cell and the averaged-data model through Pr3-Pr5 (Figs. 7B, F12-F14)
+- id: run_pr3_cell1
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell1, P2: P2_cell1, P3: P3_cell1, P4: P4_cell1, P5: P5_cell1, P6: P6_cell1, P7: P7_cell1, P8: P8_cell1, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell1_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell1
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell1, P2: P2_cell1, P3: P3_cell1, P4: P4_cell1, P5: P5_cell1, P6: P6_cell1, P7: P7_cell1, P8: P8_cell1, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c1_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell1_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell1
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell1, P2: P2_cell1, P3: P3_cell1, P4: P4_cell1, P5: P5_cell1, P6: P6_cell1, P7: P7_cell1, P8: P8_cell1, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c1_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell1_pred, tau_deact: tau_deact_f12_cell1_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell2
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell2, P2: P2_cell2, P3: P3_cell2, P4: P4_cell2, P5: P5_cell2, P6: P6_cell2, P7: P7_cell2, P8: P8_cell2, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell2_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell2
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell2, P2: P2_cell2, P3: P3_cell2, P4: P4_cell2, P5: P5_cell2, P6: P6_cell2, P7: P7_cell2, P8: P8_cell2, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c2_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell2_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell2
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell2, P2: P2_cell2, P3: P3_cell2, P4: P4_cell2, P5: P5_cell2, P6: P6_cell2, P7: P7_cell2, P8: P8_cell2, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c2_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell2_pred, tau_deact: tau_deact_f12_cell2_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell3
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell3, P2: P2_cell3, P3: P3_cell3, P4: P4_cell3, P5: P5_cell3, P6: P6_cell3, P7: P7_cell3, P8: P8_cell3, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell3_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell3
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell3, P2: P2_cell3, P3: P3_cell3, P4: P4_cell3, P5: P5_cell3, P6: P6_cell3, P7: P7_cell3, P8: P8_cell3, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c3_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell3_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell3
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell3, P2: P2_cell3, P3: P3_cell3, P4: P4_cell3, P5: P5_cell3, P6: P6_cell3, P7: P7_cell3, P8: P8_cell3, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c3_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell3_pred, tau_deact: tau_deact_f12_cell3_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell4
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell4, P2: P2_cell4, P3: P3_cell4, P4: P4_cell4, P5: P5_cell4, P6: P6_cell4, P7: P7_cell4, P8: P8_cell4, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell4_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell4
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell4, P2: P2_cell4, P3: P3_cell4, P4: P4_cell4, P5: P5_cell4, P6: P6_cell4, P7: P7_cell4, P8: P8_cell4, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c4_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell4_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell4
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell4, P2: P2_cell4, P3: P3_cell4, P4: P4_cell4, P5: P5_cell4, P6: P6_cell4, P7: P7_cell4, P8: P8_cell4, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c4_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell4_pred, tau_deact: tau_deact_f12_cell4_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr4_f14_cell5
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c5_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell5_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell5
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c5_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell5_pred, tau_deact: tau_deact_f12_cell5_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell6
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell6, P2: P2_cell6, P3: P3_cell6, P4: P4_cell6, P5: P5_cell6, P6: P6_cell6, P7: P7_cell6, P8: P8_cell6, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell6_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell6
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell6, P2: P2_cell6, P3: P3_cell6, P4: P4_cell6, P5: P5_cell6, P6: P6_cell6, P7: P7_cell6, P8: P8_cell6, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c6_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell6_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr3_cell7
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell7, P2: P2_cell7, P3: P3_cell7, P4: P4_cell7, P5: P5_cell7, P6: P6_cell7, P7: P7_cell7, P8: P8_cell7, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell7_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell7
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell7, P2: P2_cell7, P3: P3_cell7, P4: P4_cell7, P5: P5_cell7, P6: P6_cell7, P7: P7_cell7, P8: P8_cell7, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c7_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell7_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell7
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell7, P2: P2_cell7, P3: P3_cell7, P4: P4_cell7, P5: P5_cell7, P6: P6_cell7, P7: P7_cell7, P8: P8_cell7, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c7_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell7_pred, tau_deact: tau_deact_f12_cell7_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell8
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell8, P2: P2_cell8, P3: P3_cell8, P4: P4_cell8, P5: P5_cell8, P6: P6_cell8, P7: P7_cell8, P8: P8_cell8, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell8_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell8
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell8, P2: P2_cell8, P3: P3_cell8, P4: P4_cell8, P5: P5_cell8, P6: P6_cell8, P7: P7_cell8, P8: P8_cell8, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c8_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell8_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell8
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell8, P2: P2_cell8, P3: P3_cell8, P4: P4_cell8, P5: P5_cell8, P6: P6_cell8, P7: P7_cell8, P8: P8_cell8, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c8_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell8_pred, tau_deact: tau_deact_f12_cell8_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_cell9
+  model: herg_pr3_iv
+  inputs: {P1: P1_cell9, P2: P2_cell9, P3: P3_cell9, P4: P4_cell9, P5: P5_cell9, P6: P6_cell9, P7: P7_cell9, P8: P8_cell9, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_cell9_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_cell9
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_cell9, P2: P2_cell9, P3: P3_cell9, P4: P4_cell9, P5: P5_cell9, P6: P6_cell9, P7: P7_cell9, P8: P8_cell9, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_c9_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_cell9_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_cell9
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_cell9, P2: P2_cell9, P3: P3_cell9, P4: P4_cell9, P5: P5_cell9, P6: P6_cell9, P7: P7_cell9, P8: P8_cell9, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_c9_model}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_cell9_pred, tau_deact: tau_deact_f12_cell9_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr3_avg
+  model: herg_pr3_iv
+  inputs: {P1: P1_avg, P2: P2_avg, P3: P3_avg, P4: P4_avg, P5: P5_avg, P6: P6_avg, P7: P7_avg, P8: P8_avg, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_first: pr3_v_first, V_last: pr3_v_last, V_increment: pr3_v_increment, t_step: pr3_t_step, V_tail: pr3_v_tail, window_start: pr3_window_start, window_end: pr3_window_end, t_offset: t_offset_added}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_norm: iv_avg_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr4_f14_avg
+  model: herg_pr4_tau_inact
+  inputs: {P1: P1_avg, P2: P2_avg, P3: P3_avg, P4: P4_avg, P5: P5_avg, P6: P6_avg, P7: P7_avg, P8: P8_avg, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test}
+  sweep: {V_step: tau_inact_f14_avg}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1, fit_start_ms: 0.0}
+  outputs: {tau_inact: tau_inact_f14_avg_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr."
+- id: run_pr5_f12_avg
+  model: herg_pr5_tau_deact
+  inputs: {P1: P1_avg, P2: P2_avg, P3: P3_avg, P4: P4_avg, P5: P5_avg, P6: P6_avg, P7: P7_avg, P8: P8_avg, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr5_v_pre, t_pre: pr5_t_pre, t_test: pr5_t_test}
+  sweep: {V_step: tau_deact_f12_avg}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {tau_rec: tau_rec_f12_avg_pred, tau_deact: tau_deact_f12_avg_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature; each cell's own temperature is not printed. The normalised I-V and the time constants do not depend on E_K (a constant factor V - E_K during each constant-voltage segment) nor on G_Kr. Swept at the voltages of Fig. F12, which are those of Fig. F13."
+- id: run_pr4_iv_cell5
+  model: herg_pr4_iv
+  inputs: {P1: P1_cell5, P2: P2_cell5, P3: P3_cell5, P4: P4_cell5, P5: P5_cell5, P6: P6_cell5, P7: P7_cell5, P8: P8_cell5, E_K: ek_nernst_pred, V_hold: v_hold, V_leak: v_leak, t_leak: t_leak, V_pre: pr4_v_pre, t_pre: pr4_t_pre, V_gap: pr4_v_gap, t_gap: pr4_t_gap, t_test: pr4_t_test, V_first: pr4_v_first, V_last: pr4_v_last, V_increment: pr4_v_increment}
+  settings: {pre_hold_ms: 250.0, post_hold_ms: 200.0, dt_ms: 0.1}
+  outputs: {I_peak: ipeak_cell5_pred, I_ss: iss_cell5_pred}
+  note: "E_K from Eq. 8 at the mean bath temperature (Cell 5's own is not printed); here E_K matters, since the curves are |I| normalised and pass through zero at E_K. The peak and steady-state summaries are this record's reading (q_e9_e10_summary)."

@@ -1,0 +1,137 @@
+# ---- combination counts (Fig. S4)
+- id: run_combos_11
+  model: n_combinations
+  inputs: {N: N_large_additive}
+  outputs: {n_comb: combos_11_pred}
+- id: run_combos_20
+  model: n_combinations
+  inputs: {N: N_twenty_additive}
+  outputs: {n_comb: combos_20_pred}
+
+# ---- DDM Bayes factor for the example observation (p. 7)
+- id: run_ddm_prior
+  model: ddm_model_prior
+  inputs: {}
+  outputs: {p_leaky_exp: prior_gt_model_pred, p_const_exp: prior_cdrift_model_pred}
+- id: run_bf_ddm
+  model: bayes_factor
+  inputs: {post1: post_gt_model, post2: post_cdrift_model, prior1: prior_gt_model_pred, prior2: prior_cdrift_model_pred}
+  outputs: {B: B_ddm_pred}
+
+# ---- additive model: ground-truth resample RMSE (Table S3)
+- id: run_additive_gt_rmse
+  model: additive_gt_rmse
+  inputs: {n_obs: n_obs_rmse, n_grid: n_grid_added, t_lo: t_lo_additive, t_hi: t_hi_additive, p_n1: p_n1_added,
+           n1_lo: n1_sd_lo, n1_hi: n1_sd_hi, n2_lo: n2_sd_lo, n2_hi: n2_sd_hi}
+  outputs: {rmse_mean: rmse_ref_mean_pred, rmse_sd: rmse_ref_sd_pred}
+
+# ---- DDM lower bound (Table 1), printed boundary and the collapsing-boundary variant
+- id: run_ddm_lb_printed
+  model: ddm_lower_bound
+  inputs: &ddm_in {dc1_lo: dc1_lo, dc1_hi: dc1_hi, dl1_lo: dl1_lo, dl1_hi: dl1_hi, dl2_lo: dl2_lo, dl2_hi: dl2_hi,
+           bc1_lo: bc1_lo, bc1_hi: bc1_hi, be1_lo: be1_lo, be1_hi: be1_hi, be2_lo: be2_lo, be2_hi: be2_hi,
+           ndt_lo: ndt_lo, ndt_hi: ndt_hi, n_trials: n_trials_ddm, t_max: t_undecided_ddm,
+           max_undecided: max_undecided_ddm, n_test: n_test_ddm, n_train: n_train_ddm}
+  outputs: {dmu_mean: lb_dmu_mean_pred, dmu_sd: lb_dmu_sd_pred, dsigma_mean: lb_dsigma_mean_pred,
+            dsigma_sd: lb_dsigma_sd_pred, dcorrect_mean: lb_dcorrect_mean_pred, dcorrect_sd: lb_dcorrect_sd_pred,
+            n_kept: n_kept_ddm_pred}
+  note: "Euler-Maruyama in place of pyDDM's Fokker-Planck solution; dt = 5 ms (pyDDM's default step) is an added choice"
+- id: run_ddm_lb_collapsing
+  model: ddm_lower_bound_collapsing
+  inputs: *ddm_in
+  outputs: {dmu_mean: lb_dmu_mean_coll, dmu_sd: lb_dmu_sd_coll, dsigma_mean: lb_dsigma_mean_coll,
+            dsigma_sd: lb_dsigma_sd_coll, dcorrect_mean: lb_dcorrect_mean_coll, dcorrect_sd: lb_dcorrect_sd_coll,
+            n_kept: n_kept_ddm_coll}
+  note: "as run_ddm_lb_printed, with the corrected boundary"
+
+# ---- Hodgkin-Huxley model: spiking models among prior draws
+- id: run_hh_spiking_100k
+  model: hh_prior_spiking
+  inputs: &hh_in {gL_lo: gL_lo, gL_hi: gL_hi, EL_lo: EL_lo, EL_hi: EL_hi, gK_lo: gK_lo, gK_hi: gK_hi,
+           Vt_lo: Vt_lo, Vt_hi: Vt_hi, gM_lo: gM_lo, gM_hi: gM_hi, tau_lo: tau_lo, tau_hi: tau_hi,
+           gNa_lo: gNa_lo, gNa_hi: gNa_hi, gCa_lo: gCa_lo, gCa_hi: gCa_hi, sigma_lo: sigma_lo, sigma_hi: sigma_hi,
+           ENa: ENa_added, EK: EK_added, ECa: ECa_added, C: C_added, V0: V0_added, Iinj: Iinj_hh,
+           t_on: t_on_added, t_stim: t_stim_hh, n_models: n_models_hh}
+  outputs: {n_spiking: n_spiking_hh_pred}
+  note: >
+    2000 prior draws per seed, 5 seeds (10,000 draws) stand for the paper's 100k: the output is 100k x the
+    estimated spiking fraction. dt = 0.025 ms is an added choice (not printed).
+- id: run_hh_spiking_test
+  model: hh_prior_spiking
+  inputs:
+    <<: *hh_in
+    n_models: n_test_hh
+  outputs: {n_spiking: n_test_spiking_hh_pred}
+  note: "the same simulation scaled to the 1k synthetic test traces"
+
+# ---- added by the audit: counts of components, parameters and possible models
+- {id: run_totals_S1, model: table_totals, inputs: {k: params_per_comp_S1}, outputs: {n_params: n_params_S1_pred, n_components: n_comp_S1_pred}}
+- {id: run_totals_S2, model: table_totals, inputs: {k: params_per_comp_S2}, outputs: {n_params: n_params_S2_pred, n_components: n_comp_S2_pred}}
+- {id: run_totals_S4, model: table_totals, inputs: {k: params_per_comp_S4}, outputs: {n_params: n_params_S4_pred, n_components: n_comp_S4_pred}}
+- {id: run_n_models_additive, model: n_possible_additive_models, inputs: {N: N_six_additive, Nn: N_noise_additive}, outputs: {n_models: n_models_additive_pred}}
+
+# ---- added by the audit: averages of marginal performances
+- {id: run_perf_ref_S1, model: mean_of_values, inputs: {v: perf_ref_S1}, outputs: {mean: perf_ref_mean_pred}}
+- {id: run_perf_sbmi_S1, model: mean_of_values, inputs: {v: perf_sbmi_S1}, outputs: {mean: perf_sbmi_mean_pred}}
+- {id: run_perf_ddm, model: mean_of_values, inputs: {v: perf_ddm_S7_drift_bound}, outputs: {mean: perf_ddm_mean_pred}}
+- {id: run_perf_hh_all, model: mean_of_values, inputs: {v: perf_hh_S12_all}, outputs: {mean: perf_hh_all_mean_pred}}
+- {id: run_perf_hh_spikes, model: mean_of_values, inputs: {v: perf_hh_S12_spikes}, outputs: {mean: perf_hh_spikes_mean_pred}}
+
+# ---- added by the audit: pooled MSE on densities (Table S10 from Table S11)
+- {id: run_pool_pyddm, model: pooled_mean_sd, inputs: {m: mse_pyddm_S11, s: mse_pyddm_sd_S11}, outputs: {mean: mse_pyddm_pooled_pred, sd: mse_pyddm_pooled_sd_pred}}
+- {id: run_pool_sbmi, model: pooled_mean_sd, inputs: {m: mse_sbmi_S11, s: mse_sbmi_sd_S11}, outputs: {mean: mse_sbmi_pooled_pred, sd: mse_sbmi_pooled_sd_pred}}
+
+# ---- figure pass: model priors of the plotted models (Figs. S6b, S11 a2/b2)
+- id: run_ddm_prior_figS6b
+  model: ddm_prior_column
+  inputs: {}
+  sweep: {k: ddm_prior_figS6b}
+  outputs: {p: ddm_prior_column_pred}
+- id: run_hh_prior_figS11a2
+  model: hh_prior_column
+  inputs: {}
+  sweep: {k: hh_prior_figS11a2}
+  outputs: {p: hh_prior_column_pred_a2}
+- id: run_hh_prior_figS11b2
+  model: hh_prior_column
+  inputs: {}
+  sweep: {k: hh_prior_figS11b2}
+  outputs: {p: hh_prior_column_pred_b2}
+# ---- figure pass: the DDM Bayes factor with the plotted prior of Fig. S6b (q_bf_ddm_prior)
+- id: run_bf_ddm_figprior
+  model: bayes_factor_prior_curve
+  inputs: {post1: post_gt_model, post2: post_cdrift_model, prior: ddm_prior_figS6b}
+  settings: {i1: 1, i2: 3}
+  outputs: {B: B_ddm_figprior}
+  note: "printed posteriors 0.75 and 0.25 (p. 7); priors of the 'true' model (column 1) and the constant-drift model (column 3) read from Fig. S6b"
+# ---- figure pass: the plotted posteriors of the two most likely DDM models against the printed 0.75 / 0.25
+- {id: run_post_gt_figS6b, model: posterior_at_column, inputs: {post: ddm_post_figS6b}, settings: {k: 1}, outputs: {p: post_gt_figS6b}}
+- {id: run_post_cdrift_figS6b, model: posterior_at_column, inputs: {post: ddm_post_figS6b}, settings: {k: 3}, outputs: {p: post_cdrift_figS6b}}
+
+# ---- figure pass: component marginals of Figs. S2b / S1c summed from the model distributions of Figs. 3b / S1b
+- {id: run_marg_prior_3b, model: component_marginal_prior, inputs: {dist: additive_prior_fig3b}, sweep: {k: marg_prior_figS2b}, outputs: {p: marg_prior_from_fig3b}}
+- {id: run_marg_ref_3b, model: component_marginal, inputs: {dist: additive_ref_fig3b}, sweep: {k: marg_ref_figS2b}, outputs: {p: marg_ref_from_fig3b}}
+- {id: run_marg_sbmi_3b, model: component_marginal, inputs: {dist: additive_sbmi_fig3b}, sweep: {k: marg_sbmi_figS2b}, outputs: {p: marg_sbmi_from_fig3b}}
+- {id: run_marg_prior_S1b, model: component_marginal_prior, inputs: {dist: additive_prior_figS1b}, sweep: {k: marg_prior_figS1c}, outputs: {p: marg_prior_from_figS1b}}
+- {id: run_marg_ref_S1b, model: component_marginal, inputs: {dist: additive_ref_figS1b}, sweep: {k: marg_ref_figS1c}, outputs: {p: marg_ref_from_figS1b}}
+- {id: run_marg_made_S1b, model: component_marginal, inputs: {dist: additive_made_figS1b}, sweep: {k: marg_made_figS1c}, outputs: {p: marg_made_from_figS1b}}
+
+# ---- figure pass: the 'gt-samples' lower bound of Figs. 4b and S4a from the record's additive_gt_rmse
+- id: run_gt_line_fig4b
+  model: gt_rmse_line
+  inputs: &gt_in {n_obs: n_obs_rmse, n_grid: n_grid_added, t_lo: t_lo_additive, t_hi: t_hi_additive, p_n1: p_n1_added,
+           n1_lo: n1_sd_lo, n1_hi: n1_sd_hi, n2_lo: n2_sd_lo, n2_hi: n2_sd_hi}
+  sweep: {n_train: rmse_gt_fig4b}
+  outputs: {rmse_mean: gt_line_pred_fig4b}
+- id: run_gt_line_figS4a
+  model: gt_rmse_line
+  inputs: *gt_in
+  sweep: {n_train: rmse_gt_figS4a}
+  outputs: {rmse_mean: gt_line_pred_figS4a}
+  note: "the 11-component model has the noise terms of Table S1 (Table S2 caption); p(n1) = 1/2 is added as for the six-component model"
+- {id: run_gt_line_value_fig4b, model: flat_line_value, inputs: {line: rmse_gt_fig4b}, outputs: {value: gt_line_value_fig4b}}
+- {id: run_rmse_mogr_500k, model: rmse_at_training_size, inputs: {rmse: rmse_mogr_fig4b, n: n_train_fig4_largest}, outputs: {value: rmse_mogr_500k_fig4b}}
+# ---- figure pass: modes and percentiles of the c2st histograms (Fig. 4c-d)
+- {id: run_c2st_fig4c, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4c}, outputs: {mode: c2st_mode_6_read, p05: c2st_p05_6_read, p95: c2st_p95_6_read}}
+- {id: run_c2st_fig4d_all, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4d_all}, outputs: {mode: c2st_mode_11all_read, p05: c2st_p05_11all_read, p95: c2st_p95_11all_read}}
+- {id: run_c2st_fig4d_top, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4d_top100}, outputs: {mode: c2st_mode_11top_read, p05: c2st_p05_11top_read, p95: c2st_p95_11top_read}}

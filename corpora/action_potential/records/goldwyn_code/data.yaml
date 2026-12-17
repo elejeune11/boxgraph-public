@@ -1,0 +1,196 @@
+# ---- membrane parameters (module globals, lines 22-28) -----------------------------------------------------
+# The code's convention: V from rest, depolarization positive (rest at 0 mV), as goldwyn2011 Fig. 1A. HH 1952
+# prints the same parameters with the opposite sign of V; the reversal potentials are linked in cited.yaml.
+- id: C_code
+  quantity: membrane_capacitance
+  unit: uF/cm^2
+  origin: reported
+  printed: "1"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "22", quote: "C = 1 # Capacitance (muF /cm**2)"}
+  from_source: hodgkin1952d
+  from_datum: CM_chosen
+- id: gNa_code
+  quantity: max_na_conductance
+  unit: mS/cm^2
+  origin: reported
+  printed: "120"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "23", quote: "gNa = 120 # Maximimal Na conductance (mS/cm**2)"}
+  from_source: hodgkin1952d
+  from_datum: gNa_chosen
+- id: ENa_code
+  quantity: na_reversal
+  unit: mV
+  origin: reported
+  printed: "120"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "24", quote: "ENa = 120 # Na reversal potential (mV)"}
+  from_source: hodgkin1952d
+  note: "HH 1952 chose V_Na = -115 mV (+115 with depolarization positive); see cited.yaml and q_ena_120"
+- id: gK_code
+  quantity: max_k_conductance
+  unit: mS/cm^2
+  origin: reported
+  printed: "36"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "25", quote: "gK = 36 # Maximal K conductance (mS/cm**2)"}
+  from_source: hodgkin1952d
+  from_datum: gK_chosen
+- id: EK_code
+  quantity: k_reversal
+  unit: mV
+  origin: reported
+  printed: "-12"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "26", quote: "EK = -12 # K reversal potential (mV)"}
+  from_source: hodgkin1952d
+- id: gL_code
+  quantity: leak_conductance
+  unit: mS/cm^2
+  origin: reported
+  printed: "0.3"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "27", quote: "gL = 0.3 # Leak conductance (mS/cm**2)"}
+  from_source: hodgkin1952d
+  from_datum: gl_chosen
+- id: EL_code
+  quantity: leak_reversal
+  unit: mV
+  origin: reported
+  printed: "10.6"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "28", quote: "EL = 10.6 # Leak reversal potential (mV)"}
+  from_source: hodgkin1952d
+
+# ---- channel numbers (Neuron.solveStochasticModel, lines 118-119) ------------------------------------------
+# The code multiplies `area` by 60 and 18 and says nothing of the unit; with goldwyn2011's 6,000 and 1,800
+# channels for 100 um2 they are densities per um2 (q_area_unit).
+- id: na_density_code
+  quantity: na_channel_density
+  unit: 1/um^2
+  origin: reported
+  printed: "60"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "118", quote: "NNa = round(area*60) # number of Na channels"}
+  note: "the unit is the reader's: the code writes a bare 60 (q_area_unit)"
+- id: k_density_code
+  quantity: k_channel_density
+  unit: 1/um^2
+  origin: reported
+  printed: "18"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "119", quote: "NK = round(area*18) # number of K channels"}
+  note: "the unit is the reader's: the code writes a bare 18 (q_area_unit)"
+
+# ---- defaults of the Neuron class (lines 58-74) --------------------------------------------------------------
+- id: area_default
+  quantity: membrane_area
+  unit: um^2
+  origin: reported
+  printed: "100"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "68", quote: "area = 100"}
+  from_source: goldwyn2011
+  from_datum: area_100
+  note: "the README calls it 'an area of 100 cm**2'; the code gives no unit (q_area_unit)"
+- id: noise_std_default
+  quantity: current_noise_amplitude
+  unit: uA/cm^2*ms^0.5
+  origin: reported
+  printed: "10"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "71", quote: "noiseSTD = 10"}
+  from_source: goldwyn2011
+  from_datum: sigma_current
+  note: "used only by the 'Current' noise model; goldwyn2011 uses 1.94 for 100 um2 (q_noise_std_default). Unit as for the paper's sigma: the code adds sqrt(dt)*noiseSTD*randn/C to V each step (lines 123, 285)"
+- id: dt_default
+  quantity: time_step
+  unit: ms
+  origin: reported
+  printed: "0.01"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "60", quote: "timeArray = arange(0,100.01,0.01)"}
+  note: "the step of the default time array; the solver takes dt = t[1] - t[0] of whatever array is given (line 96). goldwyn2011 p. 5 prints 'Euler-Maruyama method with 0.01 ms time step' (not a datum of its record)"
+- id: t_end_default
+  quantity: simulated_duration
+  unit: ms
+  origin: reported
+  printed: "100.01"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "60", quote: "timeArray = arange(0,100.01,0.01)"}
+  note: "the stop of arange, so the last sample is at 100 ms"
+- id: stim_amp_default
+  quantity: stimulus_amplitude
+  unit: uA/cm^2
+  origin: reported
+  printed: "10"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "65", quote: "if 5 <= t <= 15: inputCurrent[i] = 10 # uA/cm2"}
+- id: stim_on_default
+  quantity: stimulus_onset
+  unit: ms
+  origin: reported
+  printed: "5"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "65", quote: "if 5 <= t <= 15: inputCurrent[i] = 10 # uA/cm2"}
+- id: stim_off_default
+  quantity: stimulus_offset
+  unit: ms
+  origin: reported
+  printed: "15"
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "65", quote: "if 5 <= t <= 15: inputCurrent[i] = 10 # uA/cm2"}
+
+# ---- HH rate functions (lines 341-363), V from rest in mV, rates in 1/ms --------------------------------------
+# HH 1952 prints these in its Eqs. 12-13, 20-21 and 23-24 with the opposite sign of V; its record has no datum
+# for the constants, so they are cited to it without from_datum.
+- {id: am_a, quantity: rate_coefficient_per_mv, unit: 1/ms/mV, origin: reported, printed: "0.1", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "342", quote: "out =  0.1 * (25-V) / (exp((25-V)/10)-1)"}}
+- {id: am_v0, quantity: rate_voltage_offset, unit: mV, origin: reported, printed: "25", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "342", quote: "out =  0.1 * (25-V) / (exp((25-V)/10)-1)"}}
+- {id: am_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "10", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "342", quote: "out =  0.1 * (25-V) / (exp((25-V)/10)-1)"}}
+- {id: bm_b, quantity: rate_coefficient, unit: 1/ms, origin: reported, printed: "4", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "346", quote: "out = 4 * exp(-V/18)"}}
+- {id: bm_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "18", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "346", quote: "out = 4 * exp(-V/18)"}}
+- {id: ah_b, quantity: rate_coefficient, unit: 1/ms, origin: reported, printed: "0.07", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "350", quote: "out =  0.07 * exp(-V/20)"}}
+- {id: ah_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "20", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "350", quote: "out =  0.07 * exp(-V/20)"}}
+- {id: bh_b, quantity: rate_coefficient, unit: 1/ms, origin: reported, printed: "1", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "354", quote: "out = 1 / (exp((30-V)/10)+1)"}}
+- {id: bh_v0, quantity: rate_voltage_offset, unit: mV, origin: reported, printed: "30", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "354", quote: "out = 1 / (exp((30-V)/10)+1)"}}
+- {id: bh_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "10", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "354", quote: "out = 1 / (exp((30-V)/10)+1)"}}
+- {id: an_a, quantity: rate_coefficient_per_mv, unit: 1/ms/mV, origin: reported, printed: "0.01", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "358", quote: "out = 0.01 * (10-V) / (exp((10-V)/10)-1)"}}
+- {id: an_v0, quantity: rate_voltage_offset, unit: mV, origin: reported, printed: "10", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "358", quote: "out = 0.01 * (10-V) / (exp((10-V)/10)-1)"}}
+- {id: an_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "10", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "358", quote: "out = 0.01 * (10-V) / (exp((10-V)/10)-1)"}}
+- {id: bn_b, quantity: rate_coefficient, unit: 1/ms, origin: reported, printed: "0.125", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "362", quote: "out = 0.125 * exp(-V/80)"}}
+- {id: bn_s, quantity: rate_voltage_scale, unit: mV, origin: reported, printed: "80", from_source: hodgkin1952d,
+   citation: {file: StochasticHH_ObjectOriented.py, lines: "362", quote: "out = 0.125 * exp(-V/80)"}}
+
+# ---- what goldwyn2011 prints for these models (copied from its record) ----------------------------------------
+- id: sigma_paper
+  quantity: current_noise_amplitude
+  unit: uA/cm^2*ms^0.5
+  origin: reported
+  printed: "1.94"
+  citation: {none: "copied from the paper's record goldwyn2011 (sigma_current: p. 6, 'xi_V(t) = 1.94 eta(t) for a membrane area' of 100 um2; unit the reader's there, q_sigma_unit)"}
+  conditions: {membrane_area: "100 um^2"}
+  from_source: goldwyn2011
+  from_datum: sigma_current
+- id: area_paper
+  quantity: membrane_area
+  unit: um^2
+  origin: reported
+  printed: "100"
+  citation: {none: "copied from the paper's record goldwyn2011 (area_100: p. 5, 'membrane area 100 um2')"}
+  from_source: goldwyn2011
+  from_datum: area_100
+- id: N_Na_paper
+  quantity: na_channel_count
+  unit: dimensionless
+  origin: reported
+  printed: "6000"
+  citation: {none: "copied from the paper's record goldwyn2011 (N_Na_100: p. 5, '6,000 Na+ channels and 1,800 K+ channels (membrane area 100 um2)')"}
+  from_source: goldwyn2011
+  from_datum: N_Na_100
+- id: N_K_paper
+  quantity: k_channel_count
+  unit: dimensionless
+  origin: reported
+  printed: "1800"
+  citation: {none: "copied from the paper's record goldwyn2011 (N_K_100: p. 5, '6,000 Na+ channels and 1,800 K+ channels (membrane area 100 um2)')"}
+  from_source: goldwyn2011
+  from_datum: N_K_100

@@ -1,0 +1,84 @@
+id: beattie2018
+kind: article
+title: Sinusoidal voltage protocols for rapid characterisation of ion channel kinetics
+authors: [Kylie A. Beattie, Adam P. Hill, Rémi Bardenet, Yi Cui, Jamie I. Vandenberg, David J. Gavaghan, Teun P. de Boer, Gary R. Mirams]
+year: 2018
+venue: J Physiol 596(10), 1813-1828
+doi: 10.1113/JP275733
+file: corpus/action_potential/2018_Beattie_Mirams_with_SI.pdf
+url: https://github.com/mirams/sine-wave
+page_range: [1, 49]
+pages: {1: "1813", 2: "1814", 3: "1815", 4: "1816", 5: "1817", 6: "1818", 7: "1819", 8: "1820", 9: "1821", 10: "1822", 11: "1823", 12: "1824", 13: "1825", 14: "1826", 15: "1827", 16: "1828",
+        18: "2", 19: "3", 20: "4", 21: "5", 22: "6", 23: "7", 24: "8", 25: "9", 26: "10", 27: "11", 28: "12", 29: "13", 30: "14", 31: "15", 32: "16", 33: "17",
+        34: "18", 35: "19", 36: "20", 37: "21", 38: "22", 39: "23", 40: "24", 41: "25", 42: "26", 43: "27", 44: "28", 45: "29", 46: "30", 47: "31", 48: "32", 49: "33"}
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-16"}
+notes: >
+  PDF pages 1-16 are the article, 17-49 its Supporting Information (SI page labels 1-33 are the
+  printed labels of PDF pages 18-49, offset by 17).
+
+  Scope. The quantitative core is the paper's new hERG model: the four-state Hodgkin-Huxley-style
+  Markov model (Eqs. 3-7, Fig. 4B) with the eight voltage-dependent rate parameters P1-P8 and the
+  conductance G_Kr. The record checks three things. (1) The model, run on the Cell 5 parameters of
+  Table F11 through the validation protocols Pr3-Pr5, reproduces its own summary curves plotted in
+  Fig. 5D (read from the figure by the record's own code): the normalised peak I-V (Pr3), the
+  inactivation time constant (Pr4), and the deactivation and recovery-from-inactivation time
+  constants (Pr5). These are reproductions. (2) The same model runs validate against Cell 5's own
+  recordings under those protocols (which were not used in fitting; the model was fitted to the Pr7
+  sinusoid alone), also read from Fig. 5D. (3) The paper's protocol arithmetic (Eq. 1: amplitudes,
+  frequencies/periods, voltage range -120 to 58.25 mV; the 8 s Pr7 timeline and its step-change
+  times; t0 = 2500 ms), the Nernst potential E_K = -88.4 mV (Eq. 8), the prior's slowest rate bound
+  (1.67e-5 /ms), the dofetilide block (>97% at 0.3 uM), and the claims drawn from the prediction-error
+  tables D6/F12 (the literature models' errors are 69-264% larger; the cell-specific model beats the
+  averaged model in 8/9 cells for Pr6, etc.).
+
+  What reproduces. Every protocol-arithmetic, Nernst, prior-bound, dofetilide and error-table value
+  reproduces at its printed precision, and the model reproduces (or is close to) all four of its own
+  Fig. 5D curves. The one point that would not read (the Pr3 experimental datum at +20 mV) is hidden
+  under the model line and a tick mark, and is left out of that one reading.
+
+  What does not. Against Cell 5's own recordings the model misses in exactly the ways the authors
+  describe: the predicted inactivation time constant is nearly flat at ~8-13 ms where the experiment
+  runs from 17.7 ms at -40 mV down to 6.6 ms at +40 mV (the text calls it "approximately 4 ms too
+  fast at -40 mV", p. 11); the Pr3 I-V is shifted so the model activates at a higher voltage than the
+  experiment (close at the extremes, not reproduced near 0 and +40 mV); the deactivation and recovery
+  time constants are close at most voltages and miss at a few. These validation misses are findings,
+  not record errors: the paper is explicit that a simple HH-style model does not capture every
+  behaviour. The model's reproduction of its own curves is sound, so the misses are the model's
+  against the data, not the record's against the model.
+
+  Reconstruction note. The model code solves the four linear state equations exactly per
+  constant-voltage segment (matrix exponential), which is not an approximation of the paper's CVODE
+  integration but the same linear system solved another way; the time-constant comparisons depend on
+  how the simulated test-step current is fitted (single exponential for Pr4, double for Pr5, as
+  Appendix B1.7 states for simulated data), and the exact Clampfit fit windows are not printed
+  (question q_fit_details). The Pr3 peak window is given in a recording-time frame offset from the
+  protocol's by an unstated amount (added input t_offset_added, question q_pr3_window_frame).
+
+  Figure pass (2026-12-17). The per-cell figures are now read with calibrated code (figures.md):
+  Fig. 7B (Pr3 I-V) and Figs. F12-F14 (Pr5 deactivation and recovery taus, Pr4 inactivation tau),
+  the cell-specific model and the experiment of every plotted cell and the averaged-data model;
+  Figs. E9/E10 (Pr4 peak and steady-state I-V, Cell 5); Fig. H17 D (five-state model and Cell 5
+  experiment). Table F11's parameters for Cells 1-4, 6-9 and the averaged model are recorded, and
+  every cell (and the averaged model) is run through Pr3-Pr5: reproduction against its own plotted
+  model line, validation against its own cell's recording (not used in fitting). A new model,
+  herg_pr4_iv, gives the E9/E10 curves under a stated reading of 'peak' and 'steady state'
+  (q_e9_e10_summary). The Cell 5 curves, drawn in several figures, are checked against each other
+  (consistency). The five-state model's curves (H17 D) are recorded without a run: its parameters
+  are not printed (q_h17_parameters). E_K does not affect the per-cell normalised I-V or taus, so
+  each cell's unprinted temperature does not matter there; it does for E9/E10. Figs. F12/F13 plot no
+  point at -90 mV (q_pr5_minus90_point); the F12/F14 captions bear on q_f12_column_labels.
+
+  Left out. Numbers that feed no model in this record: per-cell errors for every protocol and model (Tables
+  D2-D10, F12) except where they support a reproduced claim or feed the cell-counting models, the
+  five-state Wang-model refit of Appendix H (its 15 parameters are not printed; only its errors,
+  0.0164/0.0419/0.0475 nA, which are consistency-checked where they repeat D6), the IKs synthetic
+  study of Appendix G (Table G13 compares a fit to its own synthetic truth, needing the released
+  code), the 3.47%/0.0043 nA credible-interval bounds and the posterior widths (<0.2% of the value),
+  all of which need the recorded currents and the MCMC chains. These are in the released code and
+  data (github.com/mirams/sine-wave, Figshare 10.6084/m9.figshare.4704550.v5), which will be a
+  separate code/data record; this record holds only what the paper prints. Figures left unread are
+  listed in figures.md.
+
+  Open questions include a likely protocol-number swap in the Table F12 column headings (Pr4/Pr5),
+  a 80,000-vs-10,000 data-point discrepancy in Appendix B2.3, a mislabelled "sinusoidal protocol Pr6"
+  in Appendix H, and the unstated E_K temperature, fit windows and parameter units.

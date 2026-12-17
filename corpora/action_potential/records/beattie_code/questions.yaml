@@ -1,0 +1,218 @@
+- id: q_port_reads_release
+  kind: choice
+  about: [trace_error, ml_params, iv_peak_tail, sine_protocol_max]
+  text: >
+    The code is MATLAB with compiled C Mex files (CVODE), which cannot run here, so every model in
+    this record is our Python port. Four of them carry `software: true` only so the build hands them
+    the released folder: they read the released protocols, recordings, MCMC chains and cell index
+    (none of which can be typed into the record). Their outputs are therefore labelled `run`, although
+    the arithmetic is ours. CVODE (BDF, rtol = atol = 1e-8, max step 0.1 ms) is replaced by the exact
+    matrix-exponential solution of the same linear state equations over each constant clamp step, and
+    by mid-point exponentials inside the analytic sine of protocol 1 (refined: ref_sine_substeps).
+    The 29 literature models (Mex*.c, ParameterSets/) and the CMA-ES/MCMC fits themselves are not
+    ported: the literature-model columns of Tables D2-D10 and the chains are taken as released.
+
+- id: q_f11_mismatches
+  kind: possible_error
+  about: [P1_c4_code, P1_avg_code, P3_avg_code]
+  text: >
+    Of the 80 rate parameters in the released maximum-likelihood table (which the MCMC chains
+    reproduce exactly: runs run_ml_*), 77 round to the values of Table F11. Three do not: P1 of Cell 4
+    is 6.4137858e-04 in the release and 6.7414 x 10^-4 in the paper (a 5% difference, the digits
+    looking transposed); the averaged-data model's P1 is 3.9992917e-04 (printed 4.0000 x 10^-4) and
+    its P3 6.5077656e-05 (printed 6.5092 x 10^-5). The rest of each column agrees, and the errors of
+    Table F12 for Cell 4 and for the averaged model are reproduced with the released values, so the
+    table rather than the release looks to be off.
+  citation: {file: Figures/figure_7/parameters_each_cell_and_average.txt, lines: "1", quote: "6.4137858e-04"}
+
+- id: q_shift
+  kind: choice
+  about: [mex_shift, mex_step_times]
+  text: >
+    The simulated sine-wave protocol delays every step and the sine's time origin by 0.1 ms
+    (MexHH.c line 102), to match a one-sample offset seen between the input protocol and the recorded
+    command voltage (Readme.md lines 165-169). The paper does not mention it. The released
+    Protocols/sine_wave_protocol.mat is already this shifted protocol, sampled every 0.1 ms (our check
+    in sine_protocol_max reads the same maximum from both). The step-protocol files are read sample by
+    sample with no further shift.
+  citation: {file: Code/MexHH.c, lines: "101", quote: "This shift is needed for simulated protocol to match the protocol recorded in experiment"}
+
+- id: q_initial_state
+  kind: unstated_input
+  about: [sim_ic, trace_error, iv_peak_tail]
+  text: >
+    Every simulation starts with y1 = y2 = y3 = 0, i.e. all channels in the closed state with both
+    gates shut (SimulatingData.m line 16), not at the steady state of the -80 mV holding potential.
+    The paper does not state the initial condition; the first 250 ms at -80 mV relax most of the
+    difference before the first step.
+
+- id: q_mex_first_sample
+  kind: numerics
+  about: [trace_error, iv_peak_tail]
+  text: >
+    The Mex loop writes the open probability only for k = 1 .. N-1 (MexHH.c line 76), so the first
+    output sample is the zero the output matrix was created with, whatever the state; and output k is
+    the state at k*0.1 ms while the current multiplies it by the protocol sample k. Our port keeps both
+    as coded. They change no error at the printed precision (the first sample is at -80 mV with the
+    channels closed).
+  citation: {file: Code/MexHH.c, lines: "76", quote: "for (k = 1; k < N; ++k) {"}
+
+- id: q_spike_window
+  kind: reading
+  about: [spike_keep_start, spike_keep_end]
+  text: >
+    The paper says 5 ms intervals following each step change are left out of the sine-wave likelihood
+    (p. 25-26). The code keeps I(1:2499), I(2549:2999), ..., i.e. it drops 49 samples (4.9 ms) per step,
+    samples 2500-2548 for the step at 250.1 ms (after the 0.1 ms shift; sample j is at (j-1)*0.1 ms), so
+    the dropped window starts 0.2 ms before the step. The same windows are used in the sine-wave error
+    of Table F12 (Sine Wave columns) and Table D6, which this record reproduces with them.
+  citation: {file: Code/objective_without_capacitance.m, lines: "27", quote: "J = [I(1:2499);I(2549:2999);"}
+
+- id: q_scale_offset
+  kind: numerics
+  about: [scale_a_start, scale_a_step, trace_error, cmp_f12_ap_avg]
+  text: >
+    The averaged-data model's conductance is scaled to each cell by a grid search, `for a =
+    0.000001:0.01:5 ... [i,v]=min(Diff); s_av = v*0.01+0.000001`. MATLAB's v is 1-based, so s_av is
+    one grid step (0.01) above the minimising a (for Cell 5, 2.070001 instead of 2.060001). Every
+    'Average'/'Aver.' column of Table F12 rests on this. The port keeps it (setting index_offset: 1).
+    The same idiom scales the literature models (Tables D2-D10) and the Fig. 3 traces.
+  citation: {file: Code/CalculatingGoodnessOfFitActionPotential.m, lines: "118", quote: "s_av = v*0.01+0.000001;"}
+
+- id: q_literature_scaling
+  kind: possible_error
+  about: [trace_error]
+  text: >
+    The paper says each literature model's conductance is chosen by 'minimising the error metric for
+    the predicted current trace under the action potential protocol (Pr6)' (p. 30). In the code it is
+    the squared difference (sum((AP - a*I_AP).^2)), not the eq. F.10 error, that is minimised, and in
+    CalculatingGoodnessOfFitSineWave.m the Ten Tusscher and Zeng models are scaled to the sine-wave
+    recording D (lines 188, 208), not to the AP recording as the comment on line 125 and the paper
+    say. The Pr7 column of Tables D2-D10 for these two models therefore uses a different scaling from
+    the other three. Not ported here (the literature models are not in this record).
+  citation: {file: Code/CalculatingGoodnessOfFitSineWave.m, lines: "188", quote: "Diff(1,c) = sum((D-a.*IT).^2)./length(IT);"}
+
+- id: q_f12_headings
+  kind: reading
+  about: [p_f12_deact_spec, p_f12_inact_spec, cmp_f12_deact_spec, cmp_f12_inact_spec]
+  text: >
+    Table F12 heads its last two column pairs 'Deact. (Pr 4)' and 'Inact. ( Pr 5)', while the main
+    text numbers the inactivation protocol Pr4 and the deactivation protocol Pr5 (beattie2018's
+    q_f12_column_labels). The code's columns 9-10 come from CalculatingGoodnessOfFitDeactivation.m on
+    Protocols/deactivation_protocol.mat (Readme.md lines 141-142); our runs on the deactivation and
+    inactivation protocols are compared with the columns by their names, not their Pr numbers.
+
+- id: q_fig5_iv_file
+  kind: unexplained_difference
+  about: [iv_fig5_prediction_file, iv_fig7b_c5_file, cmp_iv_fig5_c5, cmp_iv_fig7b_c5]
+  text: >
+    Two released files hold the cell-specific model's Pr3 I-V for Cell 5: the Fig. 5 one
+    (figure_5_steady_activation_iv_prediction.txt, 6.5741565e-03 at -60 mV) and the Fig. 7B one
+    (cell_5_steady_activation_peak_sim.txt, 6.5924242e-03), differing in the third significant figure
+    at -60 to 0 mV. The released script for Fig. 5 (PlottingSteadyActivationPeakCurrentCurves4.m) saves
+    to figure_4_* files in a figure_4 folder (lines 306-313), so the figure_5_* files were written by
+    another version of it. Which parameter set or protocol made the Fig. 5 file is not in the release;
+    our port reproduces the Fig. 7B file.
+
+- id: q_iv_solver_digits
+  kind: numerics
+  about: [cmp_iv_fig7b_c1, cmp_iv_fig7b_c2, cmp_iv_fig7b_c3, cmp_iv_fig7b_c4, cmp_iv_fig7b_c5, cmp_iv_fig7b_c6, cmp_iv_fig7b_c7, cmp_iv_fig7b_c8, cmp_iv_fig7b_c9, cmp_iv_fig7b_avg]
+  text: >
+    The released Fig. 7B I-V files print eight significant figures, finer than the CVODE solution
+    behind them (rtol = atol = 1e-8 on the state occupancies). Our exact solution of the same
+    equations differs from them by 1e-10 to about 3e-7 (largest near -20 and 0 mV, where the tail
+    current is small and changes fastest), so every one of these comparisons has a point or two
+    'close' or 'not reproduced' at the eighth digit. (The cell number and sample indices are labels,
+    so the ports refuse non-whole values and the build does not widen these verdicts by varying them.) Differences of this size are the solver's, not the model's; the Fig. 5 file
+    (q_fig5_iv_file) differs by up to about 4e-4, a thousand times more.
+
+- id: q_manual_peaks
+  kind: choice
+  about: [sexp_cell5, iv_fig5_experiment_file]
+  text: >
+    The experimental Pr3 peak tail currents are typed into the plotting scripts as 'Experimental peak
+    currents identified manually' (PlottingSteadyActivationPeakCurrentCurves4.m lines 238-288, one
+    vector per cell), not computed from the released recordings; the paper says peaks were verified
+    manually (p. 24). Only Cell 5's vector is recorded here; its normalisation reproduces both released
+    experimental I-V files.
+
+- id: q_tau_manual
+  kind: unstated_model
+  about: [trace_error]
+  text: >
+    The time constants of Fig. 5D (middle, right) and Figs. F12-F14 were fitted by hand in pClamp
+    (Readme.md line 120; PlottingSmallMultiples*.m line 4), for the simulations as well as the
+    recordings, and the scripts hold only the fitted values. The fitting (windows, exponential order,
+    weighting) is not in the code, so these curves cannot be reproduced from it; beattie2018's record
+    fits them with its own stand-in.
+  citation: {file: Code/PlottingSmallMultiplesInstantaneousInactivation.m, lines: "4", quote: "experimental and simulated traces have been obtained manually from fitting in pClamp software."}
+
+- id: q_hidden_fit_settings
+  kind: choice
+  about: [prior_G_lower_cells, prior_G_lower_average, cmaes_restarts, cmaes_tolfun, mcmc_target_acceptance, mcmc_adapt_exponent, mex_max_step]
+  text: >
+    Values the fits use that the paper does not print: the per-recording lower bounds of the
+    conductance prior (0.0170 to 0.0886, from the extrapolated -120 mV tail of Appendix B2.2), 25
+    CMA-ES restarts with TolFun 1e-4 and population 4 + floor(3 ln 9) = 10, the first restart from the
+    parameter set in ParameterSets/HHModelSimulatedParameters.mat, the adaptive MCMC's target
+    acceptance 0.234 and adaptation weight (j+1)^-0.7 (Haario-style, with the covariance started as
+    diag(|parameters|)), and CVODE's maximum step of 0.1 ms. The MCMC samples the untransformed
+    parameters, with the uniform prior's bounds and the rate bounds as hard limits.
+
+- id: q_mcmc_comment
+  kind: reading
+  about: [mcmc_iterations, mcmc_iterations_comment]
+  text: >
+    The MCMC loop runs 250000 iterations, as the paper says (p. 28); the comment above it says 25000.
+    The released chains have 250000 rows.
+
+- id: q_ml_over_burn_in
+  kind: choice
+  about: [ml_params, mcmc_burn_in]
+  text: >
+    The 'maximum posterior density' parameters (Table F11) are the row of largest likelihood over the
+    whole chain, burn-in included (GettingAllParameters.m); with a uniform prior this is the maximum
+    posterior within the bounds. For Cell 5 it is the chain's first row, i.e. the CMA-ES optimum the
+    chain starts from.
+
+- id: q_average_temperature
+  kind: unstated_input
+  about: [prior_G_lower_average]
+  text: >
+    FullGlobalSearch.m and AdaptiveMCMCStartingBestCMAES.m assign a temperature only to the nine named
+    recordings; for exp_ref 'average' none is set, so the averaged-data fit cannot be rerun from the
+    released scripts as written, and the temperature it was fitted at is not recorded. Its released
+    chain is used as is.
+
+- id: q_conductance_units
+  kind: choice
+  about: [G_c5_code, prior_G_lower_cells]
+  text: >
+    The code writes no unit for the conductance. It multiplies a potential in mV to give the
+    recordings' current, which the paper's error tables give in nA, so it is recorded in uS (nA/mV).
+
+- id: q_stale_comments
+  kind: reading
+  about: [ml_params, iv_peak_tail]
+  text: >
+    Some comments name the figures of an earlier draft: GettingAllParameters.m says its output is for
+    'figure 6a' and 'Table F3' (the paper's Fig. 7A and Table F11), and
+    PlottingSteadyActivationPeakCurrentCurves4.m says 'Figure 4' and writes to Figures/figure_4/,
+    while the Readme assigns it to Figure 5.
+  citation: {file: Code/GettingAllParameters.m, lines: "3", quote: "collates them to be used for producing figure 6a"}
+
+- id: q_crossval_beattie2018
+  kind: choice
+  about: [iv_peak_tail, nernst_code, trace_error, 'beattie2018/iv_f7b_c1_exp', 'beattie2018/iv_exp_fig5d', 'beattie2018/iv_h17_exp', 'beattie2018/tau_inact_f14_c1_exp', 'beattie2018/ipeak_e9_exp', 'beattie2018/iss_e10_exp']
+  text: >
+    (Cross-validation job with beattie2018.) iv_peak_tail, the port of the released Pr3 I-V script,
+    is judged against the paper's experimental Pr3 I-V of every cell (Fig. 7B dashed lines,
+    val_iv_c<n>_f7b_exp; Cell 5 also against Fig. 5D, val_iv_c5_fig5d_exp), with the cell-specific
+    chains and, as Fig. 7B draws it on every panel, with the averaged-data chain (val_iv_avg_c<n>_f7b_exp,
+    one run at Cell 5's temperature, which cancels). Neither chain was fitted to Pr3, so these are
+    validations; most come out 'not reproduced' (Cells 2 and 6 cell-specific, 4 and 7 averaged:
+    'close'), as do beattie2018's own comparisons of the same curves. Not used: Fig. H17 D's
+    experimental I-V (the same Cell 5 recording drawn again; Fig. 5D is used), the measured time
+    constants of Figs. 5D and F12-F14 and the Pr4 I-V of Figs. E9/E10 (no model of this record
+    simulates Pr4 or Pr5 summaries: trace_error gives only the eq. F.10 error, which the paper never
+    measures), and the temperatures (nernst_code predicts E_K, which neither record measures).

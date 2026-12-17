@@ -1,0 +1,73 @@
+id: modelsmc_code
+kind: software
+title: "ModelSMC: code release of Wahl et al. 2026 (method, benchmark tasks, recorded results, table and figure scripts)"
+authors: [Stefan Wahl, Raphaela Schenk, Ali Farnoud, Jakob H. Macke, Daniel Gedon]
+year: 2026
+url: https://openreview.net/forum?id=356U11JaTS
+version: "sha256:0a9a5097317725d9cfee7b1bb11849eb7a47feacf723f8dae9ed2cfe247c92cd"
+licence: MIT
+language: python
+file: corpus/action_potential/code/modelsmc_code
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  What the code is. This is the code release of wahl2026. README.md names the paper, and LICENSE is MIT
+  ("Copyright (c) 2026 mackelab"). The npe-pfn files are under the Prior Labs License and one sbi helper
+  under Apache 2.0. The language is Python 3.12 and the package version is 0.1.0. It holds:
+  modelsmc/ (method/modelsmc.py: SMCEngine and SMCOrchestrator, the SMC loop over LLM-written simulators;
+  modelsmc_no_LLM.py: the LLM-free variant; NPE/NLE and TabPFN estimators);
+  modelsmc/tasks/ (allen: the HH base simulator adapted from Goncalves et al. 2020, its prior and the Allen
+  data handling; SIR; the LLM-free GMM task);
+  config/ (Hydra configs, one per experiment of the paper, entry point `modelsmc +experiment=...`);
+  main_results/ (the recorded runs: per run, the best particle's info, simulator and parameters, and
+  per experiment a summary.csv of every particle);
+  tables/ and figures/ (the scripts that make Tables 1, G-1 and 2 and Figs. 2, 5, F-2 and G-4 from
+  main_results, with their outputs);
+  analysis/allen_cr (the LLM taxonomy and classification notebooks behind allen_classified.csv);
+  diagnostics/ and curation/.
+  Not released: the FunSearch+ baseline, the kidney task code, and the Allen data files. Their results are
+  included. Nothing of the code is copied here.
+
+  How it is run. ModelSMC needs LLM API keys and was not run (q_not_runnable). Six adapters
+  (software: true) read the recorded results the way the release's own table, figure and notebook code
+  does. That code uses pandas and seaborn, which are not installed here, so those steps are written again
+  with csv and numpy. The adapters are:
+  table_cell_stats (Tab_1/Tab_2 compute_table.py: median and 90% bootstrap CI over runs; seeded here);
+  running_best_end (Fig. G-4 plotting.py: end of the running-best median line);
+  family_count (the App. F.5 family distribution);
+  family_ranks (the Fig. F-2 notebook);
+  subtype_box_stats (the Fig. 5 notebook);
+  target_share_curve (Fig. 2 plotting.py).
+
+  What it reproduces.
+  (1) All eight Table 1 medians, all eleven Table 2 ablation medians and the Default row come out exactly
+  from main_results. So do 30 of the 32 Table G-1 and Table 2 CI ends with seed 0. The other two (SIR
+  FunSearch+ lower, SIR ModelSMC upper) and the Default upper end differ because the release's bootstrap is
+  unseeded. This explains wahl2026's Table 2 vs G-1 CI disagreement (260.50 vs 262.03): both are draws of
+  the same bootstrap (q_bootstrap_unseeded).
+  (2) The eight Fig. G-4 line ends, as read in wahl2026, come out from summary.csv. This answers
+  wahl2026/q_figG4_end_vs_table1: the figure uses the discovery-time values, and the tables use a post-hoc
+  re-estimate of the best particle (q_posthoc_reevaluation). The N=1 HH and kidney ends are medians over
+  9 runs (q_figG4_end_runs).
+  (3) App. F.5: the total of 1,445 and all six family counts and shares are reproduced. The paper's counts
+  sum to 1,436 because it leaves out two families, IM+IKs (7) and IM+IbgK (2) (q_families_left_out).
+  (4) Fig. F-2: the IM rank in each seed and "9 out of 10 seeds" are reproduced, with an outlier fence and
+  best-particle ranking that the paper does not state (q_rank_filters).
+  (5) Fig. 5: all eight subtype medians are reproduced. The read box ends are not; they overshoot the
+  quartiles by a constant amount, a drawing effect (q_fig5_box_ends).
+  (6) Fig. 2: all five target-model lines are reproduced (two close) from the recorded LLM-free counts.
+  (7) Hyperparameters: alpha, N and K of every experiment and pool-size ablation, B, T, the simulation
+  budgets, the SIR and LLM-free settings, and E_Na, E_K and C of the HH base simulator are written in the
+  code as the paper prints them.
+
+  Differences from the paper and hidden choices. The table values are post-hoc re-estimates, not the values
+  that selected the particles (q_posthoc_reevaluation). The Table 2 simulation-budget rows are re-estimated
+  at 5000 simulations (q_numsim_reevaluated). The traces get a -14 mV junction correction that the paper
+  does not mention (q_junction_potential). The GPT-5 mini config sweeps ten seeds, against five in the paper
+  and in the release (q_gptmini_seeds). The default alpha is 0.9, unused by the paper's runs
+  (q_default_alpha). The LLM-free seeds are drawn at random (q_llm_free_seed). The HH prior bounds are given
+  only in the code, as the paper says.
+
+  Left out. The HH base simulator itself (torch) is not run, because the paper prints no output of it. The
+  per-cell soma areas and sweep numbers of the ten Allen cells are left out; they belong to the
+  allen_cells_data record. Also left out are the SIR and GMM simulators, token counts, Fig. G-3 and the LLM
+  history recording.

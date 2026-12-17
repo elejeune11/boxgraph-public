@@ -1,0 +1,449 @@
+- id: q_ddm_boundary_form
+  kind: possible_error
+  about: [ddm_lower_bound, ddm_lower_bound_collapsing]
+  text: >
+    The 'exponentially collapsing boundary' is printed as b(t) = theta1 - exp(-t/theta2). That form starts at
+    theta1 - 1 (negative for theta1 < 1, most of the prior U(0.3, 2), so the process decides at once) and
+    rises towards theta1: it does not collapse. Fig. 5a draws a boundary falling from its start, and pyDDM's
+    BoundCollapsingExponential is B exp(-t tau). The record keeps the printed model and runs the variant
+    theta1 exp(-t/theta2) beside it.
+  citation: {page: 21, quote: "exponentially collapsing boundary: b(t) = θ1 − exp(−t/θ2 )", where: "A7.3"}
+- id: q_ddm_decision_rule
+  kind: possible_error
+  about: [ddm_lower_bound]
+  text: >
+    The decision rule is printed as |d(z, t)| >= b(t), with d the drift term; the text and Fig. 5a mean that
+    the decision variable hits the boundary, |z| >= b(t), which is what the models here use.
+  citation: {page: 21, quote: "A decision is taken when the decision variable hits the boundary", where: "A7.3"}
+- id: q_ddm_rule_name
+  kind: possible_error
+  about: [ddm_model_prior, B_ddm_printed]
+  text: >
+    A7.3 says the weight of the constant boundary is 'decreased by a factor of two (corresponding to
+    R2_xy)', but R2 of Appendix A3 sets the weight to zero; the factor-c rule is R3. The model prior here
+    halves the weight (c = 1/2), as the words say. With R2 (weight zero) the prior of (dl, bexp, ndt) would
+    be 1/2 and the Bayes factor 3 x 0.25/0.5 = 1.5; with the halving it is 3 x 0.25/(1/3) = 2.25.
+  citation: {page: 21, quote: "is decreased by a factor of two (corresponding", where: "A7.3 Prior"}
+- id: q_bf_ddm_prior
+  kind: unexplained_difference
+  about: [cmp_bf_ddm, run_ddm_prior]
+  text: >
+    The printed Bayes factor 2.32 needs p(M2)/p(M1) = 2.32/3 = 0.773 with the printed posteriors 0.75 and
+    0.25; the model prior of Fig. 5b with the stated halving gives 0.25/(1/3) = 0.75 and B = 2.25. The
+    paper may have used the empirical prior after excluding datapoints with more than 300 undecided trials
+    (the prior dots of Fig. S6b sit near 0.34 and 0.27, ratio about 0.79, read by eye), or unrounded
+    posteriors (0.756/0.244 would give 2.32). Which prior entered B is not stated.
+  citation: {page: 7, quote: "0.25, resulting in a Bayes factor of B = 2.32", where: text}
+- id: q_ddm_lb_procedure
+  kind: unstated_input
+  about: [ddm_lower_bound, ddm_lower_bound_collapsing]
+  text: >
+    The lower bound's procedure is given only as 'resampling 400 trials with the ground truth parameters'
+    over 1k test points. Not stated: whether undecided trials (beyond 10 s) enter the decision-time mean and
+    SD (here they are left out), what counts as a correct trial (here the upper boundary, the sign of the
+    always-positive drift), and whether the 1k test points are the training set's held-out points
+    (here: fresh prior draws passed through the same 300-undecided exclusion).
+  citation: {page: 7, quote: "resampling 400 trials with the ground truth parameters. Mean and", where: "Table 1 caption"}
+- id: q_ddm_dsigma
+  kind: unexplained_difference
+  about: [cmp_lb_dsigma_mean_coll, cmp_lb_dsigma_sd_coll, cmp_lb_dsigma_mean, cmp_lb_dsigma_sd]
+  text: >
+    The reconstructed |sigma - sigma_hat| lower bound comes out near 0.02 s (SD about 0.03 s), an order of
+    magnitude below the printed 0.21 (0.27), while |mu - mu_hat| and the correct-trial deviation come out
+    near their printed values. For two 400-trial samples the SD of a sample SD is about sigma/sqrt(800), so
+    0.21 s would need decision-time SDs of several seconds; the paper's value may include undecided trials
+    (at 10 s or beyond) in sigma, or a different statistic.
+- id: q_ddm_units
+  kind: reading
+  about: [dc1_lo, dl2_lo, be2_lo, ndt_lo]
+  text: >
+    Table S7 prints the priors without units. The record reads time in seconds (decision times are plotted in
+    sec, Fig. 5d) and the drift and leak in 1/s, with the decision variable and boundary dimensionless and
+    unit noise SD, as in pyDDM.
+- id: q_ddm_numerics
+  kind: numerics
+  about: [run_ddm_lb_printed, run_ddm_lb_collapsing]
+  text: >
+    The paper solves each DDM by pyDDM's Fokker-Planck solver and samples trials from the solution; the
+    record simulates trials by Euler-Maruyama with a 5 ms step (pyDDM's default dt, an added choice),
+    checked by halving the step. The MSE-on-densities row of Table 1 uses pyDDM's LossSquaredError on the
+    solved densities and is not reproduced here.
+- id: q_additive_prior_weights
+  kind: unstated_input
+  about: [p_n1_added, run_additive_gt_rmse]
+  text: >
+    The additive model's prior graph (Fig. 3a) shows its edge weights only as line widths, and the rule
+    factors (c = 0.5 and c = 2, A7.1) act on unprinted initial weights. The ground-truth RMSE depends on the
+    prior only through the share of n1 against n2 noise, taken here as 1/2; the Bayes factors of A7.2
+    (1.02 and 1.45) and the prior RMSE of Table S3 (15.24) need the whole prior and are not recomputed.
+- id: q_hh_units
+  kind: reading
+  about: [gL_lo, gK_lo, gM_lo, gNa_lo, gCa_lo, sigma_lo]
+  text: >
+    Table S12 prints the HH prior bounds without units. The record reads the conductances in S/cm^2 (so gNa
+    is 8-80 mS/cm^2 and gK 1.5-15 mS/cm^2, the ranges of Pospischil et al. 2008; in mS/cm^2 no draw could
+    spike with 2 uA/cm^2) and the noise SD in uA/cm^2 per step. The printed equation has no capacitance;
+    C = 1 uF/cm^2 is added.
+- id: q_hh_kinetics
+  kind: unstated_model
+  about: [hh_prior_spiking]
+  text: >
+    The channel kinetics are given only by reference to Pospischil et al. (2008). Not stated: whether the Na
+    kinetics share the K channel's Vt (here they do, as in Pospischil's I_Na/I_Kd), the reversal potentials,
+    the initial state, the step's onset, the integration scheme and step, and how sigma eta(t) is discretised
+    (here dt sigma eta per step, eta ~ N(0, 1), the printed equation taken literally).
+  citation: {page: 23, quote: "All details can be found in (Pospischil et al., 2008)", where: "A7.4"}
+- id: q_hh_spiking_def
+  kind: unstated_input
+  about: [hh_prior_spiking, n_spiking_hh_printed, n_test_spiking_hh_printed]
+  text: >
+    What makes a 'spiking model' or a 'voltage trace with spikes' is not stated (the summary statistics,
+    adapted from Scala et al. 2021, include a spike count). The record counts a trace as spiking if the
+    shared spike_peaks finds at least one upward crossing of 0 mV anywhere in the 1450 ms.
+- id: q_hh_spiking_counts
+  kind: unexplained_difference
+  about: [n_spiking_hh_printed, n_test_spiking_hh_printed]
+  text: >
+    41k spiking of 100k training draws is a fraction of 0.41; 439 of the 1k test traces is 0.439. If the test
+    traces are prior draws like the training set, 439 lies about 1.8 binomial SDs (about 16 traces) above
+    410; a printed count of one 1k sample cannot be judged at the precision of its last digit.
+- id: q_hh_full_prior
+  kind: unstated_model
+  about: [hh_prior_spiking]
+  text: >
+    The fully connected model prior that gave 31k spiking models of 100k is described only as 'fully
+    connected' (no weights, no rule for the end node), so that count is not recomputed.
+  citation: {page: 9, quote: "same SBMI inference scheme with a fully connected model", where: "Sect. 3.3"}
+- id: q_hh_test_label
+  kind: reading
+  about: [n_test_hh]
+  text: >
+    'Table S1 (main paper)' in the caption of Table S11 must mean Table 1 or Table S10; the pooled
+    experimental-data statistics are in Table S10.
+  citation: {page: 23, quote: "See Table S1 (main paper) for the pooled statistics", where: "Table S11 caption"}
+- id: q_figures_not_read
+  kind: choice
+  about: [hh_prior_spiking, ddm_model_prior]
+  text: >
+    No figure was digitized in this reading: the figure-rendering commands were not available to this job.
+    The plotted results (model priors and posteriors of Figs. 3b, S2b, S6b, S11a2/b2; KL and RMSE curves of
+    Figs. 4a-b and S4; c2st histograms of Figs. 4c-d and S12a; SBC CDFs of Figs. S5 and S12b; posterior
+    marginals and predictive traces) are left for a figure pass. Fig. S6b's prior dots would let the DDM
+    Bayes factor be recomputed with the empirical prior.
+- id: q_audit_ddm_printed_rule
+  kind: reading
+  about: [ddm_lower_bound]
+  text: >
+    (Audit.) ddm_lower_bound is labelled the model 'as printed', but it already uses the decision rule
+    |z| >= b(t) instead of the printed |d(z, t)| >= b(t) (p. 21, and again on p. 7). The correction is well
+    founded (the same sentence says 'when the decision variable hits the boundary', and Fig. 5a), but by the
+    record's own rules it is a correction and would sit in a variant with its evidence, beside a model
+    taken literally. Left as the first reader built it; q_ddm_decision_rule records the misprint.
+  citation: {page: 21, quote: "A decision is taken when the decision variable hits the", where: "A7.3"}
+- id: q_audit_perf_ref_mean
+  kind: unexplained_difference
+  about: [cmp_perf_ref_S3, perf_ref_S1, perf_ref_S3_printed]
+  text: >
+    (Audit.) The mean of Table S1's reference-posterior performances (0.70, 0.70, 0.97, 0.95, 1.00, 1.00) is
+    0.887, which rounds to 0.89, while Table S3 prints 0.88; the SBMI column (mean 0.860) matches its
+    printed 0.86. The difference may come from rounding of the per-component values or from Table S3
+    averaging differently (e.g. over observations with a different set). The DDM average 0.875 of Table
+    S7's drift and boundary components against the printed 0.87 (p. 7) sits exactly on the rounding edge.
+- id: q_audit_pyddm_pooled_sd
+  kind: unexplained_difference
+  about: [cmp_mse_pyddm_pooled_sd, mse_pyddm_pooled_sd_printed]
+  text: >
+    (Audit.) Pooling Table S11's four coherence conditions (equal sizes; within-condition SDs about 0.01)
+    gives a pooled SD of the MSE on densities of 8.95 for pyDDM and 8.94 for SBMI. Table S10 prints 8.94 for
+    SBMI but 9.18 for pyDDM, although the two columns' condition means differ by at most 0.01. A sample SD
+    with ddof 1 over 4 x 10 fits would give about 9.06, still not 9.18. Which pooling gives 9.18 is not
+    stated. The pooled means (9.66 for both) agree with Table S11.
+  citation: {page: 22, quote: "The statistics are pooled over the different coherence rates", where: "Table S10 caption"}
+- id: q_audit_possible_models_rule
+  kind: reading
+  about: [n_possible_additive_models, cmp_n_models_additive, combos_11_printed, combos_20_printed]
+  text: >
+    (Audit.) The '30 possible models' of the six-component additive model (p. 6) are reproduced as
+    (2^4 - 1) x 2: a non-empty set of the four function components and exactly one of the two mutually
+    exclusive noise terms. That a model needs at least one function component is read from Figs. 3a-b (the
+    smallest model vectors of Fig. 3b have two components), not printed. With the same rules the
+    11-component model has (2^9 - 1) x 2 = 1022 possible models and the 20-component model (2^15 - 1) x 5
+    = 163,835, against the '2^11 = 2048' and '2^20 ≈ 1M possible combinations' of Fig. S4 and p. 6. Those
+    count every binary vector, including ones the prior never draws; the comparisons above test only the
+    printed arithmetic 2^N.
+- id: q_audit_hh_perf_sd
+  kind: reading
+  about: [perf_hh_all_mean_printed, perf_hh_spikes_mean_printed, perf_ddm_mean_printed]
+  text: >
+    (Audit.) Only the means of '0.85±0.16', '0.96±0.03' (p. 8) and '0.87±0.21' (p. 7) are compared. Their
+    SDs do not follow from Tables S12 and S7 by pooling (pooling the components' SDs gives about 0.23, 0.13
+    and 0.22); they are probably SDs over test traces of each trace's average over components, which needs
+    the per-trace values. Not compared.
+- id: q_hh_numerics
+  kind: numerics
+  about: [run_hh_spiking_100k, run_hh_spiking_test]
+  text: >
+    The paper simulates 100k draws; the record uses 2000 draws per seed and 5 seeds (10,000 draws) to keep
+    one call under a minute, and dt = 0.025 ms (not printed), checked by halving the step and doubling the
+    draws.
+
+# ---- figure pass (2026-12-16)
+- id: q_fig_ddm_plotted_prior
+  kind: unexplained_difference
+  about: [cmp_ddm_prior_figS6b, cmp_bf_ddm_figprior, ddm_prior_figS6b, ddm_prior_column]
+  text: >
+    (Figure pass.) The model prior plotted in Fig. S6b, read as 0.344, 0.312, 0.269 and 0.075 for (dl, bexp,
+    ndt), (dc, bc, ndt), (dc, bexp, ndt) and (dl, bc, ndt), is not the prior of the stated random walk with
+    the halving rule (1/3, 1/4, 1/4, 1/6): the constant-boundary model with leaky drift has less than half
+    of that prior and the constant-drift models more. It is presumably the empirical prior of the training
+    set after the datapoints with more than 300 undecided trials were left out (A7.3), which removes
+    mostly leaky-drift / constant-boundary draws. With this plotted prior and the printed posteriors 0.75 /
+    0.25, the Bayes factor is 3 x 0.269/0.344 = 2.35, which reproduces the printed 2.32 (the stated rule
+    gives 2.25). This bears on q_bf_ddm_prior: the printed B fits the plotted, empirical prior.
+  citation: {page: 28, quote: "Model prior and SBMI model posterior with the ground truth model", where: "Fig. S6b"}
+- id: q_fig_hh_plotted_prior
+  kind: reading
+  about: [cmp_hh_prior_figS11a2, cmp_hh_prior_figS11b2, hh_prior_column]
+  text: >
+    (Figure pass.) The prior plotted in Fig. S11 a2 and b2 reads 0.382, 0.369, 0.248 (the same in both
+    panels) against 0.375, 0.375, 0.25 from the stated graph with the K -> Na weight 1/3 (A7.4). The
+    differences of about 0.007 are larger than the reading (about 0.004) and than the sampling error of an
+    empirical prior over 100k draws (about 0.0015); the plotted prior may be estimated from fewer draws or
+    after leaving out non-finite simulations (99,895 of 100k). The weight 1/3 itself is borne out.
+  citation: {page: 23, quote: "all edge weights were set to one, except the edge from K to", where: "A7.4 Prior"}
+- id: q_fig_c2st_mode
+  kind: unexplained_difference
+  about: [cmp_c2st_mode_6, c2st_hist_fig4c, c2st_mode_6_printed]
+  text: >
+    (Figure pass.) In Fig. 4c the tallest bar of the c2st histogram is the bin 0.541 to 0.571 (centre
+    0.556), while the caption prints a mode of 0.54; the printed 5% and 95% percentiles (0.48, 0.61) follow
+    from the plotted bars, as do the mode and percentiles of Fig. 4d to within 0.01. The printed 0.54 may be
+    the left edge of the modal bin or a mode taken from a density estimate rather than from the histogram.
+  citation: {page: 6, quote: "c2st mode of 0.54 (0.48/0.61 as .05/.95 percentiles)", where: "Fig. 4 caption"}
+- id: q_fig_rmse_500k
+  kind: unexplained_difference
+  about: [cmp_rmse_mogr_500k, rmse_sbmi_S3_printed, rmse_mogr_fig4b]
+  text: >
+    (Figure pass.) Fig. 4b plots the MoGr posterior predictive RMSE at 500k training samples at 6.86, on the
+    gt-samples line (6.86), while Table S3 prints 7.05 for the SBMI posterior. Table S3 does not state which
+    trained network or training-set size it reports (Fig. 4b is a mean of 5 training runs); a single run, or
+    a different set of 1k observations, could account for the 0.19 (about 3% of the SD 6.19).
+  citation: {page: 19, quote: "RMSE 6.87 (6.05) 7.05 (6.19) 15.24 (7.95)", where: "Table S3"}
+
+# ---- cross-validation job with gouwens2018
+- id: q_no_crossval_gouwens2018
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, 'gouwens2018/fig4b_experiment_fi', 'gouwens2018/fig6g_experiment_fi', 'gouwens2018/fig6h_experiment_fi', 'gouwens2018/fig6i_dots_experiment_rheo', 'gouwens2018/fig6j_dots_experiment_slope', 'gouwens2018/fig6e_red_experiment_dot', 'gouwens2018/fig6f_red_experiment_dot', 'gouwens2018/falloff_experiment']
+  text: >
+    (Cross-validation job with gouwens2018.) No validation is added in either direction. Both papers use
+    Allen Cell Types recordings, but neither cites the other and no printed text says that one paper's model
+    explains the other's measurements. This record's HH models (hh_prior_spiking, hh_prior_column) give
+    statistics of the model prior (how many prior draws spike, the prior of a model structure), not the
+    response of a particular cell. A model for a given Allen cell would need its SBMI posterior parameters,
+    which are shown only on normalized marginal axes (Fig. S11b1) for one recording, without the bounds
+    that would turn them into conductances. The stimulus is a current density (2 uA/cm^2) and no membrane
+    area is printed, so the model cannot be run at gouwens2018's step amplitudes in pA (f-I curves of
+    Figs. 4b, 6g-h, rheobases and slopes of Fig. 6i-j, ramp latency and AP height of Fig. 6e-f, the
+    falloff label). Nor is it stated that the ten traces used here (those of Goncalves et al. 2020) are the
+    cells of gouwens2018 (no specimen ids are printed). In the other direction, gouwens2018's models in its
+    record are processing and arithmetic (f-I features, Nernst potentials, counts); its fitted biophysical
+    models are not in the record, and none predicts the normalized summary statistics of Fig. S10d
+    (sumstats_xo_figS10d), whose normalization is not printed.
+  citation: {none: "neither paper cites the other; the job's finding"}
+
+# ---- cross-validation job with hodgkin1952_inact
+- id: q_no_crossval_hodgkin1952_inact
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, ref-hodgkin1952, 'hodgkin1952_inact/h_star_38', 'hodgkin1952_inact/h_dd_38', 'hodgkin1952_inact/fig5_points_h', 'hodgkin1952_inact/fig3_V31_pts', 'hodgkin1952_inact/fig7_points_y', 'hodgkin1952_inact/reduction_fig1', 'hodgkin1952_inact/increase_fig2']
+  text: >
+    (Cross-validation job with hodgkin1952_inact.) No validation was added in either direction. This
+    paper's ref-hodgkin1952 is Hodgkin and Huxley's quantitative description (J. Physiol. 117:500,
+    record hodgkin1952d), not the inactivation paper. It is cited on p. 1 only as the origin of the
+    model class, and no model here is compared with its data or with hodgkin1952_inact's. hodgkin1952_inact
+    measures squid-axon sodium inactivation: steady-state h against membrane displacement (Table 1,
+    Fig. 5), the time course of h after a conditioning step (Fig. 3), recovery after a pulse (Fig. 7),
+    the reduction and increase of the test-pulse current (Figs. 1-2), and resting h. The HH models
+    here (hh_prior_spiking, hh_prior_column) output the number of spiking draws of the SBMI model prior
+    and the prior mass of a model structure. Neither has an output port for h, tau_h or a relative
+    test-pulse current, and their Pospischil/Traub-Miles kinetics are for cortical neurons at an
+    unstated temperature. Pulling the h gate out of hh_prior_spiking's code would build a new model,
+    not test this one. In the other direction, hodgkin1952_inact's models give h and sodium-current
+    ratios, not the normalized summary statistics of the Allen recording (sumstats_xo_figS10d), whose
+    normalization is not printed. See hodgkin1952_inact/q_no_crossval_schroder2024.
+  citation: {page: 1, quote: "neuroscience models: The original Hodgkin-Huxley model", where: text}
+
+# ---- cross-validation job with hodgkin1952_na_k
+- id: q_no_crossval_hodgkin1952_na_k
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, ref-hodgkin1952, 'hodgkin1952_na_k/t1_r1_VNa_low', 'hodgkin1952_na_k/t2_gNa', 'hodgkin1952_na_k/t2_gK', 'hodgkin1952_na_k/d_fig8b_m99', 'hodgkin1952_na_k/d_fig13a_circles', 'hodgkin1952_na_k/d_fig3a_m57']
+  text: >
+    (Cross-validation job with hodgkin1952_na_k.) No validation was added in either direction. This
+    paper's ref-hodgkin1952 is Hodgkin and Huxley's quantitative description (J. Physiol. 117:500,
+    record hodgkin1952d), not the sodium and potassium currents paper (J. Physiol. 116:449). It is cited
+    on p. 1 only as the origin of the model class, and no model here is compared with the data of either.
+    hodgkin1952_na_k measures squid-axon voltage-clamp quantities: the sodium potential in sea water and in
+    low-sodium solutions (Table 1), peak sodium and steady potassium conductances (Table 2, Figs. 8-12),
+    ionic current families (Figs. 3, 4, 6) and peak sodium currents at two external sodium concentrations
+    (Fig. 13). The HH models here (hh_prior_spiking, hh_prior_column) output the number of spiking draws
+    under the SBMI model prior and the prior mass of a model structure. Neither has an output port for a
+    conductance, a reversal potential or a clamp current. Their Pospischil/Traub-Miles kinetics are for
+    cortical neurons, with E_Na added rather than computed from concentrations. Running their gates under
+    voltage clamp would build a new model, not test these. In the other direction, hodgkin1952_na_k's
+    models (Nernst shifts, the independence relation, chord conductances, table means) do not produce the
+    normalized summary statistics of the Allen recording (sumstats_xo_figS10d), whose normalization is not
+    printed. See hodgkin1952_na_k/q_no_crossval_schroder2024.
+  citation: {page: 1, quote: "neuroscience models: The original Hodgkin-Huxley model", where: text}
+
+# ---- cross-validation job with hodgkin1952d
+- id: q_no_crossval_hodgkin1952d
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, ref-hodgkin1952, 'hodgkin1952d/fig12l_92_trace', 'hodgkin1952d/theta_measured', 'hodgkin1952d/fig2A_gK_pts', 'hodgkin1952d/gNa_mean_fresh']
+  text: >
+    (Cross-validation job with hodgkin1952d, the paper this one cites as ref-hodgkin1952.) No validation was
+    added in either direction. The citation is on p. 1 only, as the origin of the model class ("The original
+    Hodgkin-Huxley model"). This paper's HH model uses Pospischil et al. (2008) kinetics, not the 1952
+    equations, and it is never compared with squid-axon data. (a) hodgkin1952d's measurements are squid-axon
+    quantities: membrane constants (Table 3), voltage-clamp conductances and rate constants (Figs. 2-10),
+    flux per impulse (Table 5), conduction velocity, and membrane action-potential traces at 6-20 degC
+    (Figs. 12-14, 22). The HH models here (hh_prior_spiking, hh_prior_column) return the number of spiking
+    draws under the SBMI prior and the prior mass of one model structure. Neither has a port for a
+    conductance, a rate, a velocity or a squid-axon trace. Running their gates under the 1952 protocols
+    would build a new model, not test these. (b) This paper's one measurement, the normalized summary
+    statistics of an Allen Cell Types recording (sumstats_xo_figS10d, Fig. S10d), comes from a mouse
+    cortical neuron. The normalization is not printed, and hodgkin1952d's models (squid axon, displacement
+    from rest, 6.3 degC) return no such statistics. See hodgkin1952d/q_no_crossval_schroder2024.
+  citation: {page: 1, quote: "neuroscience models: The original Hodgkin-Huxley model", where: text}
+- id: q_no_crossval_goncalves2020
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, 'goncalves2020/hh_pospischil', 'goncalves2020/stg_obs_app14c_left']
+  text: >-
+    (Cross-record validation with goncalves2020, ref-goncalves2020, whose Allen recordings and HH parameter
+    priors this paper reuses: "previously used in (Gonçalves et al., 2020)", p. 9.) No validation was added.
+    (a) goncalves2020's measurements are the z-scored features of the Haddad and Marder STG recording
+    (Appendix 1-figure 14c); no model here simulates the STG pyloric circuit. goncalves2020 enters its Allen
+    recordings as no measured datum (its Fig. 4c and Appendix 1-figure 10d plot a simulated observation's
+    features). (b) The HH models here return the number of spiking draws under the SBMI prior
+    (hh_prior_spiking) and the prior mass of one model structure (hh_prior_column). Neither returns spike
+    features of one recording, and the posterior parameters that would be needed for that are only plotted
+    (Fig. S11b1, normalized axes). (c) This paper's measurement, sumstats_xo_figS10d, is normalized in a way
+    not printed, and goncalves2020's HH model is not runnable (goncalves2020/q_hh_not_runnable). The paper's
+    claim that SBMI "recover[s] the same model structure as previously" found is a statement about inferred
+    model structure, not a quantity either record can compute. See goncalves2020/q_no_crossval_schroder2024.
+  citation: {page: 9, quote: "in (Gonçalves et al., 2020). The model posterior identified", where: text}
+
+# ---- cross-validation job with hodgkin1952_components
+- id: q_no_crossval_hodgkin1952_components
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, ref-hodgkin1952, 'hodgkin1952_components/vna_fig4', 'hodgkin1952_components/ik_m84', 'hodgkin1952_components/vk_13', 'hodgkin1952_components/t1_r01_b', 'hodgkin1952_components/t2a_r01_b']
+  text: >
+    (Cross-validation job with hodgkin1952_components.) No validation was added in either direction. This
+    paper's ref-hodgkin1952 is Hodgkin and Huxley's quantitative description (J. Physiol. 117:500, record
+    hodgkin1952d), not the components paper (J. Physiol. 116:473), and it is cited on p. 1 only as the origin
+    of the model class. hodgkin1952_components measures squid-axon voltage-clamp quantities at about 6 degC
+    and below (sodium and potassium potentials as displacements from rest, potassium and leak currents, tail
+    and decline rates of Tables 1-3, concentration-cell potentials of Table 4). This paper's only runnable
+    HH model (hh_prior_spiking) uses Pospischil et al. (2008) cortical kinetics under a broad prior and
+    returns a count of spiking models among prior draws, not a clamp current, a reversal potential, a
+    decline rate or a temperature coefficient; its other models are counting, Bayes-factor, DDM and
+    figure-processing code. In the other direction, hodgkin1952_components' models (conductance
+    definitions, independence ratio, Q10 referral, leak and concentration-cell arithmetic) take squid clamp
+    records, and this paper's one measurement (sumstats_xo_figS10d, ten summary statistics of an Allen
+    mouse-cortex recording) is normalized in a way not printed and is none of their outputs.
+    See hodgkin1952_components/q_no_crossval_schroder2024.
+  citation: {page: 1, quote: "neuroscience models: The original Hodgkin-Huxley model", where: text}
+- id: q_no_crossval_hodgkin1952_hhk
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, ref-hodgkin1952, 'hodgkin1952_hhk/tab1A_Cm_anodic', 'hodgkin1952_hhk/ap_amp_axon17', 'hodgkin1952_hhk/threshold_fig8', 'hodgkin1952_hhk/fig10_zero_reversal', 'hodgkin1952_hhk/fig14_iv_m117']
+  text: >
+    (Cross-validation job with hodgkin1952_hhk.) No validation was added in either direction. This paper's
+    ref-hodgkin1952 is Hodgkin and Huxley's quantitative description (J. Physiol. 117:500, record
+    hodgkin1952d), not Hodgkin, Huxley and Katz's current-voltage paper (J. Physiol. 116:424), and it is
+    cited on p. 1 only as the origin of the model class. hodgkin1952_hhk measures squid-axon quantities
+    (membrane capacities and series resistances of Table 1, I-V zero crossings and reversals, thresholds,
+    action-potential and resting-potential amplitudes, charging transients, temperature factors). This
+    paper's only runnable HH model (hh_prior_spiking) uses Pospischil et al. (2008) cortical kinetics under a
+    broad prior and returns a count of spiking models among prior draws; it gives none of those quantities,
+    and the capacitance is one of its inputs, not an output. Its other models are counting, Bayes-factor,
+    DDM and figure-processing code. In the other direction, hodgkin1952_hhk's models (capacity and
+    series-resistance arithmetic, the Fig. 16 charging curve, Eq. 11, Q10s, Ohm's law) take squid clamp
+    records, and this paper's one measurement (sumstats_xo_figS10d, ten summary statistics of an Allen
+    mouse-cortex recording, normalized in a way not printed) is none of their outputs.
+    See hodgkin1952_hhk/q_no_crossval_schroder2024.
+  citation: {page: 1, quote: "neuroscience models: The original Hodgkin-Huxley model", where: text}
+
+# --- cross-validation job with wahl2026 ---
+- id: q_no_crossval_wahl2026
+  kind: choice
+  about: [hh_prior_spiking, sumstats_xo_figS10d, 'wahl2026/fig3b_hkhn_aldo_fig', 'wahl2026/fig3b_hkhn_k_fig', 'wahl2026/mcurrent_tau_compression', 'wahl2026/ih_open_fraction']
+  text: >
+    (Cross-validation job with wahl2026.) No validation was added in either direction. wahl2026 is
+    later work that cites this paper as related work; this paper does not cite it. wahl2026's measured
+    values are the kidney plasma potassium and aldosterone time courses of its Fig. 3(b) (Dluhy et al.
+    1972, four diet scenarios), and no model of this record gives them. Its HH task uses Allen Cell
+    Types recordings, as this paper does. But it prints none of them as numbers and does not model its
+    HH simulator. Its models are arithmetic about its algorithm and two calculations inside printed LLM
+    responses (an M-current time-constant compression, an Ih open fraction at rest). None of them is an
+    output of hh_prior_spiking (a count of spiking prior draws) or of any other model here. This
+    record's one measurement, sumstats_xo_figS10d (ten normalized summary statistics of an Allen
+    recording, with the normalization not printed), is not an output of any wahl2026 model.
+    See wahl2026/q_no_crossval_schroder2024.
+  citation: {page: 8, where: text, quote: "took ten voltage traces from the Allen Cell Types database"}
+- id: q_crossval_golowasch2002_none
+  kind: choice
+  about: [hh_prior_spiking, sumstats_xo_figS10d, ref-roitman2002, 'golowasch2002/gKd_meas_fig1', 'golowasch2002/stg_liu_burster']
+  text: >
+    (Cross-validation job with golowasch2002.) No validation was added in either direction. The "J 2002"
+    this paper cites is Roitman & Shadlen (2002), not golowasch2002; neither paper cites the other.
+    golowasch2002's measurements are peak gKd, gKCa and gA of crab STG IC neurons at +20 mV (and their
+    fold ranges); no model here gives a measured conductance of a cell: hh_prior_spiking counts spiking
+    prior draws of a Pospischil-type cortical model, and the others are arithmetic on model posteriors,
+    priors and DDM or additive-model bounds. Conversely, this record's measurement sumstats_xo_figS10d
+    (normalized summary statistics of a mouse cortical Allen recording) is not an output of
+    golowasch2002's STG models, which model a different neuron and print no normalization or stimulus.
+    See golowasch2002/q_crossval_schroder2024_none.
+  citation: {page: 8, where: text, quote: "decision-making data from monkeys (Roitman & Shadlen"}
+- id: q_crossval_pospischil2008_none
+  kind: choice
+  about: [hh_prior_spiking, sumstats_xo_figS10d, ref-pospischil2008, 'pospischil2008/cell_pulse', 'pospischil2008/cell_held', 'pospischil2008/fig1b_isi1_rate', 'pospischil2008/fig3b_isi1_rate', 'pospischil2008/f_exp_fig4_low', 'pospischil2008/Rin_lts_cell', 'pospischil2008/Vheld_fig9_dc', 'pospischil2008/q_crossval_schroder2024_none']
+  text: >
+    (Cross-validation job with pospischil2008.) No validation was added in either direction, although this
+    paper's Hodgkin-Huxley model is built on pospischil2008's kinetics (A7.4, p. 23). (1) This record's only
+    HH model, hh_prior_spiking, gives the number of spiking draws among random models of the prior (Fig. S8,
+    Table S12) under a 2 uA/cm2 step; it does not simulate one cell with fixed parameters, so it gives no
+    firing rate, input resistance or held potential of a cell. pospischil2008's measurements (the first and
+    second ISI rates of a ferret RS and FS cell, Figs. 1b and 3b; the steady rates of the Fig. 4 cell; the
+    LTS cell's 210 MOhm input resistance and held potentials, Fig. 9) are therefore not outputs of any model
+    here, and this paper does not say it explains or fits them: it fits Allen Cell Types recordings. The
+    other models are arithmetic on posteriors, priors, DDM and additive-model results. (2) This record's one
+    measurement, sumstats_xo_figS10d (summary statistics of an Allen recording), is normalized by an
+    unprinted rule, from statistics adapted from Scala et al. (2021); pospischil2008's models (cell_pulse,
+    cell_held, cell_class) give ISI rates, a held potential or a class label, not these statistics, and the
+    recorded Allen cell's geometry and conductances are not printed. See
+    pospischil2008/q_crossval_schroder2024_none.
+  citation: {page: 23, where: text, quote: "We implemented a version of the Hodgkin-Huxley model based on"}
+
+# ---- cross-validation job with allen_cells_data
+- id: q_no_crossval_allen_cells_data
+  kind: choice
+  about: [hh_prior_spiking, hh_prior_column, sumstats_xo_figS10d, t_stim_hh, Iinj_hh, 'allen_cells_data/allen_sweep_features', 'allen_cells_data/nspk_table_518290966', 'allen_cells_data/dur_table_518290966', 'allen_cells_data/amp_table_518290966']
+  text: >
+    (Cross-validation job with allen_cells_data, the released NWB files of the ten Allen recordings this paper
+    fits.) No validation is added in either direction. (1) allen_cells_data has no measured datum: every value
+    there (spike counts, step amplitudes, onsets, durations, specimen and sweep numbers) is origin reported,
+    copied from the Allen sweep tables, so there is nothing for a model here to be validated against. Nor does
+    any model here predict a named cell's response: hh_prior_spiking counts spiking draws of the model prior
+    and hh_prior_column gives a model-prior probability. This paper's SBMI posteriors for the Allen cells are
+    printed only on normalized axes (Fig. S11b1) for one unnamed recording, and its stimulus is a density
+    (2 uA/cm^2) with no membrane area, while the recorded steps are 90 to 250 pA. A posterior-based
+    prediction would also be fit_quality only, the parameters being inferred from these same recordings.
+    (2) This record's one measurement, sumstats_xo_figS10d, is ten normalized summary statistics of one Allen
+    recording (Fig. 7b, upper trace), with no specimen id and no normalization printed. allen_sweep_features
+    gives a raw spike count and the step's amplitude and timing of a named sweep, not a normalized 'number
+    AP'; mapping the two would need the unprinted normalization and the unprinted identity of the cell.
+    (3) The protocol this paper states (a 1000 ms step in a 1450 ms run that "corresponds to the voltage
+    recordings from the Allen Cell database", p. 23; t_stim_hh) agrees with the released steps (1.00000 s in
+    every NWB file; allen_cells_data/q_duration_one_sample) and with the 1450 ms extraction window of
+    allen_cells_data/q_extraction_window. Both sides are stated protocol values, not a model's prediction of a
+    measurement, so this is noted here and not entered as a validation. See
+    allen_cells_data/q_no_crossval_schroder2024.
+  citation: {page: 23, where: "A7.4", quote: "This stimulus and recording protocol corresponds to the voltage recordings from the Allen Cell database"}

@@ -1,0 +1,93 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_hh_prior_spiking_from_goncalves_hh
+  kind: derived_from
+  a: goncalves2020/hh_pospischil
+  b: schroder2024/hh_prior_spiking
+  mapping:
+    gL_lo: "gl*1e-3"
+    gL_hi: "gl*1e-3"
+    EL_lo: "El"
+    EL_hi: "El"
+    gK_lo: "gK*1e-3"
+    gK_hi: "gK*1e-3"
+    Vt_lo: "VT"
+    Vt_hi: "VT"
+    gM_lo: "gM*1e-3"
+    gM_hi: "gM*1e-3"
+    tau_lo: "tau_max"
+    tau_hi: "tau_max"
+    gNa_lo: "gNa*1e-3"
+    gNa_hi: "gNa*1e-3"
+    gCa_lo: "0"
+    gCa_hi: "0"
+    sigma_lo: "sigma"
+    sigma_hi: "sigma"
+    ENa: "ENa"
+    EK: "EK"
+    ECa: "120"
+    C: "Cm"
+    V0: "-70"
+    Iinj: "Iinj"
+    t_on: "200"
+    t_stim: "1000"
+    n_models: "1"
+  regime: {gNa: [8, 80], gK: [1.5, 15], gl: [0.001, 0.3], gM: [0.01, 0.6], tau_max: [200, 2000],
+           VT: [-70, -50], sigma: [0.0001, 0.15], El: [-80, -60], ENa: [53, 53], EK: [-107, -107],
+           Cm: [1, 1], Iinj: [1, 3]}
+  steps:
+    - "by words only: both papers build a single-compartment HH neuron on Pospischil et al. (2008) kinetics (leak, Na, K, M current, Gaussian noise); this paper adds an L-type Ca current gCa q^2 r (ECa - V) (p. 23) and treats each current as a model component switched on or off by a random walk on the graph of Fig. S8"
+    - "the parameter priors of Table S12 are 'adapted from (Gonçalves et al., 2020)' (p. 23), and the paper states that on the Allen recordings Gonçalves et al. fitted, SBMI mostly recovers 'the same model structure as previously used to fit these traces' (p. 9), i.e. Gonçalves's model is the member of this model space without CaL"
+  provenance: stated
+  citation: {page: 9, quote: "the traces we recover the same model structure as previously", where: "Discussion"}
+  assumptions:
+    - "goncalves2020/hh_pospischil is not runnable (its kinetics, Cm and stimulus are deferred to Pospischil et al. 2008), so the relation is recorded as the paper's words and cannot be tested"
+    - "hh_prior_spiking is an ensemble model over prior draws: setting each prior's lower and upper bound to Gonçalves's value and gCa to 0 places every draw at that neuron, but the random walk still decides whether Km is included, so the outputs (a spike count of one neuron; a number of spiking models among n_models draws) are not mapped"
+    - "conductances mS/cm^2 (goncalves2020 ports) -> S/cm^2 (schroder2024 ports): a factor of 1e-3"
+    - "ECa = 120 mV, V0 = -70 mV and a stimulus onset of 200 ms are schroder2024's own added inputs (added.yaml); goncalves2020 has no Ca current and states no initial potential or onset. t_stim = 1000 ms is schroder2024's printed Allen protocol"
+    - "regime: schroder2024's Table S12 prior bounds (converted to mS/cm^2), which the paper says are adapted from goncalves2020's priors, with goncalves2020's printed ENa = 53 mV and EK = -107 mV; Cm = 1 uF/cm^2 and Iinj around schroder2024's 2 uA/cm^2 are added"
+- id: rel_hh_prior_spiking_from_pospischil_cell
+  kind: derived_from
+  a: pospischil2008/cell_pulse
+  b: schroder2024/hh_prior_spiking
+  mapping:
+    gL_lo: "gleak*1e-3"
+    gL_hi: "gleak*1e-3"
+    EL_lo: "Eleak"
+    EL_hi: "Eleak"
+    gK_lo: "gKd*1e-3"
+    gK_hi: "gKd*1e-3"
+    Vt_lo: "VT"
+    Vt_hi: "VT"
+    gM_lo: "gM*1e-3"
+    gM_hi: "gM*1e-3"
+    tau_lo: "tau_max"
+    tau_hi: "tau_max"
+    gNa_lo: "gNa*1e-3"
+    gNa_hi: "gNa*1e-3"
+    gCa_lo: "0"
+    gCa_hi: "0"
+    sigma_lo: "0"
+    sigma_hi: "0"
+    ENa: "ENa"
+    EK: "EK"
+    ECa: "120"
+    C: "Cm"
+    V0: "-70"
+    Iinj: "I*1e5/(pi*d*L)"
+    t_on: "200"
+    t_stim: "1000"
+    n_models: "1"
+  regime: {L: [50, 100], d: [50, 100], Cm: [1, 1], gleak: [0.01, 0.2], Eleak: [-85, -60], gNa: [10, 60],
+           ENa: [50, 50], gKd: [2, 10], EK: [-100, -90], VT: [-65, -50], gM: [0.004, 0.1],
+           tau_max: [500, 2000], I: [0.1, 1]}
+  steps:
+    - "by words only: 'We implemented a version of the Hodgkin-Huxley model based on (Pospischil et al., 2008)' and 'All details can be found in (Pospischil et al., 2008)' (p. 23): the current-balance equation keeps Pospischil's leak, Traub-Miles I_Na and I_Kd with the threshold parameter VT, and Yamada I_M with tau_max, and adds Pospischil's L-type Ca current gCa q^2 r (ECa - V) and a Gaussian noise current sigma eta(t)"
+    - "each current becomes a model component switched on or off by a random walk on the graph of Fig. S8, and the parameters are drawn from uniform priors (Table S12); Pospischil's Na/Kd/M cell is the member of this model space with Km present, no CaL and sigma = 0"
+  provenance: stated
+  citation: {page: 23, quote: "We implemented a version of the Hodgkin-Huxley model based on", where: "A7.4"}
+  assumptions:
+    - "the relation is recorded as the paper's words: hh_prior_spiking is an ensemble model over prior draws, and its random walk still decides whether Km is included even when every prior bound is collapsed onto Pospischil's value, so the outputs (rates of the first two ISIs of one cell; a number of spiking models among n_models draws) are not mapped"
+    - "conductances mS/cm^2 (pospischil2008 ports) -> S/cm^2 (schroder2024 ports): a factor of 1e-3"
+    - "current: Pospischil injects I (nA) into a cylinder of area A = pi d L (um^2); schroder2024 injects a density Iinj (uA/cm^2); 1 nA/um^2 = 1e5 uA/cm^2, so Iinj = I*1e5/(pi d L)"
+    - "ECa = 120 mV, V0 = -70 mV and a stimulus onset of 200 ms are schroder2024's own added inputs (added.yaml); cell_pulse has no Ca current and starts from rest at the step onset. t_stim = 1000 ms is schroder2024's printed protocol (Pospischil's pulse is a setting of cell_pulse)"
+    - "regime: around Pospischil's Table 1 and figure parameters for RS and FS cells (cell sizes of 50-100 um, gleak 0.01-0.2 mS/cm^2, ENa = 50 mV, EK -90 to -100 mV, currents of 0.1-1 nA), added by the relating reader"

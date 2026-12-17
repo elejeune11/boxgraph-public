@@ -1,0 +1,64 @@
+id: beattie_code
+kind: software
+title: Code for Sinusoidal Protocols for hERG model fitting (sine-wave)
+authors: [Kylie A. Beattie, Gary R. Mirams]
+year: 2017
+venue: GitHub mirams/sine-wave (v1.0.0, Zenodo 10.5281/zenodo.998710); archived with the data on Figshare 10.6084/m9.figshare.4704550.v5
+doi: 10.5281/zenodo.998710
+url: https://github.com/mirams/sine-wave
+file: corpus/action_potential/code/beattie_code
+language: MATLAB (with C Mex files using CVODE; plotting scripts in Python)
+licence: BSD 3-Clause (LICENSE); ExperimentalData/LICENCE.html was not available
+version: "sha256:8a82b29f4336be7dd43b0145e9a82db0d4bf4f9ccd7624980a679217f7a88a03"
+reader: {kind: agent, name: boxgraph-reader, prompt_version: "reader-1", date: "2026-12-17"}
+notes: >
+  What the code is. The release behind beattie2018: Code/ holds the MATLAB scripts (CMA-ES search
+  FullGlobalSearch.m with cmaes.m, adaptive MCMC AdaptiveMCMCStartingBestCMAES.m, the likelihood
+  objective_without_capacitance*.m with the prior sampling_prior.m and CheckingRanges.m, the
+  simulator SimulatingData.m, which calls one C Mex file per model, the goodness-of-fit scripts
+  CalculatingGoodnessOfFit*.m behind Tables D2-D10 and F12, and the figure scripts Plotting*.m);
+  MexHH.c is the paper's new four-state HH-style hERG model, solved with CVODE (rtol = atol = 1e-8,
+  max step 0.1 ms); 28 other Mex files are the literature models. Protocols/ holds each clamp at
+  0.1 ms; ExperimentalData/ the leak- and dofetilide-subtracted currents of the nine cells (cell
+  numbers in cell_index.txt); MCMCResults/ the 250,000-step chains of every cell and of the averaged
+  data; Figures/ the Python plotting scripts and the data each figure plots. Readme.md maps every
+  figure and table to its scripts.
+
+  What this record does. MATLAB and the Mex files cannot run here, so the parts that compute the
+  paper's results are ported to Python, line by line (models/trace_error/_hh.py): MexHH.c with its
+  sine-wave protocol, SimulatingData.m's initial state, Nernst potential and current, the
+  maximum-likelihood pick from the chains, the eq. F.10 error and the averaged model's conductance
+  scaling of the goodness-of-fit scripts, and the Pr3 peak-tail I-V of the plotting scripts. The
+  linear state equations are solved exactly per constant clamp step (and by refined mid-point
+  exponentials inside the analytic sine) instead of by CVODE. The ports read the released protocols,
+  recordings and chains (software: true only for that; q_port_reads_release). Every value the code
+  writes that these models use is in data.yaml with its file and line; where beattie2018's record
+  holds the same value, the build checks the two.
+
+  What reproduces. With the released chains, protocols and recordings, the port reproduces all 90
+  errors of Table F12 (nine cells, five protocols, cell-specific and averaged-data model) at the
+  printed precision, and Cell 5's row of Table D6; the error is the mean absolute difference that
+  eq. F.10 prints (the tables call it a 'mean square difference'). The chains' maximum-likelihood
+  rows reproduce the released parameter table exactly. E_K at the Fig. 1 temperature (21.5 degC) is
+  -88.39 mV (printed -88.4); the nine recording temperatures lie in 21.2-21.8 degC and average
+  21.5 degC, as the code's comment and the paper say; the released sine-wave protocol peaks at
+  58.2485 mV (printed 58.25). The code's protocol constants (amplitudes, frequencies, offset, t0,
+  step times, duration, holding and leak potentials), K+ concentrations and the rate bound
+  1.67e-5 /ms match the paper. The normalised Pr3 I-V matches the released Fig. 7B files to within
+  3e-7, the solver's tolerance, though at their eighth printed digit the build calls these 'not
+  reproduced' (q_iv_solver_digits), and the hand-picked experimental peaks reproduce the
+  released experimental I-V.
+
+  Differences from the paper. Three released parameters differ from Table F11: P1 of Cell 4
+  (6.4138e-4 vs printed 6.7414e-4) and the averaged model's P1 and P3 (q_f11_mismatches); the F12
+  errors computed from the released values agree with the paper, so the table looks off. The
+  released Fig. 5 I-V file does not match the model or the Fig. 7B file for the same cell
+  (q_fig5_iv_file). Choices the paper does not state: the 0.1 ms protocol shift, the all-closed
+  initial state, 4.9 ms spike windows starting before each step, a grid scaling that lands one step
+  above its minimiser, per-cell conductance prior bounds, the CMA-ES and MCMC settings
+  (q_shift, q_initial_state, q_spike_window, q_scale_offset, q_hidden_fit_settings). The literature
+  models are scaled by squared rather than F.10 error, two of them to the sine wave rather than the
+  AP recording (q_literature_scaling); they are not ported. The time constants of Fig. 5D and
+  F12-F14 are manual pClamp fits that the code only stores (q_tau_manual); the F12 column labels
+  name the deactivation and inactivation protocols correctly but swap their Pr numbers
+  (q_f12_headings).

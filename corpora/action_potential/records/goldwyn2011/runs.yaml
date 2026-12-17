@@ -1,0 +1,48 @@
+# Fig. 1: the Markov chain's voltage trace (read from Fig. 1A) as the prescribed trajectory
+- id: run_binomial_fig1
+  model: binomial_open_stats
+  inputs: {V: V_fig1a, N_Na: N_Na_100, N_K: N_K_100}
+  outputs: {mean_na: mean_na_eq10, mean_k: mean_k_eq11, var_na: var_na_eq12, var_k: var_k_eq13}
+- id: run_subunit_fig1
+  model: subunit_fixed_v
+  inputs: {V: V_fig1a, N_Na: N_Na_100, N_K: N_K_100}
+  replicates: 1
+  outputs: {var_na: var_na_subunit, var_k: var_k_subunit}
+  note: "one run of 5,000 repeated simulations, as in the Fig. 1 caption; its curves cannot be repeated over seeds"
+- id: run_syst_fig1
+  model: syst_size_fixed_v
+  inputs: {V: V_fig1a, N_Na: N_Na_100, N_K: N_K_100}
+  replicates: 1
+  outputs: {var_na: var_na_syst, var_k: var_k_syst}
+  note: "one run of 5,000 repeated simulations, as in the Fig. 1 caption"
+- id: run_spike_peak_fig1a
+  model: spike_peak_time
+  inputs: {V: V_fig1a}
+  outputs: {t_spike: spike_time_fig1a}
+
+# Channel numbers at 10 um2 from those at 100 um2
+- id: run_scaling_10um2
+  model: channel_count_scaling
+  inputs: {N_Na_a: N_Na_100, N_K_a: N_K_100, A_a: area_100, A_b: area_10}
+  outputs: {N_Na_b: N_Na_10_scaled, N_K_b: N_K_10_scaled}
+
+# Fig. 2: ISI statistics for DC input, 100 um2, ten repeated measurements of 500 intervals
+- id: run_isi_syst
+  model: syst_size_isi
+  inputs: {C: C_hh, gNa: gNa_hh, gK: gK_hh, gL: gL_hh, ENa: ENa_hh, EK: EK_hh, EL: EL_hh, N_Na: N_Na_100, N_K: N_K_100}
+  sweep: {I: fig2A_syst}
+  replicates: 10
+  outputs: {mean_isi: isi_mean_syst, cv_isi: isi_cv_syst}
+  note: "ten repeats of 500 intervals each, as the Fig. 2 caption says for the SDE models"
+- id: run_isi_subunit
+  model: subunit_isi
+  inputs: {C: C_hh, gNa: gNa_hh, gK: gK_hh, gL: gL_hh, ENa: ENa_hh, EK: EK_hh, EL: EL_hh, N_Na: N_Na_100, N_K: N_K_100}
+  sweep: {I: fig2B_subunit}
+  replicates: 10
+  outputs: {mean_isi: isi_mean_subunit, cv_isi: isi_cv_subunit}
+- id: run_isi_current
+  model: current_noise_isi
+  inputs: {C: C_hh, gNa: gNa_hh, gK: gK_hh, gL: gL_hh, ENa: ENa_hh, EK: EK_hh, EL: EL_hh, sigma: sigma_current}
+  sweep: {I: fig2A_current}
+  replicates: 10
+  outputs: {mean_isi: isi_mean_current, cv_isi: isi_cv_current}

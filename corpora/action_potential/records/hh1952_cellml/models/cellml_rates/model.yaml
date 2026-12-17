@@ -1,0 +1,50 @@
+id: cellml_rates
+name: gate rate constants of the CellML file (ported to Python), at a potential given as the paper's displacement
+role: model
+stated: {file: hodgkin_huxley_1952.cellml, lines: "174-175", quote: 'name="alpha_m" units="per_millisecond"'}
+# Port of hodgkin_huxley_1952.cellml lines 180-239 (m), 276-325 (h) and 400-457 (n), line by line.
+# The conversion of the paper's V to the file's (V_file = E_R - V_disp) and the steady states and
+# time constants are ours; the file only integrates the gates.
+equation: >-
+  alpha_m = -0.1 (V + 50)/(exp(-(V + 50)/10) - 1); beta_m = 4 exp(-(V + 75)/18);
+  alpha_h = 0.07 exp(-(V + 75)/20); beta_h = 1/(exp(-(V + 45)/10) + 1);
+  alpha_n = -0.01 (V + 65)/(exp(-(V + 65)/10) - 1); beta_n = 0.125 exp((V + 75)/80) (as written);
+  V = E_R - V_disp (ours); x_inf = alpha_x/(alpha_x + beta_x), tau_x = 1/(alpha_x + beta_x) (ours)
+inputs: &rate_inputs
+  V_disp: {quantity: membrane_potential_displacement, unit: mV}
+  E_R: {quantity: resting_potential, unit: mV}
+  am_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  am_v1: {quantity: rate_offset_potential, unit: mV}
+  am_v2: {quantity: rate_offset_potential, unit: mV}
+  am_s: {quantity: rate_slope_potential, unit: mV}
+  bm_a: {quantity: rate_amplitude, unit: 1/ms}
+  bm_v: {quantity: rate_offset_potential, unit: mV}
+  bm_s: {quantity: rate_slope_potential, unit: mV}
+  ah_a: {quantity: rate_amplitude, unit: 1/ms}
+  ah_v: {quantity: rate_offset_potential, unit: mV}
+  ah_s: {quantity: rate_slope_potential, unit: mV}
+  bh_a: {quantity: rate_amplitude, unit: 1/ms}
+  bh_v: {quantity: rate_offset_potential, unit: mV}
+  bh_s: {quantity: rate_slope_potential, unit: mV}
+  an_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  an_v1: {quantity: rate_offset_potential, unit: mV}
+  an_v2: {quantity: rate_offset_potential, unit: mV}
+  an_s: {quantity: rate_slope_potential, unit: mV}
+  bn_a: {quantity: rate_amplitude, unit: 1/ms}
+  bn_v: {quantity: rate_offset_potential, unit: mV}
+  bn_s: {quantity: rate_slope_potential, unit: mV}
+outputs:
+  alpha_m: {quantity: alpha_m, unit: 1/ms}
+  beta_m: {quantity: beta_m, unit: 1/ms}
+  m_inf: {quantity: m_inf, unit: dimensionless}
+  tau_m: {quantity: tau_m, unit: ms}
+  alpha_h: {quantity: alpha_h, unit: 1/ms}
+  beta_h: {quantity: beta_h, unit: 1/ms}
+  h_inf: {quantity: h_inf, unit: dimensionless}
+  tau_h: {quantity: tau_h, unit: ms}
+  alpha_n: {quantity: alpha_n, unit: 1/ms}
+  beta_n: {quantity: beta_n, unit: 1/ms}
+  n_inf: {quantity: n_inf, unit: dimensionless}
+  tau_n: {quantity: tau_n, unit: ms}
+settings: {}
+stochastic: false

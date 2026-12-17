@@ -1,0 +1,213 @@
+# mapping: b's input symbol -> expression in a's input symbols, numbers in each model's own port units.
+# The templates say their cell is "derived from" pospischil2008 (the stated relation below). The paper never
+# mentions the code, so every testable relation is proposed here, in the later source.
+#
+# Shared choices of the cell_port mappings (b = the released cell, a = the paper's cell):
+#   - conductances: the paper's ports are in mS/cm2, the code's in S/cm2 (factor 1e-3);
+#   - celsius = 36 with every Q10 reference at 36 degC (I_Na/I_Kd, I_M), so every temperature factor is 1, as
+#     the paper's 36 degC kinetics have none; I_T's reference 24 degC acts only on tau_h, not on steady states;
+#   - the paper starts its cell at rest; the code starts every gate at 0 at v_init. v_init = E_leak and a 5 s
+#     delay before the pulse (t_del = 5000) let the released cell settle to rest first (tau of I_M at rest is
+#     about tau_max/6, at most 0.7 s here);
+#   - mechanisms the paper's cell lacks get zero conductance; their other inputs then do nothing and take the
+#     code's own values (cad, IL, IT constants).
+- id: rel_port_derived_from_paper_cell
+  kind: derived_from
+  a: pospischil2008/cell_pulse
+  b: pospischil_code/cell_port
+  mapping:
+    diam: "d"
+    L: "L"
+    cm: "Cm"
+    g_pas: "gleak*1e-3"
+    e_pas: "Eleak"
+    gnabar: "gNa*1e-3"
+    gkbar: "gKd*1e-3"
+    vtraub: "VT"
+    ena: "ENa"
+    ek: "EK"
+    q10_hh: "3"
+    tref_hh: "36"
+    gkbar_im: "gM*1e-3"
+    taumax: "tau_max"
+    q10_im: "2.3"
+    tref_im: "36"
+    gcabar_ical: "0"
+    gcabar_it: "0"
+    shift: "2"
+    q10_it: "3"
+    tref_it: "24"
+    cai_il: "2.4e-4"
+    cao_il: "2"
+    cao: "2"
+    cainf: "2.4e-4"
+    depth: "1"
+    taur: "5"
+    faraday: "96489"
+    celsius: "36"
+    v_init: "Eleak"
+    I_amp: "I"
+    I_dc: "0"
+    t_del: "5000"
+    t_dur: "500"
+  output_map: {f1: f1}
+  steps:
+    - "by words only: the templates' cells and currents are 'derived from' Pospischil et al. 2008; the code gives no derivation"
+    - "the code adds what the paper does not state (Q10 factors, a calcium shell with a Nernst E_Ca, gates starting at 0 at v_init) and writes the rates with NEURON's vtrap; none of these is given as a step"
+  provenance: stated
+  citation: {file: sPY_template, lines: "5", quote: "One compartment model and currents derived from"}
+  assumptions:
+    - "the paper's RS/FS cell (cell_pulse: I_Na, I_Kd, I_M, leak) is taken as the cell the words refer to; the IB and LTS templates add I_L or I_T, which cell_pulse lacks"
+
+- id: rel_port_f1_approx_paper_cell
+  kind: approximated_by
+  a: pospischil2008/cell_pulse
+  b: pospischil_code/cell_port
+  mapping:
+    diam: "d"
+    L: "L"
+    cm: "Cm"
+    g_pas: "gleak*1e-3"
+    e_pas: "Eleak"
+    gnabar: "gNa*1e-3"
+    gkbar: "gKd*1e-3"
+    vtraub: "VT"
+    ena: "ENa"
+    ek: "EK"
+    q10_hh: "3"
+    tref_hh: "36"
+    gkbar_im: "gM*1e-3"
+    taumax: "tau_max"
+    q10_im: "2.3"
+    tref_im: "36"
+    gcabar_ical: "0"
+    gcabar_it: "0"
+    shift: "2"
+    q10_it: "3"
+    tref_it: "24"
+    cai_il: "2.4e-4"
+    cao_il: "2"
+    cao: "2"
+    cainf: "2.4e-4"
+    depth: "1"
+    taur: "5"
+    faraday: "96489"
+    celsius: "36"
+    v_init: "Eleak"
+    I_amp: "I"
+    I_dc: "0"
+    t_del: "5000"
+    t_dur: "500"
+  output_map: {f1: f1}
+  regime:
+    L: [90, 100]
+    d: [90, 100]
+    Cm: [0.9, 1.1]
+    gleak: [0.08, 0.12]
+    Eleak: [-72, -68]
+    gNa: [45, 55]
+    ENa: [45, 55]
+    gKd: [4.5, 5.5]
+    EK: [-100, -90]
+    VT: [-58, -52]
+    gM: [0.05, 0.09]
+    tau_max: [1000, 4000]
+    I: [0.8, 1.2]
+  tolerance: 0.02
+  provenance: proposed
+  reason: >
+    The released cell and the paper's Na/Kd/M cell have the same currents and the same rate functions at 36 degC
+    (NEURON's vtrap is the paper's x/(exp(x/y) - 1) with its limit); they differ in the numerical scheme (NEURON's
+    backward Euler at dt = 0.1 ms against the paper record's exponential Euler at 0.025 ms), in the start (gates
+    at 0 at v_init, then a settling delay, against a start at rest) and in I_M's tabulated exponential. The first
+    ISI rate should agree within the discretisation error, taken as 2%, in an RS regime where the cell fires
+    well above threshold (I from 0.8 nA: the released RS cell is silent below about 0.7 nA).
+
+- id: rel_port_held_approx_paper_held
+  kind: approximated_by
+  a: pospischil2008/cell_held
+  b: pospischil_code/cell_port
+  mapping:
+    diam: "d"
+    L: "L"
+    cm: "1"
+    g_pas: "gleak*1e-3"
+    e_pas: "Eleak"
+    gnabar: "gNa*1e-3"
+    gkbar: "gKd*1e-3"
+    vtraub: "VT"
+    ena: "ENa"
+    ek: "EK"
+    q10_hh: "3"
+    tref_hh: "36"
+    gkbar_im: "gM*1e-3"
+    taumax: "1000"
+    q10_im: "2.3"
+    tref_im: "36"
+    gcabar_ical: "0"
+    gcabar_it: "gT*1e-3"
+    shift: "Vx"
+    q10_it: "3"
+    tref_it: "24"
+    cai_il: "2.4e-4"
+    cao_il: "2"
+    cao: "2.4e-4*exp(ECa*2*96485.33212331/(1e3*8.31446261815324*309.15))"
+    cainf: "2.4e-4"
+    depth: "1"
+    taur: "5"
+    faraday: "96489"
+    celsius: "36"
+    v_init: "Eleak"
+    I_amp: "0"
+    I_dc: "I_dc"
+    t_del: "5000"
+    t_dur: "1"
+  output_map: {v_hold: V}
+  regime:
+    L: [90, 100]
+    d: [90, 100]
+    gleak: [0.02, 0.05]
+    Eleak: [-90, -80]
+    gNa: [45, 55]
+    ENa: [45, 55]
+    gKd: [4.5, 5.5]
+    EK: [-100, -90]
+    VT: [-58, -52]
+    gM: [0.02, 0.04]
+    gT: [0.3, 0.5]
+    ECa: [110, 130]
+    Vx: [1, 3]
+    I_dc: [-0.05, 0.02]
+  tolerance: 0.01
+  provenance: proposed
+  reason: >
+    The paper's held potential (cell_held) is the steady state of its LTS cell (Na, Kd, M, T and leak) under a DC
+    current; the released LTS cell (cell_port with I_T) relaxed for 5 s under the same DC current should sit at
+    that steady state. The code computes E_Ca by Nernst from a dynamic cai; cao is mapped so that E_Ca at the
+    resting cai_inf equals the paper's fixed E_Ca at 36 degC, so the two differ only by the small rise of cai
+    under the T window current and by settling. Cm and tau_max do not change a steady state and take the code's
+    values. Regime: hyperpolarized, subthreshold cells (no LTS burst under the DC current), within 1% (under 1 mV).
+
+- id: rel_geometry_C_same
+  kind: same_as
+  a: pospischil2008/cell_geometry
+  b: pospischil_code/geometry_port
+  mapping: {diam: "d", L: "L", cm: "Cm", g_pas: "gleak"}
+  output_map: {C: C}
+  regime: {L: [10, 200], d: [10, 200], Cm: [0.5, 2], gleak: [1.0e-5, 1.0e-3]}
+  provenance: proposed
+  reason: >
+    The paper's cylinder (C = C_m pi d L, side only, the reader's reading of Sect. 2.1) and the templates' NEURON
+    section (area pi diam L for one segment) give the same whole-cell capacitance.
+
+- id: rel_geometry_Rin_same
+  kind: same_as
+  a: pospischil2008/cell_geometry
+  b: pospischil_code/geometry_port
+  mapping: {diam: "d", L: "L", cm: "Cm", g_pas: "gleak"}
+  output_map: {Rin: Rin}
+  regime: {L: [10, 200], d: [10, 200], Cm: [0.5, 2], gleak: [1.0e-5, 1.0e-3]}
+  provenance: proposed
+  reason: >
+    The same cylinder and leak give the same input resistance 1/(g_leak pi d L) in the paper's reading and in
+    the templates' NEURON section.

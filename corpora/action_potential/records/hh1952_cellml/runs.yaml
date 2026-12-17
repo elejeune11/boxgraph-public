@@ -1,0 +1,209 @@
+# Every input is the file's value as written (data.yaml), except where a run says it takes one of the
+# paper's (the potential at which rates are evaluated, the shock, the temperature for the fluxes).
+
+# --- rate constants of the file, at the paper's potentials
+- id: run_rates_t1
+  model: cellml_rates
+  inputs: &rates
+    E_R: E_R_code
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+  sweep: {V_disp: t1_alpha_n_paper}
+  outputs: {alpha_n: an_t1_code, beta_n: bn_t1_code}
+  note: "at the potentials of the paper's Table 1, converted to the file's by V_file = E_R - V"
+
+- id: run_rates_rest
+  model: cellml_rates
+  inputs: {<<: *rates, V_disp: V_rest_paper}
+  outputs: {m_inf: m_inf_rest_code, h_inf: h_inf_rest_code, n_inf: n_inf_rest_code}
+  note: "the steady state of the file's gates at its own resting potential (V_file = E_R)"
+
+- id: run_rates_t2
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: t2_alpha_m_paper}
+  outputs: {alpha_m: am_t2_code, beta_m: bm_t2_code, alpha_h: ah_t2_code, beta_h: bh_t2_code}
+  note: "at the potentials of the paper's Table 2"
+
+- id: run_rates_bn_rest
+  model: cellml_rates_bn_sign
+  inputs: {<<: *rates, V_disp: V_rest_paper}
+  outputs: {n_inf: n_inf_rest_corr}
+
+- id: run_rates_bn_t1
+  model: cellml_rates_bn_sign
+  inputs: *rates
+  sweep: {V_disp: t1_alpha_n_paper}
+  outputs: {beta_n: bn_t1_corr}
+
+# --- the whole file with its own stimulus protocol (20 uA/cm2 for 10-10.5 ms, 30 ms)
+- id: run_file
+  model: cellml_membrane
+  inputs: &file
+    E_R: E_R_code
+    V_init: V_init_code
+    Cm: Cm_code
+    g_Na: g_Na_code
+    ENa_off: ENa_off_code
+    g_K: g_K_code
+    EK_off: EK_off_code
+    g_L: g_L_code
+    EL_off: EL_off_code
+    m_pow: m_pow_code
+    n_pow: n_pow_code
+    m_init: m_init_code
+    h_init: h_init_code
+    n_init: n_init_code
+    I_stim: I_stim_code
+    t_on: t_on_code
+    t_off: t_off_code
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+  settings: {dt: 0.01, max_step: 0.1, rtol: 1.0e-9, t_end: 30.0, threshold: 50.0, hysteresis: 10.0}
+  outputs: {response: file_response, height: file_height, g_peak: file_gpeak, max_rate: file_maxrate, rise: file_rise, peak_interval: file_interval}
+  note: "every input and the protocol as written in the file; times measured from the stimulus onset"
+
+- id: run_file_bn
+  model: cellml_membrane_bn_sign
+  inputs: *file
+  settings: {dt: 0.01, max_step: 0.1, rtol: 1.0e-9, t_end: 30.0, threshold: 50.0, hysteresis: 10.0}
+  outputs: {response: file_response_corr, height: file_height_corr, g_peak: file_gpeak_corr, max_rate: file_maxrate_corr, rise: file_rise_corr, peak_interval: file_interval_corr}
+
+# --- the file's model answering the paper's shocks (protocol ours, see cellml_shock)
+- id: run_shock_100
+  model: cellml_shock
+  inputs: &shock
+    E_R: E_R_code
+    V_init: V_init_code
+    Cm: Cm_code
+    g_Na: g_Na_code
+    ENa_off: ENa_off_code
+    g_K: g_K_code
+    EK_off: EK_off_code
+    g_L: g_L_code
+    EL_off: EL_off_code
+    m_pow: m_pow_code
+    n_pow: n_pow_code
+    m_init: m_init_code
+    h_init: h_init_code
+    n_init: n_init_code
+    t_on: t_on_code
+    T: T_63_paper
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+    dep0: dep100_paper
+  settings: &ss {dt: 0.01, max_step: 0.01, rtol: 1.0e-9, t_after: 60.0, threshold: 50.0, hysteresis: 10.0}
+  outputs: {height: s100_height, g_peak: s100_gpeak, peak_interval: s100_interval}
+
+- id: run_shock_90
+  model: cellml_shock
+  inputs: {<<: *shock, dep0: dep90_paper}
+  settings: *ss
+  outputs: {response: s90_response, height: s90_height, g_peak: s90_gpeak, peak_interval: s90_interval}
+
+- id: run_shock_15
+  model: cellml_shock
+  inputs: {<<: *shock, dep0: dep15_paper}
+  settings: *ss
+  outputs: {response: s15_response, height: s15_height, positive_amp: s15_posamp, g_peak: s15_gpeak, rise: s15_rise, fall: s15_fall,
+            positive_dur: s15_posdur, peak_interval: s15_interval, max_rate: s15_maxrate, na_in: s15_na_in, na_out: s15_na_out,
+            na_net: s15_na_net, k_in: s15_k_in, k_out: s15_k_out, k_net: s15_k_net}
+
+- id: run_shock_7
+  model: cellml_shock
+  inputs: {<<: *shock, dep0: dep7_paper}
+  settings: *ss
+  outputs: {response: s7_response, height: s7_height, g_peak: s7_gpeak, rise: s7_rise, peak_interval: s7_interval, max_rate: s7_maxrate}
+
+- id: run_shock_6
+  model: cellml_shock
+  inputs: {<<: *shock, dep0: dep6_paper}
+  settings: *ss
+  outputs: {response: s6_response}
+
+# --- the same shocks, beta_n sign corrected
+- id: run_shock_bn_100
+  model: cellml_shock_bn_sign
+  inputs: {<<: *shock, dep0: dep100_paper}
+  settings: *ss
+  outputs: {height: c100_height, g_peak: c100_gpeak, peak_interval: c100_interval}
+
+- id: run_shock_bn_90
+  model: cellml_shock_bn_sign
+  inputs: {<<: *shock, dep0: dep90_paper}
+  settings: *ss
+  outputs: {response: c90_response, height: c90_height, g_peak: c90_gpeak, peak_interval: c90_interval}
+
+- id: run_shock_bn_15
+  model: cellml_shock_bn_sign
+  inputs: {<<: *shock, dep0: dep15_paper}
+  settings: *ss
+  outputs: {response: c15_response, height: c15_height, positive_amp: c15_posamp, g_peak: c15_gpeak, rise: c15_rise, fall: c15_fall,
+            positive_dur: c15_posdur, peak_interval: c15_interval, max_rate: c15_maxrate, na_in: c15_na_in, na_out: c15_na_out,
+            na_net: c15_na_net, k_in: c15_k_in, k_out: c15_k_out, k_net: c15_k_net}
+
+- id: run_shock_bn_7
+  model: cellml_shock_bn_sign
+  inputs: {<<: *shock, dep0: dep7_paper}
+  settings: *ss
+  outputs: {response: c7_response, height: c7_height, g_peak: c7_gpeak, rise: c7_rise, peak_interval: c7_interval, max_rate: c7_maxrate}
+
+- id: run_shock_bn_6
+  model: cellml_shock_bn_sign
+  inputs: {<<: *shock, dep0: dep6_paper}
+  settings: *ss
+  outputs: {response: c6_response}

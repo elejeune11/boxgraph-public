@@ -91,7 +91,8 @@ method on models of the nerve impulse, kept in [`corpora/action_potential/`](cor
 from Hodgkin's three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952) through
 the reduced models of FitzHugh, Nagumo, Morris and Lecar, Connor and Stevens and Izhikevich, gating
 currents, kinetic schemes and the structure of the potassium channel, to fitted models of cortical cell
-types and simulation-based inference (2026). Thirty-one papers. Its case studies set four models of
+types and simulation-based inference (2026). Thirty-seven papers and nine of their released code and data
+sources. Its case studies set four models of
 sodium inactivation against Hodgkin and Huxley's own measurements, show captions and constants that
 the papers' own models contradict, and test two laws for the shift of the sodium reversal potential.
 Its sources are listed in [`corpora/action_potential/papers.yaml`](corpora/action_potential/papers.yaml).
@@ -508,6 +509,21 @@ quotes that locate a value, and our own code and numbers.
 | [`teeter2018`](corpora/action_potential/records/teeter2018) | Teeter et al., *Generalized leaky integrate-and-fire models classify multiple neuron types*. Nat. Commun. 9:709 (2018) | article | yes |
 | [`goncalves2020`](corpora/action_potential/records/goncalves2020) | Gonçalves et al., *Training deep neural density estimators to identify mechanistic models of neural dynamics*. eLife 9:e56261 (2020) | article | yes |
 | [`wahl2026`](corpora/action_potential/records/wahl2026) | Wahl et al., *A Probabilistic Framework for LLM-Based Model Discovery*. ICML 2026 (PMLR v306) / arXiv:2602.18266 (2026) | article | yes |
+| [`golowasch2002`](corpora/action_potential/records/golowasch2002) | Golowasch, Goldman, Abbott and Marder, *Failure of averaging in the construction of a conductance-based neuron model*. J. Neurophysiol. 87:1129–1131 (2002) | article | yes |
+| [`goldwyn2011`](corpora/action_potential/records/goldwyn2011) | Goldwyn and Shea-Brown, *The what and where of adding channel noise to the Hodgkin-Huxley equations*. PLoS Comput. Biol. 7(11):e1002247 (2011) | article | yes |
+| [`brette2015`](corpora/action_potential/records/brette2015) | Brette, *What is the most realistic single-compartment model of spike initiation?* PLoS Comput. Biol. 11(4):e1004114 (2015) | article | yes |
+| [`beattie2018`](corpora/action_potential/records/beattie2018) | Beattie et al., *Sinusoidal voltage protocols for rapid characterisation of ion channel kinetics*. J. Physiol. 596(10):1813–1828 (2018) | article | yes |
+| [`schroder2024`](corpora/action_potential/records/schroder2024) | Schröder and Macke, *Simultaneous identification of models and parameters of scientific simulators*. ICML 2024 (PMLR 235) | article | yes |
+| [`bernaerts2025`](corpora/action_potential/records/bernaerts2025) | Bernaerts et al., *Combined statistical-biophysical modeling links ion channel genes to physiology of cortical neuron types*. Patterns 6:101323 (2025) | article | yes |
+| [`beattie_code`](corpora/action_potential/records/beattie_code) | Code and data released with Beattie et al. 2018 (sine-wave protocols, hERG recordings and fits) | software | yes |
+| [`bernaerts_code`](corpora/action_potential/records/bernaerts_code) | Code and processed data released with Bernaerts et al. 2025 (Hodgkin–Huxley simulator, features, Patch-seq metadata) | software | yes |
+| [`schroder_code`](corpora/action_potential/records/schroder_code) | Code released with Schröder and Macke 2024 (the prior over model components) | software | yes |
+| [`goldwyn_code`](corpora/action_potential/records/goldwyn_code) | Python port of the stochastic Hodgkin–Huxley code of Goldwyn and Shea-Brown 2011 (ModelDB 144499) | software | yes |
+| [`goncalves_code`](corpora/action_potential/records/goncalves_code) | Hodgkin–Huxley simulator and summary statistics released with Gonçalves et al. 2020 | software | yes |
+| [`pospischil_code`](corpora/action_potential/records/pospischil_code) | NEURON models released with Pospischil et al. 2008 (ModelDB 123623) | software | yes |
+| [`hh1952_cellml`](corpora/action_potential/records/hh1952_cellml) | The Hodgkin–Huxley 1952 model in CellML (Physiome Model Repository) | software | yes |
+| [`modelsmc_code`](corpora/action_potential/records/modelsmc_code) | Code released with Wahl et al. 2026 (ModelSMC, its benchmark tasks and recorded results) | software | yes |
+| [`allen_cells_data`](corpora/action_potential/records/allen_cells_data) | Allen Cell Types recordings of the ten mouse cortical cells used by Gonçalves et al. 2020 and Wahl et al. 2026 | software | yes |
 
 ## Install
 
