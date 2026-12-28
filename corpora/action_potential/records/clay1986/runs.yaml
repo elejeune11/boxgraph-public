@@ -1,0 +1,59 @@
+# ---- the closing rate at -100 mV, axon C83.13 ----
+- {id: run_surface_50K, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: tau_vs_Ko_50K}, outputs: {tau: tau_surface_50K_pred}}
+- {id: run_surface_300K, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD, Ko: Ko_bulk_300}, outputs: {tau: tau_surface_300K_pred}}
+- {id: run_eq2_50K, model: closing_rate_eq2, inputs: {rate0: rate0, KD: KD, d: d_site, V: V_tail, kTq: kTq}, sweep: {Ko: tau_vs_Ko_50K}, outputs: {tau: tau_eq2_50K_pred}}
+- {id: run_eq2_sign_50K, model: closing_rate_eq2_sign, inputs: {rate0: rate0, KD: KD, d: d_site, V: V_tail, kTq: kTq}, sweep: {Ko: tau_vs_Ko_50K}, outputs: {tau: tau_eq2_sign_50K_pred}, note: "the same as run_eq2_50K at the paper's d = 0, where the exponent's sign does not enter"}
+- {id: run_scheme_300K, model: foot_in_door_scheme, inputs: {rate0: rate0, KD: KD, l0: l0, Ko: Ko_bulk_300, d: d_site, V: V_tail, kTq: kTq}, outputs: {tau: tau_scheme_300K_pred}}
+- {id: run_fit_C8313, model: fit_closing_rate, inputs: {tau: tau_vs_Ko_50K, tau_bulk: tau_300K, Ko_bulk: Ko_bulk_300}, outputs: {rate0: rate0_fit_C8313, KD: KD_fit_C8313}}
+- {id: run_ratio_50_300, model: tau_ratio_eq2, inputs: {Ko1: Ko_start, Ko2: Ko_bulk_300, KD: KD, d: d_site, V: V_tail, kTq: kTq}, outputs: {ratio: ratio_50_300_pred}, note: "no ratio is printed as a number; the model waits for the points of Fig. 4 B, which are at 100 and 300 mM and at 50 and 500 mM"}
+- {id: run_ratio_100_300, model: tau_ratio_eq2, inputs: {Ko1: Ko_bulk_100, Ko2: Ko_bulk_300, KD: KD, d: d_site, V: V_tail, kTq: kTq}, outputs: {ratio: ratio_100_300_pred}, note: "the concentrations of experiment C81.18 in Fig. 4 B; the measured ratios are printed only in the figure. At d = 0 the ratio does not depend on V"}
+- {id: run_ratio_50_500, model: tau_ratio_eq2, inputs: {Ko1: Ko_start, Ko2: Ko_bulk_500, KD: KD, d: d_site, V: V_tail, kTq: kTq}, outputs: {ratio: ratio_50_500_pred}, note: "the concentrations of experiment C81.67 in Fig. 4 B; the measured ratios are printed only in the figure. At d = 0 the ratio does not depend on V"}
+
+# ---- accumulation and Eq. 1 ----
+- {id: run_accumulation, model: fit_accumulation, inputs: {Ko: Ko_vs_duration, K_start: Ko_start}, outputs: {tau: tau_accumulation_fit, K_inf: K_inf_fit}}
+- {id: run_removal, model: removal_time, inputs: {tau_acc: tau_accumulation, I_out: I_outward, I_in: I_tail_inward}, outputs: {tau_r: tau_removal_pred}, note: "the two current ranges are taken at their midpoints"}
+- {id: run_perfusate, model: perfusate_potassium, inputs: {glutamate: K_glutamate, fluoride: K_fluoride, phosphate: K_phosphate}, outputs: {Ki: Ki_perfusate}}
+- {id: run_EK_300K, model: ghk_zero_current, inputs: {Ko: Ko_bulk_300, Ki: Ki_perfusate, kTq: kTq}, outputs: {EK: EK_300K_pred}}
+- {id: run_ghk_tail_60ms, model: ghk_tail_from_step, inputs: {I_step: I_outward, V_step: V_pulse_50K, V_tail: V_tail, Ko: Ko_60ms, Ki: Ki_perfusate, kTq: kTq}, outputs: {I_tail: I_tail_60ms_pred}, note: "the outward current range is taken at its midpoint"}
+- {id: run_ghk_tail_4ms, model: ghk_tail_from_step, inputs: {I_step: I_outward, V_step: V_pulse_50K, V_tail: V_tail, Ko: Ko_4ms, Ki: Ki_perfusate, kTq: kTq}, outputs: {I_tail: I_tail_4ms_pred}, note: "the shortest pulse, as run_ghk_tail_60ms is the longest; the outward current range is taken at its midpoint"}
+- {id: run_kTq, model: thermal_voltage, inputs: {T: T_fig1}, outputs: {kTq: kTq_pred}}
+
+# ==== from the figures (readings in figures.yaml) ====
+- {id: run_tau_2A_a, model: fit_tail_time_constant, inputs: {lnI: fig2A_a_data}, settings: {window_ms: 5}, outputs: {tau: tau_2A_a_fit}}
+- {id: run_tau_1A_a, model: fit_tail_from_trace, inputs: {I: fig1A_tail60_data}, settings: {window_ms: 5}, outputs: {tau: tau_1A_a_fit}}
+- {id: run_tau_2A_b, model: fit_tail_time_constant, inputs: {lnI: fig2A_b_data}, settings: {window_ms: 5}, outputs: {tau: tau_2A_b_fit}}
+- {id: run_tau_1A_b, model: fit_tail_from_trace, inputs: {I: fig1A_tail20_data}, settings: {window_ms: 5}, outputs: {tau: tau_1A_b_fit}}
+- {id: run_tau_2A_c, model: fit_tail_time_constant, inputs: {lnI: fig2A_c_data}, settings: {window_ms: 5}, outputs: {tau: tau_2A_c_fit}}
+- {id: run_tau_1A_c, model: fit_tail_from_trace, inputs: {I: fig1A_tail10_data}, settings: {window_ms: 5}, outputs: {tau: tau_1A_c_fit}}
+- {id: run_tau_2A_d, model: fit_tail_time_constant, inputs: {lnI: fig2A_d_data}, settings: {window_ms: 5}, outputs: {tau: tau_2A_d_fit}}
+- {id: run_tau_1A_d, model: fit_tail_from_trace, inputs: {I: fig1A_tail4_data}, settings: {window_ms: 5}, outputs: {tau: tau_1A_d_fit}}
+- {id: run_tau_2B_a, model: fit_tail_time_constant, inputs: {lnI: fig2B_a_data}, settings: {window_ms: 5}, outputs: {tau: tau_2B_a_fit}}
+- {id: run_tau_1B_a, model: fit_tail_from_trace, inputs: {I: fig1B_tail60_data}, settings: {window_ms: 5}, outputs: {tau: tau_1B_a_fit}}
+- {id: run_tau_2B_b, model: fit_tail_time_constant, inputs: {lnI: fig2B_b_data}, settings: {window_ms: 5}, outputs: {tau: tau_2B_b_fit}}
+- {id: run_tau_1B_b, model: fit_tail_from_trace, inputs: {I: fig1B_tail20_data}, settings: {window_ms: 5}, outputs: {tau: tau_1B_b_fit}}
+- {id: run_tau_2B_c, model: fit_tail_time_constant, inputs: {lnI: fig2B_c_data}, settings: {window_ms: 5}, outputs: {tau: tau_2B_c_fit}}
+- {id: run_tau_1B_c, model: fit_tail_from_trace, inputs: {I: fig1B_tail10_data}, settings: {window_ms: 5}, outputs: {tau: tau_1B_c_fit}}
+- {id: run_tau_2B_d, model: fit_tail_time_constant, inputs: {lnI: fig2B_d_data}, settings: {window_ms: 5}, outputs: {tau: tau_2B_d_fit}}
+- {id: run_tau_1B_d, model: fit_tail_from_trace, inputs: {I: fig1B_tail4_data}, settings: {window_ms: 5}, outputs: {tau: tau_1B_d_fit}}
+- {id: run_tau_1B_mean, model: mean_time_constant, inputs: {tau_a: tau_1B_a_fit, tau_b: tau_1B_b_fit, tau_c: tau_1B_c_fit, tau_d: tau_1B_d_fit}, outputs: {tau: tau_1B_mean}}
+- {id: run_tau_2B_mean, model: mean_time_constant, inputs: {tau_a: tau_2B_a_fit, tau_b: tau_2B_b_fit, tau_c: tau_2B_c_fit, tau_d: tau_2B_d_fit}, outputs: {tau: tau_2B_mean}}
+- {id: run_surface_C8312, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_C8312_data}, outputs: {rate: rate_surface_C8312_pred}}
+- {id: run_surface_C8313, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_C8313_data}, outputs: {rate: rate_surface_C8313_pred}}
+- {id: run_surface_C8314, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_C8314_data}, outputs: {rate: rate_surface_C8314_pred}}
+- {id: run_surface_C8119, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_C8119_data}, outputs: {rate: rate_surface_C8119_pred}}
+- {id: run_surface_C8167, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_C8167_data}, outputs: {rate: rate_surface_C8167_pred}}
+- {id: run_surface_curve, model: closing_rate_surface, inputs: {rate0: rate0, KD: KD}, sweep: {Ko: fig3_curve_data}, outputs: {rate: rate_surface_curve_pred}}
+- {id: run_fit_all_axons, model: fit_closing_rate_all, inputs: {C8312: fig3_C8312_data, C8313: fig3_C8313_data, C8314: fig3_C8314_data, C8119: fig3_C8119_data, C8167: fig3_C8167_data}, outputs: {rate0: rate0_fit_all, KD: KD_fit_all}}
+- {id: run_inverse_tau, model: inverse_time_constants, inputs: {tau: tau_vs_Ko_50K, tau_bulk: tau_300K, Ko_bulk: Ko_bulk_300, plotted: fig3_C8313_data}, outputs: {rate: rate_from_printed_tau}}
+- {id: run_tau_4A_m60a, model: fit_tail_time_constant, inputs: {lnI: fig4A_m60a_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m60a_fit}}
+- {id: run_tau_4A_m60b, model: fit_tail_time_constant, inputs: {lnI: fig4A_m60b_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m60b_fit}}
+- {id: run_tau_4A_m80a, model: fit_tail_time_constant, inputs: {lnI: fig4A_m80a_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m80a_fit}}
+- {id: run_tau_4A_m80b, model: fit_tail_time_constant, inputs: {lnI: fig4A_m80b_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m80b_fit}}
+- {id: run_tau_4A_m100a, model: fit_tail_time_constant, inputs: {lnI: fig4A_m100a_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m100a_fit}}
+- {id: run_tau_4A_m100b, model: fit_tail_time_constant, inputs: {lnI: fig4A_m100b_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m100b_fit}}
+- {id: run_tau_4A_m120a, model: fit_tail_time_constant, inputs: {lnI: fig4A_m120a_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m120a_fit}}
+- {id: run_tau_4A_m120b, model: fit_tail_time_constant, inputs: {lnI: fig4A_m120b_data}, settings: {window_ms: 5}, outputs: {tau: tau_4A_m120b_fit}}
+- {id: run_ratio_4A, model: ratio_from_records, inputs: {b60: tau_4A_m60b_fit, a60: tau_4A_m60a_fit, b80: tau_4A_m80b_fit, a80: tau_4A_m80a_fit, b100: tau_4A_m100b_fit, a100: tau_4A_m100a_fit, b120: tau_4A_m120b_fit, a120: tau_4A_m120a_fit, plotted: fig4B_C8118_data}, outputs: {ratio: ratio_4A}}
+- {id: run_ratio_V_C8118, model: tau_ratio_eq2, inputs: {Ko1: Ko_bulk_100, Ko2: Ko_bulk_300, KD: KD, d: d_site, kTq: kTq}, sweep: {V: fig4B_C8118_data}, outputs: {ratio: ratio_V_C8118_pred}}
+- {id: run_ratio_V_C8167, model: tau_ratio_eq2, inputs: {Ko1: Ko_start, Ko2: Ko_bulk_500, KD: KD, d: d_site, kTq: kTq}, sweep: {V: fig4B_C8167_data}, outputs: {ratio: ratio_V_C8167_pred}}
+- {id: run_ghk_tail_by_duration, model: ghk_tail_by_duration, inputs: {I_step: fig1A_step_end_data, Ko: Ko_vs_duration, V_step: V_pulse_50K, V_tail: V_tail, Ki: Ki_perfusate, kTq: kTq}, outputs: {I_tail: I_tail_by_duration_pred}}

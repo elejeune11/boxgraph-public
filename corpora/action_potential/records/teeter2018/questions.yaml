@@ -615,3 +615,81 @@
     a named NWB sweep; the measurements here (explained variances, ARI/AVOI, E_L, Theta_inf and rheobase medians
     of 645 cells) are group statistics it cannot give. See allen_cells_data/q_no_crossval_teeter2018.
   citation: {none: "neither source cites the other; the job's finding"}
+
+# --- audit of 2026-12-22 (second reading; repairs for cross-record comparison) ---
+- id: q_vrest_vs_el
+  kind: reading
+  about: [Ithreshold_clusters, EL_clusters, Vrest_clusters_feature, cmp_EL_clusters_Vrest]
+  text: >-
+    The note of Ithreshold_clusters says the V_rest column of SI Table 6 "matches" the E_L column of SI Table 4
+    row by row. The two are not equal: they differ in 14 of the 16 rows, by up to 0.6 mV (cluster 2: V_rest
+    -78.9 against E_L -79.5 mV; cluster 13: -69.3 against -69.2; only clusters 7 and 16 are equal, both -74.5). They follow each
+    other closely enough to show that the rows are the same clusters in the same order, which is what the note
+    rests on. They are two measurements of rest (pre-stimulus potential of the one-second steps, p. 14, against
+    that of the noise 1 sweeps, SI p. 32), so equality is not expected. V_rest is now entered
+    (Vrest_clusters_feature) and compared (cmp_EL_clusters_Vrest); the note is left as the first reader wrote it.
+  citation: {page: 42, printed_page: "SI 27", where: "SI Table 6, column V_rest", quote: "Data features of clusters found by clustering GLIF4 parameters"}
+- id: q_table5_cluster_parameters
+  kind: reading
+  about: [q_table7_features_not_run, fI_slope_clusters_feature, glif4, tau_asc1_added, tau_asc2_added]
+  text: >-
+    q_table7_features_not_run says a GLIF4 run per cluster is impossible because SI Table 4 prints only R, tau,
+    C, E_L, Theta_inf, Delta Theta_inf, R_ASC and Q_1. SI Table 5 (PDF p. 41, 'SECOND HALF OF TABLE 4') prints
+    the rest for the same 16 clusters: Q_2, the spike cut length delta t, the reset slope and intercept, a_spike,
+    1/b_spike, a_v/b_v and log10 b_v (cluster 13 has NaN for the four threshold columns). What is not printed
+    per cluster is only which two of the five basis time constants 1/k_j were chosen, the same gap the record
+    already fills for the two groups with tau_asc1_added and tau_asc2_added. A GLIF4 run per cluster with those
+    added time constants is therefore possible, and its f-I slope could be set against the measured slope of SI
+    Table 7 (now entered as fI_slope_clusters_feature) as a validation. It was not done in this audit: the
+    paper claims no f-I slope from its models, and the choice of protocol (which currents, which part of the
+    curve is fitted) is the first reader's to make. SI Table 5 is not entered.
+  citation: {page: 41, printed_page: "SI 26", where: "SI Table 5", quote: "SECOND HALF OF TABLE 4"}
+- id: q_threshold_long_vs_short
+  kind: unexplained_difference
+  about: [thinf_clusters, Vthreshold_clusters_feature, q_rheobase_clusters, cmp_rheobase_clusters]
+  text: >-
+    For the same 16 clusters, the median spike-initiation potential in the long square (SI Table 6,
+    V_threshold, -42.3 to -35.2 mV) lies 2.9 to 12 mV above the median instantaneous threshold Theta_inf of SI
+    Table 4 (-48.3 to -43 mV, from the short square and then tuned in the post hoc optimization; cluster 1: -38
+    against -48.3 mV). The two are different quantities and are not compared. The gap bears on
+    q_rheobase_clusters: the GLIF rheobase (Theta_inf - E_L)/R is already above the measured I_threshold in 14
+    clusters although its threshold is the lower of the two, and the measured I_threshold times the measured
+    R_i reaches neither threshold (cluster 1: 130 pA x 144 MOhm = 18.7 mV above a V_rest of -76.8 mV, about
+    -58 mV). The paper does not discuss how the long-square threshold relates to Theta_inf.
+  citation: {page: 42, printed_page: "SI 27", where: "SI Table 6, column V_threshold", quote: "Data features of clusters found by clustering GLIF4 parameters"}
+- id: q_temperature_not_printed
+  kind: unstated_input
+  about: [EL_groups, R_groups, C_groups, tau_groups, Ithreshold_clusters, taum_clusters_feature, Ri_clusters_feature, Vrest_clusters_feature, fI_slope_clusters_feature]
+  text: >-
+    Neither the article nor its Supplementary Information prints the temperature of the recordings, the
+    solutions, or whether potentials are corrected for the liquid junction potential; for the data, the stimuli
+    and the features the paper points to the Allen Cell Types Database and its electrophysiology white paper
+    (refs. 1 and 24), which are not in the record. No temperature or solution is therefore put on
+    any datum as a condition, and none was added. The registry requires a temperature for none of the
+    quantities this record maps, but a comparison of these resting potentials, resistances and time constants
+    with another record's should not assume one.
+  citation: {none: "a search of the text of all 58 pages finds no temperature, no solution and no junction-potential statement"}
+- id: q_ri_not_compared_with_glif_r
+  kind: bookkeeping
+  about: [Ri_clusters_feature, R_clusters, membrane_resistance, input_resistance]
+  text: >-
+    The measured input resistance R_i of the 16 clusters (Ri_clusters_feature, SI Table 6) is entered under
+    its own quantity, apart from the fitted GLIF resistances (membrane_resistance, membrane_resistance_asc), so
+    no comparison inside the record sets it against R_clusters: a comparison needs one quantity on both sides.
+    All three map to the registry's input_resistance, so the corpus can set them side by side. As printed,
+    R_i is below the GLIF R in 14 of the 16 clusters (cluster 10: 271 against 361 MOhm) and above it in
+    clusters 1 and 3 (144 against 141, 180 against 172 MOhm).
+- id: q_registry_mapping_choices
+  kind: bookkeeping
+  about: [explained_variance_ratio, ev_ratio_cell, ev_model_data, explained_variance_biophysical, membrane_resistance, membrane_resistance_asc, tau_rc]
+  text: >-
+    Choices made when the quantities were mapped to the corpus registry (audit of 2026-12-22), for the
+    owner's review. (1) The explained-variance ratio (EV_DM/EV_D, SI Eq. 42) is mapped to
+    spike_time_explained_variance, with the window on each datum (time_window = 10 ms, SI p. 39) or as the
+    curve index; the undivided EV_DM (ev_model_data) is not mapped, so that it is not pooled with the ratio,
+    although the registry's description would allow it with a note on each value. (2) The biophysical models'
+    explained variance (p. 9) is mapped although the paper prints neither its window nor its normalisation.
+    (3) The GLIF R and R_ASC are mapped to input_resistance: in a one-compartment model R is the input
+    resistance, but they are regression fits on noise, not measurements from current steps. (4) tau_rc keeps
+    role: model (tau = RC is the model's own time constant from its parameters); threshold_above_rest, a
+    difference of two measured potentials, was made role: processing.

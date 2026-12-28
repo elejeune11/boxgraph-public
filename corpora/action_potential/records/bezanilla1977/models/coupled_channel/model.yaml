@@ -1,0 +1,38 @@
+id: coupled_channel
+name: coupled activation-inactivation model of the sodium channel, current as printed (I_m = x1 Ibar)
+role: model
+stated: {page: 14, printed_page: "562", quote: "Membrane current was calculated from the equation", where: "state diagram and equation for I_m, p. 562"}
+equation: "x4 <-> x3 <-> x2 <-> x1 <-> x1z <-> h2 with forward rates a, a, a, kappa, epsilon and backward rates b, b, b, lambda, pi; I_m = x1 Ibar"
+inputs:
+  t: {quantity: time_after_step, unit: ms}
+  a: {quantity: rate_a, unit: 1/ms}
+  b: {quantity: rate_b, unit: 1/ms}
+  kappa: {quantity: rate_kappa, unit: 1/ms}
+  lam: {quantity: rate_lambda, unit: 1/ms, description: "lambda"}
+  eps: {quantity: rate_epsilon, unit: 1/ms, description: "epsilon"}
+  pi_h: {quantity: rate_pi, unit: 1/ms, description: "pi"}
+  Ibar: {quantity: full_open_current, unit: mA/cm^2}
+  x4_0: {quantity: state_fraction, unit: dimensionless, description: "fraction in x4 at the start of the step; the rest starts in x3"}
+outputs:
+  I: {quantity: sodium_current_density, unit: mA/cm^2}
+  x1: {quantity: state_fraction, unit: dimensionless}
+  x1z: {quantity: state_fraction, unit: dimensionless}
+  h2: {quantity: state_fraction, unit: dimensionless}
+settings: {}
+stochastic: false
+scheme:
+  states: [x4, x3, x2, x1, x1z, h2]
+  transitions:
+    - {from: x4, to: x3, rate: "a"}
+    - {from: x3, to: x4, rate: "b"}
+    - {from: x3, to: x2, rate: "a"}
+    - {from: x2, to: x3, rate: "b"}
+    - {from: x2, to: x1, rate: "a"}
+    - {from: x1, to: x2, rate: "b"}
+    - {from: x1, to: x1z, rate: "kappa"}
+    - {from: x1z, to: x1, rate: "lam"}
+    - {from: x1z, to: h2, rate: "eps"}
+    - {from: h2, to: x1z, rate: "pi_h"}
+  at:
+    - {a: 1.67, b: 0.4, kappa: 0.8, lam: 0, eps: 0.075, pi_h: 1.9}
+    - {a: 8, b: 0, kappa: 0.65, lam: 0.12, eps: 0, pi_h: 0}

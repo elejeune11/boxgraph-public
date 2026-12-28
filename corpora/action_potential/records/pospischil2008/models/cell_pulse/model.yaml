@@ -17,19 +17,45 @@ equation: >
 inputs:
   L: {quantity: cell_length, unit: um}
   d: {quantity: cell_diameter, unit: um}
-  Cm: {quantity: specific_capacitance, unit: uF/cm^2}
-  gleak: {quantity: leak_conductance_density, unit: mS/cm^2}
+  Cm: {quantity: specific_capacitance, unit: uF/cm^2,
+       referent: {what: "the specific capacitance of the membrane (p. 2)", known: assumed, note: "set to 1 uF/cm2 for all models; the paper gives no measurement"}}
+  gleak: {quantity: leak_conductance_density, unit: mS/cm^2,
+          referent: {what: "the resting (leak) membrane conductance, related to the input resistance Rin, 'which is normally measured experimentally' (p. 2)", known: fitted, note: "an adjusted parameter of the automatic fits, bound by a third and three times the leak conductance extracted from experiment (p. 4; that conductance is not printed, so no range is declared); set by hand for the models of Figs. 1, 3, 5-9"}}
   Eleak: {quantity: leak_reversal_potential, unit: mV}
-  gNa: {quantity: na_conductance_density, unit: mS/cm^2}
-  ENa: {quantity: na_reversal_potential, unit: mV}
-  gKd: {quantity: kd_conductance_density, unit: mS/cm^2}
-  EK: {quantity: k_reversal_potential, unit: mV}
-  VT: {quantity: threshold_shift, unit: mV}
-  gM: {quantity: m_conductance_density, unit: mS/cm^2}
-  tau_max: {quantity: adaptation_tau_max, unit: ms}
-  I: {quantity: injected_current, unit: nA}
+  gNa: {quantity: na_conductance_density, unit: mS/cm^2,
+        referent: {what: "the maximal conductance of the sodium channels (pp. 2, 4)", known: fitted, note: "an adjusted parameter of the automatic fits (p. 4); 50 mS/cm2 'unless stated otherwise' (p. 3)"}}
+  ENa: {quantity: na_reversal_potential, unit: mV,
+        referent: {what: "the reversal potential of the sodium current (p. 2)", known: assumed, note: "50 mV 'unless stated otherwise' (p. 3); not fitted, not measured in the paper"}}
+  gKd: {quantity: kd_conductance_density, unit: mS/cm^2,
+        referent: {what: "the maximal conductance of the delayed-rectifier potassium channels (pp. 3, 4)", known: fitted, note: "an adjusted parameter of the automatic fits (p. 4); 5 mS/cm2 'unless stated otherwise' (p. 3)"}}
+  EK: {quantity: k_reversal_potential, unit: mV,
+       referent: {what: "the reversal potential of the potassium currents I_Kd and I_M (p. 3)", known: assumed, note: "-90 mV 'unless stated otherwise' (p. 3)"}}
+  VT: {quantity: threshold_shift, unit: mV,
+       referent: {what: "a shift of the activation and inactivation curves of I_Na and I_Kd that 'adjusts spike threshold' (pp. 3, 4)", known: fitted, note: "an adjusted parameter of the automatic fits (p. 4)"}}
+  gM: {quantity: m_conductance_density, unit: mS/cm^2,
+       referent: {what: "the maximal conductance of the slow potassium current I_M responsible for spike-frequency adaptation (pp. 2, 4)", known: fitted, note: "an adjusted parameter of the automatic fits (p. 4)"}}
+  tau_max: {quantity: adaptation_tau_max, unit: ms,
+            referent: {what: "'a factor tau_max scaling its time constant' (p. 4): the scale of the time constant tau_p of the I_M gate, setting the rate of adaptation", known: fitted, note: "an adjusted parameter of the automatic fits (p. 4)"},
+            range: {lower: {datum: tau_max_span_low, kind: author_fit, note: "'about 500 ms' (p. 7)"}, upper: {datum: tau_max_span_high, kind: author_fit, note: "'more than 2 s' (p. 7): the text's figure for the largest fitted values, not a maximum"}}}
+  I: {quantity: injected_current, unit: nA, description: "amplitude of the current step, switched on from rest (no DC current under it)"}
 outputs:
-  f1: {quantity: first_isi_rate, unit: Hz}
-  f2: {quantity: second_isi_rate, unit: Hz}
+  f1: {quantity: first_isi_rate, unit: Hz, description: "reciprocal of the first interspike interval (spikes 1 and 2) of the response; 0 if fewer than two spikes fire during the pulse. One of two outputs that are firing frequencies: this is the first-interval rate"}
+  f2: {quantity: second_isi_rate, unit: Hz, description: "reciprocal of the second interspike interval (spikes 2 and 3); 0 if fewer than three spikes. Not the first-interval rate and not a steady rate"}
 settings: {dt: 0.025, t_pulse: 500.0, v_spike: 0.0}
 stochastic: false
+# Temperature: the rate functions are printed for 36 degC only (p. 3, datum T_kinetics), with no temperature
+# dependence, and model.py holds no temperature; none is an input.
+# The state graph of Eq. 3 (p. 3): each gate is in a closed (C) or an open (O) state, with rates alpha(V) and
+# beta(V); m, h and n are the fractions of gates in the open state. The rates are those of Eq. 4 and
+# Sect. 2.2.1 (1/ms, V and VT in mV, 36 degC). The gate p of I_M is printed as p_inf and tau_p, not as rates,
+# so it is not written here. Three separate two-state pairs: no closed cycle.
+scheme:
+  states: [C_m, O_m, C_h, O_h, C_n, O_n]
+  transitions:
+    - {from: C_m, to: O_m, rate: "-0.32*(V - VT - 13)/(exp(-(V - VT - 13)/4) - 1)"}
+    - {from: O_m, to: C_m, rate: "0.28*(V - VT - 40)/(exp((V - VT - 40)/5) - 1)"}
+    - {from: C_h, to: O_h, rate: "0.128*exp(-(V - VT - 17)/18)"}
+    - {from: O_h, to: C_h, rate: "4/(1 + exp(-(V - VT - 40)/5))"}
+    - {from: C_n, to: O_n, rate: "-0.032*(V - VT - 15)/(exp(-(V - VT - 15)/5) - 1)"}
+    - {from: O_n, to: C_n, rate: "0.5*exp(-(V - VT - 10)/40)"}
+  at: [{V: -70, VT: -56.2}, {V: -40, VT: -56.2}, {V: 0, VT: -56.2}]

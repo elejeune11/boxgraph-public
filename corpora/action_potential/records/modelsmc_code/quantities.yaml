@@ -1,45 +1,79 @@
 # ---- the ModelSMC algorithm and its experiments (Hydra configs) ----
-- {id: cloning_probability, name: cloning probability alpha, dimension: dimensionless, description: "probability that a particle is copied unchanged in the propagation step (config key alpha)"}
-- {id: population_size, name: particle population size N, dimension: dimensionless, description: "config key particle_pool_size"}
-- {id: iteration_count, name: number of ModelSMC iterations K, dimension: dimensionless, description: "config key max_iter"}
-- {id: ess_threshold_fraction, name: "ESS threshold for resampling, as a fraction of N", dimension: dimensionless, description: "config key ess_threshold"}
-- {id: simulation_budget, name: number of simulations for parameter and likelihood estimation, dimension: dimensionless, description: "config key optimizer.num_simulations: the training set D of NPE(-PFN) and NLE(-PFN)"}
-- {id: posterior_sample_count, name: number of posterior samples drawn for the MAP parameter estimate, dimension: dimensionless, description: "config key optimizer.num_samples_posterior"}
-- {id: evidence_sample_count, name: "number of samples B in the Monte Carlo estimate of the marginal likelihood", dimension: dimensionless, description: "config key evaluator.n_samples_evidence_estimation (Eqs. D-35, D-36)"}
-- {id: power_scaling_temperature, name: temperature of the power-scaled posterior used for the parameter estimate, dimension: dimensionless, description: "config key optimizer.temperature (Eq. D-33)"}
-- {id: observation_count, name: number of observations in x_o, dimension: dimensionless, description: "config key task.num_obs_valid"}
-- {id: max_training_epochs, name: maximum number of NLE training epochs, dimension: dimensionless}
-- {id: candidate_model_index, name: "index of a candidate model in the LLM-free experiment", dimension: dimensionless}
+- {id: cloning_probability, name: cloning probability alpha, dimension: dimensionless, description: "probability that a particle is copied unchanged in the propagation step (config key alpha)", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}
+- {id: population_size, name: particle population size N, dimension: dimensionless, description: "config key particle_pool_size", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}
+- {id: iteration_count, name: number of ModelSMC iterations K, dimension: dimensionless, description: "config key max_iter", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}
+- {id: ess_threshold_fraction, name: "ESS threshold for resampling, as a fraction of N", dimension: dimensionless, description: "config key ess_threshold", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}
+- {id: simulation_budget, name: number of simulations for parameter and likelihood estimation, dimension: dimensionless, description: "config key optimizer.num_simulations: the training set D of NPE(-PFN) and NLE(-PFN)", canonical_none: "a setting of the inference method, not a quantity of a membrane; the registry has none"}
+- {id: posterior_sample_count, name: number of posterior samples drawn for the MAP parameter estimate, dimension: dimensionless, description: "config key optimizer.num_samples_posterior", canonical_none: "a setting of the inference method, not a quantity of a membrane; the registry has none"}
+- {id: evidence_sample_count, name: "number of samples B in the Monte Carlo estimate of the marginal likelihood", dimension: dimensionless, description: "config key evaluator.n_samples_evidence_estimation (Eqs. D-35, D-36)", canonical_none: "a setting of the inference method, not a quantity of a membrane; the registry has none"}
+- {id: power_scaling_temperature, name: temperature of the power-scaled posterior used for the parameter estimate, dimension: dimensionless, description: "config key optimizer.temperature (Eq. D-33)", canonical_none: "an exponent of the inference method (the posterior is raised to 1/T); it is not the registry's temperature, which is that of an experiment in kelvin or degrees"}
+- {id: resampling_temperature, name: "temperature tau of the resampling weights", dimension: dimensionless, description: "config key method.temperature (Eq. D-38 of the paper)", canonical_none: "an exponent of the discovery algorithm (the resampling weights are raised to 1/tau); it is not the registry's temperature, which is that of an experiment"}
+- {id: few_shot_example_count, name: number of earlier models given to the LLM as few-shot context, dimension: dimensionless, description: "config key method.few_shot_examples", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}
+- {id: observation_count, name: number of observations in x_o, dimension: dimensionless, description: "config key task.num_obs_valid", canonical_none: "a count of the data set of a task, not a physiological quantity; the registry has none"}
+- {id: max_training_epochs, name: maximum number of NLE training epochs, dimension: dimensionless, canonical_none: "a setting of the inference method, not a quantity of a membrane; the registry has none"}
+- {id: candidate_model_index, name: "index of a candidate model in the LLM-free experiment", dimension: dimensionless, canonical_none: "a label of the discovery experiment, not a quantity of a membrane; the registry has none"}
 
 # ---- the Allen (Hodgkin-Huxley) task ----
-- {id: reversal_potential_na, name: sodium reversal potential, dimension: "[electric_potential]"}
-- {id: reversal_potential_k, name: potassium reversal potential, dimension: "[electric_potential]"}
-- {id: specific_membrane_capacitance, name: specific membrane capacitance, dimension: "[capacitance]/[length]**2"}
-- {id: junction_potential_correction, name: voltage added to the recorded traces, dimension: "[electric_potential]", description: "allen_task_base.py: obs['data'] + JUNCTION_POTENTIAL"}
-- {id: recording_duration, name: duration of the time axis built for a recording, dimension: "[time]"}
-- {id: context_value_count, name: number of recordings (distinct values per context dimension), dimension: dimensionless}
-- {id: context_dimension_count, name: number of context dimensions, dimension: dimensionless}
-- {id: summary_statistic_count, name: number of summary statistics of a voltage trace, dimension: dimensionless}
-- {id: conductance_density_prior_bound, name: bound of the uniform prior of a maximal conductance density, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: voltage_magnitude_prior_bound, name: "bound of the uniform prior of a voltage magnitude (the simulator negates the sampled value)", dimension: "[electric_potential]"}
-- {id: noise_factor_prior_bound, name: bound of the uniform prior of the current-noise factor, dimension: dimensionless, description: "the code comments it 'unitless'"}
-- {id: extra_parameter_prior_bound, name: "bound of the uniform prior of a free parameter param_i or param_j of an added channel", dimension: dimensionless, description: "the code gives it no unit; the simulator negates the sampled value"}
+- {id: reversal_potential_na, name: sodium reversal potential, dimension: "[electric_potential]", canonical: sodium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "written plainly and signed in the base simulator ('E_Na = 53.0 # mV', base_simulator.py line 66), on the scale of the simulated V"}}
+- {id: reversal_potential_k, name: potassium reversal potential, dimension: "[electric_potential]", canonical: potassium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "written plainly and signed in the base simulator ('E_K = -107.0', base_simulator.py line 67), on the scale of the simulated V"}}
+- {id: specific_membrane_capacitance, name: specific membrane capacitance, dimension: "[capacitance]/[length]**2", canonical: specific_membrane_capacitance}
+- {id: junction_potential_correction, name: voltage added to the recorded traces, dimension: "[electric_potential]", description: "allen_task_base.py: obs['data'] + JUNCTION_POTENTIAL",
+   canonical_none: "a shift applied to recorded potentials, not a membrane potential; the registry has no liquid-junction correction",
+   convention: {sign: 1, reference: difference, note: "corrected trace minus recorded trace (allen_task_base.py line 404)"}}
+- {id: recording_duration, name: duration of the time axis built for a recording, dimension: "[time]", canonical_none: "the length of a record, not a time within one: the registry's `time` is the index of a time course"}
+- {id: context_value_count, name: number of recordings (distinct values per context dimension), dimension: dimensionless, canonical_none: "a count of the data set of a task, not a physiological quantity; the registry has none"}
+- {id: context_dimension_count, name: number of context dimensions, dimension: dimensionless, canonical_none: "a count describing the simulator's interface, not a physiological quantity; the registry has none"}
+- {id: summary_statistic_count, name: number of summary statistics of a voltage trace, dimension: dimensionless, canonical_none: "a count describing the data reduction of a task, not a physiological quantity; the registry has none"}
+- {id: conductance_density_prior_bound, name: bound of the uniform prior of a maximal conductance density, dimension: "[current]/[electric_potential]/[length]**2", canonical_none: "an end of a prior range set for inference, over several different conductances (Na, K, leak and two free slots); not a maximal conductance of a membrane"}
+- {id: voltage_magnitude_prior_bound, name: "bound of the uniform prior of a voltage magnitude (the simulator negates the sampled value)", dimension: "[electric_potential]", canonical_none: "an end of a prior range, printed as a magnitude that the simulator negates; not a leak reversal or threshold potential of a membrane"}
+- {id: noise_factor_prior_bound, name: bound of the uniform prior of the current-noise factor, dimension: dimensionless, description: "the code comments it 'unitless'", canonical_none: "an end of a prior range of a noise factor of the simulator; the registry has none"}
+- {id: extra_parameter_prior_bound, name: "bound of the uniform prior of a free parameter param_i or param_j of an added channel", dimension: dimensionless, description: "the code gives it no unit; the simulator negates the sampled value", canonical_none: "an end of a prior range of a free parameter without unit or fixed meaning; the registry has none"}
+# ---- added in the audit of 2026-12-22: constants of the HH base simulator and of the summary statistics ----
+- {id: gating_exponent, name: power to which a gating variable is raised, dimension: dimensionless, canonical: gating_exponent,
+   description: "the exponents of m, h and n in the conductance terms of base_simulator.py (lines 144-145)"}
+- {id: rate_prefactor, name: prefactor of a gating rate function of the base simulator (a bare number), dimension: dimensionless,
+   description: "the leading constant of alpha_m, beta_m, alpha_h, beta_h, alpha_n or beta_n (base_simulator.py lines 78-100). The code gives it no unit, so it is entered as a bare number: its time unit is that of the step dt, which the code does not name either (q_hh_constants_units)",
+   canonical_none: "a constant inside a rate function, not the rate itself (the registry's alpha_m ... beta_n are rates at a potential and temperature)"}
+- {id: rate_voltage_offset, name: voltage offset of a gating rate function relative to the threshold parameter Vt, dimension: "[electric_potential]",
+   description: "the constant c in v1 = x - Vt - c (base_simulator.py lines 78-100)",
+   canonical_none: "a constant inside a rate function, measured from the model's parameter Vt; not a membrane potential",
+   convention: {sign: 1, reference: difference, note: "an offset from Vt: V - Vt at which the rate function has its reference point"}}
+- {id: rate_voltage_scale, name: voltage scale of a gating rate function, dimension: "[electric_potential]",
+   description: "the denominator k in Exp(-v1 / k) (base_simulator.py lines 88 and 100)",
+   canonical_none: "a constant inside a rate function; the registry has none"}
+- {id: rate_voltage_coefficient, name: inverse voltage scale of a gating rate function, dimension: "1/[electric_potential]",
+   description: "the coefficient multiplying v1 inside efun or Exp (base_simulator.py lines 80, 84, 92, 96)",
+   canonical_none: "a constant inside a rate function; the registry has none"}
+- {id: observation_noise_factor, name: factor of the noise added to the returned voltage trace, dimension: dimensionless, description: "nois_fact_obs of base_simulator.py; the code gives it no unit", canonical_none: "a noise setting of the simulator; the registry has none"}
+- {id: numerical_cutoff, name: numerical guard of the simulator's exponential helpers, dimension: dimensionless, description: "the argument below which Exp is clamped, and the |z| below which efun uses its series", canonical_none: "a numerical guard of the code, not a physical quantity; the registry has none"}
+- {id: summary_feature_count, name: number of summary statistics of one kind, dimension: dimensionless, description: "config keys n_xcorr (autocorrelations) and n_mom (voltage moments)", canonical_none: "a count describing the data reduction of a task, not a physiological quantity; the registry has none"}
+- {id: spike_detection_level, name: voltage level used to detect spikes in the summary statistics, dimension: "[electric_potential]",
+   description: "allen_summary_stats.py: everything below it is set to it before the peaks are found",
+   canonical_none: "a detection level of the data reduction, not a membrane potential of a measurement or model",
+   convention: {sign: 1, reference: absolute, note: "compared directly with the trace values (allen_summary_stats.py line 75); the traces handed to it already carry the -14 mV shift (q_junction_potential)"}}
+- {id: spike_separation, name: minimum time between two detected spikes (a bare number), dimension: dimensionless, description: "allen_summary_stats.py line 88; compared with differences of the time axis, whose unit the code does not name", canonical_none: "a setting of the spike detection of the data reduction; the registry has none"}
+- {id: simulation_step_count, name: number of time steps of an SIR trajectory, dimension: dimensionless, canonical_none: "a count describing a simulation of the SIR task, not a physiological quantity; the registry has none"}
 
 # ---- results recorded in the release, and what the paper prints from them ----
-- {id: run_count, name: number of discovery runs, dimension: dimensionless}
-- {id: particle_count, name: number of particles, dimension: dimensionless}
-- {id: neg_log_marginal_likelihood, name: median -log p(xo|m) of the best particles, dimension: dimensionless, description: "median over discovery runs of the negative log marginal likelihood of each run's best particle (Tables 1, G-1, 2)"}
-- {id: neg_log_ml_ci_lower, name: lower end of the 90% bootstrap CI of the median -log p(xo|m), dimension: dimensionless}
-- {id: neg_log_ml_ci_upper, name: upper end of the 90% bootstrap CI of the median -log p(xo|m), dimension: dimensionless}
-- {id: neg_log_ml_running_best, name: "median over runs of the running-best -log p(xo|m)", dimension: dimensionless, description: "Fig. G-4"}
-- {id: llm_tokens, name: "median total number of LLM tokens used up to an iteration", dimension: dimensionless}
-- {id: classified_particle_total, name: total number of classified HH particles, dimension: dimensionless}
-- {id: family_particle_count, name: number of classified HH particles in an ion-channel family, dimension: dimensionless}
-- {id: family_particle_share, name: share of classified HH particles in an ion-channel family, dimension: dimensionless}
-- {id: seed_index, name: discovery-run seed index, dimension: dimensionless}
-- {id: family_rank_in_seed, name: within-seed rank of an ion-channel family (1 = best), dimension: dimensionless}
-- {id: seeds_ranked_first, name: number of seeds in which a family ranks first, dimension: dimensionless}
-- {id: channel_subtype_index, name: "position of an ion-channel subtype on the x axis of Fig. 5", dimension: dimensionless, description: "1 IM fixed tau, 2 IM V-dep tau, 3 Base, 4 IM+IA, 5 IM+Ih V-dep tau, 6 IM+Ih fixed tau, 7 IM+INaP V-dep tau, 8 IM+INaP fixed tau"}
-- {id: neg_log_ml_particle, name: "-log p(xo|m) of classified HH particles (distribution statistic)", dimension: dimensionless, description: "Fig. 5"}
-- {id: smc_iteration, name: ModelSMC iteration index, dimension: dimensionless, description: "0 = initial population"}
-- {id: target_model_share, name: proportion of the target model in the particle population, dimension: dimensionless}
+- {id: run_count, name: number of discovery runs, dimension: dimensionless, canonical_none: "a count of the paper's experiments, not a physiological quantity; the registry has none"}
+- {id: particle_count, name: number of particles, dimension: dimensionless, canonical_none: "a count of the discovery algorithm (ModelSMC), not a physiological quantity; the registry has none"}
+- {id: neg_log_marginal_likelihood, name: median -log p(xo|m) of the best particles, dimension: dimensionless, description: "median over discovery runs of the negative log marginal likelihood of each run's best particle (Tables 1, G-1, 2)", canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: neg_log_ml_ci_lower, name: lower end of the 90% bootstrap CI of the median -log p(xo|m), dimension: dimensionless, canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: neg_log_ml_ci_upper, name: upper end of the 90% bootstrap CI of the median -log p(xo|m), dimension: dimensionless, canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: neg_log_ml_running_best, name: "median over runs of the running-best -log p(xo|m)", dimension: dimensionless, description: "Fig. G-4", canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: neg_log_ml_across_runs, name: "-log p(xo|m) across HH discovery runs per iteration (mean or percentile of the running best)", dimension: dimensionless, description: "Fig. 4(a)", canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: llm_tokens, name: "median total number of LLM tokens used up to an iteration", dimension: dimensionless, canonical_none: "a cost measure of the discovery algorithm (ModelSMC), not a physiological quantity; the registry has none"}
+- {id: classified_particle_total, name: total number of classified HH particles, dimension: dimensionless, canonical_none: "a count of the discovery algorithm's particles, not a physiological quantity; the registry has none"}
+- {id: family_particle_count, name: number of classified HH particles in an ion-channel family, dimension: dimensionless, canonical_none: "a count of the discovery algorithm's particles, not a physiological quantity; the registry has none"}
+- {id: family_particle_share, name: share of classified HH particles in an ion-channel family, dimension: dimensionless, canonical_none: "a share of the discovery algorithm's particles, not a physiological quantity; the registry has none"}
+- {id: seed_index, name: discovery-run seed index, dimension: dimensionless, canonical_none: "a label of a discovery run, not a physiological quantity; the registry has none"}
+- {id: family_rank_in_seed, name: within-seed rank of an ion-channel family (1 = best), dimension: dimensionless, canonical_none: "a rank among the discovery algorithm's particles, not a physiological quantity; the registry has none"}
+- {id: seeds_ranked_first, name: number of seeds in which a family ranks first, dimension: dimensionless, canonical_none: "a count of discovery runs, not a physiological quantity; the registry has none"}
+- {id: channel_subtype_index, name: "position of an ion-channel subtype on the x axis of Fig. 5", dimension: dimensionless, description: "1 IM fixed tau, 2 IM V-dep tau, 3 Base, 4 IM+IA, 5 IM+Ih V-dep tau, 6 IM+Ih fixed tau, 7 IM+INaP V-dep tau, 8 IM+INaP fixed tau", canonical_none: "a position on a figure's axis, not a physiological quantity; the registry has none"}
+- {id: neg_log_ml_particle, name: "-log p(xo|m) of classified HH particles (distribution statistic)", dimension: dimensionless, description: "Fig. 5", canonical_none: "a likelihood metric of the paper's method (-log p(xo|m)), not a physiological quantity; the registry has none"}
+- {id: smc_iteration, name: ModelSMC iteration index, dimension: dimensionless, description: "0 = initial population", canonical_none: "an index of the discovery algorithm (ModelSMC), not the registry's `time` of a time course"}
+- {id: target_model_share, name: proportion of the target model in the particle population, dimension: dimensionless, canonical_none: "a quantity of the discovery algorithm (ModelSMC: particles, iterations, weights), not of a membrane; the registry has none"}
+- {id: effective_sample_size, name: effective sample size of the particle population, dimension: dimensionless, description: "the column ess of summary.csv (Eq. 2 of the paper); Fig. G-3(c)", canonical_none: "a quantity of the discovery algorithm (ModelSMC: particles, iterations, weights), not of a membrane; the registry has none"}
+- {id: ess_threshold_count, name: "ESS threshold for resampling, in particles", dimension: dimensionless, description: "ess_threshold * particle_pool_size; the horizontal line of Fig. G-3(c)", canonical_none: "a setting of the discovery algorithm (ModelSMC), not a quantity of a membrane; the registry has none"}

@@ -22,15 +22,21 @@ from typing import Any
 import networkx as nx
 import sympy as sp
 
+from . import monitor as M
 from . import precision as P
+from . import products as PR
+from . import schemes as SC
+from . import specimens as SP
 from . import units as U
 from .atlas import families as compute_families
 from .atlas import test_relation
 from .engine import Builder, BuildError, RecordBuild, Value, _convert_se, _index_mismatch, execute, parse_tolerance
 from .engine import save_readings as _save_readings
+from .lineage import Lineage
 from .pipelines import PipelineError, execute_pipeline, resolve_external_value
+from .registry import canon_map, coverage
 from .schema import Comparison, ComparisonPurpose, ContrastTarget, ModelRole, Origin, Provenance, Run
-from .store import LoadedRecord, RecordLoadError, load_record, model_by_id
+from .store import LoadedRecord, RecordLoadError, load_record, load_registry, load_specimens, model_by_id
 from .validate import validate
 
 
@@ -69,9 +75,10 @@ def _purpose_suffix(variant, cr) -> str:
     return s
 
 
-def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
+def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep, specimens=()) -> dict:
     rec = lr.record
     verdicts = []
+    of = SP.value_specimens(lr, SP.label_map(list(specimens)))  # value id -> the specimen it is of
     models_by_id = {m.id: m for m in rec.models}
     run_model = {r.id: r.model for r in rec.runs}
     for c in rec.comparisons:
@@ -87,10 +94,13 @@ def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
             variant = {"model": vm.id, "of": vm.variant_of,
                        "corrections": [cx.model_dump() for cx in vm.corrections]}
         verdicts.append({
-            "comparison": c.id, "purpose": c.purpose.value + _purpose_suffix(variant, cr), "variant": variant,
+            "comparison": c.id, "purpose": (cr.purpose if cr else c.purpose.value) + _purpose_suffix(variant, cr), "variant": variant,
+            "purpose_declared": cr.purpose_declared if cr else None, "fitted_to": (cr.fitted_to if cr else None) or [],
             "computed": c.computed, "printed": c.printed,
             "verdict": cr.verdict if cr and cr.ok else None, "error": None if cr is None or cr.ok else cr.error,
             "computed_value": cr.computed_value if cr else None, "printed_text": cr.printed_text if cr else None,
+            "difference": cr.difference if cr else None, "miss": cr.miss if cr else None,
+            "conditions_note": cr.conditions_note if cr else None,
             "per_value": cr.per_value if cr else None, "computed_se": cr.computed_se if cr else None,
             "input_rounding": cr.input_rounding if cr else None,
             "prefactor_model": cr.prefactor_model if cr else None, "implied_prefactor": cr.implied_prefactor if cr else None,
@@ -98,6 +108,9 @@ def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
             "dof": cr.dof if cr else None, "alignment": cr.alignment if cr else None,
             "fit": cr.fit if cr else None, "category": cr.category if cr else None,
             "page": pd.citation.page if pd else None, "quote": pd.citation.quote if pd else None,
+            "verdict_note": cr.verdict_note if cr else None, "explained_by": c.explained_by,
+            "reported_only": cr.reported_only if cr else None,
+            "specimen_note": SP.note(of.get(c.computed), of.get(c.printed)),
         })
     compared = {c.printed for c in rec.comparisons}
     cannot = []
@@ -109,19 +122,23 @@ def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
             cannot.append({"model": m.id, "why": f"model cannot be run: {m.not_runnable_reason}"})
     for v in verdicts:
         if v["verdict"] == "no verdict":
-            cannot.append({"comparison": v["comparison"], "why": "printed without a precision"})
+            cannot.append({"comparison": v["comparison"], "why": v["verdict_note"] or "printed without a precision"})
+        if v["reported_only"]:
+            cannot.append({"comparison": v["comparison"], "why": f"reported only: needs {v['reported_only']['dataset']}"})
         if v["error"]:
             cannot.append({"comparison": v["comparison"], "why": v["error"]})
     tally = {"reproduced": 0, "close": 0, "not reproduced": 0, "no verdict": 0, "error": 0}
     by_purpose: dict[str, dict[str, int]] = {}
     for v in verdicts:
+        if M.is_skip(v["error"]) or v["reported_only"]:  # not run, or cannot be rerun here: neither a verdict nor an error
+            continue
         if v["purpose"] == "reproduction":
             tally[v["verdict"] or "error"] += 1
         t = by_purpose.setdefault(v["purpose"], {"reproduced": 0, "close": 0, "not reproduced": 0, "no verdict": 0, "error": 0})
         t[v["verdict"] or "error"] += 1
     variants: dict[str, dict] = {}
     for v in verdicts:
-        if v["variant"]:
+        if v["variant"] and not M.is_skip(v["error"]) and not v["reported_only"]:
             e = variants.setdefault(v["variant"]["model"], {"of": v["variant"]["of"], "corrections": v["variant"]["corrections"],
                                                             "tally": {"reproduced": 0, "close": 0, "not reproduced": 0,
                                                                       "no verdict": 0, "error": 0}})
@@ -138,14 +155,17 @@ def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
              for a in rec.added}
     models = {m.id: {"name": m.name, "equation": m.equation, "page": m.stated.page, "runnable": m.runnable,
                   "role": m.role.value} for m in rec.models}
+    causes, misses = _causes(rec, [(v["comparison"], v["verdict"], v["explained_by"]) for v in verdicts])
     return {
         "tally": tally, "tally_by_purpose": dict(sorted(by_purpose.items())), "data": data, "added": added, "models": models,
+        "causes": causes, "misses": misses, "open_questions": sum(q.is_open for q in rec.questions),
         "variants": dict(sorted(variants.items())),
         "id": rec.source.id, "kind": rec.source.kind.value, "title": rec.source.title, "authors": rec.source.authors,
         "year": rec.source.year, "venue": rec.source.venue,
         "reader": rec.source.reader.model_dump(), "digest": b.digest if b else None,
         "sound": rep.sound and not (b and b.problems), "errors": rep.errors + (b.problems if b else []),
-        "warnings": rep.warnings, "verdicts": verdicts, "cannot_check": cannot,
+        "warnings": rep.warnings, "incomplete": list(b.incomplete) if b else [],
+        "verdicts": verdicts, "cannot_check": cannot,
         "refinements": list(b.refinements.values()) if b else [], "alternatives": b.alternatives if b else [],
         "figures": [{**{k: f.get(k) for k in ("id", "where", "what", "page", "readings", "skew_deg", "residual_px",
                                               "errors", "notes", "overlay")},
@@ -164,6 +184,30 @@ def _paper_summary(lr: LoadedRecord, b: RecordBuild, rep) -> dict:
 # --------------------------------------------------------------------------
 # Cited values
 # --------------------------------------------------------------------------
+
+
+def _causes(rec, judged: list[tuple[str, str | None, str | None]]) -> tuple[list[dict], dict]:
+    """Misses grouped by the cause they name (DECISIONS, Tallies by cause): each question or corrected model
+    that explains at least one comparison that is not reproduced, with those comparisons; and how many
+    misses name nothing. `judged`: (id, verdict, explained_by)."""
+    questions = {q.id: q for q in rec.questions}
+    models = {m.id: m for m in rec.models if m.corrections}
+    members: dict[str, list[str]] = {}
+    unexplained = 0
+    for cid, verdict, cause in judged:
+        if verdict != "not reproduced":
+            continue
+        if cause in questions or cause in models:
+            members.setdefault(cause, []).append(cid)
+        else:
+            unexplained += 1
+    causes = []
+    for cause in sorted(members):
+        q = questions.get(cause)
+        causes.append({"cause": cause, "kind": q.kind.value if q else "correction",
+                       "text": q.text if q else "; ".join(f"{c.equation}: {c.change}" for c in models[cause].corrections),
+                       "members": sorted(members[cause])})
+    return causes, {"causes": len(causes), "explained": sum(len(c["members"]) for c in causes), "unexplained": unexplained}
 
 
 def _from_source(lr: LoadedRecord, d) -> str | None:
@@ -927,6 +971,9 @@ def _eval_validation_once(
             raise _Unchecked(f"{who} has no output {t.output}")
     ctx = (sid, v, vals, notes, sound, evaluated, overrides or {}, records)
     b = Builder(lr, cache_dir=cache_dir)
+    for other in _validation_refs(v)[2]:  # so a required condition is known under either record's name for it
+        if other in records:
+            b.canon_extra.update(canon_map(records[other]))
     is_contrast = _is_contrast(v)
     all_outputs = sorted({t.output for t in targets})
 
@@ -1083,8 +1130,8 @@ def _eval_validation_once(
                 tr = {
                     "output": t.output, "against": t.against, "verdict": cr.verdict, "per_value": cr.per_value,
                     "computed_value": cr.computed_value, "computed_se": cr.computed_se,
-                    "printed_text": cr.printed_text, "difference": cr.difference,
-                    "conditions_note": cr.conditions_note,
+                    "printed_text": cr.printed_text, "difference": cr.difference, "miss": cr.miss,
+                    "conditions_note": cr.conditions_note, "one_sided": cr.one_sided,
                 }
                 if cr.alignment is not None:
                     tr["alignment"] = cr.alignment
@@ -1121,8 +1168,9 @@ def _eval_validation_once(
             "prefactor_note": cr.prefactor_note, "reader_model": cr.reader_model,
             "status": "checked", "verdict": cr.verdict, "per_value": cr.per_value,
             "computed_value": cr.computed_value, "computed_se": cr.computed_se,
-            "printed_text": cr.printed_text, "difference": cr.difference,
-            "conditions_note": cr.conditions_note, "correspondences": sorted(set(notes)),
+            "printed_text": cr.printed_text, "difference": cr.difference, "miss": cr.miss,
+            "conditions_note": cr.conditions_note, "one_sided": cr.one_sided, "correspondences": sorted(set(notes)),
+            **({"verdict_note": cr.verdict_note} if cr.verdict_note else {}),
             "added": sorted(set(added_all)), "_upstream_refs": up_all,
         }
         if cr.alignment is not None:
@@ -1210,9 +1258,10 @@ def _trace_provenance_refs(
     refs: list[str],
     records: dict[str, LoadedRecord],
     sound: set[str],
-) -> tuple[set[str], set[str], set[str], dict[str, tuple[str, Any]], set[str]]:
+) -> tuple[set[str], set[str], set[str], dict[str, tuple[str, Any]], set[str], set[str]]:
     """Walk input references recursively through local/external runs to leaf data & added nodes.
-    Returns (measured_leaves, added_leaves, fitted_leaves, added_with_alts, all_upstream_nodes)."""
+    Returns (measured_leaves, added_leaves, fitted_leaves, added_with_alts, all_upstream_nodes, chosen_leaves)."""
+    chosen: set[str] = set()
     measured: set[str] = set()
     added: set[str] = set()
     fitted: set[str] = set()
@@ -1272,6 +1321,8 @@ def _trace_provenance_refs(
             gid = g(rec_id, a.id)
             upstream_nodes.add(gid)
             added.add(gid)
+            if a.fitted_to:
+                fitted.add(gid)
             if a.alternatives:
                 ov_key = a.id if rec_id == sid else gid
                 added_alts[ov_key] = (rec_id, a)
@@ -1283,14 +1334,16 @@ def _trace_provenance_refs(
             upstream_nodes.add(gid)
             if d.origin == Origin.assumed:
                 added.add(gid)
-            if d.origin == Origin.fitted or d.tuned_to is not None:
+            if d.origin == Origin.fitted or d.tuned_to is not None or d.fitted_to:
                 fitted.add(gid)
+            elif d.basis:  # set by the authors for a model: neither measured nor fitted
+                chosen.add(gid)
             elif d.origin in (Origin.measured, Origin.reported):
                 measured.add(gid)
 
     for ref in refs:
         walk(sid, ref)
-    return measured, added, fitted, added_alts, upstream_nodes
+    return measured, added, fitted, added_alts, upstream_nodes, chosen
 
 
 def _target_series_count(v, evaluated: dict, sound: set[str]) -> int:
@@ -1394,90 +1447,160 @@ def _validation_external_records(v, lr: LoadedRecord, target_records: list[str])
     return ext
 
 
-def _validations(records, sound, evaluated, cache_dir=None, only: set[str] | None = None) -> list[dict]:
-    """Each record's models judged against measurements or paired contrasts in other records (validations.yaml)."""
-    out = []
+def _map(fn, items: list, workers: int) -> list:
+    """fn over items, in order; on several threads when asked (the work is in the isolated runner)."""
+    if workers <= 1 or len(items) < 2:
+        return [fn(x) for x in items]
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return list(ex.map(fn, items))
+
+
+def _validation_jobs(records, sound, only: set[str] | None = None) -> list[tuple]:
+    """The validations a build would evaluate, in order: (record id, validation)."""
+    jobs = []
     for sid in sorted(records):
         if sid not in sound or (only is not None and sid not in only):
             continue
         lr = records[sid]
         for v in sorted(lr.record.validations, key=lambda x: x.id):
-            primary_against, other, all_others = _validation_refs(v)
             if only is not None:
-                req_ext = _validation_external_records(v, lr, all_others)
+                req_ext = _validation_external_records(v, lr, _validation_refs(v)[2])
                 if any(r not in only for r in req_ext):
                     continue
-            model_ref = g(sid, v.model) if v.model else g(sid, v.pipeline or "")
-            entry = {
-                "id": g(sid, v.id), "record": sid, "model": model_ref,
-                "against": primary_against, "purpose": v.purpose.value,
-                "against_record": other, "against_records": all_others,
-                "basis": v.basis, "correspondences": [], "added": [],
-            }
-            if v.pipeline:
-                entry["pipeline"] = g(sid, v.pipeline)
-            if v.baseline_against and v.perturbed_against:
-                entry["baseline_against"] = v.baseline_against
-                entry["perturbed_against"] = v.perturbed_against
-            out.append(entry)
-            try:
-                res = _eval_validation_once(sid, lr, v, records, sound, evaluated, cache_dir)
-            except _Unchecked as e:
-                entry["status"] = f"cannot be checked: {e}"
-                continue
-            entry.update(res)
+            jobs.append((sid, v))
+    return jobs
 
-            # ---- Origin & DOF accounting + cross-record parameter envelopes ----
-            refs = _validation_input_refs(v, lr)
-            extra_refs = res.pop("_upstream_refs", [])
-            measured, added_g, fitted_g, added_alts, upstream_nodes = _trace_provenance_refs(
-                sid, sorted(set(refs) | set(extra_refs)), records, sound
+
+def _validations(records, sound, evaluated, cache_dir=None, only: set[str] | None = None, workers: int = 1,
+                 incomplete: set[str] = frozenset(), ids: set[str] | None = None, lineage: Lineage | None = None) -> list[dict]:
+    """Each record's models judged against measurements or paired contrasts in other records (validations.yaml).
+    `ids` keeps only the validations with these global ids; `incomplete` names records the build skipped part of."""
+    mon = M.active()
+    lineage = lineage or Lineage(records)
+
+    def one(job) -> dict:
+        sid, v = job
+        with mon.unit("validation", g(sid, v.id)):
+            entry = _validation(sid, v, records, sound, evaluated, cache_dir, lineage)
+        waits = sorted(({sid} | set(entry.get("against_records") or [])) & set(incomplete))
+        if M.is_skip(entry.get("status")):
+            entry["status"] = M.reason(entry["status"])
+        elif entry.get("status") != "checked" and waits:
+            entry["status"] = f"{M.SKIPPED}waits on what the build skipped in {', '.join(waits)} ({entry.get('status')})"
+        if M.is_skip(entry.get("status")):
+            mon.skip("validation", entry["id"], entry["status"])
+        return entry
+
+    jobs = [j for j in _validation_jobs(records, sound, only) if ids is None or g(j[0], j[1].id) in ids]
+    return _map(one, jobs, workers)
+
+
+def _validation_lineage(lineage: Lineage, sid: str, v, lr: LoadedRecord) -> list[dict]:
+    """The data a validation is judged against that its model is fitted to (DECISIONS, Fitting lineage)."""
+    pipe = next((p for p in lr.record.pipelines if p.id == v.pipeline), None) if v.pipeline else None
+    models = [g(sid, v.model)] if v.model else sorted(s.model if "/" in s.model else g(sid, s.model) for s in (pipe.stages if pipe else []))
+    targets = [r if "/" in r else g(sid, r) for t in _validation_targets(v)
+               for r in (t.against, t.baseline_against, t.perturbed_against) if r]
+    return lineage.fits(lineage.of(sid, models, _validation_input_refs(v, lr)), targets)
+
+
+def _validation(sid: str, v, records, sound, evaluated, cache_dir=None, lineage: Lineage | None = None) -> dict:
+    """One validation: its verdict, its degrees of freedom and the envelope its added inputs allow."""
+    lr = records[sid]
+    declared = v.purpose
+    fitted = _validation_lineage(lineage or Lineage(records), sid, v, lr)
+    if fitted and v.purpose == ComparisonPurpose.validation:  # entered as a test, of a model fitted to its target
+        v = v.model_copy(update={"purpose": ComparisonPurpose.fit_quality})
+    primary_against, other, all_others = _validation_refs(v)
+    model_ref = g(sid, v.model) if v.model else g(sid, v.pipeline or "")
+    entry = {
+        "id": g(sid, v.id), "record": sid, "model": model_ref,
+        "against": primary_against, "purpose": v.purpose.value,
+        "against_record": other, "against_records": all_others,
+        "basis": v.basis, "correspondences": [], "added": [], "fitted_to": fitted,
+    }
+    if v.purpose != declared:
+        entry["purpose_declared"] = declared.value
+    if v.explained_by:
+        entry["explained_by"] = v.explained_by
+    need = v.reported_only or next((d.reported_only for t in _validation_targets(v)
+                                    for r in (t.against, t.baseline_against, t.perturbed_against) if r
+                                    for d in [_datum(records[r.split("/", 1)[0]], r.split("/", 1)[1]) if "/" in r
+                                              and r.split("/", 1)[0] in records else _datum(lr, r)]
+                                    if d is not None and d.reported_only), None)
+    if need is not None:  # the corpus can only repeat it: not run, no verdict (DECISIONS, Reported only)
+        entry["reported_only"] = need.model_dump()
+        entry["status"] = f"reported only: needs {need.dataset}"
+        return entry
+    if v.pipeline:
+        entry["pipeline"] = g(sid, v.pipeline)
+    if v.baseline_against and v.perturbed_against:
+        entry["baseline_against"] = v.baseline_against
+        entry["perturbed_against"] = v.perturbed_against
+    try:
+        res = _eval_validation_once(sid, lr, v, records, sound, evaluated, cache_dir)
+    except _Unchecked as e:
+        entry["status"] = f"cannot be checked: {e}"
+        return entry
+    entry.update(res)
+
+    # ---- Origin & DOF accounting + cross-record parameter envelopes ----
+    refs = [*_validation_input_refs(v, lr), *_convention_refs(v, sid, records)]
+    extra_refs = res.pop("_upstream_refs", [])
+    measured, added_g, fitted_g, added_alts, upstream_nodes, chosen_g = _trace_provenance_refs(
+        sid, sorted(set(refs) | set(extra_refs)), records, sound
+    )
+    dof = {
+        "n_measured_inputs": len(measured),
+        "n_added_inputs": len(added_g),
+        "n_fitted_or_tuned_inputs": len(fitted_g),
+        "n_independent_targets": _target_series_count(v, evaluated, sound),
+    }
+    if chosen_g:  # values the authors set for the model: listed only where a record names some
+        dof["n_chosen_inputs"] = len(chosen_g)
+    added_display = sorted({(x.split("/", 1)[1] if x.startswith(f"{sid}/") else x) for x in added_g} | set(entry.get("added", [])))
+    entry["added"] = added_display
+    entry["from_added"] = sorted(added_g)
+    entry["from_tuned"] = sorted(fitted_g)
+    entry["dof"] = dof
+    entry["_upstream_nodes"] = sorted(upstream_nodes)
+
+    # Propagate Added.alternatives (one-at-a-time by default, or Cartesian corners if joint_envelope)
+    ov_sets, env_note = _alt_override_sets(added_alts, v.joint_envelope)
+    alt_results = []
+    alt_vals = []
+    base_verdict = entry.get("verdict")
+    base_sign = entry.get("computed_sign")
+    for ov in ov_sets:
+        try:
+            ares = _eval_validation_once(sid, lr, v, records, sound, evaluated, cache_dir, overrides=ov)
+            ares.pop("_upstream_refs", None)
+            changed = (
+                ares.get("computed_sign") != base_sign
+                if v.purpose == ComparisonPurpose.prediction
+                else ares.get("verdict") != base_verdict
             )
-            dof = {
-                "n_measured_inputs": len(measured),
-                "n_added_inputs": len(added_g),
-                "n_fitted_or_tuned_inputs": len(fitted_g),
-                "n_independent_targets": _target_series_count(v, evaluated, sound),
-            }
-            added_display = sorted({(x.split("/", 1)[1] if x.startswith(f"{sid}/") else x) for x in added_g} | set(entry.get("added", [])))
-            entry["added"] = added_display
-            entry["from_added"] = sorted(added_g)
-            entry["from_tuned"] = sorted(fitted_g)
-            entry["dof"] = dof
-            entry["_upstream_nodes"] = sorted(upstream_nodes)
-
-            # Propagate Added.alternatives (one-at-a-time by default, or Cartesian corners if joint_envelope)
-            ov_sets, env_note = _alt_override_sets(added_alts, v.joint_envelope)
-            alt_results = []
-            alt_vals = []
-            base_verdict = entry.get("verdict")
-            base_sign = entry.get("computed_sign")
-            for ov in ov_sets:
-                try:
-                    ares = _eval_validation_once(sid, lr, v, records, sound, evaluated, cache_dir, overrides=ov)
-                    ares.pop("_upstream_refs", None)
-                    changed = (
-                        ares.get("computed_sign") != base_sign
-                        if v.purpose == ComparisonPurpose.prediction
-                        else ares.get("verdict") != base_verdict
-                    )
-                    alt_results.append({
-                        "overrides": ov, "status": "checked",
-                        "verdict": ares.get("verdict"), "computed_value": ares.get("computed_value"),
-                        "computed_sign": ares.get("computed_sign"), "verdict_changed": bool(changed),
-                    })
-                    alt_vals.append(ares.get("computed_value"))
-                except _Unchecked as e:
-                    alt_results.append({
-                        "overrides": ov, "status": f"cannot be checked: {e}",
-                        "verdict": None, "computed_value": None, "verdict_changed": True,
-                    })
-            entry["alternatives"] = alt_results
-            entry["envelope"] = _compute_envelope(entry.get("computed_value"), alt_vals) if alt_results else None
-            entry["depends_on_added"] = any(a["verdict_changed"] for a in alt_results)
-            if env_note:
-                entry["envelope_note"] = env_note
-    return out
+            alt_results.append({
+                "overrides": ov, "status": "checked",
+                "verdict": ares.get("verdict"), "computed_value": ares.get("computed_value"),
+                "computed_sign": ares.get("computed_sign"), "verdict_changed": bool(changed),
+            })
+            alt_vals.append(ares.get("computed_value"))
+        except _Unchecked as e:
+            if M.is_skip(str(e)):  # the envelope is not known: the validation waits for another build
+                entry["status"] = M.reason(str(e))
+            alt_results.append({
+                "overrides": ov, "status": f"cannot be checked: {e}",
+                "verdict": None, "computed_value": None, "verdict_changed": True,
+            })
+    entry["alternatives"] = alt_results
+    entry["envelope"] = _compute_envelope(entry.get("computed_value"), alt_vals) if alt_results else None
+    entry["depends_on_added"] = any(a["verdict_changed"] for a in alt_results)
+    if env_note:
+        entry["envelope_note"] = env_note
+    return entry
 
 
 def _degeneracies(records: dict[str, LoadedRecord], sound: set[str], validations: list[dict]) -> list[dict]:
@@ -1532,6 +1655,144 @@ class _Unchecked(Exception):
     pass
 
 
+def _declared(lr: LoadedRecord | None, qid: str | None):
+    """The convention a record's quantity declares, the plain one included; None where it declares none."""
+    q = next((q for q in lr.record.quantities if q.id == qid), None) if lr is not None else None
+    return q.convention if q is not None else None
+
+
+def _convention_text(rid: str, cv) -> str:
+    if cv.reference == "difference":
+        return f"a difference{', sign reversed' if cv.sign < 0 else ''}"
+    rel = f" - {rid}/{cv.relative_to}" if cv.reference == "relative" else ""
+    return f"{'-' if cv.sign < 0 else ''}(value{rel})" if (rel or cv.sign < 0) else "the value itself"
+
+
+def _reference_kind(lr: LoadedRecord | None, cv) -> str | None:
+    """The canonical quantity of the value a convention is relative to, if it has one."""
+    if lr is None or cv is None or cv.reference != "relative" or cv.relative_to is None:
+        return None
+    d = next((d for d in [*lr.record.data, *lr.record.added] if d.id == cv.relative_to), None)
+    q = next((q for q in lr.record.quantities if d is not None and q.id == d.quantity), None)
+    return q.canonical if q is not None else None
+
+
+def _crossing(records: dict, rid: str, src, sid: str, dst) -> tuple[str, str | None]:
+    """How a value in convention `src` of record `rid` is put into convention `dst` of record `sid`:
+    'sign' (only the sign: a difference, or two displacements from the same kind of reference), 'references'
+    (through absolute terms, with each side's reference) or 'never' (a difference against an absolute value)."""
+    kinds = {src.reference, dst.reference}
+    if "difference" in kinds:
+        return ("never", None) if "absolute" in kinds else ("sign", None)
+    if kinds == {"relative"}:
+        a, b = _reference_kind(records.get(rid), src), _reference_kind(records.get(sid), dst)
+        if a is not None and a == b:
+            return "sign", a
+    return "references", None
+
+
+def _absolute(ctx, rid: str, ext: Value, index: bool, want: str | None = None) -> Value:
+    """A value of record `rid` (or the index of its curve) put into the convention of the quantity `want` of
+    the record that takes it. Printed = sign * (absolute - reference) on each side, so the copy is
+    sign_here * (sign_there * printed + reference_there - reference_here). The record's own values are not
+    touched. The conversion is made only where both quantities declare how they are printed: where one
+    does and the other does not, nothing says the two differ, and the value is taken as printed with a
+    note (DECISIONS, Sign and reference conventions)."""
+    sid, v, vals, notes, sound, evaluated, overrides, records = ctx
+    qid = ext.index_quantity if index else ext.quantity
+    want = want or qid
+    if rid == sid:
+        return ext
+    src, dst = _declared(records.get(rid), qid), _declared(records.get(sid), want)
+
+    def plain(cv):
+        return cv is None or (cv.sign == 1 and cv.reference == "absolute")
+
+    if plain(src) and plain(dst):
+        return ext
+    if src is None or dst is None:
+        has, lacks = (f"{rid}/{qid}", f"{sid}/{want}") if dst is None else (f"{sid}/{want}", f"{rid}/{qid}")
+        said = _convention_text(rid if dst is None else sid, src if dst is None else dst)
+        notes.append(f"convention: {has} is printed as {said} and {lacks} declares no convention: taken as printed, "
+                     f"not converted (declare {lacks}'s convention to convert)")
+        return ext
+    unit = ext.index_unit if index else ext.unit
+    if not index and ext.scale != "linear":
+        raise _Unchecked(f"{rid}/{qid} is printed in a convention and on a {ext.scale} scale: enter it on a linear scale")
+
+    def reference(owner: str, q: str, cv) -> float:
+        if cv.reference != "relative":
+            return 0.0
+        if cv.relative_to is None:
+            raise _Unchecked(f"{owner}/{q} is printed relative to a reference that {owner} does not give "
+                             f"(convention.relative_to): give it, or add it with its alternatives")
+        try:
+            rv, _ = resolve_external_value(records, sound, evaluated, f"{owner}/{cv.relative_to}", overrides)
+        except PipelineError as e:
+            raise _Unchecked(f"the reference of {owner}/{q}: {e}") from None
+        if rv.value is None:
+            raise _Unchecked(f"the reference of {owner}/{q}, {owner}/{cv.relative_to}, is not a single value")
+        return U.convert(rv.value, rv.unit, unit, rv.scale, "linear")
+
+    how, same = _crossing(records, rid, src, sid, dst)
+    if how == "never":
+        diff, other = (f"{rid}/{qid}", f"{sid}/{want}") if src.reference == "difference" else (f"{sid}/{want}", f"{rid}/{qid}")
+        raise _Unchecked(f"{diff} is a difference of two values and {other} is an absolute one: they are not the same quantity")
+    shift = reference(rid, qid, src) - reference(sid, want, dst) if how == "references" else 0.0
+    s_there, s_here = float(src.sign), float(dst.sign)
+
+    def num(x):
+        return None if x is None else s_here * (s_there * x + shift)
+
+    def printed(p):
+        if p is None:
+            return None
+        ends = sorted(num(e) for e in (p.lo, p.hi)) if p.has_precision else [None, None]
+        return P.Printed(text=p.text, value=num(p.value), lo=ends[0], hi=ends[1], how=p.how)
+
+    carried = ("" if how == "references" else
+               f" (both are displacements from a {same}: the displacement is carried over with its sign, each record's "
+               f"own reference kept)" if same else " (a difference: only its sign is converted)")
+    notes.append(f"convention: {rid}/{qid} is printed as {_convention_text(rid, src)}; taken here as "
+                 f"{_convention_text(sid, dst)}, as {sid}/{want} is printed{carried}")
+    if index:
+        return replace(ext, index=[num(x) for x in ext.index] if ext.index is not None else None)
+    if ext.is_table:
+        return replace(ext, values=[num(y) for y in ext.values],
+                       printed_values=[printed(p) for p in ext.printed_values] if ext.printed_values is not None else None)
+    return replace(ext, value=num(ext.value), printed=printed(ext.printed))
+
+
+def _convention_refs(v, sid: str, records: dict[str, LoadedRecord]) -> list[str]:
+    """The references ('<record>/<id>') that the values a validation takes from other records are printed
+    relative to: inputs of the validation like any other, so that an added reference's alternatives are tried."""
+    names = [v.against, v.baseline_against, v.perturbed_against, *v.inputs.values(), *v.sweep.values(), *(v.baseline or {}).values(), *(v.perturbed or {}).values()]
+    for t in v.targets or []:
+        names += [t.against, t.baseline_against, t.perturbed_against]
+    out = set()
+    for name in names:
+        if not isinstance(name, str) or "/" not in name:
+            continue
+        rid, _, did = name.partition("/")
+        lr = records.get(rid)
+        d = next((d for d in [*lr.record.data, *lr.record.added] if d.id == did), None) if lr is not None else None
+        if d is None:
+            continue
+        table = getattr(d, "table", None)
+        for qid in [d.quantity, table.index_quantity if table is not None else None]:
+            cv = _declared(lr, qid)
+            here = _declared(records.get(sid), v.quantities.get(f"{rid}/{qid}", qid)) if rid != sid else None
+            if cv is None or here is None:  # converted only where both sides declare a convention
+                continue
+            if _crossing(records, rid, cv, sid, here)[0] != "references":
+                continue
+            if cv.relative_to:
+                out.add(f"{rid}/{cv.relative_to}")
+            if here.relative_to:
+                out.add(f"{sid}/{here.relative_to}")
+    return sorted(out)
+
+
 def _external(ctx, key: str, want_quantity: str, as_index: bool = False) -> str:
     """Another record's value (datum, added, or '<run>.<port>'), put into `vals` under the quantity this record names it as."""
     sid, v, vals, notes, sound, evaluated, overrides, records = ctx
@@ -1546,6 +1807,10 @@ def _external(ctx, key: str, want_quantity: str, as_index: bool = False) -> str:
             raise _Unchecked(f"say which quantity of {sid} {rid}/{there} is (quantities): "
                              f"the model expects {want_quantity!r}")
         notes.append(f"{rid}/{there} = {sid}/{want_quantity}")
+    # the value in absolute terms, where its record prints it in another sign or relative to a reference
+    ext = _absolute(ctx, rid, ext, index=as_index, want=want_quantity)
+    if not as_index and ext.index_quantity:
+        ext = _absolute(ctx, rid, ext, index=True, want=v.quantities.get(f"{rid}/{ext.index_quantity}"))
     here = f"{key}#index" if as_index else key
     upd = {"index_quantity": want_quantity} if as_index else {"quantity": want_quantity}
     if not as_index and ext.index_quantity:  # a curve: its index is named here too, where it is said
@@ -1557,18 +1822,89 @@ def _external(ctx, key: str, want_quantity: str, as_index: bool = False) -> str:
     return here
 
 
-def check_validations(root: str | Path, only: list[str], cache_dir: Path | None = None) -> list[dict]:
-    """The validations between the named records, each record built on its own (for a job's gate)."""
+def check_validations(root: str | Path, only: list[str], cache_dir: Path | None = None,
+                      ids: list[str] | None = None) -> list[dict]:
+    """The validations between the named records, each record built on its own (for a job's gate).
+    With `ids` ('<record>/<validation>'), just those, building only the records they need; an id
+    that names no validation comes back with a status saying so."""
     records, _ = _load(Path(root))
+    missing = []
+    if ids:
+        only = list(only)
+        for vid in sorted(set(ids)):
+            sid, _, local = vid.partition("/")
+            v = next((x for x in records[sid].record.validations if x.id == local), None) if sid in records else None
+            if v is None:
+                missing.append({"id": vid, "status": "no such validation"})
+                continue
+            only += [sid, *_validation_external_records(v, records[sid], _validation_refs(v)[2])]
     sound, evaluated = set(), {}
+    lineage = Lineage(records)
     for sid in sorted(set(only)):
         if sid not in records or not validate(records[sid], run=False).sound:
             continue
-        b = Builder(records[sid], cache_dir=cache_dir).build()
+        b = Builder(records[sid], cache_dir=cache_dir, lineage=lineage).build()
         if not b.problems:
             sound.add(sid)
             evaluated[sid] = (b.values, b.runs, b.comparisons)
-    return _validations(records, sound, evaluated, cache_dir, only=set(only))
+    found = _validations(records, sound, evaluated, cache_dir, only=set(only), ids=set(ids) if ids else None, lineage=lineage)
+    for v in found:
+        v.pop("_upstream_nodes", None)
+    not_built = [{"id": vid, "status": "cannot be checked: its record is not sound"} for vid in sorted(set(ids or []))
+                 if vid not in {v["id"] for v in found} and vid not in {m["id"] for m in missing}]
+    return sorted(found + missing + not_built, key=lambda v: v["id"])
+
+
+_MISS = ("n", "rms", "max_abs", "mean", "rms_of_range", "max_relative")
+
+
+def _row_numbers(x: dict) -> dict:
+    """The numbers of one judged output: computed, printed, differences, and the size of the miss."""
+    miss = x.get("miss") or {}
+    diff = x.get("difference")
+    if isinstance(diff, list):
+        printed = x.get("printed_text") or []
+        rel = [None] * len(diff)
+        if len(printed) == len(diff):
+            for i, (d, p) in enumerate(zip(diff, printed)):
+                try:
+                    pv = P.parse(p).value if isinstance(p, str) else None
+                except ValueError:
+                    pv = None
+                if miss.get("max_relative") is not None and d is not None and pv:
+                    rel[i] = d / abs(pv)
+    else:
+        rel = miss.get("relative")
+    return {"verdict": x.get("verdict"), "computed": x.get("computed_value"), "printed": x.get("printed_text"),
+            "difference": diff, "relative_difference": rel, **{k: miss.get(k) for k in _MISS},
+            "per_value": x.get("per_value"), "conditions_note": x.get("conditions_note")}
+
+
+def validation_rows(validations: list[dict]) -> list[dict]:
+    """One flat object of numbers per validation, as `boxgraph validations --json` prints it and the
+    overview embeds it (DECISIONS, The size of the miss). A validation with several targets lists
+    each under `targets`; its own row carries the combined verdict."""
+    rows = []
+    for v in sorted(validations, key=lambda v: v["id"]):
+        row = {"id": v["id"], "record": v.get("record"), "model": v.get("model"), "against": v.get("against"),
+               "against_records": v.get("against_records") or [], "purpose": v.get("purpose"), "status": v.get("status")}
+        if v.get("purpose_declared"):
+            row["purpose_declared"] = v["purpose_declared"]
+        if v.get("fitted_to"):
+            row["fitted_to"] = v["fitted_to"]
+        if v.get("status") == "checked":
+            row.update(_row_numbers(v))
+            if v.get("target_results"):
+                row["targets"] = [{"output": t.get("output"), "against": t.get("against"), **_row_numbers(t)}
+                                  for t in v["target_results"]]
+            if v.get("computed_sign") is not None:
+                row["computed_sign"] = v.get("computed_sign")
+            row.update({"dof": v.get("dof"), "alternatives": v.get("alternatives") or [], "envelope": v.get("envelope"),
+                        "depends_on_added": v.get("depends_on_added"), "added": v.get("added") or [],
+                        "from_tuned": v.get("from_tuned") or [], "correspondences": v.get("correspondences") or [],
+                        "upstream_findings": v.get("upstream_findings") or []})
+        rows.append(row)
+    return rows
 
 
 def cross_id(x: dict) -> str:
@@ -1645,23 +1981,66 @@ def _graph(records, sound, cross, validations: list[dict] | None = None) -> nx.D
 # --------------------------------------------------------------------------
 
 
-def build_synthesis(root: str | Path, cache_dir: Path | None = None, save_readings: bool = False) -> dict:
+def _plan(mon: M.Monitor, records: dict[str, LoadedRecord], reports: dict) -> None:
+    """Name every unit the build will work through, with the digest of the records it rests on."""
+    digest = {sid: lr.digest() for sid, lr in records.items()}
+
+    def of(*sids) -> str:
+        return "+".join(f"{x}:{digest.get(x, '-')}" for x in sorted(set(sids)))
+
+    ok = {sid for sid in records if reports[sid].sound}
+    for sid in sorted(ok):
+        rec = records[sid].record
+        for r in rec.runs:
+            mon.plan("run", g(sid, r.id), of(sid))
+        for f in rec.figures:
+            mon.plan("figure", g(sid, f.id), of(sid))
+        for rel in rec.relations:
+            mon.plan("relation", g(sid, rel.id), of(sid, rel.a.partition("/")[0], rel.b.partition("/")[0]))
+    for sid, v in _validation_jobs(records, ok):
+        mon.plan("validation", g(sid, v.id), of(sid, *_validation_external_records(v, records[sid], _validation_refs(v)[2])))
+    mon.plan("stage", "cross-paper checks", of(*ok))
+
+
+def build_synthesis(root: str | Path, cache_dir: Path | None = None, save_readings: bool = False,
+                    workers: int = 1, on_record=None) -> dict:
     """Build every record under `root` and the Synthesis. With save_readings, the numbers read from
-    each record's figures are saved beside it (DECISIONS, Saved figure readings)."""
+    each record's figures are saved beside it (DECISIONS, Saved figure readings). The active monitor
+    is told the plan and each unit as it finishes; `on_record(sid, build)` is called as each record is
+    built, so its product exists before the whole build ends (DECISIONS, An observable build)."""
+    if M.active() is M._IDLE:  # a build nobody watches still knows its own plan and what it skipped
+        with M.use(M.Monitor(workers=workers)):
+            return build_synthesis(root, cache_dir, save_readings, workers, on_record)
+    mon = M.active()
     root = Path(root)
     records, papers = _load(root)
+    reports = {sid: validate(records[sid], run=False) for sid in sorted(records)}
+    _plan(mon, records, reports)
+    lineage = Lineage(records)
+    try:
+        specimens = load_specimens(root)
+    except RecordLoadError:  # each record's validation says so
+        specimens = []
+    mon.start()
     builds: dict[str, RecordBuild] = {}
     sound: set[str] = set()
-    for sid in sorted(records):
+
+    def build_one(sid: str):
         lr = records[sid]
-        rep = validate(lr, run=False)
-        b = Builder(lr, cache_dir=cache_dir).build() if rep.sound else None
+        b = Builder(lr, cache_dir=cache_dir, lineage=lineage).build() if reports[sid].sound else None
         if b is not None and save_readings:
             _save_readings(lr, b.figures)
+        summary = _paper_summary(lr, b, reports[sid], specimens)
+        if on_record is not None and b is not None:
+            on_record(sid, b)
+        return b, summary
+
+    for sid, (b, summary) in zip(sorted(records), _map(build_one, sorted(records), workers)):
         builds[sid] = b
-        papers[sid] = _paper_summary(lr, b, rep)
+        papers[sid] = summary
         if papers[sid]["sound"]:
             sound.add(sid)
+    incomplete = {sid for sid in sound if builds[sid].incomplete}
 
     # relations: tested the same way, wherever they were entered
     rels, results = {}, {}
@@ -1669,14 +2048,21 @@ def build_synthesis(root: str | Path, cache_dir: Path | None = None, save_readin
         for rel in records[sid].record.relations:
             key = g(sid, rel.id)
             rels[key] = (rel, sid)
-            results[key] = test_relation(rel, {k: records[k] for k in sound}, source=sid, cache_dir=cache_dir)
+            with mon.unit("relation", key):
+                results[key] = test_relation(rel, {k: records[k] for k in sound}, source=sid, cache_dir=cache_dir)
+            if M.is_skip(results[key].detail):  # not tested by this build: neither verified nor unverifiable
+                results[key].status, results[key].detail = "skipped", M.reason(results[key].detail)[len(M.SKIPPED):]
+                mon.skip("relation", key, M.SKIPPED + results[key].detail)
     # relation ids are local to a record; key them globally so two records never collide
     fams = compute_families([r.model_copy(update={"id": k}) for k, (r, _) in rels.items()], results)
 
     cited = _cited_values(records, sound, builds)
     evaluated = {sid: (builds[sid].values, builds[sid].runs, builds[sid].comparisons) for sid in sound}
-    cross = _cross_checks(records, sound, results, rels, evaluated, cache_dir)
-    validations = _validations(records, sound, evaluated, cache_dir)
+    with mon.unit("stage", "cross-paper checks"):
+        cross = _cross_checks(records, sound, results, rels, evaluated, cache_dir)
+    if any(M.is_skip(x.get("status")) for x in cross):
+        mon.skip("stage", "cross-paper checks", mon.why_skipped())
+    validations = _validations(records, sound, evaluated, cache_dir, workers=workers, incomplete=incomplete, lineage=lineage)
     degeneracies = _degeneracies(records, sound, validations)
     G = _graph(records, sound, cross, validations)
     for v in validations:
@@ -1783,6 +2169,38 @@ def build_synthesis(root: str | Path, cache_dir: Path | None = None, save_readin
             "detail": deg["detail"],
             "trace": deg["validations"],
         })
+    for sid in sorted(sound):  # a figure read twice, the readings further apart than their bands (DECISIONS, Second readings)
+        b = builds.get(sid)
+        for fid, res in sorted((b.figures if b else {}).items()):
+            twice = res.get("second_reading")
+            if not twice or not twice["beyond_bands"]:
+                continue
+            at = ", ".join(_fmt(x) for x in twice["beyond_bands"][:8])
+            findings.append({
+                "kind": "readings_disagree", "signal_kind": "possible_error", "subject": g(sid, fid), "source": sid,
+                "detail": (f"two readings of {res.get('where')} ({fid} and {twice['figure']}) differ by up to {_fmt(twice['max'])}, "
+                           f"more than their stated bands allow, at {at}"
+                           + (f" (and {len(twice['beyond_bands']) - 8} more)" if len(twice["beyond_bands"]) > 8 else "")
+                           + ": one of the readings is off, or the bands are too narrow"),
+                "page": res.get("page"), "quote": None,
+                "trace": sorted(g(sid, d.id) for d in records[sid].record.data if d.figure == fid),
+            })
+    cycle_checks = []
+    for sid in sorted(sound):
+        for m in sorted(records[sid].record.models, key=lambda m: m.id):
+            if m.scheme is None:
+                continue
+            for c in SC.check(m.scheme):
+                cycle_checks.append({"model": g(sid, m.id), "record": sid, **c})
+                if c["status"] == "unbalanced":  # a question about the model, not a verdict (DECISIONS, Cycle consistency)
+                    findings.append({
+                        "kind": "cycle_imbalance", "signal_kind": "possible_error", "subject": g(sid, m.id), "source": sid,
+                        "detail": (f"around {' -> '.join([*c['cycle'], c['cycle'][0]])} the rates multiply to {_fmt(c['forward'])} "
+                                   f"one way and {_fmt(c['backward'])} the other (at {c['at']})"
+                                   + (f"; no return step for {', '.join(c['irreversible'])}" if c["irreversible"] else "")
+                                   + ": detailed balance does not hold, and the model does not say what drives the cycle"),
+                        "page": m.stated.page, "quote": m.stated.quote, "trace": [g(sid, m.id)],
+                    })
     findings = _group(findings)
     for f in findings:
         f["implicates"] = [n for n in implications_of(f["subject"]) if n not in f.get("trace", [])]
@@ -1808,19 +2226,140 @@ def build_synthesis(root: str | Path, cache_dir: Path | None = None, save_readin
                          "in_record": bool(r.source and r.source in sound), "would_settle": settle})
     refs.sort(key=lambda r: (-len(r["would_settle"]), r["in_record"], r["source"], r["label"]))
 
+    relations_json = [results[k].to_json() | {"key": k} for k in sorted(results)]
+    quantities = _quantities_summary(root, records, sound, builds, validations)
+    from .matrix import model_ranges
+
+    ranges, referents = model_ranges(records, sound, {sid: builds[sid].values for sid in sound})
+    all_causes = _all_causes(records, sound, papers, validations)
     return {
         "papers": dict(sorted(papers.items())),
-        "relations": [results[k].to_json() | {"key": k} for k in sorted(results)],
+        "relations": relations_json,
         "families": fams,
         "cross_checks": cross,
         "validations": validations,
         "degeneracies": degeneracies,
         "cited_values": cited,
+        "lineage": _lineage_summary(lineage, records, sound, builds, validations),
+        "quantities": quantities,
+        "parameter_lineage": PR.parameter_lineage(quantities, cited),
+        "ranges": ranges,
+        "referents": referents,
+        "cycle_checks": cycle_checks,
+        "protocols": _protocols(root, records, sound, builds, cache_dir),
+        "unlinked": PR.unlinked(records, sound, relations_json, validations, cited),
+        "review_queue": PR.review_queue(records, sound, papers, validations, findings, all_causes["causes"], G),
+        "reported_only": _reported_only(records, sound, papers, validations),
+        "specimens": SP.summary({sid: records[sid] for sid in sorted(sound)}, specimens),
+        **all_causes,
         "findings": findings,
         "references": refs,
         "implications_of": implications_of,
         "builds": {sid: b.to_json() for sid, b in sorted(builds.items()) if b is not None},
+        "build": _build_summary(mon),
     }
+
+
+def _reported_only(records, sound, papers, validations: list[dict]) -> list[dict]:
+    """For each dataset the corpus does not hold: the data, comparisons and validations that wait on it."""
+    groups: dict[tuple, list[dict]] = {}
+
+    def add(need: dict, gid: str, kind: str) -> None:
+        groups.setdefault((need["dataset"], need.get("location") or "", need.get("digest") or ""), []).append({"id": gid, "kind": kind})
+
+    for sid in sorted(sound):
+        for d in records[sid].record.data:
+            if d.reported_only:
+                add(d.reported_only.model_dump(), g(sid, d.id), "datum")
+        for v in papers[sid]["verdicts"]:
+            if v.get("reported_only"):
+                add(v["reported_only"], g(sid, v["comparison"]), "comparison")
+    for v in validations:
+        if v.get("reported_only"):
+            add(v["reported_only"], v["id"], "validation")
+    return [{"dataset": k[0], "location": k[1] or None, "digest": k[2] or None,
+             "waiting": sorted(w, key=lambda x: (x["id"], x["kind"]))} for k, w in sorted(groups.items())]
+
+
+def _all_causes(records, sound, papers, validations: list[dict]) -> dict:
+    """Every cause of the corpus with its members under global ids, a validation's among them, and the
+    number of misses that name none (DECISIONS, Tallies by cause)."""
+    out: dict[str, dict] = {}
+    unexplained = 0
+    for sid in sorted(sound):
+        for c in papers[sid]["causes"]:
+            out[g(sid, c["cause"])] = {"cause": g(sid, c["cause"]), "record": sid, "kind": c["kind"], "text": c["text"],
+                                       "members": [g(sid, m) for m in c["members"]]}
+        unexplained += papers[sid]["misses"]["unexplained"]
+    for v in validations:
+        if v.get("verdict") != "not reproduced":
+            continue
+        sid = v["record"]
+        extra, _ = _causes(records[sid].record, [(v["id"], "not reproduced", v.get("explained_by"))])
+        if not extra:
+            unexplained += 1
+            continue
+        e = out.setdefault(g(sid, extra[0]["cause"]), {"cause": g(sid, extra[0]["cause"]), "record": sid, "kind": extra[0]["kind"],
+                                                       "text": extra[0]["text"], "members": []})
+        e["members"] = sorted([*e["members"], v["id"]])
+    causes = [out[k] for k in sorted(out)]
+    return {"causes": causes, "misses": {"causes": len(causes), "explained": sum(len(c["members"]) for c in causes),
+                                         "unexplained": unexplained}}
+
+
+def _protocols(root: Path, records, sound, builds, cache_dir) -> list[dict]:
+    """The corpus's protocols run on every model whose ports allow it (DECISIONS, Protocols)."""
+    from .matrix import corpus_protocols
+
+    try:
+        return corpus_protocols(root, records, sound, builds, cache_dir)
+    except RecordLoadError:
+        return []
+
+
+def _quantities_summary(root: Path, records, sound, builds, validations: list[dict]) -> dict:
+    """What the corpus's quantity registry covers: every value of each canonical quantity with its source,
+    what is unmapped, and where a required condition is missing or named on one side of a comparison
+    (DECISIONS, Quantity registry)."""
+    out = coverage({sid: records[sid] for sid in sorted(sound)}, load_registry(root))
+    one = [{"id": g(sid, cid), "kind": "comparison", "conditions": cr.one_sided}
+           for sid in sorted(sound) for cid, cr in sorted(builds[sid].comparisons.items()) if cr.one_sided]
+    for v in validations:
+        conds = sorted({c for x in [v, *(v.get("target_results") or [])] for c in (x.get("one_sided") or [])})
+        if conds:
+            one.append({"id": v["id"], "kind": "validation", "conditions": conds})
+    out["one_sided"] = sorted(one, key=lambda x: x["id"])
+    return out
+
+
+def _lineage_summary(lineage: Lineage, records, sound, builds, validations: list[dict]) -> dict:
+    """For each datum that fits or tests a model: the models fitted to it and the models judged against it
+    that are not. A test is a comparison or validation entered to judge a model against data."""
+    tests = []
+    for sid in sorted(sound):
+        lr, b = records[sid], builds[sid]
+        run_model = {r.id: r.model for r in lr.record.runs}
+        for c in lr.record.comparisons:
+            val = b.values.get(c.computed)
+            model = run_model.get(val.run) if val is not None and val.run else None
+            if model and c.purpose in (ComparisonPurpose.validation, ComparisonPurpose.fit_quality):
+                tests.append((g(sid, c.printed), g(sid, model), g(sid, c.id)))
+    for v in validations:
+        for ref in (v.get("against"), v.get("baseline_against"), v.get("perturbed_against")):
+            if ref and "/" in ref and " " not in ref and v.get("purpose") != "prediction":
+                tests.append((ref, v["model"], v["id"]))
+    return {"data": lineage.table(tests), "unresolved": lineage.unresolved}
+
+
+def _build_summary(mon: M.Monitor) -> dict:
+    """What the build planned and what it left undone. A build that skipped anything is partial:
+    its products say so and are not to be published (DECISIONS, An observable build)."""
+    s = mon.summary()
+    out = {"partial": bool(s["skipped"]), "planned": s["planned"], "done": s["done"], "by_kind": s["by_kind"],
+           "skipped": s["skipped"]}
+    if s["skipped"]:
+        out["why"] = mon.why_skipped()[len(M.SKIPPED):]
+    return out
 
 
 def _shift(ref: dict) -> str:

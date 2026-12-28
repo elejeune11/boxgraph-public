@@ -1,0 +1,23 @@
+"""Fig. 3(B) (p. 6): the peak of the simulated action potential of the HH model (30 uA/cm2 pulse), against panel C's voltage bar"""
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+_s = importlib.util.spec_from_file_location("clay2005_figlib", Path(__file__).with_name("_lib.py"))
+L = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(L)
+
+
+def read(image, at):
+    m = L.ink(image)
+    k = 1 / 0.4
+    top, bot = L.vbar(m, 1735 * k, 200 * k, 365 * k)
+    vy = L.Axis([top, bot], [0, -50])
+    vy.mis = 2.0
+    s0, s1 = L.hbar(m, 403 * k, 780 * k, 830 * k, w=12)
+    tx = float(s1 - s0 + 1)            # the bar below the record is the 1 ms pulse
+
+    col, base, onset = L.trace_reader(m, (720 * k, 371 * k, 15), (660 * k, 30 * k, 1115 * k, 425 * k), tx, vy)
+    c, r = L.peak_row(col)
+    return [L.point(c, r + 4, None, vy, 5 + 0.01 * (bot - r), x_as=1.0)]

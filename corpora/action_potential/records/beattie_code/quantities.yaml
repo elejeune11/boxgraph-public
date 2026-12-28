@@ -1,43 +1,50 @@
-- {id: membrane_potential, name: "clamped membrane potential (a holding, step or test voltage)", dimension: "[electric_potential]"}
-- {id: sine_offset_potential, name: mean potential about which the sinusoidal clamp oscillates, dimension: "[electric_potential]"}
-- {id: sine_amplitude, name: amplitude of one sine component of the voltage clamp, dimension: "[electric_potential]"}
-- {id: angular_frequency, name: angular frequency of one sine component of the clamp, dimension: "1/[time]"}
-- {id: sine_time_offset, name: time offset t0 of the sine waves (Eq. 1 of the paper), dimension: "[time]"}
-- {id: protocol_time_shift, name: delay added to every step time of the simulated sine-wave protocol (MexHH.c `shift`), dimension: "[time]"}
-- {id: step_change_time, name: "time of a step change of the imposed voltage within the sine-wave protocol Pr7, from the protocol's start (before the 0.1 ms shift)", dimension: "[time]"}
-- {id: step_change_index, name: ordinal number of a step change in Pr7 (1 = first), dimension: dimensionless}
-- {id: protocol_duration, name: total duration of the sine-wave protocol Pr7, dimension: "[time]"}
-- {id: protocol_max_potential, name: highest potential reached by the sinusoidal section of Pr7, dimension: "[electric_potential]"}
-- {id: solver_tolerance, name: relative or absolute tolerance of the CVODE solver, dimension: dimensionless}
-- {id: solver_max_step, name: largest time step CVODE may take, dimension: "[time]"}
-- {id: sampling_interval, name: time between output samples of a simulation (and of the protocols and recordings), dimension: "[time]"}
-- {id: initial_state_occupancy, name: "occupancy of the model states y1, y2, y3 at t = 0 (y4 = 1 minus their sum)", dimension: dimensionless}
-- {id: gas_constant, name: molar gas constant R as the code writes it, dimension: "[energy]/[substance]/[temperature]"}
-- {id: faraday_constant, name: Faraday constant F, dimension: "[charge]/[substance]"}
-- {id: k_concentration_out, name: potassium concentration of the bath (extracellular) solution, dimension: "[substance]/[length]**3"}
-- {id: k_concentration_in, name: potassium concentration of the pipette (intracellular) solution, dimension: "[substance]/[length]**3"}
-- {id: temperature, name: bath temperature of a recording (or the one a simulation is run at), dimension: "[temperature]"}
-- {id: k_reversal_potential, name: potassium reversal (Nernst) potential E_K, dimension: "[electric_potential]"}
-- {id: cell_number, name: number of a cell in the paper's ordering (ExperimentalData/cell_index.txt; Table F12), dimension: dimensionless}
-- {id: rate_prefactor, name: "prefactor A of a transition rate k = A exp(B V) (the paper's P1, P3, P5, P7)", dimension: "1/[time]"}
-- {id: rate_voltage_sensitivity, name: "voltage sensitivity B of a transition rate k = A exp(B V) (the paper's P2, P4, P6, P8)", dimension: "1/[electric_potential]"}
-- {id: conductance, name: "maximal conductance G_Kr of the model (the 9th parameter); current in nA, voltage in mV", dimension: "[current]/[electric_potential]"}
-- {id: conductance_lower_bound, name: lower bound of the uniform prior on G_Kr for one recording, dimension: "[current]/[electric_potential]"}
-- {id: conductance_bound_factor, name: ratio of the upper to the lower bound of the prior on G_Kr, dimension: dimensionless}
-- {id: rate_prefactor_bound, name: lower or upper bound of the uniform prior on a rate prefactor A, dimension: "1/[time]"}
-- {id: rate_sensitivity_bound, name: lower or upper bound of the uniform prior on a voltage sensitivity B, dimension: "1/[electric_potential]"}
-- {id: transition_rate_bound, name: "lowest or highest allowed value of the largest transition rate over the protocol's voltage range", dimension: "1/[time]"}
-- {id: sample_count, name: a number of samples (of a trace or of a sweep), dimension: dimensionless}
-- {id: sample_index, name: "1-based (MATLAB) index of a sample of a 10 kHz trace", dimension: dimensionless}
-- {id: segment_index, name: ordinal number of a kept section of the sine-wave trace (between capacitive spikes), dimension: dimensionless}
-- {id: sweep_index, name: ordinal number of a sweep of a step protocol (1 = first), dimension: dimensionless}
-- {id: mcmc_iteration_count, name: number of iterations of an MCMC chain (or of its burn-in), dimension: dimensionless}
-- {id: acceptance_rate_target, name: target acceptance rate of the adaptive Metropolis-Hastings scaling, dimension: dimensionless}
-- {id: adaptation_exponent, name: "exponent of the decaying adaptation weight (j+1)^-exponent of the adaptive MCMC", dimension: dimensionless}
-- {id: cmaes_restart_count, name: number of CMA-ES searches run from different starting points, dimension: dimensionless}
-- {id: cmaes_tolerance, name: CMA-ES stopping tolerance on the objective (TolFun), dimension: dimensionless}
-- {id: start_parameter_bound, name: "bound of the uniform range [1e-7, 0.1] some CMA-ES starting points are drawn from (all parameters, in their own units)", dimension: dimensionless}
-- {id: conductance_scale_factor, name: "factor a multiplying a simulated current to scale it to a recording (grid start, step or end)", dimension: dimensionless}
-- {id: peak_tail_current, name: "peak current in the -40 mV tail after a Pr3 step, as picked by hand from a recording", dimension: "[current]"}
-- {id: normalised_peak_current, name: peak tail current at -40 mV after a 5 s step (Pr3) normalised to the largest over the steps, dimension: dimensionless}
-- {id: rms_current_error, name: "error of a predicted current trace against a recording, eq. F.10: (1/T) sum over time points of ((simulated - experimental)^2)^(1/2), i.e. the mean absolute difference", dimension: "[current]"}
+- {id: membrane_potential, name: "clamped membrane potential (a holding, step or test voltage)", dimension: "[electric_potential]", canonical: membrane_potential, convention: {sign: 1, reference: absolute}, description: "Command potential of the voltage clamp as the code writes it (v in MexHH.c, V in the protocol files), in mV. Absolute, inside minus outside: SimulatingData.m line 253 computes the reversal potential as (R T / F) log(k_o / K_i), outside over inside, and line 274 takes the current as g X (V - Vr)."}
+- {id: holding_potential, name: holding potential of the voltage clamp, dimension: "[electric_potential]", canonical: holding_potential, convention: {sign: 1, reference: absolute}, description: "The -80 mV at which the simulated protocol starts and to which it returns (MexHH.c lines 111-114, 151-154). Used here only as a condition of the recordings; the datum mex_v_hold keeps the first reader's quantity membrane_potential (q_audit_holding_quantity)."}
+- {id: sine_offset_potential, name: mean potential about which the sinusoidal clamp oscillates, dimension: "[electric_potential]", canonical_none: "a constant of the command waveform (MexHH.c line 144), not a potential a measurement was taken at", convention: {sign: 1, reference: absolute}}
+- {id: sine_amplitude, name: amplitude of one sine component of the voltage clamp, dimension: "[electric_potential]", canonical_none: "an amplitude of the command waveform (a difference of potentials), particular to this protocol"}
+- {id: angular_frequency, name: angular frequency of one sine component of the clamp, dimension: "1/[time]", canonical_none: "a constant of the command waveform; the registry's firing_frequency is the rate of action potentials"}
+- {id: sine_time_offset, name: time offset t0 of the sine waves (Eq. 1 of the paper), dimension: "[time]", canonical_none: "a constant of the command waveform, particular to this protocol"}
+- {id: protocol_time_shift, name: delay added to every step time of the simulated sine-wave protocol (MexHH.c `shift`), dimension: "[time]", canonical_none: "an offset between the input protocol and the recorded command voltage, particular to this code"}
+- {id: step_change_time, name: "time of a step change of the imposed voltage within the sine-wave protocol Pr7, from the protocol's start (before the 0.1 ms shift)", dimension: "[time]", canonical_none: "the times of events of a protocol, listed as values; not the index of a time course"}
+- {id: step_change_index, name: ordinal number of a step change in Pr7 (1 = first), dimension: dimensionless, canonical_none: "an ordinal used only to index this record's list of step changes"}
+- {id: protocol_duration, name: total duration of the sine-wave protocol Pr7, dimension: "[time]", canonical_none: "a duration, not the registry's time (the index of a time course)"}
+- {id: protocol_max_potential, name: highest potential reached by the sinusoidal section of Pr7, dimension: "[electric_potential]", canonical_none: "the maximum of the command waveform over a protocol, not a membrane potential a value was measured at", convention: {sign: 1, reference: absolute}}
+- {id: solver_tolerance, name: relative or absolute tolerance of the CVODE solver, dimension: dimensionless, canonical_none: "a numerical setting of the code"}
+- {id: solver_max_step, name: largest time step CVODE may take, dimension: "[time]", canonical_none: "a numerical setting of the code"}
+- {id: sampling_interval, name: time between output samples of a simulation (and of the protocols and recordings), dimension: "[time]", canonical_none: "a sampling interval, not the registry's time (the index of a time course)"}
+- {id: initial_state_occupancy, name: "occupancy of the model states y1, y2, y3 at t = 0 (y4 = 1 minus their sum)", dimension: dimensionless, canonical_none: "state occupancies of the four-state hERG model; the registry's gating variables are the squid-axon m, h and n at steady state"}
+- {id: gas_constant, name: molar gas constant R as the code writes it, dimension: "[energy]/[substance]/[temperature]", canonical_none: "a physical constant; the registry holds only the thermal voltage RT/F"}
+- {id: faraday_constant, name: Faraday constant F, dimension: "[charge]/[substance]", canonical_none: "a physical constant; the registry holds only the thermal voltage RT/F"}
+- {id: k_concentration_out, name: potassium concentration of the bath (extracellular) solution, dimension: "[substance]/[length]**3", canonical: external_potassium_concentration}
+- {id: k_concentration_in, name: potassium concentration of the pipette (intracellular) solution, dimension: "[substance]/[length]**3", canonical: internal_potassium_concentration}
+- {id: temperature, name: bath temperature of a recording (or the one a simulation is run at), dimension: "[temperature]", canonical: temperature}
+- {id: k_reversal_potential, name: potassium reversal (Nernst) potential E_K, dimension: "[electric_potential]", canonical: potassium_reversal_potential, convention: {sign: 1, reference: absolute}, description: "Absolute, inside minus outside: erev = (R T / F) log(k_o / K_i) (SimulatingData.m line 253), negative for the code's K_i = 130, k_o = 4."}
+- {id: cell_number, name: number of a cell in the paper's ordering (ExperimentalData/cell_index.txt; Table F12), dimension: dimensionless, canonical_none: "a label of this paper's cells (their specimens are named in `specimen`)"}
+- {id: rate_prefactor, name: "prefactor A of a transition rate k = A exp(B V) (the paper's P1, P3, P5, P7)", dimension: "1/[time]", canonical_none: "a parameter of the hERG model's rates; the registry's alpha and beta are the squid-axon gates' rates themselves"}
+- {id: rate_voltage_sensitivity, name: "voltage sensitivity B of a transition rate k = A exp(B V) (the paper's P2, P4, P6, P8)", dimension: "1/[electric_potential]", canonical_none: "a parameter of the hERG model's rates; the registry holds no such quantity"}
+- {id: conductance, name: "maximal conductance G_Kr of the model (the 9th parameter); current in nA, voltage in mV", dimension: "[current]/[electric_potential]", canonical_none: "the maximal hERG conductance of a whole cell; the registry's maximal conductances are per unit membrane area and of other channels"}
+- {id: conductance_lower_bound, name: lower bound of the uniform prior on G_Kr for one recording, dimension: "[current]/[electric_potential]", canonical_none: "a bound of this code's prior"}
+- {id: conductance_bound_factor, name: ratio of the upper to the lower bound of the prior on G_Kr, dimension: dimensionless, canonical_none: "a ratio of two bounds of this code's prior"}
+- {id: rate_prefactor_bound, name: lower or upper bound of the uniform prior on a rate prefactor A, dimension: "1/[time]", canonical_none: "a bound of this code's prior"}
+- {id: rate_sensitivity_bound, name: lower or upper bound of the uniform prior on a voltage sensitivity B, dimension: "1/[electric_potential]", canonical_none: "a bound of this code's prior"}
+- {id: transition_rate_bound, name: "lowest or highest allowed value of the largest transition rate over the protocol's voltage range", dimension: "1/[time]", canonical_none: "a bound of this code's prior"}
+- {id: sample_count, name: a number of samples (of a trace or of a sweep), dimension: dimensionless, canonical_none: "a count of samples; the registry's spike_count counts action potentials"}
+- {id: sample_index, name: "1-based (MATLAB) index of a sample of a 10 kHz trace", dimension: dimensionless, canonical_none: "an index into a sampled trace (sample j is at (j-1) x 0.1 ms), not a time: the registry's time is in units of time"}
+- {id: segment_index, name: ordinal number of a kept section of the sine-wave trace (between capacitive spikes), dimension: dimensionless, canonical_none: "an ordinal used only to index this record's list of kept sections"}
+- {id: sweep_index, name: ordinal number of a sweep of a step protocol (1 = first), dimension: dimensionless, canonical_none: "an ordinal used only to index the sweeps of a protocol"}
+- {id: mcmc_iteration_count, name: number of iterations of an MCMC chain (or of its burn-in), dimension: dimensionless, canonical_none: "a setting of the fitting code"}
+- {id: acceptance_rate_target, name: target acceptance rate of the adaptive Metropolis-Hastings scaling, dimension: dimensionless, canonical_none: "a setting of the fitting code"}
+- {id: adaptation_exponent, name: "exponent of the decaying adaptation weight (j+1)^-exponent of the adaptive MCMC", dimension: dimensionless, canonical_none: "a setting of the fitting code; the registry's gating_exponent is the power of a gating variable"}
+- {id: cmaes_restart_count, name: number of CMA-ES searches run from different starting points, dimension: dimensionless, canonical_none: "a setting of the fitting code"}
+- {id: cmaes_tolerance, name: CMA-ES stopping tolerance on the objective (TolFun), dimension: dimensionless, canonical_none: "a setting of the fitting code"}
+- {id: start_parameter_bound, name: "bound of the uniform range [1e-7, 0.1] some CMA-ES starting points are drawn from (all parameters, in their own units)", dimension: dimensionless, canonical_none: "a setting of the fitting code"}
+- {id: conductance_scale_factor, name: "factor a multiplying a simulated current to scale it to a recording (grid start, step or end)", dimension: dimensionless, canonical_none: "a scaling factor of this code's comparisons"}
+- {id: peak_tail_current, name: "peak current in the -40 mV tail after a Pr3 step, as picked by hand from a recording", dimension: "[current]", canonical_none: "a whole-cell hERG tail current; the registry's only current of a channel is the squid axon's ionic current per unit area"}
+- {id: normalised_peak_current, name: peak tail current at -40 mV after a 5 s step (Pr3) normalised to the largest over the steps, dimension: dimensionless, canonical_none: "a normalised hERG tail-current I-V; the registry holds no normalised current"}
+- {id: rms_current_error, name: "error of a predicted current trace against a recording, eq. F.10: (1/T) sum over time points of ((simulated - experimental)^2)^(1/2), i.e. the mean absolute difference", dimension: "[current]", canonical_none: "an error measure of a model against a recording, not a current"}
+# ---- added by the audit of 2026-12-22
+- {id: root_mean_square_current_error, name: "root-mean-square difference between a simulated current trace and a recording: ((1/T) sum over time points of (simulated - experimental)^2)^(1/2)", dimension: "[current]", canonical_none: "an error measure of a model against a recording, not a current", description: "What the caption written by Figures/table_f_12/results_to_latex_tables.m (line 42) calls 'square root of mean square difference'. Not the eq. F.10 error (rms_current_error, the mean absolute difference) that the CalculatingGoodnessOfFit*.m scripts compute."}
+- {id: leak_resistance_change, name: "change of the leak resistance between the vehicle and the dofetilide recording of the sine wave, in per cent (Table F12, column 2)", dimension: dimensionless, canonical_none: "a quality measure of this paper's recordings; the registry's input_resistance is a resistance, not a change of one"}
+- {id: parameter_index, name: "position of a parameter in the model's parameter vector (1-8 = the paper's P1-P8, 9 = G_Kr)", dimension: dimensionless, canonical_none: "an ordinal used only to index a parameter vector of this code"}
+- {id: start_parameter_value, name: "value of one entry of the parameter vector a CMA-ES search starts from (each entry in its own unit: 1/ms, 1/mV or uS)", dimension: dimensionless, canonical_none: "a starting guess of the fitting code, mixed units"}
+- {id: objective_penalty, name: penalty factor of the CMA-ES objective for a parameter set outside the allowed rate range, dimension: dimensionless, canonical_none: "a setting of the fitting code"}

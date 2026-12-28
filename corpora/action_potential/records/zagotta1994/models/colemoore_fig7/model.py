@@ -9,4 +9,4 @@ _spec.loader.exec_module(_K)
 
 
 def run(inputs, settings):
-    return {"D": _K.relative_delay(inputs, 0.0)}
+    return {"D": _K.relative_delay(inputs, 0.0, settings["bisection_steps"])}

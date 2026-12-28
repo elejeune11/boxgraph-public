@@ -4,14 +4,46 @@ role: model
 stated: {page: 19, printed_page: "518", quote: "We may first collect the equations which give the total membrane current", where: "Eqs. 26, 7, 15, 16, 12, 13, 20, 21, 23, 24"}
 equation: "I = C_M dV/dt + gbar_K n^4 (V - V_K) + gbar_Na m^3 h (V - V_Na) + gbar_l (V - V_l) (26), I = 0; dn/dt = alpha_n (1 - n) - beta_n n (7), dm/dt = alpha_m (1 - m) - beta_m m (15), dh/dt = alpha_h (1 - h) - beta_h h (16); alpha_n = 0.01 (V+10)/(exp((V+10)/10) - 1) (12), beta_n = 0.125 exp(V/80) (13), alpha_m = 0.1 (V+25)/(exp((V+25)/10) - 1) (20), beta_m = 4 exp(V/18) (21), alpha_h = 0.07 exp(V/20) (23), beta_h = 1/(exp((V+30)/10) + 1) (24), at 6.3 degC, scaled with a Q10 of 3; fluxes: Na outflux = I_Na/(exp((V - V_Na) F/RT) - 1), K influx = -I_K/(exp((V_K - V) F/RT) - 1) (p. 532)"
 inputs:
-  CM: {quantity: membrane_capacitance, unit: uF/cm^2}
-  gNa: {quantity: max_na_conductance, unit: mS/cm^2}
-  gK: {quantity: max_k_conductance, unit: mS/cm^2}
-  gl: {quantity: leak_conductance, unit: mS/cm^2}
-  VNa: {quantity: na_equilibrium_displacement, unit: mV}
-  VK: {quantity: k_equilibrium_displacement, unit: mV}
-  Vl: {quantity: leak_equilibrium_displacement, unit: mV}
-  Q10: {quantity: q10, unit: dimensionless}
+  # ranges: the experimental values of Table 3, col. 4 (p. 520), beside which the paper sets each value chosen
+  CM:
+    quantity: membrane_capacitance
+    unit: uF/cm^2
+    referent: {what: "the membrane capacity per unit area (p. 505)", known: measured, note: "value chosen 1.0 beside a measured mean of 0.91 (Table 3)"}
+    range: {lower: {datum: CM_range, kind: independent_measurement}, upper: {datum: CM_range, kind: independent_measurement}}
+  gNa:
+    quantity: max_na_conductance
+    unit: mS/cm^2
+    referent: {what: "gbar_Na, the sodium conductance when m = h = 1 (eqn. 14, p. 512)", known: measured, note: "Table 3 footnote: the experimental values were obtained by multiplying the peak sodium conductances by factors derived from the values chosen for alpha_m, beta_m, alpha_h and beta_h"}
+    range: {lower: {datum: gNa_range_analysed, kind: independent_measurement, note: "lowest of the fully analysed results"}, upper: {datum: gNa_range_fresh, kind: independent_measurement, note: "highest of the fresh fibres"}}
+  gK:
+    quantity: max_k_conductance
+    unit: mS/cm^2
+    referent: {what: "gbar_K, the potassium conductance when n = 1 (eqn. 6, p. 507)", known: measured, note: "an asymptote taken above the conductance measured at large depolarizations (p. 509)"}
+    range: {lower: {datum: gK_range, kind: independent_measurement}, upper: {datum: gK_range, kind: independent_measurement}}
+  gl:
+    quantity: leak_conductance
+    unit: mS/cm^2
+    referent: {what: "the conductance of the leakage current carried by chloride and other ions (pp. 500, 505)", known: measured}
+    range: {lower: {datum: gl_range, kind: independent_measurement}, upper: {datum: gl_range, kind: independent_measurement}}
+  VNa:
+    quantity: na_equilibrium_displacement
+    unit: mV
+    referent: {what: "the equilibrium potential for sodium ions less the resting potential (p. 506)", known: measured}
+    range: {lower: {datum: VNa_range, kind: independent_measurement}, upper: {datum: VNa_range, kind: independent_measurement}}
+  VK:
+    quantity: k_equilibrium_displacement
+    unit: mV
+    referent: {what: "the equilibrium potential for potassium ions less the resting potential (p. 506)", known: measured}
+    range: {lower: {datum: VK_range, kind: independent_measurement}, upper: {datum: VK_range, kind: independent_measurement}}
+  Vl:
+    quantity: leak_equilibrium_displacement
+    unit: mV
+    referent: {what: "the potential at which the leakage current is zero, less the resting potential (pp. 505-506)", known: fitted, note: "Table 3 footnote: exact value chosen to make the total ionic current zero at the resting potential (V = 0)"}
+    range: {lower: {datum: Vl_range, kind: independent_measurement}, upper: {datum: Vl_range, kind: independent_measurement}}
+  Q10:
+    quantity: q10
+    unit: dimensionless
+    referent: {what: "the temperature coefficient of the rate constants alpha and beta (p. 519)", known: measured, note: "adopted from Hodgkin et al. 1952 (p. 510)"}
   T: {quantity: temperature, unit: degC}
   dep0: {quantity: initial_depolarization, unit: mV}
 outputs:
@@ -31,3 +63,17 @@ outputs:
   k_net: {quantity: k_net_loss, unit: pmol/cm^2}
 settings: {dt: 0.01, t_max: 60.0, rtol: 1.0e-9, flux_start: stimulus}
 stochastic: false
+# The state graph the paper gives eqns. (7), (15) and (16): each kind of particle is in one of two positions,
+# n and m being the proportions at the inside (pp. 507, 512) and h the proportion of inactivating molecules at
+# the outside (p. 512); the alphas and betas are the transfer rate constants (eqns. 12, 13, 20, 21, 23, 24,
+# 1/msec at 6.3 degC, V in mV). Three separate two-state pairs: no closed cycle.
+scheme:
+  states: [n_outside, n_inside, m_outside, m_inside, h_inside, h_outside]
+  transitions:
+    - {from: n_outside, to: n_inside, rate: "0.01*(V + 10)/(exp((V + 10)/10) - 1)"}
+    - {from: n_inside, to: n_outside, rate: "0.125*exp(V/80)"}
+    - {from: m_outside, to: m_inside, rate: "0.1*(V + 25)/(exp((V + 25)/10) - 1)"}
+    - {from: m_inside, to: m_outside, rate: "4*exp(V/18)"}
+    - {from: h_inside, to: h_outside, rate: "0.07*exp(V/20)"}
+    - {from: h_outside, to: h_inside, rate: "1/(exp((V + 30)/10) + 1)"}
+  at: [{V: 0}, {V: -50}, {V: -100}]

@@ -1,0 +1,658 @@
+# Relations this paper states between its models and models of other records. mapping: b's input -> expression in a's inputs.
+# Not entered: the Vandenberg-Bezanilla scheme (record vandenberg1991). Appendix A restates it with every rate about 1.3 times
+# larger and shifted by 10 mV (q_vb_rates), and that record has no model with a sustained current or a peak current to test against.
+- id: rel_k_activation_same_as_hh_n4_step
+  kind: same_as
+  a: hodgkin1952d/n4_step
+  b: clay2005/k_activation
+  mapping: {V: "-60 - V", x: "4", Va: "50", Vb: "60", shift: "0", Ab: "0.125", Sb: "80", an_A: "0.01", an_k: "0.1"}
+  output_map: {nx: n4_inf}
+  regime: {V: [-100, 40], V0: [-30, 30], t: [0, 10]}
+  provenance: stated
+  citation: {page: 5, printed_page: "63", quote: "The dashed curve represents n4N ðV Þ as given by", where: "Fig. 2 legend"}
+  assumptions:
+    - "HH take V as the displacement from rest with depolarization negative; Clay uses the membrane potential with HH's rest at -60 mV, so Clay's V = -60 - V_HH"
+    - "the relation is for the HH constants of b_n (0.125 /ms, 80 mV), not for Clay's revision"
+    - "regime added: HH V from -100 to +40 mV"
+- id: rel_hh_membrane_from_hh1952d
+  kind: derived_from
+  a: hodgkin1952d/hh_membrane
+  b: clay2005/hh_membrane
+  steps:
+    - "by words only: eqn. (26) of Hodgkin and Huxley (1952d) with its rates, rewritten in the absolute membrane potential E = -60 mV - V (depolarization positive), with a stimulus current added to the ionic currents (Eq. 2)"
+  provenance: stated
+  citation: {page: 6, printed_page: "64", quote: "The responses of the original HH model", where: "text below Eq. 5"}
+  assumptions:
+    - "the protocols differ: HH's membrane action potential follows an instantaneous shock, Clay's a current pulse of 1 ms or longer, so no output is the same under any mapping"
+# Relations to clay1986 (Clay 1986, Biophys. J. 50:197-200), by the same author. This paper does not cite it, and clay1986
+# is earlier, so no relation is stated and no value is taken from it (nothing for cited.yaml). What the two share is the
+# constant-field (GHK) potassium current and its zero, proposed below. Not entered:
+# - clay1995_membrane against closing_rate_eq2, the pair suggested by their shape: only the kinds of ports agree. Eq. 2 of
+#   clay1986 is a closing rate slowed by external K+; no K+ gating rate in this paper depends on external K+, neither
+#   HH's or the revised b_n nor the Clay (1995) scheme. K+ accumulation acts here on E_K alone. The same holds
+#   for the other closing-rate models of clay1986 (closing_rate_surface, closing_rate_eq2_sign, foot_in_door_scheme).
+# - ks_from_tail against ghk_tail_from_step and ghk_tail_by_duration: the same procedure, one solved for the K+
+#   concentration outside the membrane and the other for the tail. ks_from_tail takes and gives whole curves, which
+#   cannot be tested; the law under both is joined below through ghk_flux.
+# - ghk_iv against ghk_tail_from_step: the same law as ghk_flux with its constant left out, so it would add nothing.
+# - ks_clamp (Eq. 6) against fit_accumulation and removal_time: a balance of current, diffusion and uptake against one
+#   fitted exponential and a ratio of currents; neither paper gives one as a limit of the other, and two of them take curves.
+# - thermal_voltage and thermal_voltage: both kT/q in one input, a form too plain to mean anything.
+- id: rel_clay1986_ghk_zero_current_nernst
+  kind: same_as
+  a: clay1986/ghk_zero_current
+  b: clay2005/nernst_potential
+  mapping: {Ko: "Ko", Ki: "Ki", kTq: "kTq"}
+  output_map: {EK: EK}
+  regime: {Ko: [5, 500], Ki: [200, 400], kTq: [23.5, 25.5]}
+  provenance: proposed
+  reason: >
+    Eq. 1 of clay1986 (p. 2) is zero at (kT/q) ln(K_o/K_i), and this paper writes the potassium reversal potential as
+    24 ln(K_s/K_i) (p. 65). Both count potential inside minus outside. This paper does not cite clay1986.
+  assumptions:
+    - "K_o is the concentration at the outer face of the membrane in both: the effective periaxonal value in clay1986, K_s here (the port of nernst_potential is the bath concentration)"
+    - "regime added: external K+ from below this paper's 10 mM to clay1986's highest 500 mM, internal K+ around the 300 mM of both papers, kT/q around this paper's 24 mV and clay1986's 25 mV"
+- id: rel_clay1986_ghk_tail_ghk_flux
+  kind: same_as
+  a: clay1986/ghk_tail_from_step
+  b: clay2005/ghk_flux
+  mapping:
+    V: "V_tail"
+    a: "-I_step*kTq*(exp(V_step/kTq) - 1)/(V_step*(Ki*exp(V_step/kTq) - Ko))"
+    Ko: "Ko"
+    Ki: "Ki"
+    kTq: "kTq"
+  output_map: {I: I_tail}
+  regime: {I_step: [1, 10], V_step: [5, 60], V_tail: [-120, -20], Ko: [50, 300], Ki: [290, 310], kTq: [24, 25]}
+  provenance: proposed
+  reason: >
+    Both are the Goldman-Hodgkin-Katz potassium current with the two concentrations written out: clay1986's Eq. 1 (p. 2),
+    A V (K_o - K_i exp(qV/kT))/(1 - exp(qV/kT)), and the GHK equation fitted here to Fig. 6 (p. 67). clay1986's model
+    writes the constant through the current at the end of the pulse, with the same constant and K_o at the start of the
+    tail; this paper uses the same procedure for Fig. 4 (legend, p. 67). It does not cite clay1986.
+  assumptions:
+    - "the constant a is the one that gives I_step at V_step (a = A kT/q); it carries a minus sign only because clay1986's model gives the tail as an inward amplitude, positive when inward, and this paper's current is positive outward"
+    - "the open channels and K_o are the same at the end of the pulse and the start of the tail, as in clay1986's model"
+    - "regime added: currents around clay1986's 3-4 mA/cm^2, pulses around its +20 mV, tails around its -100 mV, its external K+ of 50 to 300 mM and both papers' internal 300 mM; V_step = 0 is left out because the mapping is 0/0 there"
+# --- relate job with bezanilla1977 (part I). This paper cites it twice (p. 13): for inactivation occurring mainly after the
+# channel opens, as support for the scheme it takes from vandenberg1991, and as one of the studies made in low external Na+.
+# It states no relation between models and takes no value from it (nothing for cited.yaml). What the two share is the sodium
+# current of Hodgkin and Huxley (1952d), which both set beside a coupled scheme; that is proposed below. Not entered:
+# - ik_step_hh against coupled_channel, the pair suggested by their shape: only the units of the ports agree. One is a potassium
+#   current with independent n gates and an ohmic driving force, the other a sodium current from a linear six-state scheme.
+# - vb_peak_ina and the other models of Appendix A against coupled_channel, coupled_peak or coupled_five_rates: both schemes
+#   inactivate from the open state, but Appendix A has five closed states before it (rates y, y, y, a, c), a second way into
+#   inactivation from C4 and one open state; part I has three closed states in its calculations (four in its full diagram,
+#   which prints no separate rates), no second way and a second open state h2. Neither is the other with rates set to zero,
+#   and neither paper calls one a form of the other.
+# - no model here gives h_inf alone, a time constant of inactivation or a two-pulse ratio, so hh_h_inf, coupled_two_pulse,
+#   coupled_tau_methods, two_pulse_same_tau and recovery_exponential_fit there have nothing to meet.
+- id: rel_bezanilla1977_m3_inf_na_activation
+  kind: same_as
+  a: bezanilla1977/coupled_steady_state
+  b: clay2005/na_activation
+  mapping:
+    V: "V"
+    am_A: "am_coef"
+    am_V: "-(V_rest + am_offset)"
+    am_k: "1/am_scale"
+    bm_A: "bm_coef"
+    bm_V: "-V_rest"
+    bm_S: "bm_scale"
+  output_map: {m3: m3}
+  regime: {V: [-90, 20], V_rest: [-65, -55], K: [500, 5000], am_coef: [0.05, 0.2], am_offset: [20, 30], am_scale: [8, 12], bm_coef: [2, 6], bm_scale: [15, 20]}
+  provenance: proposed
+  reason: >
+    Both papers draw the steady-state activation curve m_inf^3 of Hodgkin and Huxley (1952d) with rest at -60 mV: part I in
+    Fig. 10 (p. 16), where it sets the ratio a/b of the coupled model, and this paper as the solid line of the bottom panel of
+    Fig. 2 (p. 5), beside Oxford's measurements. Neither paper states the relation.
+  assumptions:
+    - "only the output m3 of coupled_steady_state is related; its inactivation curve 1 - x1z, which depends on K, has no counterpart here"
+    - "part I writes no rate expressions: its record adds those of Hodgkin and Huxley, as depolarization from V_rest; this paper prints them in the absolute membrane potential, so 35 = -(V_rest + 25) and 60 = -V_rest at V_rest = -60 mV"
+    - "regime added: potentials over both figures, and constants around the printed ones"
+- id: rel_hh_peak_ina_bezanilla1977_peak_open
+  kind: scales_as
+  a: clay2005/hh_peak_ina
+  b: bezanilla1977/hh_peak_open
+  mapping:   # the rates at V = 0 mV, and m and h at rest at Vh
+    alpha_m: "am_A*am_V/(1 - exp(-am_k*am_V))"
+    beta_m: "bm_A*exp(-bm_V/bm_S)"
+    alpha_h: "ah_A*exp(-ah_V/ah_S)"
+    beta_h: "1/(exp(-bh_k*bh_V) + 1)"
+    m0: "am_A*(Vh + am_V)/(1 - exp(-am_k*(Vh + am_V))) / (am_A*(Vh + am_V)/(1 - exp(-am_k*(Vh + am_V))) + bm_A*exp(-(Vh + bm_V)/bm_S))"
+    h0: "ah_A*exp(-(Vh + ah_V)/ah_S) / (ah_A*exp(-(Vh + ah_V)/ah_S) + 1/(exp(-bh_k*(Vh + bh_V)) + 1))"
+  regime: {V: [0, 0], Vh: [-100, -60], gNa: [65, 120], ENa: [20, 55], am_A: [0.08, 0.12], am_V: [32, 38], am_k: [0.08, 0.12], bm_A: [3, 5], bm_V: [55, 65], bm_S: [16, 20], ah_A: [0.05, 0.09], ah_V: [55, 65], ah_S: [18, 22], bh_V: [27, 33], bh_k: [0.08, 0.12]}
+  provenance: proposed
+  reason: >
+    Both take the peak of m^3 h of Hodgkin and Huxley (1952d) in a voltage step: part I as the largest open fraction (43% for
+    axon 17, p. 13), this paper as the peak inward current for a given maximal conductance (p. 13). In a step to a given
+    potential the driving force is constant, so the peak current is g'Na (E_Na - V) times the largest open fraction, and the
+    two follow the rates and the holding potential alike. Neither paper states the relation.
+  assumptions:
+    - "the relation is for a step to 0 mV, the potential of this paper's printed peak currents; across potentials the driving force changes the current and not the open fraction, so V is held and is not one of the variables compared"
+    - "kind scales_as because the outputs are a current density and a fraction; the factor between them, g'Na (E_Na - V), is not tested by it"
+    - "the relation joins the equations, not the values: part I uses the rates measured on axon 17, starting from m = 0 and h = 1, and this paper the 1952 rate expressions from the steady state at the holding potential"
+    - "regime added: holding potentials around this paper's -80 mV, its two conductances and two sodium potentials, and constants around the printed ones"
+# --- relate job with cole1960. This paper cites it for the delay of I_K after a hyperpolarizing prepulse and for the n^x model
+# (p. 69), and takes the powers 6 and 25 from it (cited.yaml). Both relations are scales_as because cole1960 gives I/I_inf and
+# the models here a current density: the two differ by the steady current, a constant factor in a step to one potential. Not entered:
+# - ik_step_revised and ik_two_step_revised against rise_power: the same n^x with the GHK driving force of Eq. 4, which is constant
+#   in a step to one potential, so they would repeat the relations below.
+# - clay1995_membrane against rise_power: this paper offers that scheme as an alternative to n^x, not as a form of it, and no
+#   model here gives its potassium current in a voltage step.
+# - the membrane models with n^x (Fig. 7): their outputs are action potentials, for which cole1960 has no model.
+# - eq6_time_at_level, eq7_rise, eq8_repol and eq9_repol_taux of cole1960 against ik_step_hh: each takes a row of Table I as a
+#   curve, which cannot be tested; the rise of Eqs. 6 and 7 is joined below through rise_power.
+- id: rel_cole1960_rise_power_ik_step_hh
+  kind: scales_as
+  a: cole1960/rise_power
+  b: clay2005/ik_step_hh
+  mapping:   # a_n = 0.01*105/(1 - exp(-10.5)) and b_n = 0.125*exp(-115/80) are the HH rates at +55 mV, in 1/ms
+    V: "55"
+    Vh: "-212"
+    t: "t/(0.01*105/(1 - exp(-10.5)) + 0.125*exp(-115/80))"
+    gK: "1000/(55 + 72)*(1 + 0.125*exp(-115/80)*(1 - exp(-10.5))/(0.01*105))**x"
+    EK: "-72"
+    x: "x"
+    Va: "50"
+    Vb: "60"
+    Ab: "0.125"
+    Sb: "80"
+    an_A: "0.01"
+    an_k: "0.1"
+  regime: {t: [0.1, 10], x: [4, 25]}
+  provenance: stated
+  citation: {page: 11, printed_page: "69", quote: "or in some instances values of x as high as 25, could provide a better", where: "Section 2.2"}
+  assumptions:
+    - "the paper says that Cole and Moore's model uses n^x(V,t), with x = 6 or as high as 25, in place of n^4; their equations are I = I_inf [1 - exp(-t/tau)]^x with x = 4, 6 and 25 (Eqs. 2, 4 and 5), entered as rise_power with t in units of tau. Here it is Eq. 3 with n^x, and tau = 1/(a_n + b_n) at the test potential"
+    - "Eqs. 2, 4 and 5 start from n0 = 0: the holding potential is set to Cole and Moore's largest hyperpolarization, -212 mV, where they assume n0 = 0 (p. 8) and the HH rates give n0 of the order of 1e-7"
+    - "added: the step goes to +55 mV, this paper's E_Na (p. 64), because Cole and Moore step to the sodium potential; the HH constants of a_n and b_n are used for every x, and they only set tau here"
+    - "g'K is chosen so that the steady current is 1 mA/cm^2 for every x, which stands for the division by I_inf in cole1960"
+    - "regime added: t/tau from 0.1 to 10 and the powers from 4 to 25"
+- id: rel_ik_step_hh_cole1960_delay_n25
+  kind: scales_as
+  a: clay2005/ik_step_hh
+  b: cole1960/rise_power
+  mapping:   # (t + t0)/tau with t0/tau = -ln(1 - n0/n_inf): rates at +55 mV for tau and n_inf, at Vh for n0
+    t: >-
+      t*(0.01*135/(1 - exp(-13.5)) + 0.1*exp(-140/25))
+      - log(1 - (1 + 0.1*exp(-140/25)*(1 - exp(-13.5))/(0.01*135))
+      /(1 + 0.1*exp(-(Vh + 85)/25)*(1 - exp(-0.1*(Vh + 80)))/(0.01*(Vh + 80))))
+    x: "25"
+  regime: {V: [55, 55], Vh: [-212, -60], t: [0.1, 8], gK: [36, 36], EK: [-72, -72], x: [25, 25], Va: [80, 80], Vb: [85, 85], Ab: [0.1, 0.1], Sb: [25, 25], an_A: [0.01, 0.01], an_k: [0.1, 0.1]}
+  provenance: proposed
+  reason: >
+    Cole and Moore's Eq. 6 (p. 9), I = I_inf {1 - exp[-(t + t0)/tau]}^25, puts the whole effect of the initial potential into the
+    delay t0 = tau ln[n_inf/(n_inf - n0)] (Eq. 3, p. 2). The n^25 current here, started from the steady state at the holding
+    potential, should follow the holding potential and time in the same way. This paper names the delay and the power 25 (p. 69)
+    but does not write the equation with t0.
+  assumptions:
+    - "the rates are this paper's for n^25 (p. 69): a_n with V + 80, b_n = 0.1 exp(-(V + 85)/25)"
+    - "Eq. 6 is rise_power with x = 25 evaluated at (t + t0)/tau; n0 is the steady state at the holding potential, so a prepulse is taken as long enough to reach it"
+    - "the test potential (+55 mV, this paper's E_Na) and the constants are fixed numbers in the mapping, so only time and the holding potential are compared"
+    - "regime added: holding potentials from Cole and Moore's -212 mV to -60 mV, and t from 0.1 to 8 ms"
+# --- relate job with fitzhugh1961. This paper gives Eq. 11 as "the Fitzhugh and Nagumo (FN) model (Fitzhugh, 1961; Nagumo et al., 1962)".
+# Nothing for cited.yaml: fn_a, fn_b and fn_c (0.14, 2.4, 0.008) are constants of Eq. 11's own scaling, and fitzhugh1961 prints
+# a = 0.7, b = 0.8, c = 3 for its form; carried through the change of variables below, the two sets are not the same values. Not entered:
+# - clay1995_membrane against hh_step_trace, the pair suggested by their shape: only the units of the ports agree. One has the
+#   three-state K+ scheme of Clay (1995), constant-field driving force and K+ accumulation, the other HH's n^4 and ohmic currents.
+# - hh_membrane (or hh_pulse_train) against hh_step_trace: both are Hodgkin and Huxley's equations, taken by each paper from
+#   HH (1952d) and not from the other; this paper's origin is entered above (rel_hh_membrane_from_hh1952d). The FitzHugh model
+#   gives a whole curve, which cannot be tested.
+# - na_activation against hh_vm_nullcline: m_inf^3 against m_inf, from the same rates; a power of a shared part, not one model.
+# - steady_iv against hh_iv: a steady current of the elevated-pHi model, with other K+, Na+ and leak currents, against HH's.
+- id: rel_fn_train_from_bvp
+  kind: derived_from
+  a: fitzhugh1961/bvp_step_trace
+  b: clay2005/fn_train
+  steps:
+    - "by words only: this paper gives Eq. 11 as FitzHugh's model and does not say how it follows from his Eqs. 1 and 2"
+    - "added, a linear change of variables (a, b, c and I_stim of Eq. 11; x, y, z, t_F and a_F, b_F, c_F of FitzHugh): with D = (1 - a + a^2)/3, s = sqrt(D/3), V0 = (1 + a)/3 and W0 = -V0 (V0 - 1)(V0 - a), put V = V0 - s x, W = W0 + D s y, t_F = sqrt(c) t"
+    - "added: Eq. 11 then is FitzHugh's Eqs. 1 and 2 with a_F = (V0 - b W0)/s, b_F = b D, c_F = D/sqrt(c), z = I_stim/(D s)"
+  provenance: stated
+  citation: {page: 21, printed_page: "79", quote: "these is the Fitzhugh and Nagumo (FN) model (Fitzhugh, 1961; Nagumo et al., 1962), given by", where: "text above Eq. 11"}
+  assumptions:
+    - "the relation joins the equations, not the protocols: bvp_step_trace gives x(t) after a step of z, fn_train the responses to a train of pulses, so no output of one is an output of the other"
+    - "x falls when V rises: FitzHugh's depolarization is negative x and his exciting (cathodal) z is negative, as is the I_stim that excites in Eq. 11; the port I of fn_train is -I_stim (q_stim_sign)"
+    - "Eq. 11 has its resting point at V = W = 0 for every a, b and c when I_stim = 0, and it is FitzHugh's resting point at z = 0 under this change of variables"
+# --- relate job with hodgkin1952_components (Hodgkin and Huxley 1952b, ref-hh1952b). This paper cites it for the gK-V curve obtained by
+# dividing I_K by the ohmic driving force (p. 61), for the leak current (p. 73), and with the whole 1952 series. Nothing for cited.yaml:
+# no datum here names ref-hh1952b; the data taken from Hodgkin and Huxley, gL among them, name ref-hh1952d. Not entered:
+# - clay1995_membrane against leak_two_point, the pair suggested by their shape: only the units of the ports agree. One gives the
+#   potentials of a firing membrane, the other solves two steady currents for a leak conductance and potential.
+# - the leak current: "Hodgkin and Huxley (1952b) recognized the existence of other ionic current pathways in nerve membrane which they
+#   lumped together" (p. 73) is a statement about a current. The models here take g and its reversal potential as inputs and
+#   leak_two_point gives them as outputs: a chain, not two versions of one law.
+# - ik_step_hh, hh_peak_ina against eq2_gk, eq1_gna: the same ohmic law, but the current is an output here and an input there;
+#   to map it, the current model itself would have to be written into the mapping, which would test nothing.
+# - ghk_flux against independence_ratio: at one potential the ratio of two constant-field currents has the form of the independence
+#   principle, but no model here gives that ratio, and the 1952b model is of sodium; neither paper states the link.
+# - time_constant_from_trace against tail_time_constant: general procedures on whole curves, which cannot be tested.
+- id: rel_ghk_iv_from_hh1952b_eq2_gk
+  kind: derived_from
+  a: hodgkin1952_components/eq2_gk
+  b: clay2005/ghk_iv
+  mapping: {V: "-60 - V", EK: "-60 - VK", kTq: "24"}
+  output_map: {I: gK}
+  steps:
+    - "by words only: the driving force (V - E_K), which HH factor out of I_K to get the gK-V curve, is replaced by the GHK dependence V (exp(q(V - E_K)/kT) - 1)/(exp(qV/kT) - 1) (Eq. 1), 'instead of' I_K = g_K (V - E_K)"
+  provenance: stated
+  citation: {page: 3, printed_page: "61", quote: "determined the activation curve for IK ; sometimes referred to", where: "Section 2.1.2"}
+  assumptions:
+    - "the step replaces one form by another; it is neither a limit nor a substitution of values, and the outputs differ (a conductance there, a current with an unprinted constant here), so the test cannot apply it and the paper's words stand as the evidence"
+    - "the sentence cites Hodgkin and Huxley (1952a, b) together; eq2_gk is Eq. 2 of 1952b"
+    - "1952b takes V and V_K as displacements from rest with depolarization negative; this paper uses the membrane potential, inside minus outside, with HH's rest at -60 mV, so V = -60 - V_HH"
+    - "kT/q = 24 mV is this paper's value at 6 degC (p. 61)"
+- id: rel_hh1952b_concentration_cell_nernst_potential
+  kind: same_as
+  a: hodgkin1952_components/concentration_cell
+  b: clay2005/nernst_potential
+  mapping: {Ko: "1000*K_ref", Ki: "1000*K_test", kTq: "1000*8.314462618*(T + 273.15)/96485.33212"}
+  output_map: {EK: dEK}
+  regime: {K_test: [0.005, 0.5], K_ref: [0.005, 0.5], T: [3, 22]}
+  provenance: proposed
+  reason: >
+    Both are the Nernst logarithm for potassium: the "ordinary equation for a concentration cell" that 1952b names and does not
+    print (its p. 21) gives -(RT/F) ln([K]test/[K]ref), and this paper writes the potassium reversal potential as 24 ln(K_s/K_i)
+    (p. 65). Neither paper states the link.
+  assumptions:
+    - "only the form is shared: a change of the potassium potential between two external solutions there, a reversal potential between outside and inside here; K_ref standing for K_o and K_test for K_i is a formal correspondence, not one of quantities"
+    - "1952b counts potentials outside minus inside and this paper inside minus outside; with that sign the reference, not the test, concentration takes the place of K_o"
+    - "1 mol/kg of water is taken as 1000 mM; only the ratio of the concentrations enters either model"
+    - "kT/q is RT/F in mV, with the R and F that concentration_cell uses; this paper prints 24 mV at 6 degC"
+    - "regime added: concentrations from 5 to 500 mM on both sides, and 3 to 22 degC"
+# --- relate job with hodgkin1952_inact (Hodgkin and Huxley 1952c, ref-hh1952c). This paper cites it only with the whole 1952 series
+# (pp. 59, 60 and 85) and states no relation to it; the h of the HH model is credited to 1952d. Nothing for cited.yaml: no datum here
+# names ref-hh1952c, and the constants of a_h and b_h are those of 1952d, which 1952c does not print. Not entered:
+# - the curve labelled HH in Fig. 11, the "'classical' inactivation curve" (p. 75): measurements with a 50 ms prepulse, credited to
+#   Clay (2003a), not a replot of Fig. 5 of 1952c. The paper prints no equation for it, so there is no model to relate.
+# - the time course of Fig. 11 (middle) against time_course_fig3: also data without an equation; relative_peaks only rescales it.
+# - inap_eq10 against h_eq1: Eq. 10 has a factor 1/(1 + exp(-(V + 65)/7)) with the same 7 mV, but it is an activation, rising with
+#   depolarization, of a current this paper gives to another channel; the likeness is of one factor, not of the models.
+# - vb_peak_ina against h_eq1: the same holding-potential dependence in the coupled scheme, whose inactivation is no separate h.
+# - hh_membrane, revised_membrane and the other membrane models: h is inside them and is not an output.
+- id: rel_hh_peak_ina_hh1952c_h_eq1
+  kind: scales_as
+  a: clay2005/hh_peak_ina
+  b: hodgkin1952_inact/h_eq1
+  mapping: {V: "-60 - Vh", Vh: "-2.5"}
+  regime: {V: [0, 0], Vh: [-100, -50], gNa: [120, 120], ENa: [55, 55], am_A: [0.1, 0.1], am_V: [35, 35], am_k: [0.1, 0.1], bm_A: [4, 4], bm_V: [60, 60], bm_S: [18, 18], ah_A: [0.07, 0.07], ah_V: [60, 60], ah_S: [20, 20], bh_V: [30, 30], bh_k: [0.1, 0.1]}
+  provenance: proposed
+  reason: >
+    1952c defines h through the sodium current in a test step that follows a long conditioning step, to which h is proportional
+    (p. 501), and gives its dependence on the conditioning potential as Eq. 1. The peak I_Na of the HH model here, in a step from
+    the steady state at the holding potential, is that experiment computed, so it should follow the holding potential as Eq. 1
+    follows V. Neither paper states the relation.
+  assumptions:
+    - "the holding potential stands for the conditioning potential, both held long enough for a steady state"
+    - "1952c takes V as the displacement from rest with depolarization negative; this paper uses the membrane potential, inside minus outside, with HH's rest at -60 mV, so V = -60 - Vh, where Vh is the holding potential of hh_peak_ina; the Vh of h_eq1 is another quantity, the potential of half inactivation"
+    - "half inactivation at V = -2.5 mV, the value 1952c prints with its Fig. 5"
+    - "kind scales_as because the outputs are a current density and a fraction; the maximal current is the factor between them and is not tested"
+    - "an exact match is not expected: the HH rates of 1952d give an h_oo that only approximates Eq. 1 (hodgkin1952d, p. 517), and near rest m is already above zero before the step, so the peak does not follow h alone"
+    - "regime added: holding potentials from -100 to -50 mV, that is V from +40 to -10 mV, inside the range of Fig. 5 of 1952c; the test step goes to 0 mV, and the constants are held at their printed values, since Eq. 1 describes the one curve they give"
+# --- relate job with hodgkin1952_na_k (Hodgkin and Huxley 1952a, ref-hh1952a). This paper cites it for the gK-V curve obtained by
+# factoring out the driving force (p. 61, with 1952b), for the gNa-V curve, which "does not require revision" (p. 70), and with the whole
+# 1952 series. Nothing for cited.yaml: no datum here names ref-hh1952a; the constants taken from Hodgkin and Huxley name ref-hh1952d.
+# Not entered:
+# - inap_eq10 against independence_eq12, the pair suggested by their shape: only the units of the ports agree. Eq. 10 is the current of a
+#   persistent Na+ channel at one external Na+; Eq. 12 takes a measured curve from one external Na+ to another, and takes and gives whole
+#   curves, which cannot be tested.
+# - inap_eq10, ghk_flux against independence_ratio_eq12: at one potential the ratio of two constant-field currents has the form of
+#   Eq. 12, but no model here gives that ratio and neither paper states the link.
+# - the gK-V curve (p. 61): 1952a defines gK in words and its record has no model of it; the sentence is entered above with 1952b's Eq. 2.
+# - hh_peak_ina against chord_conductance_na: the same ohmic law, but the current is an output here and an input there.
+# - nernst_potential against nernst_eq1_internal: one law solved for a potential here and for a concentration there, so the outputs differ.
+- id: rel_na_open_iv_linear_hh1952a
+  kind: approximated_by
+  a: clay2005/na_open_channel_iv
+  b: hodgkin1952_na_k/linear_current_na
+  mapping: {gNa: "0.26*gNa", V: "-60 - V", VNa: "-60 - ENa"}
+  regime: {V: [-80, 45], gNa: [180, 180], ENa: [55, 55], kTq: [24, 24], bCa: [0.4, 0.4], dCa: [0.38, 0.38]}
+  tolerance: 0.15
+  provenance: stated
+  citation: {page: 12, printed_page: "70", quote: "function of driving force, or nearly so, over the range of potentials spanned by the AP", where: "Section 2.3.1"}
+  assumptions:
+    - "the paper compares the shapes at a fixed open probability; both models are helpers that isolate that factor (Eq. 8 here, the definition of gNa in 1952a)"
+    - "added: 0.26, the chord conductance per unit of g'Na p_O. The paper prints no slope for the line; this one is chosen to make the largest relative error over the regime about as small as it can be, so the test is of linearity, not of the size of the current"
+    - "added: tolerance 15%, a reading of 'or nearly so'; the paper gives no number"
+    - "regime: V from the -80 mV to which the revised model repolarizes (p. 65) to the +45 mV of the highest overshoot (p. 71), for the 'range of potentials spanned by the AP'; E_Na = 55 mV and the constants of Eq. 8 as printed"
+    - "1952a takes V and V_Na as displacements from rest with depolarization negative and inward current positive; this paper uses the membrane potential, inside minus outside, with HH's rest at -60 mV, so V_HH = -60 - V; the rest cancels in V - V_Na"
+- id: rel_hh1952a_nernst_shift_eq3_nernst_potential
+  kind: same_as
+  a: hodgkin1952_na_k/nernst_shift_eq3
+  b: clay2005/nernst_potential
+  mapping: {Ko: "1", Ki: "ratio", kTq: "1000*8.314462618*T/96485.33212"}
+  output_map: {EK: dE}
+  regime: {ratio: [0.1, 30], T: [273.15, 300]}
+  provenance: proposed
+  reason: >
+    Both are the Nernst logarithm for a monovalent cation: Eq. 3 of 1952a (its p. 6) gives the shift of the sodium potential as
+    (RT/F) ln([Na]o/[Na]'o), and this paper writes the potassium reversal potential as 24 ln(K_s/K_i) (p. 65). Neither paper
+    states the link.
+  assumptions:
+    - "only the form is shared: a change of the sodium potential between two external solutions there, a potassium reversal potential between outside and inside here; [Na]'o/[Na]o standing for K_i/K_o is a formal correspondence, not one of quantities"
+    - "1952a counts E outside minus inside and this paper V inside minus outside; with that sign the test, not the reference, concentration takes the place of K_i"
+    - "only the ratio of the concentrations enters, so K_o is set to 1 mM and K_i to the ratio in mM"
+    - "kT/q is RT/F in mV, with the R and F that nernst_shift_eq3 uses; this paper prints 24 mV at 6 degC"
+    - "regime added: from 1952a's 10% sodium sea water (0.1) to K_i/K_o = 300/10 of this paper (30), and 0 to 27 degC"
+# --- relate job with hodgkin1952d (Hodgkin and Huxley 1952d, ref-hh1952d). This paper restates the 1952d model (Eqs. 2, 3, 5; pp. 62-64) and
+# revises it. Its n_oo^4 and its membrane are entered at the top of this file (rel_k_activation_same_as_hh_n4_step,
+# rel_hh_membrane_from_hh1952d); its I_K, m_oo^3 and peak I_Na are entered below. Values taken from 1952d are in cited.yaml. Not entered:
+# - clay1995_membrane against hh_anode_break, the pair suggested by their shape: only the units of the ports agree. One has the three-state
+#   K+ scheme of Clay (1995), constant-field driving force and K+ accumulation under a current pulse, the other HH's eqn. (26) released
+#   from a steady hyperpolarization.
+# - hh_pulse_train (Fig. 16B) against hh_membrane there: the same equations as hh_membrane here, whose origin is already entered, and it
+#   gives whole curves. The sentence crediting 1952d with the refractory period (p. 79) is about an observation, not about a model.
+# - the revised I_K (Eq. 4, b_n with 0.1 /ms and 25 mV): n_oo^4 with the revised b_n is k_activation at other input values, not another
+#   model; ik_step_revised and the revised membranes replace the ohmic driving force of eqn. (4) by the GHK one, which is
+#   neither a limit nor a substitution of values. That replacement is entered with 1952b (rel_ghk_iv_from_hh1952b_eq2_gk).
+# - membrane_time_constant against k_inductance: p. 75 calls the measured input resistance and time constant "consistent with the small
+#   signal impedance measurements" of 1952d, a comparison of measurements; R C has no counterpart among the models there.
+# - the leak current 0.3(V + 49) against leak_reversal: the potential is an input here and the output there, a chain and not one law twice.
+- id: rel_ik_step_hh_same_as_hh1952d_ik
+  kind: same_as
+  a: hodgkin1952d/ik_clamp_step
+  b: clay2005/ik_step_hh
+  mapping: {V: "-60 - V", Vh: "-60 - V0", t: "t", gK: "-gK", EK: "-60 - VK", x: "4", Va: "50", Vb: "60", Ab: "0.125", Sb: "80", an_A: "0.01", an_k: "0.1"}
+  regime: {gK: [20, 45], VK: [8, 16], V: [-120, 0], V0: [-10, 40], t: [0, 20]}
+  provenance: stated
+  citation: {page: 4, printed_page: "62", quote: "HH model. The model is given by", where: "text above Eq. 2; I_K is Eq. 3"}
+  assumptions:
+    - "ik_clamp_step is a helper model added to hodgkin1952d for this relation: its eqns. (4), (6) and (8)-(10) with the rates (12) and (13)"
+    - "1952d takes V, V_0 and V_K as displacements from rest with depolarization negative; this paper uses the membrane potential, inside minus outside, with HH's rest at -60 mV, so V = -60 - V_HH and E_K = -60 - V_K (V_K = +12 mV gives this paper's -72 mV)"
+    - "sign: 1952d counts inward current positive and this paper outward current. An output map cannot carry a sign, so g'K is mapped to -gbar_K; the conductance itself is positive in both papers"
+    - "the relation is for the HH constants of a_n and b_n and the power 4, which this paper prints below Eq. 3 (p. 63); they are for 6.3 degC there, and this paper applies no temperature factor"
+    - "regime added: steps to potentials between -60 and +60 mV from holding potentials between -100 and -50 mV, t up to the 20 ms of the step on p. 64, and gbar_K and V_K around the chosen 36 mS/cm^2 and +12 mV"
+- id: rel_na_activation_same_as_hh1952d_m3
+  kind: same_as
+  a: hodgkin1952d/m3_steady
+  b: clay2005/na_activation
+  mapping: {V: "-60 - V", am_A: "0.1", am_V: "35", am_k: "0.1", bm_A: "4", bm_V: "60", bm_S: "18"}
+  regime: {V: [-80, 20]}
+  provenance: stated
+  citation: {page: 5, printed_page: "63", quote: "The solid line represents m3N from", where: "Fig. 2 legend"}
+  assumptions:
+    - "m3_steady is a helper model added to hodgkin1952d for this relation: m_oo of its eqns. (20) and (21), cubed as in eqn. (14)"
+    - "V = -60 - V_HH, as for rel_k_activation_same_as_hh_n4_step"
+    - "regime added: the potential axis of the bottom panel of Fig. 2, -80 to +20 mV"
+- id: rel_hh_peak_ina_hh1952d_ina
+  kind: approximated_by
+  a: clay2005/hh_peak_ina
+  b: hodgkin1952d/ina_clamp_step
+  mapping: {gNa: "gNa", VNa: "-60 - ENa", V: "-60 - V", V0: "-60 - Vh", t: "0.68", T: "6.3", Q10: "3"}
+  regime: {V: [0, 0], Vh: [-100, -60], gNa: [65, 120], ENa: [20, 55], am_A: [0.1, 0.1], am_V: [35, 35], am_k: [0.1, 0.1], bm_A: [4, 4], bm_V: [60, 60], bm_S: [18, 18], ah_A: [0.07, 0.07], ah_V: [60, 60], ah_S: [20, 20], bh_V: [30, 30], bh_k: [0.1, 0.1]}
+  tolerance: 0.01
+  provenance: stated
+  citation: {page: 13, printed_page: "71", quote: "A similar result is obtained in the HH model if", where: "Section 2.3.2"}
+  assumptions:
+    - "the paper says its peak current is that of the HH model (Eq. 5, which is eqns. (3) and (14)-(16) of 1952d); ina_clamp_step gives the current at a time t and not its peak, so the peak is related to the current at one fixed time"
+    - "added: t = 0.68 ms, the time of the peak in a step from -80 to 0 mV, found by running ina_clamp_step; it is 0.667 to 0.681 ms for holding potentials from -60 to -100 mV, and the current is flat about its peak. Kind approximated_by because a peak is not a current at a fixed time"
+    - "added: tolerance 1%; the paper gives none, the sentence being about the size of g'Na"
+    - "signs agree: the peak is printed here as a positive inward amplitude, and 1952d counts inward current positive. V = -60 - V_HH and V_Na = -60 - E_Na, with HH's rest at -60 mV"
+    - "T = 6.3 degC makes the temperature factor of 1952d one; this paper applies no factor (its experiments are at 6 degC)"
+    - "regime added: the step to 0 mV of p. 71, holding potentials around its -80 mV, its two conductances and two sodium potentials; the rate constants are held at the printed values, since ina_clamp_step has them built in"
+# --- relate job with nagumo1962 (Nagumo et al. 1962, ref-nagumo1962). This paper cites it once, for Eq. 11, "the Fitzhugh and Nagumo (FN)
+# model (Fitzhugh, 1961; Nagumo et al., 1962)" (p. 79). nagumo1962's space-clamped form of that model is its Eq. 2, whose only model
+# there is the resting state under a constant J (bvp_rest_eq2); fn_rest, a helper model, gives Eq. 11 at rest to meet it. Nothing for
+# cited.yaml: no datum here names ref-nagumo1962 (fn_a, fn_b, fn_c name ref-fitzhugh1961), and nagumo1962 prints no a, b or c for its
+# Eq. 2, only conditions on them. Not entered:
+# - clay1995_membrane against leak_rest_eq1, the pair suggested by their shape: only the units of the ports agree. One gives the
+#   potentials of a firing membrane with the three-state K+ scheme of Clay (1995) and constant-field driving force, the other the leakage
+#   potential that puts the rest of HH's equations at V = 0.
+# - hh_membrane against leak_rest_eq1: both take Hodgkin and Huxley's equations from HH (1952d) and not from each other, and both
+#   origins are entered as relations to hodgkin1952d. The leak potential is an input here and the output there, a chain and not one law twice.
+# - fn_train against bvp_line_eq23 and the wave models of Eq. 25: those are the distributed line for b = 0 (nagumo1962, Eqs. 19-23);
+#   Eq. 11 has no distance and b = 2.4, and this paper states nothing about propagation in the FN model.
+# - fn_train against bvp_rest_eq2: one gives responses to a train of pulses, the other a resting state. The equations under both are
+#   joined below at rest through fn_rest, and as equations of motion by the steps of rel_fn_train_from_bvp, FitzHugh's form being the same.
+- id: rel_fn_rest_nagumo1962_bvp_rest_u
+  kind: same_as
+  a: clay2005/fn_rest
+  b: nagumo1962/bvp_rest_eq2
+  mapping:   # V0 = (1 + a)/3, W0 = -V0 (V0 - 1)(V0 - a), D = (1 - a + a^2)/3, s = sqrt(D/3): a = (V0 - b W0)/s, b = b D, J = -I/(D s)
+    a: "((1 + a)/3 + b*(1 + a)/3*((1 + a)/3 - 1)*((1 + a)/3 - a))/(sqrt(1 - a + a**2)/3)"
+    b: "b*(1 - a + a**2)/3"
+    J: "-I/((1 - a + a**2)/3*sqrt(1 - a + a**2)/3)"
+  output_map: {u: u}
+  regime: {a: [0.05, 0.45], b: [1, 3], I: [-0.3, 0.3]}
+  provenance: stated
+  citation: {page: 21, printed_page: "79", quote: "these is the Fitzhugh and Nagumo (FN) model (Fitzhugh, 1961; Nagumo et al., 1962), given by", where: "text above Eq. 11"}
+  assumptions:
+    - "added: the change of variables. This paper gives Eq. 11 as Nagumo et al.'s model and does not say how it follows from their Eq. 2, J = (1/c) du/dt - w - (u - u^3/3), c dw/dt + bw = a - u. With V = V0 - s u, W = W0 + D s w and time multiplied by sqrt(c), Eq. 11 is their Eq. 2, with their c = D/sqrt(c)"
+    - "fn_rest is a helper model added to this record for this relation: Eq. 11 at dV/dt = dW/dt = 0, solved in V and W, then written as u = (V0 - V)/s and w = (W - W0)/(D s)"
+    - "the test compares the two resting states under a constant stimulus; c, and with it the time course, drops out of the resting state and is not tested here"
+    - "u falls when V rises: a depolarization is negative u there, as it is negative V in nagumo1962's Eq. 1, and positive V here. The port I is -I_stim, as in fn_train (q_stim_sign), so J = I_stim/(D s)"
+    - "regime added: a and b around the printed 0.14 and 2.4, and constant stimuli of either sign up to beyond the printed pulse amplitude of 0.22. It keeps b D < 1, nagumo1962's condition b < 1 (its conditions 3), where the resting state is unique"
+- id: rel_fn_rest_nagumo1962_bvp_rest_w
+  kind: same_as
+  a: clay2005/fn_rest
+  b: nagumo1962/bvp_rest_eq2
+  mapping:   # as in rel_fn_rest_nagumo1962_bvp_rest_u
+    a: "((1 + a)/3 + b*(1 + a)/3*((1 + a)/3 - 1)*((1 + a)/3 - a))/(sqrt(1 - a + a**2)/3)"
+    b: "b*(1 - a + a**2)/3"
+    J: "-I/((1 - a + a**2)/3*sqrt(1 - a + a**2)/3)"
+  output_map: {w: w}
+  regime: {a: [0.05, 0.45], b: [1, 3], I: [-0.3, 0.3]}
+  provenance: stated
+  citation: {page: 21, printed_page: "79", quote: "these is the Fitzhugh and Nagumo (FN) model (Fitzhugh, 1961; Nagumo et al., 1962), given by", where: "text above Eq. 11"}
+  assumptions:
+    - "the recovery variable of the same resting state; everything else as in rel_fn_rest_nagumo1962_bvp_rest_u"
+# --- relate job with vandenberg1991 (ref-vandenberg1991b). It supersedes the note at the top of this file: the helper models
+# vb_open_probability and vb_open_probability_corrected give p_O of Appendix A, which ext_states there also gives. Not entered:
+# - clay1995_membrane against ext_recovery, the pair suggested by their shape: only units agree. One is a membrane with a potassium
+#   scheme, the other the recovery time constant of sodium channels.
+# - vb_peak_ina, vb_persistent and the membranes with this sodium current: they are p_O times Eq. 8, whose driving force and
+#   block come from Clay (1998) and Vandenberg and Bezanilla (1991a), not from 1991b; the relation is that of p_O.
+# - the rates of Appendix A one by one against ext_rate there: rel_vb1991_appendix_a_shifted tests them together.
+- id: rel_vb1991_appendix_a_printed
+  kind: same_as
+  a: vandenberg1991/ext_states
+  b: clay2005/vb_open_probability
+  mapping:
+    V: "V"
+    Vh: "V_hold"
+    t: "t"
+    V10: "0"
+    A_y: "A_y/1000"
+    s_y: "q_y*x_y/RT_F"
+    A_z: "A_z/1000"
+    s_z: "-q_z*x_z/RT_F"
+    A_a: "A_a/1000"
+    s_a: "q_a*x_a/RT_F"
+    A_b: "A_b/1000"
+    s_b: "-q_b*x_b/RT_F"
+    A_c: "A_c/1000"
+    s_c: "q_c*x_c/RT_F"
+    A_d: "A_d/1000"
+    s_d: "-q_d*x_d/RT_F"
+    A_f: "A_f/1000"
+    s_f: "q_f*x_f/RT_F"
+    A_i: "A_i/1000"
+    s_i: "-q_i*x_i/RT_F"
+    A_g: "A_g/1000"
+    s_g: "q_g*x_g/RT_F"
+    A_j: "A_g*A_i/A_f/1000"
+    s_j: "(q_g*x_g - q_i*x_i - q_f*x_f)/RT_F"
+  output_map: {P_O: P_O}
+  regime: {A_y: [8304.5, 33218], q_y: [1.50, 1.50], x_y: [0.22, 0.22], A_z: [485.5, 1942], q_z: [1.50, 1.50], x_z: [0.78, 0.78], A_a: [2875, 11500], q_a: [0.42, 0.42], x_a: [0.99, 0.99], A_b: [2162.5, 8650], q_b: [0.42, 0.42], x_b: [0.01, 0.01], A_c: [7834.5, 31338], q_c: [1.91, 1.91], x_c: [0.75, 0.75], A_d: [680.5, 2722], q_d: [1.91, 1.91], x_d: [0.25, 0.25], A_f: [216, 864], q_f: [0.91, 0.91], x_f: [0.001, 0.001], A_i: [2, 8], q_i: [0.91, 0.91], x_i: [0.999, 0.999], A_g: [385, 1540], q_g: [0.91, 0.91], x_g: [0.001, 0.001], RT_F: [24, 25], V_hold: [-110, -60], V: [-50, 60], t: [0.1, 5]}
+  provenance: stated
+  citation: {page: 28, printed_page: "86", quote: "the open state (state O) of the Vandenberg and Bezanilla (1991b) model", where: "Appendix A"}
+  assumptions:
+    - "form only: the rates are mapped symbol by symbol (1/s to 1/ms, slope = +/- q x/(RT/F), V10 = 0) and Appendix A's own numbers are not used; those are tested in rel_vb1991_appendix_a_rates"
+    - "j is mapped as g i/f, as Table 3 of vandenberg1991 defines it; Appendix A gives j a value of its own and prints neither g nor i"
+    - "regime added: each zero-voltage rate within a factor of two of Table 3, its q and x as printed, steps to -50 to +60 mV from -110 to -60 mV, 0.1 to 5 ms"
+    - "Eqs. A.2 and A.3 are taken as printed; q_vb_misprints says why they do not follow from the diagram"
+- id: rel_vb1991_appendix_a_corrected
+  kind: same_as
+  a: vandenberg1991/ext_states
+  b: clay2005/vb_open_probability_corrected
+  mapping:
+    V: "V"
+    Vh: "V_hold"
+    t: "t"
+    V10: "0"
+    A_y: "A_y/1000"
+    s_y: "q_y*x_y/RT_F"
+    A_z: "A_z/1000"
+    s_z: "-q_z*x_z/RT_F"
+    A_a: "A_a/1000"
+    s_a: "q_a*x_a/RT_F"
+    A_b: "A_b/1000"
+    s_b: "-q_b*x_b/RT_F"
+    A_c: "A_c/1000"
+    s_c: "q_c*x_c/RT_F"
+    A_d: "A_d/1000"
+    s_d: "-q_d*x_d/RT_F"
+    A_f: "A_f/1000"
+    s_f: "q_f*x_f/RT_F"
+    A_i: "A_i/1000"
+    s_i: "-q_i*x_i/RT_F"
+    A_g: "A_g/1000"
+    s_g: "q_g*x_g/RT_F"
+    A_j: "A_g*A_i/A_f/1000"
+    s_j: "(q_g*x_g - q_i*x_i - q_f*x_f)/RT_F"
+  output_map: {P_O: P_O}
+  regime: {A_y: [8304.5, 33218], q_y: [1.50, 1.50], x_y: [0.22, 0.22], A_z: [485.5, 1942], q_z: [1.50, 1.50], x_z: [0.78, 0.78], A_a: [2875, 11500], q_a: [0.42, 0.42], x_a: [0.99, 0.99], A_b: [2162.5, 8650], q_b: [0.42, 0.42], x_b: [0.01, 0.01], A_c: [7834.5, 31338], q_c: [1.91, 1.91], x_c: [0.75, 0.75], A_d: [680.5, 2722], q_d: [1.91, 1.91], x_d: [0.25, 0.25], A_f: [216, 864], q_f: [0.91, 0.91], x_f: [0.001, 0.001], A_i: [2, 8], q_i: [0.91, 0.91], x_i: [0.999, 0.999], A_g: [385, 1540], q_g: [0.91, 0.91], x_g: [0.001, 0.001], RT_F: [24, 25], V_hold: [-110, -60], V: [-50, 60], t: [0.1, 5]}
+  provenance: stated
+  citation: {page: 28, printed_page: "86", quote: "the open state (state O) of the Vandenberg and Bezanilla (1991b) model", where: "Appendix A"}
+  assumptions:
+    - "form only: the rates are mapped symbol by symbol (1/s to 1/ms, slope = +/- q x/(RT/F), V10 = 0) and Appendix A's own numbers are not used; those are tested in rel_vb1991_appendix_a_rates"
+    - "j is mapped as g i/f, as Table 3 of vandenberg1991 defines it; Appendix A gives j a value of its own and prints neither g nor i"
+    - "regime added: each zero-voltage rate within a factor of two of Table 3, its q and x as printed, steps to -50 to +60 mV from -110 to -60 mV, 0.1 to 5 ms"
+    - "Eqs. A.2 and A.3 are taken as the diagram of p. 71 gives them (the corrections of the variant), which is the scheme the sentence names"
+- id: rel_vb1991_appendix_a_rates
+  kind: approximated_by
+  a: vandenberg1991/ext_states
+  b: clay2005/vb_open_probability_corrected
+  mapping:
+    V: "V"
+    Vh: "V_hold"
+    t: "t"
+    V10: "10"
+    A_a: "7.55"
+    s_a: "0.017"
+    A_b: "5.6"
+    s_b: "-0.00017"
+    A_c: "21.0"
+    s_c: "0.06"
+    A_d: "1.8"
+    s_d: "-0.02"
+    A_f: "0.56"
+    s_f: "0.00004"
+    A_g: "0.998"
+    s_g: "0.00004"
+    A_i: "0.00505"
+    s_i: "-0.038"
+    A_j: "0.009"
+    s_j: "-0.038"
+    A_y: "22.0"
+    s_y: "0.014"
+    A_z: "1.26"
+    s_z: "-0.048"
+  output_map: {P_O: P_O}
+  regime: {A_y: [16609, 16609], q_y: [1.50, 1.50], x_y: [0.22, 0.22], A_z: [971, 971], q_z: [1.50, 1.50], x_z: [0.78, 0.78], A_a: [5750, 5750], q_a: [0.42, 0.42], x_a: [0.99, 0.99], A_b: [4325, 4325], q_b: [0.42, 0.42], x_b: [0.01, 0.01], A_c: [15669, 15669], q_c: [1.91, 1.91], x_c: [0.75, 0.75], A_d: [1361, 1361], q_d: [1.91, 1.91], x_d: [0.25, 0.25], A_f: [432, 432], q_f: [0.91, 0.91], x_f: [0.001, 0.001], A_i: [4, 4], q_i: [0.91, 0.91], x_i: [0.999, 0.999], A_g: [770, 770], q_g: [0.91, 0.91], x_g: [0.001, 0.001], RT_F: [24, 24], V_hold: [-110, -60], V: [-50, 60], t: [0.1, 5]}
+  tolerance: 0.1
+  provenance: stated
+  citation: {page: 28, printed_page: "86", quote: "the open state (state O) of the Vandenberg and Bezanilla (1991b) model", where: "Appendix A"}
+  assumptions:
+    - "the sentence is read as covering the rate constants as well as the scheme: the paper gives those of Appendix A as this model's and mentions no change to them. Entered as an approximation because rounding alone would forbid equality"
+    - "g and i are not printed in Appendix A; they are the record's added values (added.yaml: 0.998 and 0.00505 per ms)"
+    - "tolerance 0.1 relative error is added; regime added: steps to -50 to +60 mV from -110 to -60 mV, 0.1 to 5 ms"
+- id: rel_vb1991_appendix_a_shifted
+  kind: approximated_by
+  a: vandenberg1991/ext_states
+  b: clay2005/vb_open_probability_corrected
+  mapping:
+    V: "V + 10"
+    Vh: "V_hold + 10"
+    t: "t/1.31"
+    V10: "10"
+    A_a: "7.55"
+    s_a: "0.017"
+    A_b: "5.6"
+    s_b: "-0.00017"
+    A_c: "21.0"
+    s_c: "0.06"
+    A_d: "1.8"
+    s_d: "-0.02"
+    A_f: "0.56"
+    s_f: "0.00004"
+    A_g: "0.998"
+    s_g: "0.00004"
+    A_i: "0.00505"
+    s_i: "-0.038"
+    A_j: "0.009"
+    s_j: "-0.038"
+    A_y: "22.0"
+    s_y: "0.014"
+    A_z: "1.26"
+    s_z: "-0.048"
+  output_map: {P_O: P_O}
+  regime: {A_y: [16609, 16609], q_y: [1.50, 1.50], x_y: [0.22, 0.22], A_z: [971, 971], q_z: [1.50, 1.50], x_z: [0.78, 0.78], A_a: [5750, 5750], q_a: [0.42, 0.42], x_a: [0.99, 0.99], A_b: [4325, 4325], q_b: [0.42, 0.42], x_b: [0.01, 0.01], A_c: [15669, 15669], q_c: [1.91, 1.91], x_c: [0.75, 0.75], A_d: [1361, 1361], q_d: [1.91, 1.91], x_d: [0.25, 0.25], A_f: [432, 432], q_f: [0.91, 0.91], x_f: [0.001, 0.001], A_i: [4, 4], q_i: [0.91, 0.91], x_i: [0.999, 0.999], A_g: [770, 770], q_g: [0.91, 0.91], x_g: [0.001, 0.001], RT_F: [24, 24], V_hold: [-120, -70], V: [-60, 50], t: [0.1, 5]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >
+    Every rate printed in Appendix A is close to that of Table 3 of vandenberg1991 (p. 1524) taken 10 mV more negative and
+    multiplied by about 1.3: the ratios of the prefactors run from 1.26 (j) to 1.34 (c) and the voltage dependences agree to
+    within rounding, but for z (0.0488 per mV there, 0.048 here). If so, p_O here is theirs with the potential shifted by 10 mV and time divided by 1.3. The paper
+    mentions neither change.
+  assumptions:
+    - "1.31 is the mean of the eight ratios, 1.32 (y), 1.30 (z), 1.31 (a), 1.29 (b), 1.34 (c), 1.32 (d), 1.30 (f), 1.26 (j); it was not adjusted to the test"
+    - "the test is partly circular: g and i, not printed in Appendix A, were added in this record by assuming this same change"
+    - "a step from 5 degC (vandenberg1991) to the 6 degC of the experiments reviewed here would need a Q10 of about 15 to give the factor; no reason for it or for the shift is printed"
+    - "tolerance 0.1 relative error is added; regime added: steps of the 1991 model to -60 to +50 mV from -120 to -70 mV, 0.1 to 5 ms"
+# --- relate job with zagotta1994. This paper cites it twice: for K+ channel gating models "of ever increasing complexity" (pp. 69-70), and
+# (p. 85) as a Markov model that supersedes the description of I_K, adding that HH's n^4 "can be described in a similar manner". The second
+# is entered below, on Scheme I of zagotta1994, the kind of scheme that paper itself calls HH's (its p. 324). Nothing for cited.yaml: no
+# value here is said to come from zagotta1994, and that paper, being earlier, takes none from this one. Not entered:
+# - clay1995_membrane against classD_equilibrium_params, the pair suggested by their shape: only the units of some ports agree. One is a
+#   membrane firing an action potential, the other turns two rates into an equilibrium constant and its e-fold voltage.
+# - the Clay (1995) scheme (C1, C2, O with a time-dependent rate) against the class D schemes: this paper offers it as an alternative to
+#   schemes like those (p. 70), not as a form or limit of them, and here it is only run inside a membrane.
+- id: rel_zagotta1994_scheme1_ik_step_hh
+  kind: scales_as
+  a: zagotta1994/scheme1_activation_from_rest
+  b: clay2005/ik_step_hh
+  mapping:   # a_n = alpha/1000 and b_n = beta/1000 (1/ms) at the test potential of +55 mV
+    V: "55"
+    Vh: "-212"
+    t: "t"
+    gK: "1000/(55 + 72)*((alpha + beta)/alpha)**4"
+    EK: "-72"
+    x: "4"
+    Va: "50"
+    Vb: "60"
+    Ab: "beta/1000*exp(115/80)"
+    Sb: "80"
+    an_A: "alpha/1000*(1 - exp(-10.5))/105"
+    an_k: "0.1"
+  output_map: {I: Po_rel}
+  regime: {alpha: [100, 1100], beta: [10, 200], n: [4, 4], t: [0.5, 20]}
+  provenance: stated
+  citation: {page: 27, printed_page: "85", quote: "mechanisms can be described in a similar manner", where: "Section 7, last paragraph"}
+  assumptions:
+    - "the sentence before the quote describes the model of Zagotta et al. (1994) as a Markov model with several states connected by voltage-dependent parameters. The Markov form of n^4 is taken to be Scheme I there, four independent and identical transitions, the class which that paper says is typified by Hodgkin and Huxley's scheme (its p. 324); it is not the class D model that paper arrives at"
+    - "scheme1_activation_from_rest starts with every channel in C1, so the holding potential here is set to -212 mV, as in rel_cole1960_rise_power_ik_step_hh, where n is close to 0"
+    - "kind scales_as because the outputs are a current density and an open probability relative to its steady value. g'K is chosen so that the steady current is 1 mA/cm^2 for all rates, which stands for that division; the test compares the dependence on time and on both rates"
+    - "added: the step goes to +55 mV; the prefactors of a_n and b_n are set so that they equal alpha and beta there"
+    - "regime added: rates around HH's at +55 mV (a_n about 1050 /s, b_n about 30 /s) and below, 0.5 to 20 ms"
+- id: rel_k_activation_zagotta1994_eq3
+  kind: approximated_by
+  a: clay2005/k_activation
+  b: zagotta1994/po_eq3_power_boltzmann
+  mapping: {n: "x", K0: "162.200", z: "2.24686", VT: "24", V: "V"}
+  output_map: {Po: nx}
+  regime: {V: [-60, 40], x: [4, 4], Va: [50, 50], Vb: [60, 60], shift: [0, 0], Ab: [0.1, 0.1], Sb: [25, 25], an_A: [0.01, 0.01], an_k: [0.1, 0.1]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >
+    The equilibrium side of rel_zagotta1994_scheme1_ik_step_hh, for this paper's revised n_oo^4. Zagotta et al. give the equilibrium open
+    probability of n independent and identical transitions as the n-th power of a Boltzmann (their Eq. 3, p. 325) if the equilibrium constant
+    K of one transition is exponential in voltage. Here K = a_n/b_n, and b_n is exponential but a_n is not (it becomes linear in V), so
+    Eq. 3 can only approximate n_oo^4. Neither paper compares the two curves.
+  assumptions:
+    - "the Boltzmann constants are printed by neither paper: they match ln(a_n/b_n) and its slope at the midpoint of the revised n_oo (-54.36 mV, e-fold 10.68 mV), the rule used in zagotta1994/rel_hh_n_inf_boltzmann_eq3; K0 is the value at 0 mV, and kT/q = 24 mV is this paper's"
+    - "both papers count V as the absolute membrane potential, depolarization positive"
+    - "tolerance 0.1 is added, the one of that same relation; regime added: -60 to +40 mV, chosen knowing that the error grows below it (about 0.27 at -70 mV), where n_oo^4 is small"
+    - "with HH's own b_n (0.125 /ms, 80 mV) the same rule gives an error of about 0.22 over this range: the revised curve is nearer to a power of a Boltzmann than HH's"
+    - "the relation joins the forms, not the channels: a squid axon K+ current here, Shaker channels there"

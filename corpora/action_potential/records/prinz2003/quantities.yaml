@@ -1,62 +1,97 @@
-- {id: g_na_max, name: maximal conductance density of INa, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_cat_max, name: maximal conductance density of ICaT (transient Ca2+ current), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_cas_max, name: maximal conductance density of ICaS (slow Ca2+ current), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_a_max, name: maximal conductance density of IA (transient K+ current), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_kca_max, name: maximal conductance density of IKCa (Ca2+-dependent K+ current), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_kd_max, name: maximal conductance density of IKd (delayed rectifier), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_h_max, name: maximal conductance density of IH (hyperpolarization-activated current), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: g_leak_max, name: maximal conductance density of Ileak, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: na_reversal, name: Na+ reversal potential, dimension: "[electric_potential]"}
-- {id: k_reversal, name: "K+ reversal potential (IA, IKCa, IKd)", dimension: "[electric_potential]"}
-- {id: h_reversal, name: reversal potential of IH, dimension: "[electric_potential]"}
-- {id: leak_reversal, name: reversal potential of Ileak, dimension: "[electric_potential]"}
-- {id: membrane_area, name: membrane area A of the single compartment, dimension: "[length]**2"}
-- {id: membrane_capacitance, name: total membrane capacitance C of the compartment, dimension: "[capacitance]"}
-- {id: ca_buffer_time_constant, name: Ca2+ buffering time constant tau_Ca, dimension: "[time]"}
-- {id: ca_current_to_concentration, name: factor f translating Ca2+ current into intracellular concentration change, dimension: "[substance]/[length]**3/[current]"}
-- {id: resting_ca, name: "steady-state intracellular Ca2+ concentration without Ca2+ influx, [Ca2+]_0", dimension: "[substance]/[length]**3"}
-- {id: extracellular_ca, name: extracellular Ca2+ concentration, dimension: "[substance]/[length]**3"}
-- {id: initial_ca, name: initial intracellular Ca2+ concentration of a simulation, dimension: "[substance]/[length]**3"}
-- {id: initial_potential, name: initial membrane potential of a simulation, dimension: "[electric_potential]"}
-- {id: temperature, name: absolute temperature in the Nernst equation for E_Ca, dimension: "[temperature]"}
-- {id: spike_frequency, name: discharge frequency of a tonically active neuron (inverse IMI), dimension: "1/[time]"}
-- {id: area_under_peak, name: "area under one discharge between -40 and -15 mV (increase of the integral T per discharge)", dimension: "[electric_potential]*[time]"}
-- {id: peak_potential, name: membrane potential at the peak of a discharge, dimension: "[electric_potential]"}
-- {id: burst_period, name: burst period of a bursting neuron, dimension: "[time]"}
-- {id: burst_duration, name: burst duration (period minus largest interspike interval), dimension: "[time]"}
-- {id: duty_cycle, name: duty cycle (burst duration divided by period), dimension: dimensionless}
-- {id: spikes_per_burst, name: number of maxima above 0 mV per burst period, dimension: dimensionless}
-- {id: maxima_per_period, name: number of voltage maxima per burst period, dimension: dimensionless}
-- {id: maxima_count, name: number of voltage maxima in the classification window, dimension: dimensionless}
-- {id: periodicity_flag, name: "whether the strict 1% periodicity criterion was met (1) or only the 10% irregular-burster criterion (0)", dimension: dimensionless}
-- {id: slow_wave_lowest, name: lowest point of the slow wave, dimension: "[electric_potential]"}
-- {id: slow_wave_highest, name: highest point of the slow wave (last voltage maximum in the burst), dimension: "[electric_potential]"}
-- {id: slow_wave_amplitude, name: slow-wave amplitude (highest minus lowest point), dimension: "[electric_potential]"}
-- {id: grid_values_per_conductance, name: number of grid values each maximal conductance takes, dimension: dimensionless}
-- {id: conductance_dimensions, name: number of maximal conductances varied, dimension: dimensionless}
-- {id: neuron_count, name: number of model neurons in a set, dimension: dimensionless}
-- {id: family_count, name: number of one-conductance families of grid neurons, dimension: dimensionless}
-- {id: neuron_percentage, name: a set of model neurons as a percentage of a larger set, dimension: dimensionless}
-- {id: pacemaker_count, name: number of the 9 pacemaker models that are a direct grid neighbour of another, dimension: dimensionless}
-- {id: distinct_value_count, name: number of distinct grid values one maximal conductance takes among the 9 pacemaker models, dimension: dimensionless}
-- {id: conductance_difference_count, name: number of maximal conductances in which a pacemaker model differs from its nearest other pacemaker model, dimension: dimensionless}
-- {id: pacemaker_group_count, name: number of groups of directly neighbouring pacemaker models of a given size, dimension: dimensionless}
-- {id: stimulus_phase, name: "stimulus phase Delta T / P of an inhibitory pulse (time after the preceding burst onset over the free-run period)", dimension: dimensionless}
-- {id: phase_response, name: "normalized period change Delta P / P caused by an inhibitory pulse (positive: delay)", dimension: dimensionless}
-- {id: synaptic_conductance, name: amplitude of the square inhibitory synaptic conductance pulse, dimension: "[current]/[electric_potential]"}
-- {id: synaptic_reversal, name: reversal potential of the inhibitory synaptic current, dimension: "[electric_potential]"}
-- {id: pulse_duration_fraction, name: duration of the inhibitory pulse as a fraction of the free-run burst period, dimension: dimensionless}
-- {id: injected_current, name: DC current injected into the model neuron, dimension: "[current]"}
-- {id: steady_state_frequency, name: steady-state discharge frequency during DC current injection, dimension: "1/[time]"}
-- {id: delay_fraction, name: share of a burster's period in which an inhibitory input delays the next burst, dimension: dimensionless}
-- {id: neutral_phase, name: "stimulus phase at which an inhibitory input does not change the timing of the next burst (PRC zero crossing)", dimension: dimensionless}
-- {id: resting_potential, name: resting membrane potential of a silent model neuron, dimension: "[electric_potential]"}
-- {id: pacemaker_index, name: position of a pacemaker model in the list of the 9 models of Fig. 10 (a label in printed order), dimension: dimensionless}
-- {id: identical_conductance_count, name: number of the 8 maximal conductances that two pacemaker models have in common, dimension: dimensionless}
+- {id: g_na_max, name: maximal conductance density of INa, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_sodium_conductance}
+- {id: g_cat_max, name: maximal conductance density of ICaT (transient Ca2+ current), dimension: "[current]/[electric_potential]/[length]**2", canonical_none: "the registry's calcium conductances are named by threshold (low-threshold T-type, high-threshold L-type); the paper calls ICaT only 'a transient Ca2+ current' of lobster STG neurons and gives no threshold class (Table 1, p. 2: half-activation at -27.1 mV, less negative than that of ICaS), so neither entry is shown to be this quantity"}
+- {id: g_cas_max, name: maximal conductance density of ICaS (slow Ca2+ current), dimension: "[current]/[electric_potential]/[length]**2", canonical_none: "the registry's calcium conductances are named by threshold (low-threshold T-type, high-threshold L-type); the paper's ICaS is a slow Ca2+ current of lobster STG neurons with half-activation at -33 mV (Table 1, p. 2), not stated to be high-threshold or L-type, so neither entry is shown to be this quantity"}
+- {id: g_a_max, name: maximal conductance density of IA (transient K+ current), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_a_conductance}
+- {id: g_kca_max, name: maximal conductance density of IKCa (Ca2+-dependent K+ current), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_kca_conductance}
+- {id: g_kd_max, name: maximal conductance density of IKd (delayed rectifier), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_delayed_rectifier_conductance}
+- {id: g_h_max, name: maximal conductance density of IH (hyperpolarization-activated current), dimension: "[current]/[electric_potential]/[length]**2", canonical_none: "the registry has no hyperpolarization-activated (H) conductance"}
+- {id: g_leak_max, name: maximal conductance density of Ileak, dimension: "[current]/[electric_potential]/[length]**2", canonical: leak_conductance}
+- {id: na_reversal, name: Na+ reversal potential, dimension: "[electric_potential]", canonical: sodium_reversal_potential, convention: {sign: 1, reference: absolute, note: "printed plainly and signed, a value of the membrane potential V of I_i = g m^p h (V - E_i) A: 'Reversal potentials were +50 mV for Na+, -80 mV for K+, -20 mV for IH, -50 mV for Ileak' (p. 2); see q_convention_potentials"}}
+- {id: k_reversal, name: "K+ reversal potential (IA, IKCa, IKd)", dimension: "[electric_potential]", canonical: potassium_reversal_potential, convention: {sign: 1, reference: absolute, note: "printed plainly and signed: '-80 mV for K+' (p. 2); see q_convention_potentials"}}
+- {id: h_reversal, name: reversal potential of IH, dimension: "[electric_potential]", canonical_none: "the registry has no reversal potential of a hyperpolarization-activated current", convention: {sign: 1, reference: absolute, note: "printed plainly and signed: '-20 mV for IH' (p. 2); see q_convention_potentials"}}
+- {id: leak_reversal, name: reversal potential of Ileak, dimension: "[electric_potential]", canonical: leak_reversal_potential, convention: {sign: 1, reference: absolute, note: "printed plainly and signed: '-50 mV for Ileak' (p. 2); see q_convention_potentials"}}
+- {id: membrane_area, name: membrane area A of the single compartment, dimension: "[length]**2", canonical: membrane_area}
+- {id: membrane_capacitance, name: total membrane capacitance C of the compartment, dimension: "[capacitance]", canonical: membrane_capacitance}
+- {id: ca_buffer_time_constant, name: Ca2+ buffering time constant tau_Ca, dimension: "[time]", canonical_none: "the registry has no calcium buffering quantity"}
+- {id: ca_current_to_concentration, name: factor f translating Ca2+ current into intracellular concentration change, dimension: "[substance]/[length]**3/[current]", canonical_none: "the registry has no calcium buffering quantity"}
+- {id: resting_ca, name: "steady-state intracellular Ca2+ concentration without Ca2+ influx, [Ca2+]_0", dimension: "[substance]/[length]**3", canonical_none: "the registry has no calcium concentration (its concentrations are of potassium and tetrodotoxin)"}
+- {id: extracellular_ca, name: extracellular Ca2+ concentration, dimension: "[substance]/[length]**3", canonical_none: "the registry has no calcium concentration (its concentrations are of potassium and tetrodotoxin)"}
+- {id: initial_ca, name: initial intracellular Ca2+ concentration of a simulation, dimension: "[substance]/[length]**3", canonical_none: "the registry has no calcium concentration (its concentrations are of potassium and tetrodotoxin)"}
+- {id: initial_potential, name: initial membrane potential of a simulation, dimension: "[electric_potential]", description: "the membrane potential V itself, at the start of a simulation (t = 0, before the approach to steady state; p. 4)", canonical: membrane_potential, convention: {sign: 1, reference: absolute, note: "the membrane potential V itself, printed plainly and signed: 'initialized to V = -50 mV' (p. 4); see q_convention_potentials"}}
+- {id: temperature, name: absolute temperature in the Nernst equation for E_Ca, dimension: "[temperature]", canonical: temperature}
+- {id: spike_frequency, name: discharge frequency of a tonically active neuron (inverse IMI), dimension: "1/[time]", description: "the reciprocal of the interval between consecutive voltage maxima of a tonically active neuron at steady state with no injected current: 'the discharge frequency (inverse of the IMI)' (p. 6)", canonical: firing_frequency}
+- {id: area_under_peak, name: "area under one discharge between -40 and -15 mV (increase of the integral T per discharge)", dimension: "[electric_potential]*[time]", canonical_none: "the paper's own measure of graded transmitter release (increase of the integral T per discharge, p. 3); the registry has no such quantity"}
+- {id: peak_potential, name: membrane potential at the peak of a discharge, dimension: "[electric_potential]", canonical_none: "a feature of the voltage trace (its value at a maximum); the registry has the membrane potential as a variable and the resting potential, but no peak potential", convention: {sign: 1, reference: absolute, note: "the membrane potential V at a maximum, printed plainly: 'peak: 40mV', 'peak: 10mV' (Fig. 2E insets, p. 5), 'a peak >0 mV' (p. 6), on the same scale as the -40 and -15 mV levels drawn in the insets; depolarization positive ('relatively depolarized peak potentials', p. 6); see q_convention_potentials"}}
+- {id: burst_period, name: burst period of a bursting neuron, dimension: "[time]", canonical_none: "the registry has no quantity of bursting (period, duration, duty cycle)"}
+- {id: burst_duration, name: burst duration (period minus largest interspike interval), dimension: "[time]", canonical_none: "the registry has no quantity of bursting (period, duration, duty cycle)"}
+- {id: duty_cycle, name: duty cycle (burst duration divided by period), dimension: dimensionless, canonical_none: "the registry has no quantity of bursting (period, duration, duty cycle)"}
+- {id: spikes_per_burst, name: number of maxima above 0 mV per burst period, dimension: dimensionless, canonical_none: "the registry's spike_count is the number of action potentials in a response to a stimulus; this is the number per period of a spontaneous burst rhythm"}
+- {id: maxima_per_period, name: number of voltage maxima per burst period, dimension: dimensionless, canonical_none: "counts voltage maxima of any height, not action potentials, per period of a spontaneous burst rhythm; no registry entry"}
+- {id: maxima_count, name: number of voltage maxima in the classification window, dimension: dimensionless, canonical_none: "a count of voltage maxima of any height in the record's own classification window; no registry entry"}
+- {id: periodicity_flag, name: "whether the strict 1% periodicity criterion was met (1) or only the 10% irregular-burster criterion (0)", dimension: dimensionless, canonical_none: "a flag of this record's model output; no registry entry"}
+- {id: slow_wave_lowest, name: lowest point of the slow wave, dimension: "[electric_potential]", canonical_none: "a feature of the voltage trace of a bursting neuron (the lowest level of its slow wave); the registry has no slow-wave quantity", convention: {sign: 1, reference: absolute, note: "a membrane potential, printed plainly and signed: 'the lowest point of the slow wave typically lies between -70 and -50 mV' (p. 14); see q_convention_potentials"}}
+- {id: slow_wave_highest, name: highest point of the slow wave (last voltage maximum in the burst), dimension: "[electric_potential]", canonical_none: "a feature of the voltage trace of a bursting neuron (the highest level of its slow wave); the registry has no slow-wave quantity", convention: {sign: 1, reference: absolute, note: "a membrane potential, printed plainly and signed: 'the highest point is between -55 and -25 mV' (p. 14); see q_convention_potentials"}}
+- {id: slow_wave_amplitude, name: slow-wave amplitude (highest minus lowest point), dimension: "[electric_potential]", canonical_none: "a difference of two levels of the slow wave of a bursting neuron; the registry has no slow-wave quantity"}
+- {id: grid_values_per_conductance, name: number of grid values each maximal conductance takes, dimension: dimensionless, canonical_none: "a count that describes this paper's database grid; no registry entry"}
+- {id: conductance_dimensions, name: number of maximal conductances varied, dimension: dimensionless, canonical_none: "a count that describes this paper's database grid; no registry entry"}
+- {id: neuron_count, name: number of model neurons in a set, dimension: dimensionless, canonical_none: "a count of model neurons of this paper's database; no registry entry"}
+- {id: family_count, name: number of one-conductance families of grid neurons, dimension: dimensionless, canonical_none: "a count that describes this paper's database grid; no registry entry"}
+- {id: neuron_percentage, name: a set of model neurons as a percentage of a larger set, dimension: dimensionless, canonical_none: "a share of the model neurons of this paper's database; no registry entry"}
+- {id: pacemaker_count, name: number of the 9 pacemaker models that are a direct grid neighbour of another, dimension: dimensionless, canonical_none: "a count over this paper's 9 pacemaker models; no registry entry"}
+- {id: distinct_value_count, name: number of distinct grid values one maximal conductance takes among the 9 pacemaker models, dimension: dimensionless, canonical_none: "a count over this paper's 9 pacemaker models; no registry entry"}
+- {id: conductance_difference_count, name: number of maximal conductances in which a pacemaker model differs from its nearest other pacemaker model, dimension: dimensionless, canonical_none: "a count over this paper's 9 pacemaker models; no registry entry"}
+- {id: pacemaker_group_count, name: number of groups of directly neighbouring pacemaker models of a given size, dimension: dimensionless, canonical_none: "a count over this paper's 9 pacemaker models; no registry entry"}
+- {id: stimulus_phase, name: "stimulus phase Delta T / P of an inhibitory pulse (time after the preceding burst onset over the free-run period)", dimension: dimensionless, canonical_none: "the registry has no phase-response quantity"}
+- {id: phase_response, name: "normalized period change Delta P / P caused by an inhibitory pulse (positive: delay)", dimension: dimensionless, canonical_none: "the registry has no phase-response quantity"}
+- {id: synaptic_conductance, name: amplitude of the square inhibitory synaptic conductance pulse, dimension: "[current]/[electric_potential]", canonical_none: "a whole-cell synaptic conductance (nS); the registry's conductances are membrane conductances per unit area"}
+- {id: synaptic_reversal, name: reversal potential of the inhibitory synaptic current, dimension: "[electric_potential]", canonical_none: "the registry has no synaptic reversal potential", convention: {sign: 1, reference: absolute, note: "printed plainly and signed, a value of V in Isyn = gsyn (V - Esyn): 'The synaptic current reversed at Esyn = -80 mV' (p. 3); see q_convention_potentials"}}
+- {id: pulse_duration_fraction, name: duration of the inhibitory pulse as a fraction of the free-run burst period, dimension: dimensionless, canonical_none: "the registry has no phase-response quantity"}
+- {id: injected_current, name: DC current injected into the model neuron, dimension: "[current]", canonical: injected_current, description: "depolarizing positive, as the values are printed", convention: {sign: 1, reference: absolute, note: "the values are printed as positive depolarizing currents: 'stepped from zero to a depolarizing DC current of 3 or 6 nA' (p. 3), 'depolarizing current steps of 3 and 6 nA' (p. 10); zero is no injected current. The printed equation C dV/dt = -sum I_i - I_input (p. 3) gives a positive I_input the opposite effect: the values are in the sense of the words, not of the symbol I_input (q_input_current_sign, q_fig7f_current_sign)"}}
+- {id: steady_state_frequency, name: steady-state discharge frequency during DC current injection, dimension: "1/[time]", description: "the steady rate under a sustained DC current (0, 3 or 6 nA), not a first-interval rate. The paper counts voltage maxima whatever their peak (p. 11-12), so for a neuron that bursts or oscillates below 0 mV it is maxima per second, not action potentials per second (q_fi_frequency_definition, q_shared_spike_rate)", canonical: firing_frequency}
+- {id: delay_fraction, name: share of a burster's period in which an inhibitory input delays the next burst, dimension: dimensionless, canonical_none: "the registry has no phase-response quantity"}
+- {id: neutral_phase, name: "stimulus phase at which an inhibitory input does not change the timing of the next burst (PRC zero crossing)", dimension: dimensionless, canonical_none: "the registry has no phase-response quantity"}
+- {id: resting_potential, name: resting membrane potential of a silent model neuron, dimension: "[electric_potential]", canonical: resting_potential, convention: {sign: 1, reference: absolute, note: "the steady membrane potential V of a silent model neuron, on the scale of the reversal potentials: 'In the physiologically meaningful hyperpolarized range, the silent neurons cluster around the reversal potentials of the underlying conductances' (p. 6); see q_convention_potentials"}}
+- {id: pacemaker_index, name: position of a pacemaker model in the list of the 9 models of Fig. 10 (a label in printed order), dimension: dimensionless, canonical_none: "a row label of this paper's Fig. 10; no registry entry"}
+- {id: identical_conductance_count, name: number of the 8 maximal conductances that two pacemaker models have in common, dimension: dimensionless, canonical_none: "a count over this paper's 9 pacemaker models; no registry entry"}
 # Revision, batch 2
 - id: activity_type
   name: activity type of the first classification (silent, tonically active, bursting, nonperiodic; Fig. 1-2)
   dimension: category
+  canonical_none: >-
+    the paper's own types of spontaneous activity (silent, tonically active, bursting, nonperiodic), not
+    Hodgkin's classes of excitability; the paper says its 3-point fI curves do not allow it to decide
+    between class 1 and class 2 (p. 12), and prints no class for any neuron
 - id: activity_class
   name: activity class after the reclassifications (silent, spiking, one-spike burster, bursting, irregular burster, irregular; p. 5-6)
   dimension: category
+  canonical_none: >-
+    the paper's own classes of spontaneous activity (silent, spiking, one-spike burster, bursting,
+    irregular burster, irregular), not Hodgkin's classes of excitability; the paper says its 3-point fI
+    curves do not allow it to decide between class 1 and class 2 (p. 12), and prints no class for any neuron
+# Re-read with the revised guide
+- id: resting_potential_difference
+  name: difference between the resting potentials of one silent model neuron simulated with two integration time steps
+  dimension: "[electric_potential]"
+  description: >-
+    "the difference between the resting potentials in the 2 conditions" (p. 9): 50 us with the exponential
+    method (the database) and 5 us with the 2nd-order method. The paper does not say which is subtracted
+    from which, so no convention is declared (q_rest_diff_sign).
+  canonical_none: a difference between two simulations of one model neuron, not a potential; the registry has no such quantity
+# Repairs for cross-record comparison (audit)
+- id: simulated_time_limit
+  name: simulated time allotted to a stage of the simulation and classification protocol (Fig. 1)
+  dimension: "[time]"
+  description: >-
+    a length of simulated time the protocol allows (the approach to steady state, one pass through the
+    gray box of Fig. 1, the whole simulation of a nonperiodic or of a silent neuron; p. 4, 15), not a
+    time at which something is measured
+  canonical_none: "a limit of the paper's simulation protocol; the registry's time is the index of a time course from the start of a step or stimulus"
+- id: maxima_limit
+  name: number of voltage maxima at which a stage of the simulation protocol is ended (Fig. 1)
+  dimension: dimensionless
+  description: "the count of maxima that ends the approach to steady state, one pass through the gray box of Fig. 1, or the whole simulation (p. 4)"
+  canonical_none: "a limit of the paper's simulation protocol, counting voltage maxima of any height; the registry's spike_count is the number of action potentials in a response"
+- id: pass_count
+  name: number of passes through the gray box of the Fig. 1 flowchart
+  dimension: dimensionless
+  canonical_none: "a count of repetitions of this paper's simulation protocol; no registry entry"

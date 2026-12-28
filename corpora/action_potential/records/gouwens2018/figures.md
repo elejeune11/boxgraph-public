@@ -76,6 +76,49 @@ page rendered at 1200 dpi, and was checked with `boxgraph figure check` against 
   it). The slate-teal points of all models: `fig6c_points`, `fig6e_points`, `fig6f_points`, partial
   (isolated points to +-3 px; the dense cores split approximately and not completely; not used for
   any statistic).
+- **Fig. 6c, second reading** (p. 9, 2026-12-22): read, `fig6c_points_second` (`second_of: fig6c_points`),
+  made without looking at the first; no datum. 160 slate-teal points, of at most 170 (the paper has 170
+  models; how many are in this panel was not found). The points are a 300 dpi raster of equal discs, 80%
+  opaque, so the panel is explained by as few equal discs as its darkness needs, all centres fitted
+  together. Calibrated on the centres of the 4 x and 5 y tick marks: misfit below 0.01 px in x and 0.28 px
+  in y at 2400 dpi (0.0001 in explained variance); it takes the raster to be aligned with the axes drawn
+  over it. Intervals are about 0.0015 in y and 0.004 in x for a point in the open, wider in the core.
+  Uncertain: 14 points lie almost wholly under others (each says so); two pairs, at (0.27, 0.93) and
+  (0.62, 0.86), are told from single points only by their darkness; the point at (0.37, 0.76) lies under
+  the red dot, centred on it, and is probably the example cell itself. Tried on three synthetic panels
+  drawn the same way (160, 169 and 169 points, saved as JPEG), the code found 158, 168 and 170, with 92 to
+  95% of the true points within one raster pixel (0.010 in x, 0.0034 in y) and 93 to 96% of the matched
+  points inside their y interval; a few points of the core may therefore be missing, extra or misplaced.
+- **Fig. 6i, second reading** (p. 9, 2026-12-22): read, `fig6i_points_second` (`second_of: fig6i_points`),
+  made without looking at the first; no datum. 85 slate-teal points at 61 positions, of at most 168 (170
+  models less the red and the purple dot; how many are in this panel is not stated), so about half of the
+  cells are found and the reading is partial. The missing ones lie in the dense core, mostly below about
+  100 pA on both axes, where four or more discs overlap and one more no longer changes the printed colour:
+  statistics over these points are biased towards high rheobases. The points are a 300 dpi raster of equal
+  discs, 80% opaque, on a 20 pA lattice (the caption's increment; its phase was measured on the two discs
+  that stand alone, which agree with it to 0.05 pA). The panel is redrawn from discs on that lattice, repeats
+  allowed; the pixels under the axes, the identity line and the red and purple dots are not used. The best
+  set (96 discs at 70 positions, the same from four search orders) redraws the rest to within rounding or
+  edge sharpness. A disc is returned only if no other arrangement around it does as well without it; 11 of
+  the 96 failed that. Coincident discs, counted from the darkness, are returned once each (16 positions
+  hold 2 to 4). Calibrated on the centres of the 3 x and 5 y tick marks: misfit at most 0.17 pA. All values
+  read 1.5 to 1.9 pA below 10, 30, 50, ... pA, about half a raster pixel, probably how the raster is placed
+  against the axes; they are given as read, with an interval of 3.5 pA either way.
+- **Fig. 6j, second reading** (p. 9, 2026-12-22): read, `fig6j_points_second` (`second_of: fig6j_points`),
+  made without looking at the first; no datum. 78 slate-teal points, of at most 168 (170 models less the red
+  and the purple dot; how many are in this panel is not stated), so the reading is partial. The missing ones
+  lie in the dense core along the identity line, below about 0.6 on both axes, where four or more discs
+  overlap and one more no longer changes the printed colour: statistics over these points are biased towards
+  high slopes. The points are a 300 dpi raster of equal discs, 80% opaque. The panel is redrawn from as few
+  discs as it needs, with the disc's edge measured on 7 discs that stand alone; the pixels under the axes,
+  the identity line and the red and purple dots are not used. Four searches in different orders each redraw
+  it to about rounding and edge sharpness, with 87 or 88 discs; only the 78 that all four place within one
+  raster pixel of each other, and that the picture cannot do without, are returned. Calibrated on the centres
+  of the 3 x and 5 y tick marks: misfit at most 0.4 px at 2400 dpi (0.0004 in slope); it takes the raster to
+  be aligned with the axes drawn over it. Intervals are about 0.003 for a point in the open, up to 0.022 in
+  the core. Tried on three synthetic panels of 168 known points drawn much the same way, the code returned
+  97, 96 and 81 points, of which 87, 93 and 75 lie within one raster pixel (0.007) of a true one and all but
+  one have its y inside their interval: a few points of the core may be misplaced.
 - **Fig. 6g, h** (p. 9): read, `fig6g_experiment`, `fig6g_model`, `fig6h_experiment`, `fig6h_model`
   (markers at the 20 pA steps). Tick-mark calibration (misfits 0.04 pA and 0.01 spikes/s in g; 0.08 pA
   in h). Black markers of g below 130 pA and at 210 pA lie under the red ones, and the black marker of
@@ -119,6 +162,25 @@ page rendered at 1200 dpi, and was checked with `boxgraph figure check` against 
   which the box outlines, median lines and whiskers are drawn in the same dark grey as the overlaid
   jittered points, which cover the boxes; a reader that tells the median line from the points reliably
   was not achieved in this pass. They hold measured feature distributions worth reading later.
+- **Supplementary Fig. 3, experiment boxes** (p. 23, 2026-12-22): read, for the request
+  `sfig3_experiment_medians`; this supersedes the line above for the black boxes of this figure (the red
+  model boxes and Supplementary Fig. 4 are still not read). Twelve readings, one per panel, since a reading
+  holds one quantity: `sfig3_experiment_medians` (ISI CV) and `sfig3_experiment_medians_` + `adaptation_index`,
+  `baseline_vm`, `first_isi`, `fast_trough`, `ap_peak`, `slow_trough`, `slow_trough_time`, `average_isi`,
+  `latency`, `average_rate`, `ap_width`; data `sfig3_*_experiment`, indexed by class (1 Pyr, 2 Htr3a, 3 Sst,
+  4 Pvalb). Enlarged, the bitmap (about 220 dpi) shows that the median line is drawn over the dots, so it is
+  the run of columns that keep the line's grey in every row of the box outside the whiskers; the box ends are the outer
+  edges of the box's top outline, which no dot reaches, less half the line width (23.7 px at 1200 dpi, one
+  value for the figure). Calibrated on the centres of the tick marks. Only AP peak and latency have three
+  ticks: misfit 0.04 mV and 0.12 ms, about 1 px. The other ten panels have two, so their misfit cannot be
+  measured; the interval of 0.8 bitmap pixel either way (0.5 ms in average ISI, 0.09 mV in baseline Vm)
+  allows for it. One median could not be told from its box: Pvalb, adaptation index, where the box is as
+  narrow as its lines; the value is the box's middle, the interval the whole box. The box ends are entered as
+  the bar (`error_bars: unstated`: the caption does not say what they are; usually the quartiles). Check
+  inside the figure: median average rate times median average ISI is 0.98, 1.00, 1.01 and 0.96 for the four
+  classes, as it should be about 1. The overlay of `figure check` marks the medians only; the box ends were
+  checked on drawings made for it (`figwork/s3_marks0.png` to `s3_marks2.png`). No model of the record
+  produces these features, so there is no run and no comparison.
 - **Supplementary Fig. 5** (p. 25): read, `sfig5a_lines` (4 x 4) and `sfig5b_clusters` (10 x 10), every
   cell, with the figure's own colour bar (same method as Fig. 7). Diagonal of 5a: 0.82, 0.65, 0.46, 0.96.
   Nothing printed to compare the cells with (the overall 76% and 74% need the class sizes).

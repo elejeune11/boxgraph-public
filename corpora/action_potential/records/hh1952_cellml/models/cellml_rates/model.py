@@ -1,5 +1,5 @@
 # Port (our code) of the gate rate equations of hodgkin_huxley_1952.cellml:
-#   alpha_m  lines 180-216   alpha_m = -am_k (V + am_v1) / (exp(-(V + am_v2)/am_s) - 1)
+#   alpha_m  lines 179-216  alpha_m = -am_k (V + am_v1) / (exp(-(V + am_v2)/am_s) - 1)
 #   beta_m   lines 217-239   beta_m  = bm_a exp(-(V + bm_v)/bm_s)
 #   alpha_h  lines 276-298   alpha_h = ah_a exp(-(V + ah_v)/ah_s)
 #   beta_h   lines 299-325   beta_h  = bh_a / (exp(-(V + bh_v)/bh_s) + 1)

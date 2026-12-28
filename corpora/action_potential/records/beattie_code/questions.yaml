@@ -216,3 +216,107 @@
     constants of Figs. 5D and F12-F14 and the Pr4 I-V of Figs. E9/E10 (no model of this record
     simulates Pr4 or Pr5 summaries: trace_error gives only the eq. F.10 error, which the paper never
     measures), and the temperatures (nernst_code predicts E_K, which neither record measures).
+
+# ============================================================ added by the audit of 2026-12-22
+- id: q_f12_script_values
+  kind: unexplained_difference
+  about: [f12script_sine_spec, f12script_sine_avg, f12script_ap_spec, f12script_ap_avg, f12script_pr3_spec, f12script_pr3_avg, f12script_deact_spec, f12script_deact_avg, f12script_inact_spec, f12script_inact_avg, p_f12_sine_avg, p_f12_ap_avg, trace_rms_error]
+  text: >
+    (Audit.) The released script that typesets Table F12 (Figures/table_f_12/results_to_latex_tables.m,
+    lines 8-16) holds a matrix of errors that is not the paper's Table F12: for Cell 5 it has 0.0338,
+    0.0374, 0.1003, 0.1149, 0.0964, 0.1274, 0.2788, 0.3358, 0.5713, 0.5668 where the paper prints
+    0.0203, 0.0228, 0.0453, 0.0535, 0.0437, 0.0591, 0.1317, 0.1608, 0.0700, 0.0668. The caption the
+    script writes calls its values 'square root of mean square difference', and the released
+    CalculatingGoodnessOfFit*.m scripts, which the Readme (lines 137-142) names as the source of
+    these columns, compute the eq. F.10 error (a mean absolute difference) instead. The audit's
+    trace_rms_error takes the root of the mean square over the same simulations and is compared
+    with the matrix column by column (cmp_f12script_*); in a direct check for Cells 1 and 5 it
+    gave the script's cell-specific values for the action-potential, steady-activation,
+    deactivation and inactivation protocols to the printed digits or within one unit of the last,
+    so the matrix looks to be an earlier, root-mean-square version of the table. Its sine-wave
+    columns and several averaged-model values differ from ours in the third digit (the window left
+    out of the sine wave and the scaling of the averaged model behind them are not in the release).
+    The cell-specific values the paper does print are in the release elsewhere: the first row of
+    fits in each Figures/table_d_2_to_d_10/results_to_latex_tables_cell_<n>.m. The paper's 'Aver.'
+    columns are in no released file. The Table D script's caption (line 33) also says 'square root
+    of mean square difference', for values that are the eq. F.10 mean absolute error.
+  citation: {file: Figures/table_f_12/results_to_latex_tables.m, lines: "42", quote: "values are square root of mean square difference in nA"}
+
+- id: q_audit_hidden_choices
+  kind: choice
+  about: [hh_start_params, cmaes_penalty, ap_part_first, ap_part_last, scale_a_end_iv, f12script_leak_change]
+  text: >
+    (Audit.) Values the code holds that the first reading did not record and that the paper's text
+    does not give (searched in beattie2018's page text for the penalty and the log transform): the
+    parameter set the first CMA-ES search starts from (ParameterSets/HHModelSimulatedParameters.mat;
+    its conductance entry is the 0.1 every set in ParameterSets carries, Readme.md line 62, and is
+    redrawn from the prior); the CMA-ES search runs on log10 of the parameters (FullGlobalSearch.m
+    lines 107, 113-114; objective_without_capacitance.m line 8), starting prefactors drawn
+    log-uniformly over 10^-7 to 10^3 (sampling_prior.m line 50), with a penalty of 10^25 times the
+    distance from the allowed rate range in place of the likelihood
+    (objective_without_capacitance.m lines 17-18, 34-57); a part of the action-potential trace,
+    samples 5702 to 73245, over which the script also prints the cell-specific error, used by no
+    released table (CalculatingGoodnessOfFitActionPotential.m line 221); the Pr3 I-V scripts scale
+    over a grid ending at 2, not 5, and scale the averaged model to the Pr3 recording rather than
+    to the sine wave (it cancels in the normalised I-V). The leak-resistance changes of Table F12's
+    second column are typed into the table script (lines 8-16, column 2), not computed by a
+    released script (Readme.md line 144 points to FullExperimentalData/ManualLeakSubtraction.m).
+  citation: {file: Code/FullGlobalSearch.m, lines: "107", quote: "X0=log10(X0);"}
+
+- id: q_audit_units
+  kind: reading
+  about: [mex_A1, mex_omega1, mex_t0, mex_step_times, temperature_cells, P1_c5_code, P2_c5_code, prior_A_upper, prior_B_upper, sexp_cell5, sim_K_i]
+  text: >
+    (Audit.) Where the units of the code's values come from, since the code writes almost none.
+    Potentials in mV: Readme.md line 24 for the protocol files ('a list of voltages that comprise
+    the protocol (in mV)'); MexHH.c writes none for its own constants. Times in ms and the 0.1 ms
+    sample: Readme.md line 24 ('each row corresponding to a 0.1 ms timestep') and the comment of
+    MexHH.c line 101 ('shifted by 0.1ms'); hence angular frequencies and rates in 1/ms.
+    Temperatures in degC: SimulatingData.m lines 6-8 (T = 273.15+temperature, 'Converted to
+    Kelvins'). Currents and errors in nA: the captions the table scripts write ('units nA',
+    results_to_latex_tables_cell_5.m line 33). Concentrations in mM, the prior bounds and
+    parameters in 1/ms and 1/mV, and the conductance in uS (q_conductance_units) are not written
+    anywhere in the code: they are taken from beattie2018 (its Table F11 and Appendix B) or follow
+    from the other units.
+
+- id: q_audit_holding_quantity
+  kind: reading
+  about: [mex_v_hold, mex_v_leak, mex_v_act]
+  text: >
+    (Audit, a disagreement left as the first reader entered it.) mex_v_hold (-80 mV) is entered
+    under membrane_potential; it is the holding potential of the clamp (the registry's
+    holding_potential, which is the quantity of the datum v_hold of beattie2018 it is linked to), and mex_v_leak
+    and mex_v_act are step potentials of the protocol. The audit added a holding_potential quantity
+    only for the conditions of the recordings and did not move the data.
+
+- id: q_audit_peaks_all_cells
+  kind: bookkeeping
+  about: [sexp_cell1, sexp_cell2, sexp_cell3, sexp_cell4, sexp_cell6, sexp_cell7, sexp_cell8, sexp_cell9, sexp_cell5]
+  text: >
+    (Audit.) q_manual_peaks says only Cell 5's hand-picked peak vector is recorded. The audit added
+    the vectors of the other eight cells (PlottingSteadyActivationPeakCurrentCurves4.m lines
+    244-288; the same vectors are in PlottingSteadyActivationPeakCurrentCurves7b.m lines 133-183)
+    and the released normalised experimental I-V of each (Fig. 7B files), with a consistency
+    comparison per cell. The validations of iv_peak_tail still run against beattie2018's readings
+    of Fig. 7B, which are these files plotted.
+
+- id: q_audit_specimens
+  kind: bookkeeping
+  about: [sexp_cell5, iv_fig7b_c5_exp_file, iv_fig5_experiment_file, p_d6_pr7]
+  text: >
+    (Audit.) The specimens named here 'cell 1' to 'cell 9' (ExperimentalData/cell_index.txt, lines
+    3-11: recordings 16713003, 16715049, 16708016, 16708060, 16713110, 16708118, 16704007,
+    16704047, 16707014) are the cells beattie2018's record names 'Cell 1' to 'Cell 9'. The corpus
+    specimens.yaml has no entry for them; that file is a person's to edit.
+
+- id: q_audit_measurement_conditions
+  kind: reading
+  about: [sexp_cell5, iv_fig7b_c5_exp_file, iv_fig5_experiment_file]
+  text: >
+    (Audit.) The conditions put on the hand-picked peaks and the experimental I-V files are those
+    the code holds: the temperature each script assigns to the recording, the K+ concentrations of
+    SimulatingData.m (whose comment, line 245, says they 'correspond to those used in experiment'),
+    and the -80 mV at which Protocols/steady_activation_protocol.mat starts. The tail potential at
+    which the peak is taken (-40 mV in the protocol file over the window of samples 56292-57292) is
+    not a condition here because the record has no quantity for a tail potential and the code names
+    none; the table's index is the step potential that precedes it.

@@ -227,7 +227,7 @@
     (Cross-validation job with hodgkin1952d.) No validation entered, in either direction. This paper
     cites hodgkin1952d as ref. 27 only for the two timescales of the squid spike (p. 3) and for the
     Hodgkin-Huxley model being Type II (pp. 1, 8); it never claims that its models explain or fit a
-    measurement of hodgkin1952d. Its models are the Connor-Stevens model (gastropod neurons, ref. 3) with
+    measurement of hodgkin1952d. Its models are the Connor-Stevens model (crab walking-leg axons, ref. 3) with
     an added ICa: HH rates shifted by MSHFT, HSHFT, NSHFT, scaled by 3.8 and with tau_n doubled, plus gA,
     gCa and their own reversal potentials and leak. Run on hodgkin1952d's conditions they do not describe
     the squid axon, and none outputs a quantity hodgkin1952d measured: no port gives a potassium or sodium
@@ -243,6 +243,37 @@
     against.
   citation: {page: 3, printed_page: "E5363", quote: "was first appreciated by Hodgkin and Huxley (27) in the squid giant", where: text}
 
+# ---- Re-read with the revised guide ----
+- id: q_conventions
+  kind: reading
+  about: [membrane_potential, spike_threshold_potential, na_reversal_potential, k_reversal_potential, ca_reversal_potential, leak_reversal_potential, initial_membrane_potential, common_resting_potential, onset_bifurcation_potential, applied_current_density, onset_bifurcation_current, current_threshold, current_at_130hz, applied_current, steady_state_current_shifted, m_voltage_shift, h_voltage_shift, n_voltage_shift]
+  text: >
+    (Re-read.) The paper never writes which way its potentials and currents are signed. Potentials are
+    declared absolute with sign +1 because they are printed plainly and signed on one axis (V0 = -65 mV,
+    Vth = -50 mV, VNa = 55 mV, VK = -75 mV, p. 8) and the text ties positive deflections to
+    depolarization (p. 3); "inside minus outside" is the usual sense of such values, not a statement of
+    the paper. The applied current and the values of it (current threshold, onset currents) are declared
+    positive = depolarizing from the Fig. 1 axis label "Applied depolarizing current" (p. 2) and the
+    step-up protocol's "depolarizing current" (p. 4); the membrane equation is given only by reference
+    to ref. 3. No convention is declared for steady_state_current_shifted: the Im of Fig. 2B is
+    "monotonically increasing" with Vm (p. 2), which fits an outward-positive ionic current as in the
+    printed ICa = gCa mCa^2 (V - VCa), but the paper does not say what Im is the sum of or which way it
+    is positive, and each curve is "shifted vertically" by an amount that is not printed (p. 8), so its
+    zero is not an absolute one. None is declared for the shifts MSHFT, HSHFT and NSHFT either: they are
+    added inputs taken from ref. 3 and this paper prints nothing about them.
+  citation: {page: 2, printed_page: "E5362", quote: "Applied depolarizing current", where: "Fig. 1, current axis label"}
+- id: q_parameter_ranges_not_bounds
+  kind: reading
+  about: [gA_range_methods, gCa_range_methods, cs_fi, cs_dic_slow]
+  text: >
+    (Re-read.) The Methods print gA in [0, 210] mS/cm2 and gCa in [0, 1] mS/cm2. These are the ranges
+    over which the authors vary the two conductances in their simulations; the paper does not present
+    them as a physical limit, a measurement, a value from another preparation or a fit, which are the
+    kinds of evidence a `range` bound on a model input must be. They are recorded as data
+    (gA_range_methods, gCa_range_methods) and no `range` is declared on the gA and gCa inputs. The
+    paper gives no bounds for any other parameter.
+  citation: {page: 8, printed_page: "E5368", quote: "gA and gCa are never simultaneously nonzero, with the exception of", where: Methods}
+
 # ---- Revision, batch 2 ----
 - id: q_type_rule
   kind: choice
@@ -250,8 +281,8 @@
   text: >
     (Revision, batch 2.) The types are computed from each model's own FI sweep. The paper's Type I /
     jump distinction (frequency approaching zero at threshold, p. 1) is Hodgkin's class 1 / class 2 and
-    is decided by the corpus's shared spikes.excitability_class with its defaults (onset rate at most 0.1
-    of the sweep's highest rate: class 1; at least 0.3: class 2). The paper's own criteria then split the
+    is decided by the corpus's shared excitability.excitability_sweep with its defaults (onset rate at most 0.1
+    of the highest rate up to 2.5 times the onset current: class 1; at least 0.3: class 2). The paper's own criteria then split the
     jump cases: for the full model the sign of gs(Vth) at the printed Vth = -50 mV (p. 4: strictly
     negative, Type II; strictly positive, Type II*); for the reduced model the onset bifurcation (Fig. 7:
     Andronov-Hopf, Type II; saddle node with a fold limit cycle, Type II*). The hysteresis the paper also
@@ -259,7 +290,7 @@
     hysteresis at gA = 0 as well (subcritical Hopf, p. 7). The sweeps span the printed Iapp axes of
     Fig. 2A (full model; Fig. 1 has no numbers on its axes) and of each panel of Fig. 7A (reduced model),
     with a grid coarser than the paper's 0.1 uA/cm2 (1, 0.5 or 0.25) plus the current threshold
-    located to 0.001 uA/cm2, the step the paper uses for the minimum frequency (p. 8).
+    located to a hundred-thousandth of itself (the paper steps by 0.001 uA/cm2 for the minimum frequency, p. 8).
 - id: q_type_cs_gA0_undecided
   kind: unexplained_difference
   about: [cmp_type_cs_gA0, run_type_cs_gA0, type_cs_gA0]
@@ -267,7 +298,7 @@
     (Revision, batch 2.) At gA = gCa = 0 the full model jumps from silence to repetitive firing at about
     -7.6 uA/cm2, at about 69 Hz, while the sweep's highest rate (at 80 uA/cm2, the end of the Fig. 2A
     axis) is about 350 Hz: the onset is about 0.2 of the top, between the shared rule's bounds 0.1 and
-    0.3, so excitability_class cannot decide and no type is computed (gs(Vth) is negative, about
+    0.3, so excitability_sweep cannot decide and no type is computed (gs(Vth) is negative, about
     -2.4 mS/cm2, as for Type II). The paper's Type II rests on the jump itself; the shared rule's
     bounds were not changed to reach the printed label. A shorter sweep (Fig. 1 has no numbers on its
     current axis) would raise the ratio.
@@ -276,7 +307,7 @@
   about: [cmp_I_hopf, I_hopf_printed, reduced_cs_fi, reduced_cs_bifurcation, q_tau_w]
   text: >
     (Revision, batch 2.) Under the FI protocol (start at V0 = -65 mV with w = w_oo(V0)) the reduced model
-    at gA = 0 fires repetitively from about -9.81 uA/cm2 upward (located to 0.001 uA/cm2 in
+    at gA = 0 fires repetitively from about -9.81 uA/cm2 upward (located in
     run_type_reduced_gA0), below its Andronov-Hopf point (about -9.00 with tau_w = tau_mKd), as expected
     for a subcritical Hopf with a bistable range. That onset agrees with the printed IHopf = -9.81, so the
     printed value may be the FI curve's onset (the fold of limit cycles reached from rest) rather than the
@@ -442,7 +473,7 @@
     type_reduced_*). They are model results (origin predicted), not measurements, so hodgkin1952d's models
     have nothing new here to predict. hodgkin1952d gained measured response labels (resp_fig12l_*: whether
     axon 17 at 6 degC fired after a short shock of 9.8-92 nC/cm2). No model here applies a brief shock. All
-    of them run with the Connor-Stevens gastropod parameters, which do not describe the squid axon. Its other
+    of them run with the Connor-Stevens crab-axon parameters (ref. 3), which do not describe the squid axon. Its other
     measurements (gK and gNa curves, n_oo, m_oo, h_oo, rate constants, Table 3 constants, ion fluxes,
     conduction velocity, action potential tracings) match no output here. The shared port shape of
     cs_dic_fast_v (a fast dynamic input conductance against V) and hodgkin1952d/gk_eqn11 (a potassium
@@ -470,3 +501,94 @@
     origin predicted, not measurements, and their conductances are not printed, so golowasch2002's
     reconstructed STG models are not validated against them; relating the two STG models is a separate job.
   citation: {page: 9, printed_page: "E5369", quote: "Full model equations are described in ref. 34", where: Methods}
+
+# ---- Re-read: repairs for cross-record comparison ----
+- id: q_excitability_class_mapping
+  kind: reading
+  about: [type_cs_gA0, type_cs_gA90, type_cs_gA180, type_cs_gCa04, type_reduced_gA0, type_reduced_gA25, type_reduced_gA50, cs_type, reduced_cs_type, q_no_validation_hodgkin1948_labels]
+  text: >
+    (Re-read.) excitability_type is now mapped to the registry's excitability_class. Type I and Type II
+    are the classes of Hodgkin 1948 as the paper defines them from the FI curve (frequency approaching
+    zero at threshold, or a jump; p. 1, with ref. 6 among the citations), so they correspond to class 1
+    and class 2. Type II* is the paper's own third label: a second jump regime, "Type II-like", told
+    from Type II by the sign of gs(Vth) and by hysteresis (p. 4). By Hodgkin's criterion it is class 2;
+    it is not class 3 (no repetitive firing). The printed labels are kept as printed, so a comparison
+    with another record's class has to read both Type II and Type II* as class 2, which the record's
+    labels do not say by themselves; the registry has no way to state it. This differs from point (1)
+    of q_no_validation_hodgkin1948_labels, which held the two label sets to be different quantities;
+    that question is kept.
+  citation: {page: 1, printed_page: "E5361", quote: "results in a transition back to a Type II-like FI curve, which we call", where: text}
+- id: q_gca_l_type
+  kind: reading
+  about: [gCa_0, gCa_02, gCa_04, gCa_05, gCa_06, gCa_08, gCa_range_methods, cs_fi, cs_dic_slow]
+  text: >
+    (Re-read.) max_ca_conductance is mapped to the registry's max_l_calcium_conductance ("high-threshold
+    (L-type)") because the paper names the added current so: "a noninactivating voltage-gated
+    (L-type-like) calcium conductance" (p. 1) and "L-type calcium current" (Fig. 2 caption, p. 2). The
+    current itself is ICa = gCa mCa^2 (V - VCa) with mCa,oo half-maximal at -50 mV and tau_mCa = 2.35 ms
+    (p. 8), which activates near the spike threshold, not at high potentials. The mapping follows the
+    paper's name; whether a conductance with this activation belongs under a "high-threshold" entry is
+    for the owner of the registry.
+  citation: {page: 1, printed_page: "E5361", quote: "by instead adding a noninactivating voltage-gated (L-type-like)", where: text}
+- id: q_fig6_p9_units
+  kind: possible_error
+  about: [fig6_dcn_fi_black_curve, fig6_dcn_fi_blue_curve, fig6_dcn_fi_orange_curve, fig6_vcn_fi_black_curve, fig6_vcn_fi_blue_curve, fig6_vcn_fi_orange_curve]
+  text: >
+    (Re-read.) For the DCN and VCN models the Methods give the parameters as whole-cell values (Cm =
+    12.5 pF and 12 pF; gKIS = 40 nS or 60 nS, gKIF = 150 nS or 600 nS; gLT = 0 nS or 3 nS, gA = 200 nS
+    or 400 nS) and the FI curves of Fig. 6 against Iapp in pA, but the sentences that give the
+    conductances of each FI curve print the same numbers in mS·cm−2 (gKIS = 40 mS·cm−2 and gKIF = 150
+    mS·cm−2 for the black curve, and so on; gLT = 0 mS·cm−2 and gA = 200 mS·cm−2). The two units cannot
+    both be meant; nS agrees with the pF and pA of the same models, so mS·cm−2 is probably carried over
+    from the Connor-Stevens and STG paragraphs. Nothing in the record depends on it (these models are
+    not run); the values are quoted as printed in the notes of the six FI curves and not entered as
+    conditions.
+  citation: {page: 9, printed_page: "E5369", quote: "gleak = 2.8 nS, gH = 3 nS, gKIS = 40 nS or 60 nS", where: "Methods, DCN Neuron Model"}
+- id: q_fig6_cs_control_conditions
+  kind: reading
+  about: [fig6_cs_fi_black_curve, fig6_cs_fi_blue_curve, fig6_cs_fi_orange_curve, run_fig6_cs_fi_black, cmp_fig6_cs_fi_black]
+  text: >
+    (Re-read.) The conditions gA = 0 and gCa = 0 mS/cm2 on fig6_cs_fi_black_curve are not printed for
+    Fig. 6: unlike the STG, DCN and VCN rows (p. 9), the Methods give no conductances for the three FI
+    curves of the Connor-Stevens row. The first reader inferred them from "In Fig. 6, Top, we see the
+    original result from Fig. 1" (p. 6) and "move an existing Type II membrane toward Type I". They
+    are kept as that reader's judgement; the blue and orange curves carry no condition because their
+    increases of gA and gCa are printed nowhere.
+  citation: {page: 6, printed_page: "E5366", quote: "In Fig. 6, Top, we see the original result from Fig. 1", where: text}
+- id: q_cs_code_and_name
+  kind: bookkeeping
+  about: [cs_dic_slow, cs_fi, cs_f_iapp, cs_iv_shifted, cs_type, reduced_cs_bifurcation]
+  text: >
+    (Re-read.) Two points raised by analyses that used the corpus. (1) "It uses a superseded
+    cs_common.py": models/cs_common.py is a two-line stub that says it is superseded; no model.py of
+    the record loads it (each loads models/cs_dic_slow/model.py, which holds the gating functions).
+    It is left in place because an audit deletes nothing. (2) "Connor-Stevens" in this record is the
+    crab walking-leg axon model of Connor, Walter and McKown 1977 (ref. 3, record connor1977), not the
+    gastropod soma model of Connor and Stevens 1971 (ref. 2, record connor1971c): "Model equations are
+    described in ref. 3" (p. 8) and Fig. 6 labels the row "Crab motor axon (Connor et al., 1977)". The
+    A-current functions and the shifted squid rates in cs_dic_slow/model.py are, constant for
+    constant, those of connor1977/ia_gates and its shifted Hodgkin-Huxley gates; this paper's
+    departures are its single VK = -75 mV for both potassium currents and the added ICa
+    (q_cs_equations_by_reference, relations.yaml).
+  citation: {page: 6, printed_page: "E5366", quote: "Crab motor axon (Connor et al., 1977)", where: "Fig. 6, Top row label"}
+- id: q_registry_gaps
+  kind: bookkeeping
+  about: [spike_threshold_potential, initial_membrane_potential, minimum_firing_frequency, current_threshold, slow_dic_at_threshold]
+  text: >
+    (Re-read.) Conditions and results of this record that the registry has no entry for, so that they
+    stay invisible to a cross-record comparison: the spike threshold potential at which gs is taken
+    (Vth = -50 mV), the initial potential of an FI simulation (V0 = -65 or -25 mV, which decides the
+    branch of a hysteretic FI curve), the minimum firing frequency and the current threshold per unit
+    area of an FI curve, and the dynamic input conductances. Each says why in its `canonical_none`.
+    The paper prints no temperature, solution or specimen for any value (all are simulations), so no
+    such condition was added.
+- id: q_type_cs_gA180_undecided
+  kind: unexplained_difference
+  about: [cmp_type_cs_gA180, run_type_cs_gA180, type_cs_gA180, q_type_rule]
+  text: >
+    (2026-12-22, when the shared rule changed.) At gA = 180 the full model jumps to about 72 Hz at 63.5 uA/cm2.
+    The rule of excitability_class took the top rate at the end of the Fig. 2A axis (80 uA/cm2), about 1.3 times
+    the onset current, and gave class 2, so Type II*. excitability_sweep takes it up to 2.5 times the onset
+    current for every model, where the rate reaches about 440 Hz: the onset is 0.16 of the top, between the
+    rule's bounds, so no type is computed (gs(Vth) is positive, as for Type II*). The paper's Type II* rests on
+    the jump itself, as at gA = 0 (q_type_cs_gA0_undecided); the bounds were not changed to reach the label.

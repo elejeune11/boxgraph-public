@@ -93,7 +93,7 @@ method on models of the nerve impulse, kept in [`corpora/action_potential/`](cor
 from Hodgkin's three classes of excitability (1948) and the five Hodgkin–Huxley papers (1952) through
 the reduced models of FitzHugh, Nagumo, Morris and Lecar, Connor and Stevens and Izhikevich, gating
 currents, kinetic schemes and the structure of the potassium channel, to fitted models of cortical cell
-types and simulation-based inference (2026). Thirty-seven papers and nine of their released code and data
+types and simulation-based inference (2026). Forty-three papers and nine of their released code and data
 sources. Its case studies set four models of
 sodium inactivation against Hodgkin and Huxley's own measurements, show captions and constants that
 the papers' own models contradict, and test two laws for the shift of the sodium reversal potential.
@@ -526,6 +526,12 @@ quotes that locate a value, and our own code and numbers.
 | [`hh1952_cellml`](corpora/action_potential/records/hh1952_cellml) | The Hodgkin–Huxley 1952 model in CellML (Physiome Model Repository) | software | yes |
 | [`modelsmc_code`](corpora/action_potential/records/modelsmc_code) | Code released with Wahl et al. 2026 (ModelSMC, its benchmark tasks and recorded results) | software | yes |
 | [`allen_cells_data`](corpora/action_potential/records/allen_cells_data) | Allen Cell Types recordings of the ten mouse cortical cells used by Gonçalves et al. 2020 and Wahl et al. 2026 | software | yes |
+| [`adelman1969`](corpora/action_potential/records/adelman1969) | Adelman and Palti, *The influence of external potassium on the inactivation of sodium currents in the giant axon of the squid, Loligo pealei*. J. Gen. Physiol. 53(6):685–703 (1969) | article | yes |
+| [`bezanilla1977`](corpora/action_potential/records/bezanilla1977) | Bezanilla and Armstrong, *Inactivation of the sodium channel. I. Sodium current experiments*. J. Gen. Physiol. 70(5):549–566 (1977) | article | yes |
+| [`gillespie1980`](corpora/action_potential/records/gillespie1980) | Gillespie and Meves, *The time course of sodium inactivation in squid giant axons*. J. Physiol. 299:289–307 (1980) | article | yes |
+| [`white1985`](corpora/action_potential/records/white1985) | White and Bezanilla, *Activation of squid axon K+ channels. Ionic and gating current studies*. J. Gen. Physiol. 85(4):539–554 (1985) | article | yes |
+| [`clay1986`](corpora/action_potential/records/clay1986) | Clay, *Potassium ion accumulation slows the closing rate of potassium channels in squid axons*. Biophys. J. 50(1):197–200 (1986) | article | yes |
+| [`clay2005`](corpora/action_potential/records/clay2005) | Clay, *Axonal excitability revisited*. Prog. Biophys. Mol. Biol. 88(1):59–90 (2005) | article | yes |
 
 ## Install
 
@@ -550,6 +556,76 @@ open build/motor_clutch/report.html
 `boxgraph build` builds every record of a corpus, the atlas, the Synthesis and
 the report. `make build CORPUS=motor_clutch` runs the same command with the
 corpus's overview text.
+
+A build first prints what it plans (runs, figure readings, relation tests,
+validations) and how much of it an earlier build with the same cache already
+finished, then its progress at intervals with the slowest units so far:
+
+```bash
+boxgraph build corpora/motor_clutch/records --out build/motor_clutch --cache build/cache \
+    --workers 4 --profile          # four records at once; print the slowest units at the end
+boxgraph build ... --budget 30   # make no new runs after 30 minutes: what is not cached is skipped
+```
+
+A build that skipped anything (its budget was spent, or it was interrupted) still
+writes every product from what it has, marks them partial, and lists what it
+skipped in `synthesis.json` under `build`. `make site` (`boxgraph publish`) copies
+a finished build's overview to `site/<corpus>/` together with `synthesis.json`,
+`report.md`, `findings.tsv`, `verdicts.tsv` and `built_from.json` (the commit of
+the records), and refuses a partial build.
+
+Every comparison and validation carries the size of its miss beside its verdict
+word. To get the numbers of validations without a full build:
+
+```bash
+boxgraph validations corpora/motor_clutch/records --only alonsomatilla2023,ghibaudo2008 --json
+boxgraph validations corpora/motor_clutch/records --ids alonsomatilla2023/val_mf_ghibaudo_fib_curve --json
+```
+
+To run one recorded run of a model, at its recorded inputs or at others, without
+importing its code:
+
+```bash
+boxgraph run corpora/motor_clutch/records/bell1978/run_encounter_solution --json            # RECORD/RUN, as the build runs it
+boxgraph run corpora/motor_clutch/records/bell1978/run_encounter_solution --set RAB=1.0 --json  # one input, in its port's unit
+boxgraph run corpora/motor_clutch/records/bell1978/run_encounter_solution --batch params.csv  # one run per row, one JSON line each
+```
+
+A corpus may hold a quantity registry, `corpora/<name>/quantities.yaml`: the canonical
+quantities of its field and the conditions a value of each must name. Records map their own
+quantities to it; to see what it covers without building anything:
+
+```bash
+boxgraph quantities corpora/motor_clutch/records          # values per canonical quantity, what is unmapped
+boxgraph quantities corpora/motor_clutch/records --json   # every value of each, with source, page and conditions
+```
+
+A built Synthesis can be asked questions, and models can be run on observations no record
+paired them with:
+
+```bash
+boxgraph query build/motor_clutch/synthesis.json values --quantity <canonical id>   # every value, with source and page
+boxgraph query build/motor_clutch/synthesis.json verdicts --purpose validation --min-miss 0.2
+boxgraph query build/motor_clutch/synthesis.json findings --kind refuted_relation
+boxgraph query build/motor_clutch/synthesis.json search clutch stiffness            # sources, models, questions
+boxgraph matrix corpora/motor_clutch/records --question question.yaml                # {id, title, observations: [<record>/<datum>]}
+```
+
+The papers, code and data are never in the repository. Where they are kept in a folder (or a
+folder shared by link), `fetch` copies the absent ones into `corpus/`, each checked against the
+digest its record pins, and lists the figure readings that wait on them:
+
+```bash
+boxgraph fetch corpora/motor_clutch/records --from /path/to/sources      # or --from <link>, or $BOXGRAPH_SOURCES
+boxgraph fetch corpora/motor_clutch/records --plan                       # what is absent, what waits on it
+python -m pipeline.run_papers --corpus motor_clutch --stages ingest,reading   # run the readings asked for in reading_requests.yaml
+```
+
+`matrix` runs every model whose output is an observation's canonical quantity, under the
+observation's conditions, and lists what could not be matched. A corpus may also hold
+`protocols.yaml` (an input varied, an output observed, both by canonical quantity): the build runs
+each on every model whose ports allow it. Both need the quantity registry. The build also writes
+`review_queue.md`: what is most worth a person's time, most first.
 
 Figures are read with calibrated readings that the build re-reads from the page:
 
@@ -695,7 +771,9 @@ Add several papers, then run them together (`--papers a,b,c`, or leave
 
 1. **ingests** each PDF that is new or changed (page text and images);
 2. **reads**, **audits** and **digitizes** each new paper, one agent per paper
-   and stage, papers in parallel (`--concurrency`, default 3);
+   and stage, papers in parallel (`--concurrency`, default 3); released code
+   or data is read, and audited against the source itself while it is under
+   `corpus/`;
 3. **relates** each new paper to every record it shows a sign of a relation
    with: it cites it, a model says it comes from it, one is the other's
    released code or data, or its entry says `relate_with: [id]`. Two models with the same shape (an output of the same

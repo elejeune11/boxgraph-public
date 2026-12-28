@@ -1,41 +1,46 @@
-- {id: membrane_potential, name: "clamped membrane potential (a holding, step or test voltage)", dimension: "[electric_potential]"}
-- {id: sine_offset_potential, name: mean potential about which the sinusoidal clamp oscillates, dimension: "[electric_potential]", description: "the constant -30 mV of Eq. 1"}
-- {id: sine_amplitude, name: amplitude of one sine component of the voltage clamp, dimension: "[electric_potential]"}
-- {id: sine_amplitude_sum, name: sum of the three sine amplitudes A1 + A2 + A3, dimension: "[electric_potential]"}
-- {id: protocol_voltage_bound, name: lowest or highest potential the sinusoidal clamp can reach (offset minus or plus the amplitude sum), dimension: "[electric_potential]"}
-- {id: protocol_max_potential, name: highest potential actually reached by the sinusoidal section of Pr7, dimension: "[electric_potential]"}
-- {id: angular_frequency, name: angular frequency of one sine component of the clamp, dimension: "1/[time]"}
-- {id: sine_period, name: period of one sine component of the clamp, dimension: "[time]"}
-- {id: sine_time_offset, name: time offset t0 of the sine waves in Eq. 1, dimension: "[time]"}
-- {id: segment_duration, name: duration of one segment of a voltage-clamp protocol, dimension: "[time]"}
-- {id: protocol_duration, name: total duration of the sinusoidal protocol Pr7, dimension: "[time]"}
-- {id: step_change_time, name: "time of a step change of the imposed voltage within Pr7, from the protocol's start", dimension: "[time]"}
-- {id: step_change_index, name: ordinal number of a step change in Pr7 (1 = first), dimension: dimensionless}
-- {id: recording_time, name: time within a recorded sweep (as the analysis windows are given), dimension: "[time]"}
-- {id: recording_time_offset, name: offset between recorded-sweep time and protocol time, dimension: "[time]"}
-- {id: temperature, name: bath temperature, dimension: "[temperature]"}
-- {id: k_concentration_out, name: potassium concentration of the bath (extracellular) solution, dimension: "[substance]/[length]**3"}
-- {id: k_concentration_in, name: potassium concentration of the pipette (intracellular) solution, dimension: "[substance]/[length]**3"}
-- {id: ion_valence, name: valency z of the permeant ion, dimension: dimensionless}
-- {id: k_reversal_potential, name: potassium reversal (Nernst) potential E_K, dimension: "[electric_potential]"}
-- {id: rate_prefactor, name: "prefactor A of a transition rate k = A exp(B V) (P1, P3, P5, P7)", dimension: "1/[time]"}
-- {id: rate_voltage_sensitivity, name: "voltage sensitivity B of a transition rate k = A exp(B V) (P2, P4, P6, P8)", dimension: "1/[electric_potential]"}
-- {id: normalised_peak_current, name: peak tail current at -40 mV after a 5 s step (Pr3) normalised to the largest over the steps, dimension: dimensionless}
-- {id: inactivation_time_constant, name: time constant of (instantaneous) inactivation from a single-exponential fit to the Pr4 test-step current, dimension: "[time]"}
-- {id: deactivation_time_constant, name: "deactivation time constant from the Pr5 test-step current (simulations: the slower of a double-exponential fit; experiment: a weighted tau)", dimension: "[time]"}
-- {id: recovery_time_constant, name: time constant of recovery from inactivation (the fastest exponential of the Pr5 test-step fit), dimension: "[time]"}
-- {id: transition_rate_bound, name: slowest transition rate allowed by the prior, dimension: "1/[time]"}
-- {id: rate_bound_timescale, name: slowest time scale on which a transition is taken as physiologically realistic, dimension: "[time]"}
-- {id: drug_concentration, name: bath concentration of dofetilide, dimension: "[substance]/[length]**3"}
-- {id: drug_ic50, name: dofetilide concentration giving half block of hERG (IC50), dimension: "[substance]/[length]**3"}
-- {id: hill_coefficient, name: Hill coefficient of block, dimension: dimensionless}
-- {id: fraction_blocked, name: fraction of hERG conductance blocked by the drug, dimension: dimensionless}
-- {id: rms_current_error, name: "error of a predicted current trace against a recording, eq. F.10 as printed: (1/T) sum over time points of ((simulated - experimental)^2)^(1/2), i.e. the mean absolute difference (see q_f10_form)", dimension: "[current]"}
-- {id: relative_error_excess, name: relative change of a prediction error against a reference model's error, dimension: dimensionless}
-- {id: cell_number, name: number of a cell in the paper's ordering (Table F12), dimension: dimensionless}
-- {id: cell_count, name: number of cells meeting a criterion, dimension: dimensionless}
-- {id: sweep_count, name: number of sweeps (repeats with a different V_step) of a step protocol, dimension: dimensionless}
-- {id: best_predicting_model, name: "the model with the lowest prediction error for one protocol in a Table D error table", dimension: category}
-- {id: worst_model_structure, name: "structure (Hodgkin-Huxley-style or Markov) of the literature model with the highest prediction error for one protocol", dimension: category}
-- {id: pr4_peak_current_normalised, name: "peak |I_Kr| during the 150 ms Pr4 test step, normalised to its largest over the test voltages (Fig. E9)", dimension: dimensionless}
-- {id: pr4_steady_current_normalised, name: "|I_Kr| at the end of the 150 ms Pr4 test step, normalised to its largest over the test voltages (Fig. E10)", dimension: dimensionless}
+- {id: membrane_potential, name: "clamped membrane potential (a step or test voltage of a protocol)", dimension: "[electric_potential]", canonical: membrane_potential, convention: {sign: 1, reference: absolute}, description: "Command potential of the voltage clamp, inside minus outside, as the paper prints it. The protocols were adjusted on the amplifier for a calculated liquid junction potential of 4.1 mV (Appendix B1.5, datum ljp)."}
+- {id: holding_potential, name: holding potential of the voltage clamp, dimension: "[electric_potential]", canonical: holding_potential, convention: {sign: 1, reference: absolute}, description: "The -80 mV at which the cell is held before and between the steps of every protocol (pp. 4, 21-22). Absolute, inside minus outside."}
+- {id: prepulse_potential, name: potential of the conditioning step before the test step, dimension: "[electric_potential]", canonical: prepulse_potential, convention: {sign: 1, reference: absolute}, description: "The 50 mV step that precedes the test step in Pr4 (600 ms, then 60 ms at -90 mV) and in Pr5 (2 s). Absolute, inside minus outside."}
+- {id: potential_increment, name: increment of the step potential between successive sweeps of a protocol, dimension: "[electric_potential]", canonical_none: "a difference between two command potentials, not a membrane potential", convention: {sign: 1, reference: difference}}
+- {id: liquid_junction_potential, name: calculated liquid junction potential between the pipette and bath solutions, dimension: "[electric_potential]", canonical_none: "the registry holds no junction potential"}
+- {id: sine_offset_potential, name: mean potential about which the sinusoidal clamp oscillates, dimension: "[electric_potential]", description: "the constant -30 mV of Eq. 1", canonical_none: "a constant of the command waveform of Eq. 1, not a potential a measurement was taken at", convention: {sign: 1, reference: absolute}}
+- {id: sine_amplitude, name: amplitude of one sine component of the voltage clamp, dimension: "[electric_potential]", canonical_none: "an amplitude of the command waveform (a difference of potentials), particular to this protocol"}
+- {id: sine_amplitude_sum, name: sum of the three sine amplitudes A1 + A2 + A3, dimension: "[electric_potential]", canonical_none: "an amplitude of the command waveform (a difference of potentials), particular to this protocol"}
+- {id: protocol_voltage_bound, name: lowest or highest potential the sinusoidal clamp can reach (offset minus or plus the amplitude sum), dimension: "[electric_potential]", canonical_none: "a bound on the command waveform, not a membrane potential a value was measured at", convention: {sign: 1, reference: absolute}}
+- {id: protocol_max_potential, name: highest potential actually reached by the sinusoidal section of Pr7, dimension: "[electric_potential]", canonical_none: "the maximum of the command waveform over a protocol, not a membrane potential a value was measured at", convention: {sign: 1, reference: absolute}}
+- {id: angular_frequency, name: angular frequency of one sine component of the clamp, dimension: "1/[time]", canonical_none: "a constant of the command waveform; the registry's firing_frequency is the rate of action potentials"}
+- {id: sine_period, name: period of one sine component of the clamp, dimension: "[time]", canonical_none: "a constant of the command waveform, particular to this protocol"}
+- {id: sine_time_offset, name: time offset t0 of the sine waves in Eq. 1, dimension: "[time]", canonical_none: "a constant of the command waveform, particular to this protocol"}
+- {id: segment_duration, name: duration of one segment of a voltage-clamp protocol, dimension: "[time]", canonical_none: "a duration, not the registry's time (the index of a time course)"}
+- {id: protocol_duration, name: total duration of the sinusoidal protocol Pr7, dimension: "[time]", canonical_none: "a duration, not the registry's time (the index of a time course)"}
+- {id: step_change_time, name: "time of a step change of the imposed voltage within Pr7, from the protocol's start", dimension: "[time]", canonical_none: "the times of events of a protocol, listed as values; not the index of a time course"}
+- {id: step_change_index, name: ordinal number of a step change in Pr7 (1 = first), dimension: dimensionless, canonical_none: "an ordinal used only to index this record's list of step changes"}
+- {id: recording_time, name: time within a recorded sweep (as the analysis windows are given), dimension: "[time]", canonical_none: "the bounds of an analysis window or of a protocol section on the recorded sweep's own clock, whose zero is offset from the protocol's by an unprinted amount (t_offset_added); not the index of a time course"}
+- {id: recording_time_offset, name: offset between recorded-sweep time and protocol time, dimension: "[time]", canonical_none: "an offset between two clocks of this paper's recordings"}
+- {id: temperature, name: bath temperature, dimension: "[temperature]", canonical: temperature}
+- {id: k_concentration_out, name: potassium concentration of the bath (extracellular) solution, dimension: "[substance]/[length]**3", canonical: external_potassium_concentration}
+- {id: k_concentration_in, name: potassium concentration of the pipette (intracellular) solution, dimension: "[substance]/[length]**3", canonical: internal_potassium_concentration}
+- {id: ion_valence, name: valency z of the permeant ion, dimension: dimensionless, canonical_none: "the registry holds no ion valence"}
+- {id: k_reversal_potential, name: potassium reversal (Nernst) potential E_K, dimension: "[electric_potential]", canonical: potassium_reversal_potential, convention: {sign: 1, reference: absolute}}
+- {id: rate_prefactor, name: "prefactor A of a transition rate k = A exp(B V) (P1, P3, P5, P7)", dimension: "1/[time]", canonical_none: "a parameter of the hERG model's rates; the registry's alpha and beta are the squid-axon gates' rates themselves"}
+- {id: rate_voltage_sensitivity, name: "voltage sensitivity B of a transition rate k = A exp(B V) (P2, P4, P6, P8)", dimension: "1/[electric_potential]", canonical_none: "a parameter of the hERG model's rates; the registry holds no such quantity"}
+- {id: normalised_peak_current, name: peak tail current at -40 mV after a 5 s step (Pr3) normalised to the largest over the steps, dimension: dimensionless, canonical_none: "a normalised hERG tail-current I-V; the registry holds no normalised current"}
+- {id: inactivation_time_constant, name: time constant of (instantaneous) inactivation from a single-exponential fit to the Pr4 test-step current, dimension: "[time]", canonical_none: "inactivation of hERG, a potassium channel: not the sodium inactivation the registry holds"}
+- {id: inactivation_time_constant_gap, name: "experimental minus predicted hERG inactivation time constant at one test potential (how much 'too fast' the prediction is)", dimension: "[time]", canonical_none: "a difference between a measured and a predicted hERG time constant", convention: {sign: 1, reference: difference}}
+- {id: deactivation_time_constant, name: "deactivation time constant from the Pr5 test-step current (simulations: the slower of a double-exponential fit; experiment: a weighted tau)", dimension: "[time]", canonical_none: "deactivation of hERG; the registry's time constants are those of the squid-axon sodium and potassium gates"}
+- {id: recovery_time_constant, name: time constant of recovery from inactivation (the fastest exponential of the Pr5 test-step fit), dimension: "[time]", canonical_none: "recovery of hERG, a potassium channel, from inactivation, read from one test step; the registry's recovery time constant is the sodium conductance's, measured with two pulses"}
+- {id: transition_rate_bound, name: slowest transition rate allowed by the prior, dimension: "1/[time]", canonical_none: "a bound of this paper's prior"}
+- {id: rate_bound_timescale, name: slowest time scale on which a transition is taken as physiologically realistic, dimension: "[time]", canonical_none: "an assumption of this paper's prior"}
+- {id: drug_concentration, name: bath concentration of dofetilide, dimension: "[substance]/[length]**3", canonical_none: "dofetilide; the registry's only drug concentration is tetrodotoxin's"}
+- {id: drug_ic50, name: dofetilide concentration giving half block of hERG (IC50), dimension: "[substance]/[length]**3", canonical_none: "the registry holds no half-block concentration"}
+- {id: hill_coefficient, name: Hill coefficient of block, dimension: dimensionless, canonical_none: "the registry holds no Hill coefficient (its gating_exponent is the power of a gating variable)"}
+- {id: fraction_blocked, name: fraction of hERG conductance blocked by the drug, dimension: dimensionless, canonical_none: "the registry holds no block fraction"}
+- {id: rms_current_error, name: "error of a predicted current trace against a recording, eq. F.10 as printed: (1/T) sum over time points of ((simulated - experimental)^2)^(1/2), i.e. the mean absolute difference (see q_f10_form)", dimension: "[current]", canonical_none: "an error measure of a model against a recording, not a current"}
+- {id: relative_error_excess, name: relative change of a prediction error against a reference model's error, dimension: dimensionless, canonical_none: "a ratio of two of this paper's error measures"}
+- {id: cell_number, name: number of a cell in the paper's ordering (Table F12), dimension: dimensionless, canonical_none: "a label of this paper's cells (their specimens are named in `specimen`)"}
+- {id: cell_count, name: number of cells meeting a criterion, dimension: dimensionless, canonical_none: "a count of this paper's cells"}
+- {id: sweep_count, name: number of sweeps (repeats with a different V_step) of a step protocol, dimension: dimensionless, canonical_none: "a count of protocol sweeps; the registry's spike_count counts action potentials"}
+- {id: best_predicting_model, name: "the model with the lowest prediction error for one protocol in a Table D error table", dimension: category, canonical_none: "a label among this paper's compared models; not a class of excitability"}
+- {id: worst_model_structure, name: "structure (Hodgkin-Huxley-style or Markov) of the literature model with the highest prediction error for one protocol", dimension: category, canonical_none: "a label of model structure; not a class of excitability"}
+- {id: pr4_peak_current_normalised, name: "peak |I_Kr| during the 150 ms Pr4 test step, normalised to its largest over the test voltages (Fig. E9)", dimension: dimensionless, canonical_none: "a normalised hERG current I-V; the registry holds no normalised current"}
+- {id: pr4_steady_current_normalised, name: "|I_Kr| at the end of the 150 ms Pr4 test step, normalised to its largest over the test voltages (Fig. E10)", dimension: dimensionless, canonical_none: "a normalised hERG current I-V; the registry holds no normalised current"}

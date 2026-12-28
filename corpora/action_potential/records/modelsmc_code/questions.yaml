@@ -43,7 +43,7 @@
   text: >
     compute_cell_stats draws its bootstrap with np.random.default_rng() and no seed
     (tables/Tab_1_main_table/compute_table.py line 199). Table 2 reuses the function
-    (tables/Tab_2_ablation/compute_table.py line 24). So each run of the table scripts prints different CI
+    (tables/Tab_2_ablation/compute_table.py line 25). So each run of the table scripts prints different CI
     ends. This answers wahl2026's finding that the HH ModelSMC CI is [255.05, 260.50] in Table G-1 but
     [255.05, 262.03] in Table 2. Both come from the same ten values, in two bootstrap draws. With ten values,
     the bootstrap median is a mean of two order statistics, so its distribution is discrete. Here
@@ -215,3 +215,104 @@
     allen_sweep_features only reads a named NWB sweep, which predicts nothing here. See
     allen_cells_data/q_no_crossval_modelsmc_code.
   citation: {file: config/task/allen_base.yaml, lines: "2", quote: "num_obs_valid: 10"}
+
+# --- audit of 2026-12-22 (second reading of the code; see audit.md) ---
+- id: q_hh_constants_units
+  kind: reading
+  about: [am_prefactor_code, bm_prefactor_code, ah_prefactor_code, bh_prefactor_code, an_prefactor_code, bn_prefactor_code,
+          am_offset_code, am_coefficient_code, ah_scale_code, bn_scale_code, m_exponent_code, n_exponent_code,
+          obs_noise_code, exp_clamp_code, efun_series_code, spike_separation_code, duration_code]
+  text: >
+    The constants of the HH base simulator were added in the audit (the six rate functions of lines 78-100,
+    the exponents of m and n, the clamp of Exp, the series threshold of efun, and nois_fact_obs = 0.0). The
+    code writes them as bare numbers. Only gbar_Na, gbar_K, g_leak, E_leak, Vt, C and E_Na carry a unit
+    comment (lines 46-50, 65-66). So the voltage offsets are entered in mV from the comment on Vt, the
+    scales and coefficients in mV and 1/mV because they divide or multiply a voltage, and the six prefactors
+    as bare numbers: 0.32, 0.28 and 0.032 multiply efun(...)/k and 0.128, 4.0 and 0.5 do not, so they do not
+    share one unit. The time unit is not in the simulator file. The task's prompt gives it: dt and t in ms
+    (modelsmc/tasks/allen/level0/prompts.yaml lines 52-53), which also supports the ms of duration_code. The
+    paper prints the same listing (App. H.1, pp. 36-37), but wahl2026 holds only E_Na, E_K and C of it, so
+    these data have no datum to link to. The simulator also divides the current noise by the square root of
+    the step (line 160) and adds the input current to the numerator of V_inf with no factor (line 159).
+  citation: {file: modelsmc/tasks/allen/level0/prompts.yaml, lines: "52", quote: "- **dt**: Time step size (ms). Type: float"}
+- id: q_prior_bounds_in_paper
+  kind: reading
+  about: [prior_gX1_lo, prior_gX1_hi, prior_gX2_lo, prior_gX2_hi, prior_pi_lo, prior_pi_hi, prior_pj_lo, prior_pj_hi]
+  text: >
+    The notes of this record say the HH prior bounds are given only in the code. That holds for gbar_Na,
+    gbar_K, g_leak, E_leak, Vt and the noise factor. The bounds of the two free channel slots and of
+    param_i and param_j are also written as comments in the base simulator (lines 56-59), and the paper
+    prints that listing (App. H.1, p. 36: "in range [1e-4, 10]", "[1e-4, 120]", "[1e-4, 150]",
+    "[1e-4, 3000]"). The comments agree with allen_task.py. wahl2026 holds one of the eight as a datum
+    (ih_gbar_prior_upper, 120 mS/cm^2), to which prior_gX2_hi is now linked. The other seven have no datum
+    there. The first reader's note is left as written.
+  citation: {file: modelsmc/tasks/allen/level0/base_simulator.py, lines: "57", quote: "gbar_X2 = params[:, 7].float() # mS/cm2 # you can rename X2 to anything you want # in range [1e-4, 120]"}
+- id: q_default_resampling_tau
+  kind: reading
+  about: [default_resampling_tau_code, hh_resampling_tau_code]
+  text: >
+    The method's default config sets the resampling temperature to 0.75. The paper says tau = 1 in all
+    experiments (p. 23, at Eq. D-38), and the experiment configs read here (allen_modelsmc_sonnet,
+    SIR_ModelSMC_sonnet, minimal_example_no_LLM_ABC_NLE) set temperature: 1.0 themselves. As with alpha
+    (q_default_alpha), the default matters only for a run started without an experiment config.
+  citation: {file: config/method/smc_method.yaml, lines: "5", quote: "temperature: 0.75"}
+- id: q_fig4a_ten_iterations
+  kind: unexplained_difference
+  about: [convergence_across_runs, run_fig4a, hh_K_code]
+  text: >
+    The notebook that draws Fig. 4(a) stops at iteration 10 (max_time_step = 10), although the HH runs have
+    15 iterations (hh_K_code, and summary.csv holds them). The release does not say why the last five are
+    left out of the panel. The notebook's comment calls the band "mean ± 95 % CI band"; the code takes the
+    2.5th and 97.5th percentiles of the ten runs' running-best curves, which is a spread of the runs, not a
+    confidence interval of the mean. wahl2026 reads it as a percentile band.
+  citation: {file: figures/Fig_4_Hodgkin_Huxley/notebooks/base_panels.ipynb, lines: "287", quote: "max_time_step = 10"}
+- id: q_fig4a_band
+  kind: reading
+  about: [cmp_fig4a_band_hi, p_fig4a_band_hi, cmp_fig4a_band_lo, p_fig4a_band_lo]
+  text: >
+    The upper edge of the band at iteration 0 is 273.26 from summary.csv (our direct run of the adapter),
+    against 273.08 ± 0.09 read in wahl2026. That reading was taken 4 px inside the band's left end, and the
+    edge falls by about 11 units between iterations 0 and 1, so a reading slightly right of 0 is lower. The
+    other read points of the upper edge and all of the lower edge agree with the adapter within their
+    reading widths, which are wide (1.3 to 3.1) between iterations 1 and 7 of the lower edge, where the
+    single run's ancestry lines cross it.
+- id: q_figG3c_ess_shift
+  kind: unstated_model
+  about: [single_run_trace, cmp_g3c_ess, p_figG3c_ess]
+  text: >
+    The ESS line of Fig. G-3(c) is drawn one iteration earlier than it is recorded. The notebook drops the
+    first entry (ess[1:]) and plots the rest against 0, 1, 2, ..., because the ESS of the pool after
+    iteration i is computed in the resampling step of iteration i+1 (its comment, file lines 76-80). So the
+    value at iteration i of the figure is the column ess of summary.csv at iteration i+1, and the line ends
+    at 19. The paper's caption says only "Effective sample size (Eq. 2) for the run presented in (b)". The
+    adapter does as the notebook does.
+  citation: {file: figures/Fig_G3_appendix_ModelSMC_validation_no_LLM/notebooks/panel_ess.ipynb, lines: "82", quote: "ess[1:],"}
+- id: q_classify_notebook_path
+  kind: reading
+  about: [family_count, family_ranks, subtype_box_stats]
+  text: >
+    The notebooks of Fig. F-2 and Fig. 5 say allen_classified.csv is produced by
+    analysis/posterior_mass_analysis/02_classify_particles.ipynb. The release has no such folder: the
+    notebook is analysis/allen_cr/02_classify_particles.ipynb, as the adapters' docstrings say.
+  citation: {file: figures/Fig_F2_cross_seed_rank_stability/notebooks/plotting.ipynb, lines: "10", quote: "(produced by `analysis/posterior_mass_analysis/02_classify_particles.ipynb`)."}
+- id: q_hh_nobs_link
+  kind: reading
+  about: [hh_nobs_code, n_cells_code]
+  text: >
+    hh_nobs_code (num_obs_valid: 10) and n_cells_code are both linked to wahl2026/hh_recordings
+    ("10 in-vitro recordings", App. F.4.1). wahl2026 also holds hh_observations ("10 real voltage
+    recordings", Sec. 4.4), the number of observations in x_o, which is what num_obs_valid sets. The values
+    are the same; a datum takes one link, and the first reader's choice is left.
+- id: q_audit_not_compared
+  kind: bookkeeping
+  about: [running_best_end, single_run_trace, target_share_curve]
+  text: >
+    Results of wahl2026 that the release could give and that are still not compared after the audit:
+    the full lines of Fig. G-4 (figG4_*_fig; only their ends are compared: the lines are steps against the
+    token count, read at their corners, where a pointwise comparison is not meaningful); Fig. G-3(a)
+    (figG3a_*_fig; its script compute_metrics_with_gt_likelihood.py was not ported in this audit); the
+    values of App. H (mcur_*, ih_*, nle_total_p54), which belong to LLM-written simulators and feedback of
+    single particles and were not looked up in main_results; Fig. 3(b), whose kidney task code is not
+    released. fig2_t19_start_fig is the first two points of p_fig2_t19 and is compared there. The count of
+    20 candidate models (wahl2026/gmm_candidates) is not a number written in the code (it is the length of a
+    list of configurations), so it is not a datum here; GMM_idx_distribution.csv has 20 count columns.

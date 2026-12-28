@@ -1,0 +1,58 @@
+id: cellml_shock_trace
+name: the whole CellML model (ported to Python) answering a short shock, read at a time t after it
+role: model
+stated: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}
+# Added by the second reading (2026-12-22) so that the time courses hodgkin1952d draws for its membrane
+# action potentials at 6 degC (Figs. 12, 13, 19) can be set against the file's model. The equations and
+# every value are the file's (cellml_membrane, lines 65-518) and the shock protocol is that of
+# cellml_shock (ours, the paper's in place of the file's stimulus). What is read at t, counted from the
+# shock: the depolarization V - E_R, g_K n^n_pow (the conductance factor of i_K, lines 373-390) and h.
+equation: >-
+  as cellml_shock (i_Stim = 0; V(t_on+) = V(t_on-) + dep0); depol(t) = V(t_on + t) - E_R,
+  gK(t) = g_K n^4, h(t) at t_on + t
+built_from: [cellml_membrane]
+inputs:
+  E_R: {quantity: resting_potential, unit: mV}
+  V_init: {quantity: initial_membrane_potential, unit: mV}
+  Cm: {quantity: membrane_capacitance, unit: uF/cm^2}
+  g_Na: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa_off: {quantity: na_reversal_above_rest, unit: mV}
+  g_K: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK_off: {quantity: k_reversal_below_rest, unit: mV}
+  g_L: {quantity: leak_conductance, unit: mS/cm^2}
+  EL_off: {quantity: leak_reversal_above_rest, unit: mV}
+  m_pow: {quantity: gate_exponent, unit: dimensionless, description: "the power of m in i_Na = g_Na m^3 h (V - E_Na) (file line 160)"}
+  n_pow: {quantity: gate_exponent, unit: dimensionless, description: "the power of n in i_K = g_K n^4 (V - E_K) (file line 382)"}
+  m_init: {quantity: m_inf, unit: dimensionless}
+  h_init: {quantity: h_inf, unit: dimensionless}
+  n_init: {quantity: n_inf, unit: dimensionless}
+  t_on: {quantity: stimulus_time, unit: ms}
+  dep0: {quantity: initial_depolarization, unit: mV}
+  t: {quantity: time_after_stimulus, unit: ms}
+  am_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  am_v1: {quantity: rate_offset_potential, unit: mV}
+  am_v2: {quantity: rate_offset_potential, unit: mV}
+  am_s: {quantity: rate_slope_potential, unit: mV}
+  bm_a: {quantity: rate_amplitude, unit: 1/ms}
+  bm_v: {quantity: rate_offset_potential, unit: mV}
+  bm_s: {quantity: rate_slope_potential, unit: mV}
+  ah_a: {quantity: rate_amplitude, unit: 1/ms}
+  ah_v: {quantity: rate_offset_potential, unit: mV}
+  ah_s: {quantity: rate_slope_potential, unit: mV}
+  bh_a: {quantity: rate_amplitude, unit: 1/ms}
+  bh_v: {quantity: rate_offset_potential, unit: mV}
+  bh_s: {quantity: rate_slope_potential, unit: mV}
+  an_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  an_v1: {quantity: rate_offset_potential, unit: mV}
+  an_v2: {quantity: rate_offset_potential, unit: mV}
+  an_s: {quantity: rate_slope_potential, unit: mV}
+  bn_a: {quantity: rate_amplitude, unit: 1/ms}
+  bn_v: {quantity: rate_offset_potential, unit: mV}
+  bn_s: {quantity: rate_slope_potential, unit: mV}
+outputs:
+  depol: {quantity: membrane_depolarization, unit: mV}
+  gK: {quantity: k_conductance, unit: mS/cm^2}
+  h: {quantity: inactivation_h, unit: dimensionless}
+# all ours, as in cellml_shock: sampled every 0.01 ms with a maximum step of 0.01 ms (the paper's smallest)
+settings: {dt: 0.01, max_step: 0.01, rtol: 1.0e-9}
+stochastic: false

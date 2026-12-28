@@ -89,3 +89,238 @@ Second, independent reading against the page images (2026-12-10). Figures not re
   No purpose was changed.
 
 - Disagreements with the first reader: none.
+
+## Re-read with the revised guide
+
+Third reading (2026-12-21), against the page text and the page images of Tables 1-5 and Fig. 2 (pp. 7, 10, 15, 21,
+28, 34). Figures were not rendered or read; `figures.yaml`, `readings.json`, `reading_requests.yaml`,
+`relations.yaml`, `validations.yaml` and `cited.yaml` are untouched. Nothing was deleted or renamed.
+
+### Audit (items 1-5)
+
+- Data against the pages: every table entry and text value agrees with the page image; no transcription error
+  found, no printed value changed. Equations (12), (13), (20), (21), (23), (24), (26), (29), (31), (34) and the
+  flux expressions (p. 532) agree with the models' `equation` and code.
+- Printed results not yet compared: none found beyond those the first audit lists.
+- Disagreement, `dep_shock92`, `dep_shock20`, `dep_shock12`, `dep_shock98` (added, pp. 534, 536): the basis says
+  the paper does not convert charge to depolarization itself. The legends of Figs. 20 and 21 do equate them for
+  the calculated curves (mV = mmicrocoulomb/cm2, C_M = 1.0). The added values are unaffected and were not
+  changed; question `q_reread_shock_conversion`.
+- Disagreement, `hh_cable` (p. 522): a reader's stand-in for the paper's travelling-wave solution, not marked
+  `reconstructed`. Left as the first reader has it; question `q_reread_cable_reconstructed`.
+- `t1_gKbar` (p. 509): added `basis` with the paper's own reason for 24.31 (Table 1 legend).
+- 49 quantities carry neither `canonical` nor `canonical_none` (validator warning). Not changed in this pass:
+  most are this record's alone, and for V_Na, V_K, V_l the mapping is the registry owner's decision now that a
+  convention is declared (`q_reread_convention_crossing`).
+
+### Kind of value (`stat`, `n`, `spread`)
+
+- `CM_mean`, `VNa_mean`, `VK_mean`, `Vl_mean`, `gK_mean`, `gl_mean`, `gNa_mean_analysed`, `gNa_mean_fresh`
+  (p. 520, Table 3 cols. 3-4): `stat: mean` and `spread: {range: [...]}` from the "Range" column. The two
+  ranges printed from the less negative end ("-95 to -119", "-4 to -22") are entered lower end first, as the
+  schema requires; the `*_range` data keep the printed order. These means are now judged against their ranges
+  (this bears on `nagumo1962/val_leak_rest_hh_Vl_mean`).
+- `n`: the paper gives no number of axons or trials for any value. None entered.
+- `stat: single` on the values of one axon: `t1_gKinf`, `t1_n_inf`, `t1_tau_n`, `t1_alpha_n`, `t1_beta_n`,
+  `t1_gKbar`, `t1_gK_rest`, `t1_n_rest` (p. 509); `t2_gNa_p`, `t2_m_inf`, `t2_tau_m`, `t2_alpha_m`, `t2_beta_m`,
+  `t2_gNa_p_max`, `t2_gNa_p_rest`, `t2_m_rest`, `gNa_bar_axon17` (pp. 513-514); the ten `fig2_*` values (pp. 506,
+  510); `a_fibre`, `R2_fibre`, `CM_fibre`, `theta_measured` (p. 528).
+- No sd, sem or confidence interval is printed anywhere in the paper; the Table 5 tracer values (p. 533) are
+  printed without a kind or a spread and are left as they are.
+
+### Specimen
+
+- "axon 17": the Table 1 and Table 2 data listed above, `gNa_bar_axon17`, `T_6_exp_fig12`, `fig12l_92_trace`,
+  `fig12l_20_trace`, `fig12l_12_trace`, `fig12l_98_trace`, `resp_fig12l_92`, `resp_fig12l_20`, `resp_fig12l_12`,
+  `resp_fig12l_98` (pp. 508, 513, 525).
+- "axon 18": the ten `fig2_*` values, `fig2A_gK_pts`, `fig2B_gK_pts` (p. 506).
+- "axon 14": `T_91_fig13`, `fig13l_trace` (p. 526). "axon 11": `T_205_fig14`, `fig14l_trace` (p. 527).
+- "fibre of record C of Fig. 15": `a_fibre`, `R2_fibre`, `CM_fibre`, `theta_measured` (p. 528). The paper gives
+  this fibre no number; the label is a description (`q_reread_specimen_labels`).
+- Not labelled: `t2_tau_h`, `t2_h_inf`, `t2_alpha_h`, `t2_beta_h`, `t2_h_rest` (p. 514: bracketed entries are
+  "not independent measurements obtained in this experiment"); the pooled points of Figs. 4, 5, 7-10; Fig. 22 B
+  (an unnumbered axon).
+- Runs: none needed `specimen`; each run made on one specimen's data takes it from its inputs.
+- Same specimen in other records (for `specimens.yaml`, which does not exist yet): axons 17 and 18 here are
+  presumably axons 17 and 18 of `hodgkin1952_hhk`, `hodgkin1952_na_k` and `hodgkin1952_components` (one series
+  of axon numbers; Fig. 2 is replotted from 1952b Fig. 13).
+- Conditions added with the specimens: `temperature: "6 to 7 degC"` on the Table 1 data and on `t2_gNa_p`,
+  `t2_m_inf`, `t2_tau_m`, `t2_alpha_m`, `t2_beta_m` (Fig. 3 and Fig. 6 legends, pp. 508, 513), which the registry
+  requires for rate and time constants. Not added to the drawn curves of Figs. 4, 7, 9 or to `t2_tau_h`,
+  `t2_alpha_h`, `t2_beta_h` (`q_reread_curve_temperature`). The validator now notes the temperature as named on
+  one side only in the comparisons of these columns with `hh_rates`, which has no temperature input.
+
+### Conventions
+
+- `membrane_potential_displacement`, `na_equilibrium_displacement`, `k_equilibrium_displacement`,
+  `leak_equilibrium_displacement`, `h_half_potential`, `holding_displacement` (pp. 505-506): `convention: {sign: -1,
+  reference: relative, relative_to: resting_potential_added}`. V = E - E_r with depolarization negative, E being
+  outside minus inside (p. 503).
+- `initial_depolarization`, `membrane_depolarization` (p. 525): `convention: {sign: 1, reference: relative,
+  relative_to: resting_potential_added}` (-V, depolarization positive).
+- New quantity `resting_potential` (canonical `resting_potential`) and added input `resting_potential_added`
+  (-60 mV; alternatives -55, -65, -70, -75): the paper never prints E_r (p. 506). Question
+  `q_reread_resting_potential`.
+- **Consequence outside this record** (`q_reread_convention_crossing`): values of these quantities that other
+  records' validations take from here are now converted to absolute potentials. The validations in
+  `hh1952_cellml` (51 references), `fitzhugh1961` (Fig. 8 points) and `nagumo1962` (`Vl_mean`, `Vl_range`) were
+  written to take the paper's displacements and need rewiring. They were not rerun.
+- Not declared: the current densities ("inward current positive", p. 505; `q_reread_current_sign`); spike
+  height and positive-phase amplitude (amplitudes, not levels).
+
+### Printed constants in `model.py`
+
+- `k_inductance` (p. 519): 6.3 is now the input `T_ref`, fed by `T_ref_63` in `run_inductance`. Same arithmetic;
+  the full validation ran it again.
+- `hh_membrane` (6.3) and all other reported numbers: left, each for the reason in `q_reread_printed_constants`
+  (validations.yaml runs `hh_membrane` and `hh_cable` and may not be edited; the rest are the numerals of eqns.
+  (12)-(24) or the reader's numerical choices, not the data the validator names).
+
+### Reaction scheme
+
+- `hh_membrane` (pp. 507, 512): `scheme` with three two-state pairs (n and m particles outside/inside, h
+  inside/outside) and the rates of eqns. (12), (13), (20), (21), (23), (24), checked at V = 0, -50, -100 mV. No
+  closed cycle. The paper gives the other kinetic models (`hh_rates`, `n4_step`, `m3_from_rest`) no further
+  states; the scheme is declared once.
+
+### Ranges and referents
+
+- `hh_membrane` inputs CM, gNa, gK, gl, VNa, VK, Vl (p. 520, Table 3): `range` from the "Range" column
+  (`CM_range`, `gNa_range_analysed` to `gNa_range_fresh`, `gK_range`, `gl_range`, `VNa_range`, `VK_range`,
+  `Vl_range`, all `independent_measurement`) and `referent` from the paper's definitions (pp. 505-507, 512).
+  Vl is `fitted` (footnote: chosen to make the ionic current zero at rest). Q10 has a referent and no range (the
+  paper prints one value). Question `q_reread_ranges`.
+- The rate-equation constants, T, the shocks and the cable constants: the paper gives no bounds. None entered.
+
+## Fourth reading and repairs for cross-record comparison
+
+Fourth reading (2026-12-22), against the page images of Tables 1-5 (pp. 10, 15, 21, 28, 34) and of the collected
+equations (pp. 19, 20), and the page text of the figure legends. Figures were not rendered or read. Nothing was
+deleted or renamed; no printed value, model code, run, comparison or number of a validation was changed.
+Pages in this section are PDF pages (the NNN of `text/page-NNN.txt`); the journal page is the PDF page plus 499.
+
+### Audit (items 1-5)
+
+- Data against the pages: Table 1 (p. 10), Table 2 (p. 15), Table 3 (p. 21, cols. 2-5), Table 4 (p. 28) and
+  Table 5 (p. 34) agree with `data.yaml` digit for digit, signs and brackets included. No transcription error
+  found, no printed value changed.
+- Equations against the pages: eqns. (26), (7), (15), (16) (p. 19) and (12), (13), (20), (21), (23), (24) with
+  "appropriate to a temperature of 6.3 C ... scaled with a Q10 of 3" (p. 20) agree with `hh_rates/model.py` and
+  the `equation` of `hh_membrane_trace`. No model changed.
+- Printed results not yet compared: none found. Pages 29-42 were searched for calculated numbers; what they print
+  beyond the tables is in the record (K, the velocities, the inductance, the peak conductances) or is plotted only
+  (Figs. 20, 21, 23, 24: the next job's) or approximate (`q_threshold`).
+- Unstated inputs: one added, `Er_armstrong_perfused_added` (below). The others have a basis and alternatives.
+- Disagreement, `gk_eqn11` (p. 9): it keeps `role: model` although, with g_K0, g_Koo and tau_n taken from a fit,
+  it describes one record and predicts no other. Not changed (the first reader's judgement); question
+  `q_repair_fig3_fitted_to`.
+
+### Repairs for cross-record comparison
+
+For every record:
+
+1. Registry mapping (`quantities.yaml`): all 72 quantities now have `canonical` or `canonical_none`
+   (49 had neither).
+   - `k_conductance` -> `potassium_conductance`, `na_conductance` -> `sodium_conductance` (pp. 7, 9, 14, 33:
+     g_K and g_Na against time, Figs. 2, 3, 6, 19). Every datum of them names the temperature the entries
+     require (`fig19_gK_curve` gained it, below).
+   - `time_after_clamp_step`, `time_after_stimulus` -> `time` (pp. 7, 26); each description says its zero.
+   - `membrane_depolarization` -> `membrane_potential_displacement` (p. 26: -V, "depolarizations ... are plotted
+     upwards"); its convention (sign +1, relative to `resting_potential_added`) was already declared, which is
+     what the registry's note asks before a depolarization-positive displacement is mapped.
+   - `holding_displacement` -> `holding_potential` (p. 8), convention already declared. A judgement: see
+     `q_repair_registry_mapping`.
+   - Conventions added to mapped quantities: `resting_potential` `{sign: 1, reference: absolute}`;
+     `ionic_current_density` `{sign: -1, reference: absolute}` (p. 6: "inward current positive"), as
+     hodgkin1952_na_k and hodgkin1952_components declare it. This settles the declaration `q_reread_current_sign`
+     left open; the record holds no datum of a current, so no value is affected.
+   - `canonical_none`, the reason on each (43): the three equilibrium displacements V_Na, V_K, V_l (p. 6: the
+     registry says the 1952 V_Na, a displacement, is not its absolute entry); `initial_depolarization` (a
+     stimulus, not the potential a value was measured at); `final_k_conductance`, `initial_k_conductance`,
+     `na_conductance_no_inactivation` (parameters of fitted curves, neither the conductance itself nor its
+     maximum); `k_activation`, `k_activation_steady`, `na_activation_m3`, `inactivation_h`,
+     `k_conductance_fraction`; `total_membrane_conductance`; `k_current_density`, `total_current_density`,
+     `rate_of_depolarization`; the seven features of the spike of Table 4; the six fluxes of Table 5;
+     `charge_number`, `efold_voltage`, `k_efold_voltage`, `h_half_potential`, `rate_temperature_factor`,
+     `propagation_constant`, `fibre_radius`, `axoplasm_resistivity`, `conduction_velocity`, the three circuit
+     elements of p. 41, `membrane_resistance_at_peak`, and `membrane_response_kind` (action potential or
+     subthreshold response to one shock is not Hodgkin's class of response to a sustained current; the paper
+     gives no class, so nothing is mapped to `excitability_class`).
+   - New quantity `shock_strength` (p. 26, charge per unit area), `canonical_none`, for the conditions below.
+   - No quantity of the record is the registry's `prepulse_potential`,
+     `sodium_inactivation_recovery_time_constant`, `conductance_onset_delay`, `gating_exponent`,
+     `firing_frequency`, `spike_count` or `frequency_current_slope`.
+2. Conditions on the datum (`data.yaml`), 83 data, each from what the page prints:
+   - p. 7 (Fig. 2 legend, "Curve A (V = -25 mV)", "Curve B (V = 0)"): `membrane_potential_displacement: "-25 mV"`
+     on `fig2_alpha_n_25`, `fig2_beta_n_25`, `fig2_tau_n_25`, `fig2_gKinf_25`, `fig2_gK0_25`, `fig2A_gK_pts`,
+     `fig2A_gK_curve`; `"0 mV"` on `fig2_alpha_n_rest`, `fig2_beta_n_rest`, `fig2_gKinf_rest`, `fig2_gK0_rest`,
+     `fig2_tau_n_rest`, `fig2B_gK_pts`, `fig2B_gK_curve`. These had the potential only in the id and the note.
+   - pp. 10, 15 (row "(0)" of Tables 1 and 2): `membrane_potential_displacement: "0 mV"` on `t1_gK_rest`,
+     `t1_n_rest`, `t2_gNa_p_rest`, `t2_m_rest`, `t2_h_rest`.
+   - p. 26 (Fig. 12 legend): `temperature: "6 degC"` and `initial_depolarization` (90, 15, 7, 6 mV) on
+     `fig12u_{90,15,7,6}_curve` and `resp_fig12u_{90,15,7,6}`; `temperature: "6 degC"` and `shock_strength`
+     (92, 20, 12, 9.8 nC/cm^2, printed in mmicrocoulomb/cm2) on `fig12l_{92,20,12,98}_trace` and
+     `resp_fig12l_{92,20,12,98}`.
+   - p. 27 (Fig. 13 legend): `fig13u_curve` 6 degC, 15 mV; `fig13l_trace` 9.1 degC. p. 28 (Fig. 14 legend):
+     `fig14u_curve` 18.5 degC, 15 mV; `fig14l_trace` 20.5 degC. p. 33 (Fig. 19 legend): `fig19_gK_curve`,
+     `fig19_h_curve` 6 degC, 15 mV. p. 38 (Fig. 22 legend): `fig22a_curve` 6 degC; `fig22b_trace` 18.5 degC.
+   - p. 28 (Table 4, column "Stimulus") and p. 34 (Table 5, column "Stimulus (mV)"): `initial_depolarization`
+     on the 39 rows `t4_m185_15_*`, `t4_m63_100_*`, `t4_m63_90_*`, `t4_m63_15_*`, `t4_m63_7_*`, `t5_m185_15_*`,
+     `t5_m63_15_*` (15, 100, 90, 15, 7, 15, 15 mV), beside the temperature they had.
+   - Not added, each for a reason in `q_repair_conditions_left`: the drawn curves of Figs. 4 and 7 (pp. 12, 16;
+     the legends print "at 6 C", but the earlier reader's reason in `q_reread_curve_temperature` holds: the
+     validations of hh1952_cellml take these curves with no label for a temperature difference); the
+     anode-break rows of Tables 4 and 5 (p. 37); `Rs_printed`, `Rp_printed` (p. 41); the Fig. 9 curves and the
+     h columns of Table 2, as before.
+   - `fitted_to` (p. 10: "eqn. (11) with a value of tau_n chosen to give the best fit"): `t1_tau_n_A` to
+     `t1_tau_n_L` name `fig3_gK_pts_A` to `fig3_gK_pts_L`. g_Koo is not said to be fitted and names nothing.
+3. Model inputs:
+   - `hh_rates` (p. 20): no temperature input was declared. Its code holds no temperature: it is the expressions
+     for 6.3 degC, unscaled, so an input would be one the code ignores. The temperature is stated on the run
+     instead (next section). `q_repair_rates_temperature`.
+   - `hh_membrane` and the models built from it: 6.3 stays in the code, for the reason the third reading gives
+     (`q_reread_printed_constants`); they take the temperature of the calculation as the input T already.
+   - Two inputs of one canonical quantity (pp. 20, 41): `q10_factor` and `k_inductance` each take T and T_ref,
+     both `temperature`; each port's `description` now says which is the temperature of the experiment and which
+     the 6.3 degC reference. No other model has two inputs of one mapped quantity.
+   - Roles: checked every model. `table1_analysis`, `table2_analysis`, `n_from_gk`, `m_from_gna`,
+     `rates_from_gk`, `h_rest_from_gbar` reduce the paper's own data and are already `role: processing`. The
+     others are equations of the paper's model; none was changed (`gk_eqn11`: see the disagreement above).
+
+For this record:
+
+- (a) Validations against armstrong1977 (`validations.yaml`, `val_tauh_armstrong1977_*`, seven): checked. Neither
+  paper states the resting potential of armstrong1977's internally perfused axons; this paper prints only
+  displacements from a resting potential it never gives (p. 7). Each validation now carries a `note` saying so,
+  and the assumption is an added input of its own, `Er_armstrong_perfused_added` (-60 mV; alternatives -65, -70,
+  -37.7). Their inputs (`V_armstrong_*`), alternatives and numbers are unchanged. `q_repair_armstrong_frame`.
+- (b) Validations of the tau_h formula against Table 1 of hodgkin1952_inact, the -29 mV entry
+  (`val_tauh_fit_inact_tau38`, `val_tauh_fit_inact_tau39`; the same holds for `_tau37`, `_tau39t` and
+  `val_tauh_inact_two_pulse`): checked, and **the source does not support the report**. That table's tau_h is
+  the time constant with which h approaches its steady state at the conditioning displacement (its p. 503,
+  footnotes), and this paper uses the same entries as tau_h for Fig. 9 at V > -30 mV (p. 18, method B). The two
+  sides are one quantity. Only a `note` was added to each of the five, saying what corresponds and what does
+  differ (6 against 6.3 degC, one or two printed digits, the displaced origins). Ids, inputs and purposes are
+  unchanged. `q_repair_tauh_m29`.
+- `run_rates_rest` (p. 20): the run stated no temperature. Its one input, `V_rest`, now carries
+  `temperature: "6.3 degC"` with a note that this is the temperature the rate expressions hold for (the resting
+  state itself is defined at any temperature, p. 8). The outputs of the run, from which the matrix takes the
+  conditions of `hh_rates`, now state 6.3 degC. `V_rest` also feeds `run_vh` and is the baseline of
+  `val_hinf_f13*`, which already carry `conditions_ok` for their temperatures; no number changes.
+
+Checked by validating with runs: SOUND (0 errors). No input value of any run was changed, so the computed values
+are those of before; the verdicts were not compared one by one with the earlier build. Two things change in what is
+reported: the time constants behind the eqn. (11) curves of Fig. 3 now name the points they were fitted to (the
+comparisons with those points, `fit_fig3_pts_*`, were already entered as fit_quality, so only the lineage gains);
+and one comparison gained a note that the temperature is named on one side only (`cmp_fig19_gK`: the Fig. 19
+curve now names 6 degC and the run's temperature datum names none). That the outputs of `run_rates_rest` now
+carry 6.3 degC rests on the engine's rule that a run's outputs take the conditions of its inputs; it was not
+checked in a built matrix here.
+
+Questions added: `q_repair_armstrong_frame` (unstated_input), `q_repair_tauh_m29`, `q_repair_registry_mapping`,
+`q_repair_conditions_left`, `q_repair_fig3_fitted_to` (reading), `q_repair_rates_temperature` (choice).
+
+For other records (not edited here): the validations of hh1952_cellml that take `fig4_*_curve` and `fig7_*_curve`
+are why those curves still name no temperature; once they carry a label for 6 against 6.3 degC the legends'
+"at 6 C" can go on the data. With armstrong1977's pulse potential declared absolute, `val_tauh_armstrong1977_*`
+could take its data directly and leave the conversion to the engine.

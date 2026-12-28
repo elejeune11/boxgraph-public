@@ -12,16 +12,19 @@ import json
 import math
 import subprocess
 import sys
+import threading
+import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from . import monitor as M
 from . import precision as P
 from . import units as U
-from .schema import ROLE_OUTPUT_ORIGIN, Added, Datum, ModelRole, Origin
-from .store import LoadedRecord, model_by_id
+from .schema import ROLE_OUTPUT_ORIGIN, Added, ComparisonPurpose, Datum, ModelRole, Origin
+from .store import LoadedRecord, RecordLoadError, load_registry, model_by_id
 
 RUNNER = Path(__file__).with_name("_runner.py")
 RUN_TIMEOUT = 2 * 3600  # a model run that takes longer is stopped: long simulations are normal, a hang is not
@@ -37,6 +40,31 @@ WRITTEN = ("article", "preprint", "thesis", "book")  # sources whose models a re
 
 class BuildError(RuntimeError):
     pass
+
+
+class RunRequest(ValueError):
+    """A run was asked for from outside in a way the record does not allow."""
+
+
+class _Deferred(Exception):
+    """Raised in place of a model call while a batch gathers its calls."""
+
+
+BATCH_REL = 1e-9  # run_batch must give what run gives to this relative difference
+
+
+def _same_number(a, b) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_same_number(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same_number(x, y) for x, y in zip(a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool):
+        return math.isclose(a, b, rel_tol=BATCH_REL, abs_tol=1e-300)
+    return a == b
+
+
+class Skipped(BuildError):
+    """The build did not run this: its budget was spent, or it was stopped. Not a problem of the record."""
 
 
 # --------------------------------------------------------------------------
@@ -100,6 +128,8 @@ class Value:
                 d["spread_kind"] = self.spread_kind
         else:
             d["value"] = self.value
+            if self.spread_kind is not None:
+                d["spread_kind"] = self.spread_kind
         if self.printed is not None:
             d["printed"] = self.printed.text
         if self.run:
@@ -145,8 +175,24 @@ def value_from_datum(d: Datum) -> Value:
             conditions=dict(d.conditions),
         )
     p = _safe_parse(d.printed)
+    kind = None
+    if p is not None and d.spread is not None:  # the spread it is printed with is what it is judged against
+        p, kind = _with_spread(p, d.spread), d.spread.kind
     return Value(id=d.id, quantity=d.quantity, unit=d.unit, scale=d.scale, origin=d.origin.value, kind="printed",
-                 value=p.value if p else None, printed=p, conditions=dict(d.conditions))
+                 value=p.value if p else None, printed=p, spread_kind=kind, conditions=dict(d.conditions))
+
+
+def _with_spread(p: P.Printed, s) -> P.Printed:
+    """A printed value with the spread its datum gives: one sd or sem either side, or the printed range or
+    interval. The text stays as printed; a spread that cannot be read leaves the value as it was."""
+    try:
+        if s.kind in ("sd", "sem"):
+            w = abs(P.parse(getattr(s, s.kind)).value)
+            return P.Printed(text=p.text, value=p.value, lo=p.value - w, hi=p.value + w, how="uncertainty")
+        lo, hi = (P.parse(x).value for x in getattr(s, s.kind))
+        return P.Printed(text=p.text, value=p.value, lo=min(lo, hi), hi=max(lo, hi), how="range")
+    except P.PrintedError:
+        return p
 
 
 def value_from_added(a: Added, override: str | None = None) -> Value:
@@ -175,21 +221,59 @@ def shared_dir(path: Path) -> Path | None:
     return None
 
 
-def shared_bytes(path: Path) -> bytes:
-    """The shared code a piece of record code can import, for its cache key and its record's digest."""
+def _imports(code: bytes) -> set[str] | None:
+    """The full names of the modules a piece of code imports, read from its text and not run; None when they
+    cannot be read off it (it does not parse, or it imports by a name it computes)."""
+    import ast
+
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError):
+        return None
+    out: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            out |= {base} | {f"{base}.{a.name}".strip(".") for a in node.names}
+        elif (isinstance(node, ast.Name) and node.id in ("__import__", "exec", "eval", "import_module", "run_path")) or (
+                isinstance(node, ast.Attribute) and node.attr in ("import_module", "__import__", "run_path", "run_module")):
+            return None
+    return out
+
+
+def shared_bytes(path: Path, code: list[bytes] | None = None) -> bytes:
+    """The shared code of a corpus: all of it, for a record's digest; for a cache key, the modules that `code`
+    (the code the result comes from) imports, and those they import in turn. A package counts
+    whole, and all shared code counts where the imports of some code cannot be read."""
     s = shared_dir(path)
     if s is None:
         return b""
     files = sorted(f for f in s.rglob("*.py") if "__pycache__" not in f.parts)
+    if code is not None:
+        top = {f: f.relative_to(s).parts[0].removesuffix(".py") for f in files}
+        reached: set[str] = set()
+        todo = list(code)
+        while todo:
+            names = _imports(todo.pop())
+            found = set(top.values()) if names is None else {part for n in names for part in n.split(".")} & set(top.values())
+            for f in files:
+                if top[f] in found - reached:
+                    todo.append(f.read_bytes())
+            reached |= found
+        files = [f for f in files if top[f] in reached]
     return b"".join(b"\0shared:" + str(f.relative_to(s)).encode() + b"\0" + f.read_bytes() for f in files)
 
 
 def _code_bytes(path: Path, figure: bool = False) -> bytes:
     """Everything a piece of record code can load, for its cache key: the file itself, the shared
     helpers beside it (files whose names start with '_'), any other code in a model's own folder, and,
-    through the models it is declared to be built from (model.yaml `built_from`), their code too.
+    through the models it is declared to be built from (model.yaml `built_from`), their code too; and the
+    corpus's shared modules that any of this code imports.
     Figure code may import any module beside it, so all code in its folder counts."""
     out: list[bytes] = []
+    texts: list[bytes] = []
     seen: set[Path] = set()
     visited: set[Path] = set()  # model folders, so a cycle in built_from ends
 
@@ -198,7 +282,8 @@ def _code_bytes(path: Path, figure: bool = False) -> bytes:
         if p in seen or not p.is_file():
             return
         seen.add(p)
-        out.append(p.name.encode() + b"\0" + p.read_bytes())
+        texts.append(p.read_bytes())
+        out.append(p.name.encode() + b"\0" + texts[-1])
 
     def add_model_dir(d: Path) -> None:
         if d.resolve() in visited:
@@ -222,7 +307,7 @@ def _code_bytes(path: Path, figure: bool = False) -> bytes:
     else:
         for f in sorted(path.parent.glob("*.py" if figure else "_*.py")):
             add(f)
-    return b"\0\0".join(out) + shared_bytes(path)
+    return b"\0\0".join(out) + shared_bytes(path, texts)
 
 
 def _shared_arg(path: Path) -> str | None:
@@ -281,6 +366,71 @@ def _runner_argv() -> list[str]:
     return ["unshare", "-rn", *base] if sandbox_available() else base
 
 
+# One thread each for the numerical libraries of record code: the same arithmetic on every machine,
+# and several workers do not fight over the cores (DECISIONS, An observable build).
+_ONE_THREAD = {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS",
+                                "VECLIB_MAXIMUM_THREADS")}
+
+
+def _isolated(req: dict, timeout: float, cwd: str, what: str, count: bool = True) -> dict:
+    """One request to the isolated runner, within `timeout` and within what the build has left.
+    Raises Skipped when the build's time ran out first, BuildError for anything else that fails.
+    It waits for one of the build's slots first: no more runner processes than workers are alive at once."""
+    import os
+
+    mon = M.active()
+    if count:
+        mon.miss()
+    with mon.slots:
+        left = mon.remaining()
+        if left is not None and left <= 0:
+            raise Skipped(mon.why_skipped())
+        proc = subprocess.Popen(_runner_argv(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, cwd=cwd, env={**os.environ, **_ONE_THREAD})
+        t0, data = time.monotonic(), json.dumps(req)
+        while True:
+            try:
+                out, err = proc.communicate(data, timeout=1.0)
+                break
+            except subprocess.TimeoutExpired:
+                data = None  # already sent; communicate() may be called again
+                over = time.monotonic() - t0 >= timeout
+                left = mon.remaining()
+                if over or (left is not None and left <= 0):
+                    proc.kill()
+                    proc.communicate()
+                    if over:
+                        raise BuildError(f"{what}: timed out after {timeout}s") from None
+                    raise Skipped(mon.why_skipped()) from None
+    if proc.returncode != 0 or not out.strip():
+        raise BuildError(f"{what}: runner failed: {err[-2000:]}")
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        raise BuildError(f"the runner's reply could not be read: {out[:300]!r}") from None
+
+
+def _run_calls(req: dict, calls: list[dict], timeout: float, model_path: Path) -> list[dict]:
+    """A model's calls through the runner: in one process, or, when the build has several workers, in
+    as many as it has, each taking a stretch of the calls. The calls are independent (a model's code
+    keeps nothing between them), so the results are the same list either way; so is the cache key."""
+    mon = M.active()
+    n = min(mon.workers, len(calls)) if req["want"] == "run" else 1
+    size = -(-len(calls) // n) if n else 1
+    parts = [calls[i:i + size] for i in range(0, len(calls), size)] or [calls]
+    mon.miss()
+
+    def one(part):
+        return _isolated({**req, "calls": part}, timeout, str(model_path.parent), str(model_path), count=False)
+
+    results = []
+    for out in M.spread(one, parts):  # in order: the first failing stretch is the error reported
+        if not out.get("ok"):
+            raise BuildError(f"{model_path}: {out.get('error')}\n{out.get('trace', '')}")
+        results += out["results"]
+    return results
+
+
 def execute(model_path: Path, calls: list[dict], timeout: int = DEFAULT_TIMEOUT, cache_dir: Path | None = None,
             source: Path | None = None, source_version: str | None = None) -> list[dict]:
     """Run a model's code on each call, in the isolated runner. `source` is the folder of the source's
@@ -297,26 +447,60 @@ def execute(model_path: Path, calls: list[dict], timeout: int = DEFAULT_TIMEOUT,
             return res
     req = {"model_path": str(model_path.resolve()), "calls": calls, "want": "run",
            "source": str(Path(source).resolve()) if source else None, "shared": _shared_arg(model_path)}
-    try:
-        proc = subprocess.run(
-            _runner_argv(), input=json.dumps(req), capture_output=True, text=True,
-            timeout=timeout, cwd=str(model_path.parent),
-        )
-    except subprocess.TimeoutExpired:
-        raise BuildError(f"{model_path}: timed out after {timeout}s") from None
-    if proc.returncode != 0 or not proc.stdout.strip():
-        raise BuildError(f"{model_path}: runner failed: {proc.stderr[-2000:]}")
-    try:
-        out = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        raise BuildError(f"the runner's reply could not be read: {proc.stdout[:300]!r}") from None
-    if not out.get("ok"):
-        raise BuildError(f"{model_path}: {out.get('error')}\n{out.get('trace', '')}")
-    res = out["results"]
+    res = _run_calls(req, calls, timeout, model_path)
     _CACHE[key] = res
     if cache_dir is not None:
         _cache_write(cache_dir / f"{key}.json", res)
     return res
+
+
+def has_run_batch(model_path: Path) -> bool:
+    """Whether a model's code defines run_batch at its top level (read, not imported)."""
+    import ast
+
+    try:
+        tree = ast.parse(Path(model_path).read_text())
+    except (OSError, SyntaxError):
+        return False
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "run_batch":
+            return True
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "run_batch" for t in node.targets):
+            return True
+        if isinstance(node, (ast.Import, ast.ImportFrom)) and any((a.asname or a.name) == "run_batch" for a in node.names):
+            return True
+    return False
+
+
+def execute_many(model_path: Path, rows: list[list[dict]], timeout: int = DEFAULT_TIMEOUT, cache_dir: Path | None = None,
+                 source: Path | None = None, source_version: str | None = None) -> list[list[dict]]:
+    """Each row's calls, as execute() would run them, with every row the cache does not hold sent to the
+    runner in one request. A model that defines run_batch is called through it, once per stretch of
+    calls with the same settings, and its rows are cached apart from single runs: the two paths may
+    differ in the last digits, and a build must not depend on whether a batch came first
+    (DECISIONS, Running a model from the command line)."""
+    batch = has_run_batch(model_path)
+    code = _code_bytes(model_path) + (f"\0source:{source_version}".encode() if source else b"") + (b"\0batch" if batch else b"")
+    keys = [_cache_key(code, calls) for calls in rows]
+    out: list[list[dict] | None] = []
+    for key in keys:
+        res = _CACHE.get(key)
+        if res is None and cache_dir is not None:
+            res = _cache_read(cache_dir / f"{key}.json")
+        out.append(res)
+    todo = [i for i, res in enumerate(out) if res is None]
+    if todo:
+        flat = [c for i in todo for c in rows[i]]
+        req = {"model_path": str(model_path.resolve()), "calls": flat, "want": "batch" if batch else "run",
+               "source": str(Path(source).resolve()) if source else None, "shared": _shared_arg(model_path)}
+        results, at = _run_calls(req, flat, timeout, model_path), 0
+        for i in todo:
+            out[i] = results[at:at + len(rows[i])]
+            at += len(rows[i])
+            _CACHE[keys[i]] = out[i]
+            if cache_dir is not None:
+                _cache_write(cache_dir / f"{keys[i]}.json", out[i])
+    return out
 
 
 def read_with_code(code_path: Path, image, at: list[float], timeout: int = READ_TIMEOUT,
@@ -336,17 +520,7 @@ def read_with_code(code_path: Path, image, at: list[float], timeout: int = READ_
         np.save(Path(td) / "image.npy", image)
         req = {"model_path": str(code_path.resolve()), "want": "figure", "image": str(Path(td) / "image.npy"), "at": at,
                "shared": _shared_arg(code_path)}
-        try:
-            proc = subprocess.run(_runner_argv(), input=json.dumps(req), capture_output=True,
-                                  text=True, timeout=timeout, cwd=str(code_path.parent))
-        except subprocess.TimeoutExpired:
-            raise BuildError(f"{code_path.name}: timed out after {timeout}s") from None
-    if proc.returncode != 0 or not proc.stdout.strip():
-        raise BuildError(f"{code_path.name}: runner failed: {proc.stderr[-2000:]}")
-    try:
-        out = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        raise BuildError(f"the runner's reply could not be read: {proc.stdout[:300]!r}") from None
+        out = _isolated(req, timeout, str(code_path.parent), code_path.name)
     if not out.get("ok"):
         raise BuildError(f"{code_path.name}: {out.get('error')}")
     res = out["readings"]
@@ -362,14 +536,10 @@ def symbolic(model_path: Path, timeout: int = 120, cache_dir: Path | None = None
         if cached is not None:
             return cached["symbolic"]
     req = {"model_path": str(model_path.resolve()), "want": "symbolic", "shared": _shared_arg(model_path)}
-    proc = subprocess.run(_runner_argv(), input=json.dumps(req), capture_output=True, text=True,
-                          timeout=timeout, cwd=str(model_path.parent))
-    if proc.returncode != 0 or not proc.stdout.strip():
-        return None  # a failure is not cached: it may be passing
     try:
-        out = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return None
+        out = _isolated(req, timeout, str(model_path.parent), str(model_path))
+    except BuildError:
+        return None  # a failure is not cached: it may be passing
     if not out.get("ok"):
         return None  # a failure is not cached: it may be fixed
     res = out.get("symbolic")
@@ -422,6 +592,12 @@ class ComparisonResult:
     spread_per_value: list[str] | None = None  # paired spread-curve verdicts when both sides carry spread
     fit: dict | None = None  # a fit's residuals, and how many measured values state an uncertainty (DECISIONS)
     category: dict | None = None  # for labels: the printed and the computed label, and their set
+    miss: dict | None = None  # how far computed is from printed, whatever the verdict (DECISIONS, The size of the miss)
+    fitted_to: list | None = None  # the printed data the computed side is fitted to, and how (DECISIONS, Fitting lineage)
+    purpose_declared: str | None = None  # the purpose as written, when the lineage makes the comparison a fit
+    verdict_note: str | None = None  # why the verdict word is what it is, where a rule other than printed digits set it
+    reported_only: dict | None = None  # not judged: the data it would need are not in the corpus (DECISIONS, Reported only)
+    one_sided: list | None = None  # required conditions of its quantity that only one side names (DECISIONS, Quantity registry)
 
 
 @dataclass
@@ -436,6 +612,7 @@ class RecordBuild:
     figures: dict[str, dict] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    incomplete: list[str] = field(default_factory=list)  # what the build skipped: its budget was spent, or it was stopped
 
     def to_json(self) -> dict:
         return {
@@ -449,6 +626,7 @@ class RecordBuild:
             "figures": dict(sorted(self.figures.items())),
             "problems": self.problems,
             "warnings": self.warnings,
+            "incomplete": self.incomplete,
         }
 
 
@@ -556,7 +734,10 @@ _READING_KEYS = ("x", "found", "y", "lo", "hi", "bar_lo", "bar_hi", "bar_lo_oute
 
 def reading_recipe(lr: LoadedRecord, fr) -> str:
     """A fingerprint of how a figure is read: its reading as recorded, and its code if it has any."""
-    h = hashlib.sha256(json.dumps(fr.model_dump(mode="json"), sort_keys=True).encode())
+    how = fr.model_dump(mode="json")
+    if how.get("second_of") is None:
+        del how["second_of"]  # a reading made before second readings existed keeps its fingerprint
+    h = hashlib.sha256(json.dumps(how, sort_keys=True).encode())
     if fr.mode == "code" and fr.code and (lr.path / fr.code).exists():
         h.update((lr.path / fr.code).read_bytes())
     return h.hexdigest()[:16]
@@ -598,6 +779,13 @@ def save_readings(lr: LoadedRecord, figures: dict[str, dict]) -> bool:
     return True
 
 
+def read_and_save(lr: LoadedRecord, cache_dir: Path | None = None) -> bool:
+    """Read every figure of one record from its page and save the numbers beside it, as a build with
+    save_readings does, running none of its models: for a job that has just made a reading, so that
+    the reading does not wait for a whole build to be saved. Returns whether the file changed."""
+    return save_readings(lr, Builder(lr, cache_dir=cache_dir).read_figures())
+
+
 def _differences(read: list[dict], saved: list[dict], rel: float = 1e-6) -> list[str]:
     """Where a reading of the page differs from the saved one."""
     out = []
@@ -614,9 +802,54 @@ def _differences(read: list[dict], saved: list[dict], rel: float = 1e-6) -> list
     return out
 
 
+def miss_of(r: ComparisonResult, pv: Value | None) -> dict | None:
+    """The size of a comparison's miss, in the printed value's unit and scale: for one number its signed
+    difference and that difference relative to the printed value; for a curve the RMS, the largest and
+    the mean difference, the RMS as a share of the printed range, and the largest relative difference.
+    On a logarithmic scale a difference is already a ratio: no relative one is given, and the factor it
+    stands for (computed over printed) is reported instead."""
+    if not r.ok or pv is None or r.category is not None or r.difference is None:
+        return None
+    linear = pv.scale == "linear"
+
+    def rel(d, p):
+        return d / abs(p) if linear and d is not None and isinstance(p, (int, float)) and p != 0 else None
+
+    def ratio(d):  # on a logarithmic scale: computed over printed, the factor the difference stands for
+        if linear or d is None:
+            return None
+        try:
+            return 10.0 ** d if pv.scale == "log10" else math.exp(d)
+        except OverflowError:
+            return math.inf
+
+    if not isinstance(r.difference, list):
+        out = {"n": 1, "difference": r.difference, "relative": rel(r.difference, pv.value)}
+        return out if linear else {**out, "ratio": ratio(r.difference)}
+    printed = pv.values if pv.values is not None and len(pv.values) == len(r.difference) else [None] * len(r.difference)
+    ds = [d for d in r.difference if d is not None]
+    if not ds:
+        return None
+    meas = [p for d, p in zip(r.difference, printed) if d is not None and isinstance(p, (int, float))]
+    rels = [abs(x) for x in (rel(d, p) for d, p in zip(r.difference, printed)) if x is not None]
+    rms = math.sqrt(sum(d * d for d in ds) / len(ds))
+    span = max(meas) - min(meas) if len(meas) > 1 else 0.0
+    out = {"n": len(ds), "rms": rms, "max_abs": max(abs(d) for d in ds), "mean": sum(ds) / len(ds),
+           "rms_of_range": rms / span if span > 0 else None, "max_relative": max(rels) if rels else None}
+    return out if linear else {**out, "max_ratio": ratio(out["max_abs"])}
+
+
 class Builder:
-    def __init__(self, lr: LoadedRecord, cache_dir: Path | None = None, timeout: int = DEFAULT_TIMEOUT):
+    def __init__(self, lr: LoadedRecord, cache_dir: Path | None = None, timeout: int = DEFAULT_TIMEOUT,
+                 *, lineage=None):
         self.lr = lr
+        self._lineage = lineage  # the corpus's fitting lineage; this record's alone when none is given
+        try:
+            self.registry = load_registry(lr.path)  # the corpus's canonical quantities, if it has any
+        except RecordLoadError:
+            self.registry = None
+        self.canon = {q.id: q.canonical for q in lr.record.quantities if q.canonical}
+        self.canon_extra: dict[str, str] = {}  # the same for a record whose values a validation is judged against
         self.rec = lr.record
         self.cache_dir = cache_dir
         self.timeout = timeout
@@ -624,8 +857,13 @@ class Builder:
         self.figure_results: dict[str, dict] = {}
         self.saved_readings = load_saved_readings(lr)
         self._img_cache: dict[str, Any] = {}  # bounded per-Builder cache of decoded page crops (max 2)
+        self._img_lock = threading.Lock()  # the figures of one record are read on several threads
+        self._figure_locks: dict[str, threading.Lock] = {f.id: threading.Lock() for f in self.rec.figures}
         self._rounding_runs: dict[tuple, Any] = {}  # (run, input, end) -> output values, within one build
         self._rounding_half: dict[str, tuple] = {}  # comparison -> (half-widths in computed units, inputs varied)
+        self._skipped_values: set[str] = set()  # outputs of runs the build skipped (budget spent, or stopped)
+        self._skips = 0  # how many times a run was skipped, to tell what was computed without one
+        self._execute = execute  # replaced while a batch gathers its calls (run_rows)
 
     # -- values -----------------------------------------------------------
     def _base_values(self, overrides: dict[str, str] | None = None) -> dict[str, Value]:
@@ -645,8 +883,9 @@ class Builder:
             raise BuildError(f"figure {fr.id}: the source file {self.rec.source.file!r} was not found")
         key = hashlib.sha256(f"{pdf.stat().st_size}:{pdf.stat().st_mtime_ns}:{pdf}:{fr.page}:{fr.dpi}:{tuple(fr.crop)}"
                              .encode()).hexdigest()[:24]
-        if key in self._img_cache:
-            return self._img_cache[key]
+        with self._img_lock:
+            if key in self._img_cache:
+                return self._img_cache[key]
         img = None
         if self.cache_dir is not None:
             f = self.cache_dir / "pages" / f"{key}.png"
@@ -656,7 +895,8 @@ class Builder:
                 except Exception:  # cut short by a concurrent writer: render again
                     img = None
         if img is None:
-            img = D.render(pdf, fr.page, dpi=fr.dpi, crop=tuple(fr.crop))
+            with M.active().slots:  # the renderer is a process: it counts among the build's workers
+                img = D.render(pdf, fr.page, dpi=fr.dpi, crop=tuple(fr.crop))
             if self.cache_dir is not None:
                 import os
                 import tempfile
@@ -668,12 +908,35 @@ class Builder:
                 os.close(fd)
                 Image.fromarray(img).save(tmp)
                 os.replace(tmp, self.cache_dir / "pages" / f"{key}.png")
-        if len(self._img_cache) >= 2:
-            self._img_cache.pop(next(iter(self._img_cache)))
-        self._img_cache[key] = img
+        with self._img_lock:
+            if len(self._img_cache) >= 2 and key not in self._img_cache:
+                self._img_cache.pop(next(iter(self._img_cache)))
+            self._img_cache[key] = img
         return img
 
     def read_figure(self, fid: str, overlay_to=None) -> dict:
+        """Read a figure from its page. A figure is read by one thread at a time, and no more figures are
+        in hand at once than the build has workers (DECISIONS, An observable build)."""
+        with self._figure_locks[fid]:
+            if fid in self.figure_results and overlay_to is None:
+                return self.figure_results[fid]
+            with M.active().figure_slots:
+                return self._read_figure(fid, overlay_to)
+
+    def read_figures(self, unit: str | None = None) -> dict[str, dict]:
+        """Every figure of the record, read on as many threads as the build has workers and gathered in
+        sorted order: a reading is a function of its page and its recipe alone, so the result does not
+        depend on how many read. With `unit`, each reading is timed as a unit of the build under that name."""
+        def one(fid: str) -> dict:
+            if unit is None:
+                return self.read_figure(fid)
+            with M.active().unit("figure", f"{unit}/{fid}"):
+                return self.read_figure(fid)
+
+        fids = sorted(self.figures)
+        return dict(zip(fids, M.spread(one, fids)))
+
+    def _read_figure(self, fid: str, overlay_to=None) -> dict:
         """Read a figure from its page, applying its recorded calibration. Without the page, the
         numbers saved by an earlier build are used if they were read by the same recipe."""
         if fid in self.figure_results and overlay_to is None:
@@ -686,16 +949,21 @@ class Builder:
         fresh = saved is not None and saved.get("recipe") == recipe
         state = "none" if saved is None else ("matches" if fresh else "stale")
         pdf = self.lr.source_file()
-        if pdf is None:
+        differs = self.lr.source_differs() if pdf is not None else None
+        if pdf is None or differs:
             res = {"id": fid, "where": fr.where, "what": fr.what, "page": fr.page, "readings": [], "errors": [],
                    "notes": [], "saved": state, "from_saved": False}
             if fresh:
                 res.update(readings=[dict(r) for r in saved["readings"]], from_saved=True)
-                res["notes"].append("read from the saved reading: the source file is not available")
+                res["notes"].append("read from the saved reading: " + (
+                    f"the source file present is not the one that was read ({differs})" if differs
+                    else "the source file is not available"))
             else:
                 why = ("there is no saved reading" if saved is None
                        else "its saved reading was made by another recipe (save it again with the source file)")
-                res["notes"].append(f"left out: the source file is not available and {why}")
+                gone = (f"the source file present is not the one that was read ({differs})" if differs
+                        else "the source file is not available")
+                res["notes"].append(f"left out: {gone} and {why}")
                 res["unavailable"] = True
             self.figure_results[fid] = res
             return res
@@ -742,6 +1010,45 @@ class Builder:
         self.figure_results[fid] = res
         return res
 
+    def second_reading(self, fid: str) -> dict | None:
+        """The same figure read a second time, compared point by point (DECISIONS, Second readings):
+        per matched point the two values, how far apart they are, and whether that is more than the
+        two readings' own bands allow. Values are in the first reading's y unit."""
+        others = sorted(f.id for f in self.figures.values() if f.second_of == fid)
+        if not others or fid not in self.figures:
+            return None
+        fr, fr2 = self.figures[fid], self.figures[others[0]]
+        first, second = self.read_figure(fid), self.read_figure(others[0])
+
+        def usable(res):
+            return [r for r in res["readings"] if r.get("found") and r.get("y") is not None]
+
+        def in_first(q):
+            return U.convert(q, fr2.y.unit, fr.y.unit, "linear", "linear")
+
+        a, b = usable(first), usable(second)
+        xs = [r["x"] for r in a]
+        slack = 0.02 * (max(xs) - min(xs)) if len(xs) > 1 else 0.0  # markers found twice do not land on one x exactly
+        left, points = list(b), []
+        for r in a:
+            near = min(left, key=lambda s: (abs(s["x"] - r["x"]), s["x"]), default=None)
+            if near is None or abs(near["x"] - r["x"]) > slack:
+                continue
+            left.remove(near)
+            try:
+                y2 = in_first(near["y"])
+                lo2, hi2 = sorted(in_first(near.get(k, near["y"])) for k in ("lo", "hi"))
+            except (U.UnitError, TypeError, ValueError):
+                continue
+            lo1, hi1 = sorted((r.get("lo", r["y"]), r.get("hi", r["y"])))
+            gap = float(f"{abs(r['y'] - y2):.6g}")
+            points.append({"x": r["x"], "y": r["y"], "y_second": y2, "disagreement": gap,
+                           "beyond": max(lo1, lo2) > min(hi1, hi2) + 1e-12 * max(abs(hi1), abs(hi2), 1.0)})
+        return {"figure": others[0], "points": points, "disagreement": [p["disagreement"] for p in points],
+                "max": max((p["disagreement"] for p in points), default=None),
+                "beyond_bands": [p["x"] for p in points if p["beyond"]],
+                "unmatched": len(a) - len(points)}
+
     def _figure_value(self, d: Datum) -> Value:
         v = Value(id=d.id, quantity=d.quantity, unit=d.unit, scale=d.scale, origin=d.origin.value, kind="printed",
                   index=[], values=[], printed_values=[], conditions=dict(d.conditions))
@@ -750,6 +1057,16 @@ class Builder:
             return v
         res = self.read_figure(fr.id)
         v.index_quantity, v.index_unit = fr.x.quantity, fr.x.unit
+        twice = self.second_reading(fr.id)
+        second, typical = {}, 0.0
+        for p in (twice["points"] if twice else []):  # each pair's difference, in the datum's unit and scale
+            try:
+                a, b2 = (U.convert(q, fr.y.unit, d.unit, "linear", d.scale) for q in (p["y"], p["y_second"]))
+                second[p["x"]] = abs(b2 - a)
+            except (U.UnitError, TypeError, ValueError):
+                continue
+        if second:  # the figure's typical difference: one pair that happens to coincide measures nothing
+            typical = math.sqrt(sum(g * g for g in second.values()) / len(second))
         for r in res["readings"]:
             v.index.append(r["x"])
             if not r["found"]:
@@ -773,12 +1090,17 @@ class Builder:
             what = f" ({ERROR_BARS.get(fr.error_bars, 'unstated kind of')} bar)" if bars else ""
             if fr.mode == "code":
                 what += " read by the record's code"
+            if r["x"] in second and not bars and typical > 0:
+                # read twice: the band is what the two readings measured, not what one reader estimated
+                half = max(typical, second[r["x"]])
+                lo, hi = y - half, y + half
+                what += f"; band measured from two readings (the other: {twice['figure']})"
             v.printed_values.append(P.Printed(f"{y:.4g} [{lo:.4g}, {hi:.4g}]{what} read from {fr.where}", y, lo, hi,
                                               "figure_bar" if bars else "figure"))
         return v
 
-    def _run_order(self) -> list:
-        """Topological order of runs: a run whose input is another run's output goes after it."""
+    def _run_levels(self) -> list[list]:
+        """The runs in topological levels: each level's runs take inputs only from the levels before it."""
         produced = {}
         models_map = {m.id: m for m in self.rec.models}
         pipes_map = {p.id: p for p in self.rec.pipelines}
@@ -791,16 +1113,19 @@ class Builder:
                 produced[f"{r.id}.{sym}"] = r.id
         deps = {r.id: {produced[i] for i in (*r.inputs.values(), *r.sweep.values()) if i in produced}
                 for r in self.rec.runs}
-        order, done = [], set()
+        levels, done = [], set()
         runs = {r.id: r for r in self.rec.runs}
         while len(done) < len(runs):
             ready = sorted(rid for rid in runs if rid not in done and deps[rid] <= done)
             if not ready:
                 raise BuildError(f"{self.rec.source.id}: runs form a cycle: {sorted(set(runs) - done)}")
-            for rid in ready:
-                order.append(runs[rid])
-                done.add(rid)
-        return order
+            levels.append([runs[rid] for rid in ready])
+            done.update(ready)
+        return levels
+
+    def _run_order(self) -> list:
+        """Topological order of runs: a run whose input is another run's output goes after it."""
+        return [r for level in self._run_levels() for r in level]
 
     def _port_curve(self, v: Value, port, symbol: str, run_id: str) -> dict:
         """A whole curve for a curve port: its points with both x and y, in the port's units."""
@@ -827,7 +1152,217 @@ class Builder:
             raise BuildError(f"run {run_id}: input {symbol} ({v.id}) has no readable value")
         return U.convert(v.value, v.unit, port.unit, v.scale, port.scale)
 
+    # -- one run asked for from outside (DECISIONS, Running a model from the command line) --------
+    def _upstream_values(self, run) -> dict[str, Value]:
+        """The record's values and the outputs of the runs this run takes its inputs from."""
+        order = self._run_order()
+        produced = {}
+        for r in order:
+            for sym in self._output_symbols(r):
+                produced[r.outputs.get(sym, f"{r.id}.{sym}")] = r
+                produced[f"{r.id}.{sym}"] = r
+        need: set[str] = set()
+
+        def walk(r) -> None:
+            for vid in (*r.inputs.values(), *r.sweep.values()):
+                up = produced.get(vid)
+                if up is not None and up.id not in need:
+                    need.add(up.id)
+                    walk(up)
+
+        walk(run)
+        vals = self._base_values()
+        for r in order:
+            if r.id in need:
+                rr, new = self._do_run(r, vals)
+                if not rr.ok:
+                    raise BuildError(f"run {r.id}, which {run.id} takes an input from, failed: {rr.error}")
+                vals.update(new)
+        return vals
+
+    def _split_overrides(self, run, row: dict) -> tuple[dict, dict]:
+        """A row of name = value as overrides of the run's inputs and of its model's settings."""
+        model = model_by_id(self.lr, run.model) if run.model else None
+        if model is None:
+            if row:
+                raise RunRequest(f"run {run.id} runs a pipeline: its inputs and settings cannot be set from outside")
+            return {}, {}
+        settings = {**model.settings, **run.settings}
+        ins, sets = {}, {}
+        for name, value in row.items():
+            if name in run.sweep:
+                raise RunRequest(f"{name} is swept by run {run.id}; it cannot be set to one value")
+            if name in model.inputs:
+                if model.inputs[name].curve:
+                    raise RunRequest(f"{name} is a curve port of model {model.id}; it cannot be set to one value")
+                ins[name] = float(value)
+            elif name in settings:
+                sets[name] = value
+            else:
+                raise RunRequest(f"{name!r} is neither an input nor a setting of run {run.id}: its inputs are "
+                                 f"{sorted(model.inputs)}, its settings {sorted(settings)}")
+        return ins, sets
+
+    def _shown(self, run, rr: RunResult, new: dict[str, Value]) -> dict:
+        """A run's result as plain data: each output in its port's unit, a swept or curve output as x and y."""
+        out = {"run": f"{self.rec.source.id}/{run.id}", "model": rr.model, "ok": rr.ok}
+        if not rr.ok:
+            return {**out, "error": rr.error}
+        outputs, units, ses = {}, {}, {}
+        for sym, oid in sorted(rr.outputs.items()):
+            v = new[oid]
+            units[sym] = v.unit
+            if v.is_category:
+                outputs[sym] = v.label
+            elif v.is_table:
+                outputs[sym] = {"x": v.index, "y": v.values, "x_unit": v.index_unit}
+                if v.ses:
+                    ses[sym] = v.ses
+            else:
+                outputs[sym] = v.value
+                if v.se is not None:
+                    ses[sym] = v.se
+        out.update({"inputs": rr.inputs, "settings": rr.settings, "outputs": outputs, "units": units})
+        if ses:
+            out["se"] = ses
+        if rr.notes:
+            out["notes"] = rr.notes
+        return out
+
+    def run_rows(self, run_id: str, rows: list[dict], batch: bool = True) -> list[dict]:
+        """A recorded run once per row of overrides (inputs in their port's unit, settings by name), through
+        the isolated runner and the cache. With `batch`, the rows the cache does not hold go to the runner
+        together, and to the model's run_batch where it defines one."""
+        run = next((r for r in self.rec.runs if r.id == run_id), None)
+        if run is None:
+            raise RunRequest(f"{self.rec.source.id} has no run {run_id!r}; its runs are {sorted(r.id for r in self.rec.runs)}")
+        split = [self._split_overrides(run, row) for row in rows]
+        vals = self._upstream_values(run)
+        if run.pipeline or not batch:
+            return [self._shown(run, *self._do_run_now(run, vals, sets or None, **({"input_override": ins} if not run.pipeline else {})))
+                    for ins, sets in split]
+        gathered: list[tuple | None] = []
+
+        def gather(path, calls, **kw):
+            gathered.append((path, calls, kw))
+            raise _Deferred
+
+        early: dict[int, tuple] = {}
+        self._execute = gather
+        try:
+            for i, (ins, sets) in enumerate(split):
+                n = len(gathered)
+                try:
+                    early[i] = self._do_run_now(run, vals, sets or None, ins)  # ended before its model was called
+                except _Deferred:
+                    pass
+                if len(gathered) == n:
+                    gathered.append(None)
+            todo = [x for x in gathered if x is not None]
+            results = iter(execute_many(todo[0][0], [calls for _, calls, _ in todo], timeout=self.timeout, cache_dir=self.cache_dir,
+                                        source=todo[0][2].get("source"), source_version=todo[0][2].get("source_version"))
+                           if todo else [])
+            out = []
+            for i, (ins, sets) in enumerate(split):
+                if gathered[i] is None:
+                    out.append(self._shown(run, *early[i]))
+                    continue
+                flat = next(results)
+                self._execute = lambda *a, _flat=flat, **kw: _flat
+                out.append(self._shown(run, *self._do_run_now(run, vals, sets or None, ins)))
+            return out
+        finally:
+            self._execute = execute
+
+    def run_one(self, run_id: str, overrides: dict | None = None) -> dict:
+        """One recorded run, with some of its inputs or settings set from outside, and the comparisons
+        that judge its outputs: a run alone applies none of what they allow."""
+        return {**self.run_rows(run_id, [dict(overrides or {})], batch=False)[0], "comparisons": self.judged_by(run_id)}
+
+    def judged_by(self, run_id: str) -> list[dict]:
+        """The record's comparisons whose computed value is an output of this run, each with what it
+        allows that the run itself does not apply (DECISIONS, Running a model from the command line)."""
+        run = next((r for r in self.rec.runs if r.id == run_id), None)
+        symbol = {oid: sym for sym, oid in sorted((run.outputs if run else {}).items(), reverse=True)}
+        out = []
+        for c in sorted(self.rec.comparisons, key=lambda c: c.id):
+            if c.computed not in symbol:
+                continue
+            allow: dict = {}
+            if c.align_x is not None:
+                allow["align_x"] = {"max_shift": c.align_x.max_shift, "basis": c.align_x.basis}
+            if c.conditions_ok:
+                allow["conditions_ok"] = c.conditions_ok
+            out.append({"comparison": c.id, "purpose": c.purpose.value, "output": symbol[c.computed],
+                        "printed": c.printed, "allowances": allow})
+        return out
+
+    def check_batch(self, run) -> str | None:
+        """Whether a model's run_batch gives what its run gives on this recorded run; what differs, if not."""
+        path = self.lr.model_code.get(run.model) if run.model else None
+        if path is None or not has_run_batch(path):
+            return None
+        gathered = []
+
+        def gather(path, calls, **kw):
+            gathered.append((calls, kw))
+            raise _Deferred
+
+        try:
+            vals = self._upstream_values(run)
+        except BuildError:
+            return None  # the build has already reported the run it rests on
+        self._execute = gather
+        try:
+            self._do_run_now(run, vals)
+        except _Deferred:
+            pass
+        finally:
+            self._execute = execute
+        if not gathered:
+            return None
+        calls, kw = gathered[0]
+        try:
+            one = execute(path, calls, **kw)
+            many = execute_many(path, [calls], **kw)[0]
+        except BuildError as e:
+            return f"run_batch could not be checked against run: {e}"
+        for k, (a, b) in enumerate(zip(one, many)):
+            for sym in sorted(set(a) | set(b)):
+                if not _same_number(a.get(sym), b.get(sym)):
+                    return (f"run_batch and run disagree on output {sym} (call {k + 1} of {len(one)}): "
+                            f"run gives {a.get(sym)!r}, run_batch {b.get(sym)!r}")
+        return None
+
     def _do_run(self, run, vals: dict[str, Value], settings_override: dict | None = None) -> tuple[RunResult, dict[str, Value]]:
+        """One run, timed as a unit of the build. A run the build skipped, or one that needs the output
+        of a skipped run, is skipped: its outputs are remembered so that what rests on them is too."""
+        name = f"{self.rec.source.id}/{run.id}"
+        waits = sorted(vid for vid in [*run.inputs.values(), *run.sweep.values()] if vid in self._skipped_values)
+        if waits:
+            res = RunResult(id=run.id, model=run.model or run.pipeline or "", ok=False,
+                            error=f"{M.SKIPPED}needs {', '.join(waits)}, which the build skipped")
+        else:
+            with M.active().unit("run", name):
+                res, new = self._do_run_now(run, vals, settings_override)
+        if M.is_skip(res.error):
+            res.error = M.reason(res.error)
+            self._skips += 1
+            M.active().skip("run", name, res.error)
+            ports = self._output_symbols(run)
+            self._skipped_values.update(run.outputs.get(sym, f"{run.id}.{sym}") for sym in ports)
+            return res, {}
+        return res, new
+
+    def _output_symbols(self, run) -> list[str]:
+        if run.pipeline:
+            pipe = next((p for p in self.rec.pipelines if p.id == run.pipeline), None)
+            return sorted(pipe.outputs) if pipe is not None else sorted(run.outputs)
+        model = model_by_id(self.lr, run.model) if run.model else None
+        return sorted(model.outputs) if model is not None else sorted(run.outputs)
+
+    def _do_run_now(self, run, vals: dict[str, Value], settings_override: dict | None = None,
+                    input_override: dict[str, float] | None = None) -> tuple[RunResult, dict[str, Value]]:
         if run.pipeline:
             from .pipelines import PipelineError, execute_pipeline
 
@@ -900,6 +1435,7 @@ class Builder:
                 port = model.inputs[sym]
                 base_inputs[sym] = (self._port_curve(v, port, sym, run.id) if port.curve
                                     else self._port_value(v, port, sym, run.id))
+            base_inputs.update(input_override or {})  # a value asked for from outside, in the port's unit
             res.inputs = {sym: ({"curve_of": run.inputs[sym], **x} if isinstance(x, dict) else x)
                           for sym, x in base_inputs.items()}
             sweep_index = None
@@ -926,8 +1462,8 @@ class Builder:
             calls = [{"inputs": pt, "settings": settings if s is None else {**settings, "seed": s}}
                      for pt in points for s in seeds]
             source = self.lr.source_file() if model.software else None
-            flat = execute(path, calls, timeout=self.timeout, cache_dir=self.cache_dir, source=source,
-                           source_version=self.rec.source.version)
+            flat = self._execute(path, calls, timeout=self.timeout, cache_dir=self.cache_dir, source=source,
+                                 source_version=self.rec.source.version)
             results = [flat[i * n_rep:(i + 1) * n_rep] for i in range(len(points))]  # per point, per seed
         except (BuildError, U.UnitError) as e:
             res.error = str(e)
@@ -1050,9 +1586,25 @@ class Builder:
         if pv.is_table:
             r.per_value = [P.Verdict.no_verdict.value] * len(pv.values)
 
+    @property
+    def lineage(self):
+        if self._lineage is None:
+            from .lineage import Lineage
+
+            self._lineage = Lineage({self.lr.id: self.lr})
+        return self._lineage
+
+    def _fitted_to(self, c) -> list[dict]:
+        """The printed side of a comparison entered as a test, where the computed side is fitted to it."""
+        if c.purpose != ComparisonPurpose.validation:
+            return []
+        sid = self.lr.id
+        return self.lineage.fits(self.lineage.of(sid, [], [c.computed]), [f"{sid}/{c.printed}"])
+
     def _compare(self, c, vals: dict[str, Value]) -> ComparisonResult:
         r = self._compare_raw(c, vals)
         self._judge_fit(c, r, vals)
+        r.miss = miss_of(r, vals.get(c.printed))
         return r
 
     @staticmethod
@@ -1062,10 +1614,15 @@ class Builder:
         the others get no verdict. The residuals are reported for every value (DECISIONS, Fit quality)."""
         import math
 
-        if str(getattr(c.purpose, "value", c.purpose)) != "fit_quality" or not r.ok or r.prefactor_model:
+        purpose = str(getattr(c.purpose, "value", c.purpose))
+        if purpose not in ("fit_quality", "validation") or not r.ok or r.prefactor_model:
             return
         pv = vals.get(c.printed)
         if pv is None:
+            return
+        if purpose == "validation":  # a model against a measurement (DECISIONS, Validations against measurements)
+            if pv.origin == Origin.measured.value and not pv.is_category:
+                Builder._judge_measurement(r, pv)
             return
         table = pv.is_table
         printed = pv.printed_values if table else [pv.printed]
@@ -1090,6 +1647,34 @@ class Builder:
         elif not stated[0]:
             r.verdict = P.Verdict.no_verdict.value
 
+    @staticmethod
+    def _judge_measurement(r: ComparisonResult, pv: Value) -> None:
+        """A validation against a measurement is judged only on the values printed with a spread (v ± u, a
+        range, an error bar): a measurement's last digit is not its uncertainty, and no model of an experiment
+        meets it. The others get no verdict word; their differences are reported all the same."""
+        if pv.spread is not None:  # a curve with its own spread column is judged as a pair, as before
+            return
+        printed = pv.printed_values if pv.is_table else [pv.printed]
+        stated = [p is not None and p.has_precision and p.how in ("uncertainty", "figure_bar", "range") for p in printed]
+        if pv.is_table:
+            if not isinstance(r.per_value, list) or len(r.per_value) != len(stated):
+                return
+            r.per_value = [v if s else P.Verdict.no_verdict.value for v, s in zip(r.per_value, stated)]
+            r.verdict = P.combine([P.Verdict(v) for v in r.per_value]).value
+        elif not stated[0]:
+            r.verdict = P.Verdict.no_verdict.value
+        n = sum(stated)
+        kind = f" ({pv.spread_kind})" if pv.spread_kind and not pv.is_table else ""
+        r.verdict_note = (f"judged against the spread the measurement prints{kind}" if n == len(stated) else
+                          "a measurement printed without a spread: its difference is reported, without a verdict word" if n == 0
+                          else f"a measurement: judged on the {n} of {len(stated)} values printed with a spread")
+
+    def _reported_only(self, c) -> dict | None:
+        """The data a comparison would need, where it or the value it is judged against is reported only."""
+        d = next((d for d in self.rec.data if d.id == c.printed), None)
+        need = c.reported_only or (d.reported_only if d is not None else None)
+        return need.model_dump() if need is not None else None
+
     def _compare_raw(self, c, vals: dict[str, Value]) -> ComparisonResult:
         r = ComparisonResult(id=c.id, purpose=c.purpose.value, computed=c.computed, printed=c.printed, ok=False)
         cv, pv = vals.get(c.computed), vals.get(c.printed)
@@ -1102,6 +1687,10 @@ class Builder:
         agree, notes = conditions_agree(cv.conditions, pv.conditions)
         if notes:
             r.conditions_note = "; ".join(notes)
+        if self.registry:
+            from .registry import one_sided
+
+            r.one_sided = one_sided(pv.quantity, cv.conditions, pv.conditions, {**self.canon_extra, **self.canon}, self.registry) or None
         if not agree and not c.conditions_ok:
             r.error = f"conditions disagree and no label says why they may be compared: {r.conditions_note}"
             return r
@@ -1260,7 +1849,9 @@ class Builder:
             for sym in syms:
                 out_to_run[run.outputs.get(sym, f"{run.id}.{sym}")] = run
         data_by_id = {d.id: d for d in self.rec.data}
-        added_ids = {a.id for a in self.rec.added}
+        added_by_id = {a.id: a for a in self.rec.added}
+        added_ids = set(added_by_id)
+        chosen: set[str] = set()
         measured: set[str] = set()
         added: set[str] = set()
         fitted: set[str] = set()
@@ -1281,41 +1872,68 @@ class Builder:
                 return
             if nid in added_ids:
                 added.add(nid)
+                if added_by_id[nid].fitted_to:
+                    fitted.add(nid)
                 return
             d = data_by_id.get(nid)
             if d is None:
                 return
             if d.origin == Origin.assumed:
                 added.add(nid)
-            if d.origin == Origin.fitted or d.tuned_to is not None:
+            if d.origin == Origin.fitted or d.tuned_to is not None or d.fitted_to:
                 fitted.add(nid)
+            elif d.basis:  # set by the authors for a model: neither measured nor fitted
+                chosen.add(nid)
             elif d.origin in (Origin.measured, Origin.reported):
                 measured.add(nid)
 
         walk(cv.id, is_root=True)
         n_targets = 2 if (pv.is_table and pv.spread is not None) else 1
-        return {
+        dof = {
             "n_measured_inputs": len(measured),
             "n_added_inputs": len(added),
             "n_fitted_or_tuned_inputs": len(fitted),
             "n_independent_targets": n_targets,
         }
+        if chosen:
+            dof["n_chosen_inputs"] = len(chosen)
+        return dof
 
     def evaluate(self, overrides: dict[str, str] | None = None) -> tuple[dict[str, Value], dict[str, RunResult], dict[str, ComparisonResult]]:
         vals = self._base_values(overrides)
         runs: dict[str, RunResult] = {}
-        for run in self._run_order():
-            rr, new = self._do_run(run, vals)
-            runs[run.id] = rr
-            for k, v in new.items():
-                if k in vals:
-                    rr.ok = False
-                    rr.error = f"output id {k} collides with an existing node"
-                vals[k] = v
-        comps = {c.id: self._compare(c, vals) for c in self.rec.comparisons}
-        for c in self.rec.comparisons:
-            self._carry_rounding(c, comps[c.id], vals, baseline=not overrides)
-            self._judge_fit(c, comps[c.id], vals)
+        for level in self._run_levels():  # runs that wait on nothing unfinished are made together
+            done = M.spread(lambda run: self._do_run(run, vals), level)
+            for run, (rr, new) in zip(level, done):
+                runs[run.id] = rr
+                for k, v in new.items():
+                    if k in vals:
+                        rr.ok = False
+                        rr.error = f"output id {k} collides with an existing node"
+                    vals[k] = v
+        fits = {c.id: self._fitted_to(c) for c in self.rec.comparisons}
+        asked = self.rec.comparisons
+        judged = [c.model_copy(update={"purpose": ComparisonPurpose.fit_quality}) if fits[c.id] else c for c in asked]
+        needs = {c.id: self._reported_only(c) for c in asked}
+        comps = {c.id: self._compare(c, vals) if not needs[c.id] else ComparisonResult(
+            id=c.id, purpose=c.purpose.value, computed=c.computed, printed=c.printed, ok=False, reported_only=needs[c.id])
+            for c in judged}
+        for c, was in zip(judged, asked):
+            if needs[c.id]:  # the corpus can only repeat it: no verdict (DECISIONS, Reported only)
+                continue
+            comps[c.id].fitted_to = fits[c.id]
+            if fits[c.id]:  # entered as a test, against data the model is fitted to (DECISIONS, Fitting lineage)
+                comps[c.id].purpose_declared = was.purpose.value
+            waits = sorted({c.computed, c.printed} & self._skipped_values)
+            before = self._skips
+            if not waits:
+                self._carry_rounding(c, comps[c.id], vals, baseline=not overrides)
+                self._judge_fit(c, comps[c.id], vals)
+            if waits or self._skips != before:  # a verdict that rests on a skipped run is not given
+                r = comps[c.id]
+                r.ok, r.verdict = False, None
+                r.error = (f"{M.SKIPPED}needs {', '.join(waits)}, which the build skipped" if waits
+                           else f"{M.SKIPPED}the runs that try its inputs' rounding were not all made")
         return vals, runs, comps
 
     # -- rounding of printed inputs (02-boxgraph.md, Verdicts) ---------------
@@ -1358,6 +1976,9 @@ class Builder:
             varied = rounding_inputs(run.inputs, vals)
             y0 = cv.values if cv.is_table else [cv.value]
             half = [0.0] * len(y0)
+            # the perturbed runs are independent: made together, then read below in order
+            M.spread(lambda ve: self._perturbed(run, ve[0], ve[1], vals, cv.id),
+                     [(vid, end) for vid in varied for end in (vals[vid].printed.lo, vals[vid].printed.hi)])
             for vid in varied:
                 p = vals[vid].printed
                 devs = [0.0] * len(y0)
@@ -1482,41 +2103,56 @@ class Builder:
 
     def build(self) -> RecordBuild:
         b = RecordBuild(source=self.rec.source.id, digest=self.lr.digest())
+        read = self.read_figures(unit=b.source)  # first, and together: the values read from them come next
         try:
             vals, runs, comps = self.evaluate()
         except BuildError as e:
             b.problems.append(str(e))
             return b
-        for fid in sorted(self.figures):
-            res = self.read_figure(fid)
+        for fid, res in read.items():
             b.figures[fid] = res
-            b.problems += [f"figure {fid}: {e}" for e in res["errors"]]
+            for e in res["errors"]:
+                if M.is_skip(e):
+                    M.active().skip("figure", f"{b.source}/{fid}", M.reason(e))
+                (b.incomplete if M.is_skip(e) else b.problems).append(f"figure {fid}: {e}")
             b.warnings += [f"figure {fid}: {n}" for n in res["notes"]]
+        for fid in sorted(self.figures):
+            twice = self.second_reading(fid)
+            if twice is not None:
+                b.figures[fid] = {**b.figures[fid], "second_reading": twice}
         b.values, b.runs, b.comparisons = vals, runs, comps
         left_out = self._left_out()
         for rr in runs.values():
             if rr.id in left_out:
                 b.warnings.append(f"run {rr.id}: left out: {left_out[rr.id]}")
             elif not rr.ok:
-                b.problems.append(f"run {rr.id}: {rr.error}")
+                (b.incomplete if M.is_skip(rr.error) else b.problems).append(f"run {rr.id}: {rr.error}")
             b.warnings += [f"run {rr.id}: {n}" for n in rr.notes]
         for cr in comps.values():
             if cr.id in left_out:
                 b.warnings.append(f"comparison {cr.id}: left out: {left_out[cr.id]}")
                 cr.ok, cr.verdict, cr.error = False, None, f"left out: {left_out[cr.id]}"
-            elif not cr.ok:
-                b.problems.append(f"comparison {cr.id}: {cr.error}")
+            elif not cr.ok and not cr.reported_only:
+                (b.incomplete if M.is_skip(cr.error) else b.problems).append(f"comparison {cr.id}: {cr.error}")
+            if cr.one_sided:  # a warning first; the verdict is kept (DECISIONS, Quantity registry)
+                b.warnings.append(f"comparison {cr.id}: {', '.join(cr.one_sided)}, which its quantity requires, "
+                                  f"is named on one side only")
         for ref in self.rec.refinements:
             b.refinements[ref.id] = self._refine(ref, vals)
             if "error" in b.refinements[ref.id]:
-                b.problems.append(f"refinement {ref.id}: {b.refinements[ref.id]['error']}")
+                err = b.refinements[ref.id]["error"]
+                (b.incomplete if M.is_skip(err) else b.problems).append(f"refinement {ref.id}: {err}")
         # alternatives of added inputs: one at a time (06 decision), only those used by some run
         used = {vid for r in self.rec.runs for vid in r.inputs.values()}
         for a in sorted(self.rec.added, key=lambda x: x.id):
             if a.id not in used:
                 continue
             for alt in sorted(a.alternatives, key=str):
+                before = self._skips
                 _, aruns, acomps = self.evaluate({a.id: alt})
+                if self._skips != before:  # verdicts under this alternative would rest on runs not made
+                    b.incomplete.append(f"alternative {a.id} = {alt}: {M.active().why_skipped()}")
+                    continue
                 changes = []
                 for cid, cr in sorted(comps.items()):
                     ac = acomps.get(cid)

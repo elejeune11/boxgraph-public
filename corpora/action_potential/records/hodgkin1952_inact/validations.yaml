@@ -64,3 +64,98 @@
     this would raise h from 0.6 to 0.73 in a fresh fibre and from 0.25 to 0.37 in a fibre which had been
     used for some time." hodgkin1952_na_k p. 21 explains the larger factor in (c) by "the poorer
     condition of the fibre".
+
+# --- cross-validation job with bezanilla1977 (Bezanilla and Armstrong 1977, part I) ---
+# Eq. 1 has inactivation go to completion at large depolarizations; bezanilla1977 measures, with two pulses,
+# a steady inactivation of about 80% that is almost the same at every potential above 0 mV.
+- id: val_bezanilla_fig8_plateau
+  model: relative_current_eq1
+  inputs: {Vh: Vh_fig5, V1: V1_bezanilla_fig8_plateau}
+  output: reduction
+  against: 'bezanilla1977/inact_steady_two_pulse'
+  purpose: validation
+  quantities: {'bezanilla1977/steady_inactivation_two_pulse': na_current_reduction}
+  conditions_ok: >
+    bezanilla1977's axons were internally perfused (200 TMA inside, 60 mM Na and 50 mM Ca outside) at 8 degC and
+    held at -70 mV; Eq. 1 is from intact axons in sea water, axon 38 at 5 degC, and this paper finds that
+    temperature has little effect on the steady-state h (p. 6). The model's reduction is relative to the
+    current from rest and the measured one to that from the holding potential; with h near zero in the first
+    pulse both references give the same number. The 40 ms first pulse is long against tau_h at these
+    potentials. The 0.7 ms at -70 mV between the pulses is not in Eq. 1: see q_val_bezanilla_plateau.
+  basis: >
+    This paper, p. 5: the sodium current of the test pulse is proportional to h, and h follows Eq. 1.
+    bezanilla1977, Fig. 8 and p. 12: "steady-state inactivation is about 80% and is almost independent of Vm
+    above 0 mV", from the peak sodium current of a second pulse relative to that with no first pulse, which is
+    the same fractional reduction. bezanilla1977 cites this paper (its ref. 13) for the rise of steady-state
+    inactivation with potential from -70 to 0 mV (its p. 9). Nothing in Eq. 1 was fitted to its axons.
+
+# --- cross-validation job with adelman1969 (Adelman and Palti 1969) ---
+# Its Fig. 3 B plots steady-state h relative to the largest value in the same solution, the h of Eq. 1. Eq. 1 has no
+# potassium: it stands for sea water, which adelman1969 takes as 10 mM K. The curves for 5 and 25 mM lie on either side.
+- id: val_adelman_h_K5
+  model: h_eq1
+  inputs: {Vh: Vh_fresh_added}
+  sweep: {V: 'adelman1969/hn_3b_K5'}
+  output: h
+  against: 'adelman1969/hn_3b_K5'
+  purpose: validation
+  joint_envelope: true
+  quantities: &qa {'adelman1969/h_inf_own': h_steady, 'adelman1969/membrane_potential': membrane_displacement, 'adelman1969/temperature': temperature}
+  conditions_ok: &ca >
+    Axon 68-50 of adelman1969 was at 3.5 degC in 230 mM Na with 5 or 25 mM K; Eq. 1 is from axons in sea water at 3 to 19 degC, and this
+    paper finds that temperature has little effect on the steady-state h (p. 6). adelman1969 gives the half potential as -67 mV in zero, 5 and
+    25 mM K alike (its p. 692), so the potassium between them should matter little. Its potentials are absolute; they are
+    turned into displacements with the added resting potential of -60 mV, the zero adelman1969 itself assumes for this paper (its p. 696).
+  basis: &ba >
+    This paper, p. 6: Eq. 1 "gave a satisfactory fit in all experiments", with V_h from -1.5 to -3.5 mV in fresh fibres. adelman1969 measured the
+    same quantity with a procedure "similar to that used by Hodgkin and Huxley (1952 b, compare Fig. 3)" (its p. 688), and h'_oo is relative to the
+    largest current in the same solution, as h is here. Nothing in Eq. 1 was fitted to its axons.
+- id: val_adelman_h_K25
+  model: h_eq1
+  inputs: {Vh: Vh_fresh_added}
+  sweep: {V: 'adelman1969/hn_3b_K25'}
+  output: h
+  against: 'adelman1969/hn_3b_K25'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qa
+  conditions_ok: *ca
+  basis: *ba
+
+# --- cross-validation job with clay2005 (a later review; its Fig. 11 replots data of Clay 2003a) ---
+- id: val_h_clay2005_fig11
+  model: h_eq1
+  inputs: {Vh: Vh_fresh_added}
+  sweep: {V: 'clay2005/fig11_hh_d'}
+  output: h
+  against: 'clay2005/fig11_hh_d'
+  purpose: validation
+  joint_envelope: true
+  quantities: {'clay2005/na_inactivation_steady': h_steady, 'clay2005/membrane_potential': membrane_displacement}
+  conditions_ok: >
+    clay2005 used a 50 ms prepulse, several times the longest tau_h of Table 1. Its axon was perfused with Cs in place of K; it gives
+    6 degC for the experiments it reviews (its p. 61), and this paper finds little effect of temperature on the steady-state h (p. 6). It does not
+    print the holding potential or what the points are relative to (clay2005/q_fig11_protocol); they reach 1. Its potentials are
+    absolute and are turned into displacements with the added resting potential of -60 mV.
+  basis: >
+    clay2005 labels these points "HH" and calls them the "'classical' inactivation curve" (its pp. 75, 76): the steady-state
+    inactivation this paper defined and described by Eq. 1, which "gave a satisfactory fit in all experiments" (p. 6). The data are
+    Clay's (2003a), not a replot of this paper's, and nothing in Eq. 1 was fitted to them.
+  explained_by: q_val_clay2005_fig11
+- id: val_onset_clay2005_fig11
+  pipeline: onset_eq1_fig3
+  inputs: {Vh: Vh_fresh_added, V0: V0_clay2005_fig11, V1: V1_clay2005_fig11, tau: tau_clay2005_m55}
+  sweep: {t: 'clay2005/fig11_onset_d'}
+  output: y
+  against: 'clay2005/fig11_onset_d'
+  purpose: validation
+  quantities: {'clay2005/relative_peak_na_current': relative_na_current, 'clay2005/prepulse_duration': conditioning_duration}
+  conditions_ok: >
+    Both are the peak sodium current of a test pulse after a conditioning step, relative to that without the step. In clay2005 the step
+    goes from -90 to -55 mV and the test to 0 mV; here it starts from rest and the test is -44 mV from rest, so the expression is started
+    from h at -90 mV. This paper's steps last up to some tens of msec; those of clay2005 go on to 50 s.
+  basis: >
+    The Fig. 3 caption (p. 4) gives the time course of the test current as one exponential from 1 to a steady level. clay2005 Fig. 11 repeats the
+    experiment in another axon and carries it on for seconds, where it finds a second, slow inactivation "missing from this
+    analysis" (its p. 75). This expression should give the fast part and has nothing for the slow one.
+  explained_by: q_val_clay2005_fig11

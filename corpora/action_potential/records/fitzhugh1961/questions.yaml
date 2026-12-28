@@ -139,6 +139,20 @@
     fluxes, the conduction velocity and the impedance values likewise have no model here. fitzhugh1961 has no
     measurements of its own, so no hodgkin1952d model is judged against it.
   citation: {page: 13, printed_page: "457", quote: "phase plane of the (V, m) reduced system", where: "Fig. 6 right"}
+# --- second audit (re-read for cross-record comparison) ---
+- id: q_eq6_signs
+  kind: possible_error
+  about: [bvp_step_trace, bvp_singular_point]
+  text: >
+    Audit: Eq. 6 (p. 6) prints the expansion of Eq. 1 about the singular point as
+    xi-dot = c[eta + (1 - x1^2) xi + x1 xi^2 + xi^3/3], with plus signs on the second and third
+    degree terms (page image and OCR agree). Expanding x - x^3/3 of Eq. 1 at x = x1 + xi gives
+    (1 - x1^2) xi - x1 xi^2 - xi^3/3, with minus signs. The paper then drops these terms ("if we
+    omit the terms of higher than first degree"), so the matrix M, its characteristic polynomial
+    and conditions 7-10 do not depend on them and do follow from Eqs. 1 and 2. No model of the
+    record codes Eq. 6 and no printed number rests on it, so nothing is run. The first audit's
+    note that Eq. 6 agrees holds for its first-degree terms only.
+  citation: {page: 6, printed_page: "450", quote: "The first equation of (6) is non-linear, but if we omit the terms", where: "Eq. 6"}
 # --- cross-validation job with izhikevich2003 ---
 - id: q_no_crossval_izhikevich2003
   kind: choice
@@ -202,3 +216,62 @@
     shape match of hh_step_trace with hodgkin1952d/hh_anode_break is a match of dimensions only: one is
     a step from rest, the other a release from a held potential. q_val_hodgkin1952d still holds.
   citation: {none: "neither paper compares these numbers; the job's finding"}
+# --- re-read with the revised guide ---
+- id: q_convention_potential
+  kind: reading
+  about: ["quantity:membrane_potential_hh", "quantity:shock_displacement", V1_fig11, resting_potential_added]
+  text: >
+    Re-read: the convention declared on membrane_potential_hh (sign -1, relative to rest) is read
+    from the figures, not from a sentence. The reference is printed: the Fig. 11 caption gives the
+    resting value as V1 (= 0). The sign is not stated in words anywhere in this paper; it follows
+    from Fig. 12 (p. 18), where the impulses run from 0 toward the tick labelled -100 mV, from the
+    -100 on the V axis of Fig. 11, and from the paper's use of Hodgkin and Huxley's (1952)
+    equations and T&P without printing them (p. 2). The absolute resting potential is not printed
+    (resting_potential_added, -60 mV, with alternatives). The same convention is declared on
+    shock_displacement, which only added inputs hold.
+  citation: {page: 16, printed_page: "460", quote: "HH (I, t) curve under V-clamp, V changing from V1 (= 0)", where: "Fig. 11 caption"}
+- id: q_convention_current
+  kind: reading
+  about: ["quantity:applied_current_density", "quantity:hh_rheobase", "quantity:hh_membrane_current_density", "quantity:bvp_z", "quantity:hh_u"]
+  text: >
+    Re-read: the paper states the sign of its stimulus for z ("a cathodal shock (negative z) or
+    ... an anodal one (positive z)", p. 8) and says z corresponds to the membrane current I of the
+    HH equations (p. 3); for I itself the sign is shown by the figure labels (+5 uA/cm2 for the
+    anodal pulse of Fig. 9, negative values for the exciting steps of Figs. 8, 10 and 12). On that
+    basis applied_current_density and hh_rheobase declare sign -1 (printed = minus the current
+    counted positive when depolarizing). For the clamp current of Fig. 11 the paper says the
+    upward (positive) peak is the Na peak and the negative steady value the maintained K current
+    (p. 17), so hh_membrane_current_density declares sign -1 against outward-positive. What the
+    plain (sign +1) direction of a current is, is this reading's choice, since the corpus registry
+    does not say. No convention is declared on the dimensionless BVP variables (x, y, z: defined
+    by Eqs. 1 and 2, with no physical zero or scale) or on u = V - 36m (V mixed with m, so a sign
+    and a reference cannot convert it).
+  citation: {page: 8, printed_page: "452", quote: "to the left for a cathodal shock (negative z)", where: text}
+- id: q_eq3_bounds
+  kind: choice
+  about: [b_lower_eq3, b_upper_eq3, a_upper_eq3, bvp_step_trace, bvp_singular_point]
+  text: >
+    Re-read: the paper bounds its constants by condition (3): 1 - 2b/3 < a < 1, 0 < b < 1,
+    b < c^2. The printed ends 0 and 1 for b and 1 for a are recorded as data, but no `range` is
+    declared on the model inputs: the inequalities are strict and Eq. 5 (y = (a - x)/b) is not
+    defined at the end b = 0, so a run at that end of a declared range would fail; the lower end
+    for a (1 - 2b/3) and the upper end for b (c^2) are expressions in other constants, not
+    printed numbers. The values used (a = 0.7, b = 0.8, c = 3) satisfy all three conditions.
+  citation: {page: 3, printed_page: "447", quote: "Both a and b are constants", where: "Eq. 3"}
+- id: q_printed_constants_in_code
+  kind: bookkeeping
+  about: [hh_step_trace, hh_vclamp, hh_uw_path, hh_hn_line, hh_nh_path, T_fig6_right, T_hh_added, tp_fig9_added, resting_potential_added]
+  text: >
+    Re-read: the validator warns that hh_step_trace and hh_vclamp hold 6.3 and 20 in their code.
+    They are left there. The 6.3 in the code is the reference temperature of Hodgkin and Huxley's
+    rate constants in the factor 3^((T - 6.3)/10), and the 20 is the constant of their alpha_h
+    (0.07 exp(V/20)); FitzHugh's paper prints neither (it does not print the HH equations). The
+    6.3 degC this paper prints (Fig. 6 right, T_fig6_right) and the added T_hh_added are the
+    temperature of the computation, which is already the input T; the 20 ms of tp_fig9_added is
+    a pulse duration. Feeding either datum into those places would say something the paper does
+    not. The 36 of u = V - 36m and the 1/2 of w = (n - h)/2 (Fig. 7 caption), held in the code of
+    the (u, w) models, define the projection coordinates (the quantities hh_u and hh_w
+    themselves) and are kept as part of the equation as printed. The -60 that the validator now
+    names in hh_hn_line and hh_nh_path is those models' own impulse criterion (V below -60 mV on
+    the displacement scale), which only happens to equal the added resting potential
+    (resting_potential_added, -60 mV absolute).

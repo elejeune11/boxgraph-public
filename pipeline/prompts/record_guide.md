@@ -56,6 +56,28 @@ notes: >
 pint dimensionality: `"[force]"`, `"1/[time]"`, `"[length]**2/[time]"`,
 `"[length]**3/[substance]/[time]"`, `"[energy]"`, `"dimensionless"`. A
 quantity is what is measured (bond lifetime, force per bond), not a symbol.
+Where the corpus has a registry (`corpora/<name>/quantities.yaml`, beside the
+records folder), give each quantity `canonical: <id from the registry>`, or
+`canonical_none: "<why none of them is this quantity>"`. Map only what is the
+same quantity, not what has a similar name. A canonical quantity may require
+conditions (`requires`): name them on every datum of it that the paper gives
+them for; `boxgraph validate` warns where one is missing. Do not edit the
+registry: a quantity it lacks is added by a person.
+Where the paper prints a quantity with the opposite sign or relative to a
+reference (a displacement from a resting level, say), keep the values as
+printed and say so on the quantity: `convention: {sign: -1, reference:
+relative, relative_to: <id>}`, meaning printed = sign x (value - reference),
+with `relative_to` the datum that holds the reference. If the paper does not
+give the reference, add it in `added.yaml` with the alternatives it could
+take; with no reference, the values cannot be compared with another record's.
+A quantity that is a change or a gap (how far a potential moved between two
+solutions, a shift of a curve) is `convention: {sign: 1 | -1, reference:
+difference}`: only its sign matters.
+A quantity whose sign and zero matter and that is printed plainly (an absolute
+potential, inside minus outside) says that too: `convention: {sign: 1,
+reference: absolute}`. Values are converted between two records only where
+both quantities declare a convention, so declare it on every quantity of that
+kind, plain or not.
 Two different physical things get two quantities even if same dimension.
 
 `data.yaml`: values exactly as printed.
@@ -69,12 +91,33 @@ Two different physical things get two quantities even if same dimension.
   citation: {page: 3, printed_page: "620", quote: "from 3 x 10-5 to 6 x 103 sec", where: text}
   conditions: {temperature: "37 degC"}   # keys are quantity ids; values printed with units
   from_source: ref-39        # if the paper says the value comes from a cited work
+  fitted_to: [tau_fig3]      # optional: the data this value was fitted to (ids here, or '<record>/<datum>')
 ```
 Origins: `reported` = a value the paper gives as an input or parameter;
 `measured` = the paper's own measurement; `estimated` = the author's
 estimate; `predicted` = a result the paper says its model gives (these are
 what you compare against); `derived` = arithmetic the paper did on other
 values; `fitted` = a fit parameter; `run` = output of the paper's own software.
+
+**The conditions of a measurement go on the datum.** The potential a time constant was measured at,
+the temperature, the solution, the duration of a pulse: each is a key of `conditions` on that datum,
+under a quantity of the record, with the value and its unit as printed (`conditions: {pulse_potential:
+"-10 mV", temperature: "8 degC"}`). Map that quantity to the registry wherever the registry has it, and
+declare its `convention` where its sign or zero matters. A condition written only into an id
+(`tau_m10`), a `where` or a `note` is lost to the build: a model can be run at a measurement's
+conditions only where they are values under mapped quantities, and `boxgraph matrix` otherwise reports
+the measurement as not comparable, naming the condition it lacks. This holds for one row of a table
+entered as its own datum too: repeat the row's index as a condition. A model that reduces the paper's
+own data (a time constant from a decay, a ratio of two readings) is `role: processing` or `role: fit`,
+not `role: model`: it is then never listed as predicting another measurement.
+
+**Which data set a value.** Where the paper says a value was fitted or adjusted to particular data,
+name them in `fitted_to` on that datum (or on the added input). Where the fitted constants are built
+into a model's code and are not inputs, put `fitted_to` on the model in `model.yaml`. A value the
+authors simply set for a model, neither measured nor fitted, gets `basis:` with what they say it rests
+on. Name only what the paper states; do not guess. The build works out the rest: models that are the
+same as or derived from a fitted model inherit its data, and a comparison entered as a `validation`
+against data in a model's lineage is reported as fit quality without your writing it that way.
 
 A **table or a curve is one datum**:
 ```yaml
@@ -94,6 +137,16 @@ Write the printed string with plain ASCII:
 - uncertainty `"4.7 ± 0.3"`; range `"4 to 5"`;
 - approximate: keep the paper's sign: `"≈ 0.01"`, `"~7"` (no verdict, correctly).
 Never put units inside `printed`.
+
+Say what kind of number a value is where the paper does: `stat: single |
+mean | median`, `n: <how many>`, and a spread printed apart from the value as
+`spread: {sd: "0.4"}`, `{sem: ...}`, `{range: ["2.1", "3.4"]}` or
+`{ci95: [...]}`, as printed. A measured value is judged against its spread, so
+never leave one out, and never turn one kind into another. Where the paper
+says which specimen a value is of (a cell, a sample, a subject), give its label
+as printed in `specimen`; a run made on one specimen's data needs nothing
+more. `corpora/<name>/specimens.yaml` says which labels of which records are
+the same specimen; do not edit it, report a match you find in the summary.
 
 OCR of old scans garbles exponents ("10-5" for 10⁻⁵, "105" for 10⁵) and
 Greek letters. **Always check numbers, signs and exponents against the page
@@ -139,6 +192,17 @@ stochastic: false
 ```
 ```python
 # model.py: compute in exactly the declared port units. No I/O, no globals that change.
+# Every constant the paper prints is an input with its datum, never a number typed here.
+# An input may say what it stands for, and the values it may plausibly take, where the paper gives both ends:
+#   gbar: {quantity: max_conductance, unit: mS/cm^2,
+#          referent: {what: "maximal sodium conductance of the axon", known: measured},   # measured | mapped | fitted | assumed
+#          range: {lower: {datum: gbar_lowest, kind: independent_measurement}, upper: {datum: gbar_highest, kind: independent_measurement}}}
+# Every bound is a datum of the record with its citation (kind: physical_limit | independent_measurement |
+# other_preparation | author_fit). Never write a bound the paper does not print.
+# A kinetic scheme (states joined by rates) also declares its state graph in model.yaml:
+#   scheme: {states: [C, O, I], transitions: [{from: C, to: O, rate: "a*exp(V/25)"}, ...],
+#            at: [{a: 1.2, V: -40}, {a: 1.2, V: 0}], driven_by: "<what drives its cycles, if the paper says>"}
+# One transition per direction that exists; `at` gives every symbol the rates use, at a few points.
 import math
 
 def run(inputs, settings):
@@ -151,6 +215,15 @@ def symbolic():   # optional but wanted for closed-form models: same names, same
     tau0, E0, gamma, f, kT = sp.symbols("tau0 E0 gamma f kT", positive=True)
     return {"tau": tau0 * sp.exp((E0 - gamma * 1e-7 * f / 1.602176634e-12) / kT)}
 ```
+- **Optional: `run_batch(inputs, settings)`**, for a model that is cheap to
+  vectorize and likely to be sampled. It takes a list of input dicts and one
+  settings dict and returns one output dict per input, in the same order. It
+  must give what `run` gives: the validator runs both on every recorded run
+  of the model and the record is not sound if they differ. Write `run` first;
+  add `run_batch` only when it is the same arithmetic on arrays.
+- To try a model at other values without editing the record:
+  `boxgraph run RECORD/RUN --set name=value --json` (inputs in the port's
+  unit), or `--batch params.csv` for one run per row.
 - A model is **as the paper states it**, in its own symbols, even if it fails
   to reproduce the paper's numbers. Do not "fix" an equation to make numbers
   work. If you suspect the equation is misprinted, record that as a question.
@@ -265,7 +338,17 @@ inputs: the core of the record), `validation` (against independent data),
 `fit_quality` (a curve fitted to measured values: judged only where the
 values print an uncertainty, `± u` or an error bar; otherwise reported with
 its residuals and no verdict, so keep those uncertainties when printed),
-`consistency` (two printed values that should agree), `approximation`. A comparison needs the same quantity on both sides and
+`consistency` (two printed values that should agree), `approximation`. A
+`validation` against a value of origin `measured` is judged only where the
+measurement prints a spread (`v ± u`, `a to b`, an error bar); a bare
+measured number gets its difference and no verdict word, so write spreads
+exactly as printed. Where the record already explains a miss (a misprint a
+question describes, a corrected variant model), name that question or model
+in the comparison's `explained_by`: many misses with one cause are then
+counted as one. Where a result cannot be rerun because its data are not in
+the corpus, mark the datum or the comparison
+`reported_only: {dataset: <name>, location: <where it is>, digest: <if known>}`:
+it gets no verdict and is listed under the data it waits on. A comparison needs the same quantity on both sides and
 agreeing conditions; if conditions differ but comparing is still sensible,
 say why in `conditions_ok`.
 
@@ -362,13 +445,22 @@ says so; the bar then becomes the value's printed interval:
    the reading says so. Check the green ticks on the overlay: they mark the
    bar ends that were read.
 
+A second reading of a figure already read (asked for by a reading request)
+is another entry of `figures.yaml` with `second_of: <the first reading's id>`:
+the same quantities and x positions, your own crop and calibration, no datum.
+The build measures the reading band from the two.
+
 Leave out only what has no values to read: drawings, micrographs,
 kymographs, single random trajectories, and curves you cannot tell apart.
 Say why in `figures.md`.
 
 `questions.yaml`: `- {id, kind, about: [ids], text, citation?}` with kind one
 of `possible_error, unstated_input, unstated_model, unexplained_difference,
-overstated_claim, reading, choice, numerics`.
+overstated_claim, reading, choice, numerics, bookkeeping`. Use `bookkeeping`
+for a note about the record itself, not about the paper ("no validation was
+entered", "left for the relate job"): it is kept and not counted as an open
+question. Never set a question's `status`, `reviewed_by` or `reviewed_on`:
+those record that a person has looked at it.
 
 `references.yaml`: `- {id: ref-44, label: "44", text: "<as printed>", source: <record id if in the record>}`.
 List every work the paper cites that your record mentions (and preferably all).

@@ -1,0 +1,323 @@
+# Cross-record validations against armstrong1977 (Armstrong & Bezanilla 1977). Neither paper cites the other.
+#
+# armstrong1977's Table V B gives the time constant of recovery of peak I_Na from inactivation at two or more
+# potentials in one axon, at 8 degC. This paper's fitted rates (Eqs. 5, 6, 9, 10) give tau_h at the same
+# potentials at 3.5 degC and have no temperature input. The change with potential within one axon is therefore
+# judged, as a ratio: a common Q10 of alpha_h and beta_h cancels in it. Only potentials inside the range of the
+# fitted points (-120 to -40 mV) are used; what was left out is in q_crossval_armstrong1977.
+- id: val_recovery_ratio_AU266A
+  model: h_tau_fitted_plus80
+  baseline: {E: E_pp_70, K: K_o_armstrong, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: E_pp_100}
+  operator: ratio
+  output: tau
+  baseline_against: armstrong1977/tauhrec_AU266A_m70
+  perturbed_against: armstrong1977/tauhrec_AU266A_m100
+  purpose: validation
+  joint_envelope: true
+  quantities: &q
+    armstrong1977/inactivation_recovery_time_constant: tau_h
+    armstrong1977/membrane_potential: membrane_potential
+    armstrong1977/temperature: temperature
+  conditions_ok: &cond >
+    The rates are for 3.5 degC, the measurement is at 8 degC: a Q10 common to alpha_h and beta_h multiplies tau_h by
+    the same factor at both potentials and cancels in the ratio (this paper itself assumes a Q10 of 3 for alpha_h,
+    p. 695). Potassium is added (K_o_armstrong): the solutions of armstrong1977 list none, below the 5 to 50 mM
+    fitted here. The solution of each axon of Table V B is not printed; armstrong1977 used 10 or 50 mM Ca (its
+    Table I), this paper 10 mM, and the rates have no calcium term. Its potentials are not corrected for junction
+    potentials (its p. 2).
+  basis: &basis >
+    In this paper h is one first-order process, tau_h = 1/(alpha_h + beta_h) (Eqs. 1, 2), so the removal of
+    inactivation at a potential has the time constant tau_h at that potential; its own points at hyperpolarized
+    prepulses are such removals, from I_p in a test pulse against the duration of the prepulse. armstrong1977
+    measures the same process in squid giant axons: the time constants of recovery from inactivation (tau_h) of
+    peak I_Na in a second pulse (its p. 18, Table V B). Neither paper cites the other and the rates were fitted to
+    axon 68-50 only, so this is an independent test. The corrected Eq. 5 is used because the printed one does not
+    give this paper's own curves (q_eq5_offset).
+- id: val_recovery_ratio_Se106A
+  model: h_tau_fitted_plus80
+  baseline: {E: E_pp_70, K: K_o_armstrong, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: E_pp_100}
+  operator: ratio
+  output: tau
+  baseline_against: armstrong1977/tauhrec_Se106A_m70
+  perturbed_against: armstrong1977/tauhrec_Se106A_m100
+  purpose: validation
+  joint_envelope: true
+  quantities: *q
+  conditions_ok: *cond
+  basis: *basis
+- id: val_recovery_ratio_Se036B
+  model: h_tau_fitted_plus80
+  baseline: {E: E_pp_70, K: K_o_armstrong, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: E_pp_100}
+  operator: ratio
+  output: tau
+  baseline_against: armstrong1977/tauhrec_Se036B_m70
+  perturbed_against: armstrong1977/tauhrec_Se036B_m100
+  purpose: validation
+  joint_envelope: true
+  quantities: *q
+  conditions_ok: *cond
+  basis: *basis
+- id: val_recovery_ratio_SE135C
+  model: h_tau_fitted_plus80
+  baseline: {E: E_pp_70, K: K_o_armstrong, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: E_pp_60}
+  operator: ratio
+  output: tau
+  baseline_against: armstrong1977/tauhrec_SE135C_m70
+  perturbed_against: armstrong1977/tauhrec_SE135C_m60
+  purpose: validation
+  joint_envelope: true
+  quantities: *q
+  conditions_ok: *cond
+  basis: *basis
+  note: "-60 mV against -70 mV, near the peak of tau_h; the -150 mV row of the same axon is outside the fitted range and is not used"
+
+# Cross-record validations against hodgkin1952_na_k (this paper's Hodgkin and Huxley 1952 a).
+#
+# Its Fig. 13 finds the peak sodium currents in low-sodium solutions larger than its Eq. 12 predicts, by the factors
+# f = 1.20 (30 % Na, axon 20), 1.333 (10 % Na, axon 21) and 1.60 (choline sea water, axon 21, later), and lays them to
+# the higher resting potential in those solutions, which leaves less of the sodium system inactivated. The predicted factor
+# is h_oo at the raised resting potential over h_oo at rest in sea water, here from this paper's fitted rates.
+- id: val_hinf_ratio_f13a_30pct_na
+  pipeline: h_at_hh_displacement
+  baseline: {V: V_hh_rest, Ezero: E_rest_na_k, K: K_10, Ec: a5_offset_corrected}
+  perturbed: {V: hodgkin1952_na_k/dEr_30pct}
+  operator: ratio
+  output: h
+  against: hodgkin1952_na_k/f13a_f
+  purpose: validation
+  joint_envelope: true
+  quantities: {hodgkin1952_na_k/resting_potential_change: hh_displacement}
+  conditions_ok: >
+    Fig. 13(a) is axon 20 at 6 degC in 30 % sodium sea water; the rates are for 3.5 degC and 230 mM Na. h_oo is a ratio
+    of rates, so a Q10 common to alpha_h and beta_h cancels in it, and the rates have no sodium term. Potassium is
+    10 in both: hodgkin1952_na_k lists K+ 10 in its choline sea water (its p. 450) and this paper takes Hodgkin and
+    Huxley's rates as those for 10 mM K (p. 696). The rise of 2.8 mV is the value hodgkin1952_na_k takes for 30 %
+    sodium (its p. 455), a displacement from the resting potential in sea water, positive for hyperpolarization
+    as V_m is. The resting potential of axon 20 is not printed (E_rest_na_k).
+  basis: >
+    hodgkin1952_na_k p. 469: the factors f "are explained quantitatively by an effect which is described in the fourth
+    paper of this series", the removal of inactivation by the higher resting potential. This paper defines h as the
+    fraction of the sodium-carrying system "which is not inactivated" (p. 692) and gives h_oo by Eqs. 1, 2, 5, 6, 9
+    and 10, fitted to its axon 68-50 only, so f is independent of the fit. This paper does not make the comparison itself.
+    The corrected Eq. 5 is used because the printed one does not give this paper's own curves (q_eq5_offset_read).
+- id: val_hinf_ratio_f13b_10pct_na
+  pipeline: h_at_hh_displacement
+  baseline: {V: V_hh_rest, Ezero: E_rest_na_k, K: K_10, Ec: a5_offset_corrected}
+  perturbed: {V: hodgkin1952_na_k/t1_r3_dEr}
+  operator: ratio
+  output: h
+  against: hodgkin1952_na_k/f13b_f
+  purpose: validation
+  joint_envelope: true
+  quantities: {hodgkin1952_na_k/resting_potential_change: hh_displacement}
+  conditions_ok: >
+    Fig. 13(b) is axon 21 at 8.5 degC in 10 % sodium sea water. The rise is the +4 mV of Table 1 for axon 21 in 10 %
+    sodium (both of its rows print +4), which that paper sets by a proportional rule and does not measure on the axon.
+    Temperature, potassium and the resting potential as in val_hinf_ratio_f13a_30pct_na.
+  basis: As val_hinf_ratio_f13a_30pct_na (hodgkin1952_na_k p. 469; this paper p. 692 and Eqs. 1, 2, 5, 6, 9, 10).
+- id: val_hinf_ratio_f13c_choline
+  pipeline: h_at_hh_displacement
+  baseline: {V: V_hh_rest, Ezero: E_rest_na_k, K: K_10, Ec: a5_offset_corrected}
+  perturbed: {V: hodgkin1952_na_k/dEr_choline}
+  operator: ratio
+  output: h
+  against: hodgkin1952_na_k/f13c_f
+  purpose: validation
+  joint_envelope: true
+  quantities: {hodgkin1952_na_k/resting_potential_change: hh_displacement}
+  conditions_ok: >
+    Fig. 13(c) is axon 21 at 8.5 degC in choline sea water, later than (b), when the fibre was in poorer condition (its
+    pp. 469, 470); its resting h was then probably lower, which makes the factor larger for the same rise. The rise of
+    4 mV is the average over axons (its p. 455), not a value for axon 21. Temperature and potassium as in
+    val_hinf_ratio_f13a_30pct_na.
+  basis: As val_hinf_ratio_f13a_30pct_na (hodgkin1952_na_k p. 469; this paper p. 692 and Eqs. 1, 2, 5, 6, 9, 10).
+
+# Cross-record validation against vandenberg1991 (Vandenberg & Bezanilla 1991). Neither paper cites the other.
+#
+# Its Fig. 11 plots time constants of recovery from inactivation measured in squid axons by Keynes (1986) and by Bezanilla
+# and Armstrong (1977). Keynes's are used; why the others are not is in q_crossval_vandenberg1991.
+- id: val_recovery_tau_keynes
+  model: h_tau_fitted_plus80
+  inputs: {K: K_o_keynes, A0: A0, kA: kA, Ec: a5_offset_keynes, s: a5_slope, E1: b9_offset_keynes, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: vandenberg1991/tau_rec_keynes}
+  output: tau
+  against: vandenberg1991/tau_rec_keynes
+  purpose: validation
+  quantities:
+    vandenberg1991/recovery_time_constant: tau_h
+    vandenberg1991/membrane_potential: membrane_potential
+  conditions_ok: >
+    The rates are for 3.5 degC and have no temperature input; vandenberg1991 prints no temperature for Keynes's data and plots them
+    beside its 5 degC model (its q_keynes_temperature). With the Q10 of 3 this paper assumes for alpha_h (p. 695), 1.5 degC would
+    shorten tau_h by about 15 %. The data are plotted 15 mV negative of where they were measured, and the offsets of Eqs. 5 and 9 are
+    moved by the same 15 mV (a5_offset_keynes, b9_offset_keynes). Potassium is added (K_o_keynes). The two most negative points,
+    measured near -140 and -130 mV, lie beyond the -120 mV end of the fitted points.
+  basis: >
+    In this paper h is one first-order process with tau_h = 1/(alpha_h + beta_h) (Eqs. 1, 2), so the removal of inactivation at a
+    potential has the time constant tau_h there; its own points at hyperpolarized prepulses are such removals. vandenberg1991 (p. 12)
+    describes the data as "published rates of recovery from inactivation" from perfused squid axons under voltage clamp. The rates were
+    fitted to axon 68-50 only, so this is an independent test. Neither paper makes the comparison. The corrected Eq. 5 is
+    used because the printed one does not give this paper's own curves (q_eq5_offset).
+
+# Cross-record validations against hodgkin1952_inact (this paper's Hodgkin and Huxley 1952 b).
+#
+# Its Table 1 gives steady-state h and tau_h of squid axons in sea water, which this paper takes as 10 mM K (p. 696). The
+# rates fitted here to axon 68-50 are run there. Its potentials are displacements from rest, depolarization negative; the build
+# converts them. Hodgkin and Huxley's own rates (hh_h_rates) are not used: see q_crossval_hodgkin1952_inact.
+- id: val_h_hh1952b_axon38
+  model: h_tau_fitted_plus80
+  inputs: {K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: hodgkin1952_inact/h_star_38}
+  output: h
+  against: hodgkin1952_inact/h_star_38
+  purpose: validation
+  joint_envelope: true
+  quantities: &qh
+    hodgkin1952_inact/h_steady: h_inf
+    hodgkin1952_inact/membrane_displacement: membrane_potential
+    hodgkin1952_inact/temperature: temperature
+  conditions_ok: &condh >
+    The rates are for 3.5 degC and the axons were at 3 to 19 degC: h_oo is a ratio of rates, so a Q10 common to alpha_h and beta_h cancels, and
+    hodgkin1952_inact finds little effect of temperature on it (its p. 502). The rates were fitted in 230 mM Na and have no sodium term.
+    The two h differ in their unit: hodgkin1952_inact takes the largest sodium current in the same solution, this paper the largest
+    in K-free solution (p. 692), so in 10 mM K the model levels off below 1. The -29 mV point lies beyond the -40 mV end of the
+    fitted potentials. The resting potential is that record's added -60 mV, which is also this paper's zero for Hodgkin and Huxley.
+  basis: &basish >
+    This paper says its h_oo "follows the logic behind the original Hodgkin-Huxley (1952 b, p. 501) definition" (p. 692) and calls Hodgkin and
+    Huxley's functions special cases, for 10 mM K, of its Eqs. 5 or 7 and 9 (p. 700), so at 10 mM K the equations should give
+    the h measured there. They were fitted to axon 68-50 only, so this is an independent test. The corrected Eq. 5 is used
+    because the printed one does not give this paper's own curves (q_eq5_offset_read).
+- id: val_h_hh1952b_axon39
+  model: h_tau_fitted_plus80
+  inputs: {K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: hodgkin1952_inact/h_star_39}
+  output: h
+  against: hodgkin1952_inact/h_star_39
+  purpose: validation
+  joint_envelope: true
+  quantities: *qh
+  conditions_ok: *condh
+  basis: *basish
+- id: val_h_hh1952b_axon37
+  model: h_tau_fitted_plus80
+  inputs: {K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: hodgkin1952_inact/h_dd_37}
+  output: h
+  against: hodgkin1952_inact/h_dd_37
+  purpose: validation
+  joint_envelope: true
+  quantities: *qh
+  conditions_ok: *condh
+  basis: *basish
+  note: "the end levels of the exponential fits, the only h row of this axon"
+- id: val_h_rest_hh1952b_used
+  pipeline: h_at_hh_displacement
+  inputs: {V: V_hh_rest, Ezero: E_rest_hh1952b_used, K: K_10, Ec: a5_offset_corrected}
+  output: h
+  against: hodgkin1952_inact/h_rest_used_fibre
+  purpose: validation
+  joint_envelope: true
+  quantities:
+    hodgkin1952_inact/h_steady: h_inf
+    hodgkin1952_inact/membrane_displacement: hh_displacement
+  conditions_ok: >
+    Resting h of a fibre used for some time, printed as "about 0.25". Its resting potential is not printed and had probably fallen;
+    -47.5 mV is added from the 10-15 mV decline hodgkin1952_inact gives for long experiments (E_rest_hh1952b_used). Otherwise as
+    val_h_hh1952b_axon38.
+  basis: >
+    As val_h_hh1952b_axon38, with hodgkin1952_inact p. 502: "the relation between h and the absolute membrane potential was independent of
+    the condition of the fibre", so the same rates should hold at the lower resting potential.
+- id: val_h_rest_hh1952b
+  pipeline: h_at_hh_displacement
+  inputs: {V: V_hh_rest, Ezero: E_rest_hh1952b, K: K_10, Ec: a5_offset_corrected}
+  output: h
+  against: hodgkin1952_inact/h_rest_fresh_range
+  purpose: validation
+  joint_envelope: true
+  quantities:
+    hodgkin1952_inact/h_steady: h_inf
+    hodgkin1952_inact/membrane_displacement: hh_displacement
+  conditions_ok: >
+    Resting h of five experiments on three fresh fibres, 0.55 to 0.62, printed as a range. The unit of h, sodium and temperature as in
+    val_h_hh1952b_axon38. The resting potential is added.
+  basis: As val_h_hh1952b_axon38 (pp. 692, 700), at the resting potential.
+- id: val_h_ratio_hh1952b_axon38
+  model: h_tau_fitted_plus80
+  baseline: {E: hodgkin1952_inact/V1_fig2, K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: hodgkin1952_inact/V_rest}
+  operator: ratio
+  output: h
+  baseline_against: hodgkin1952_inact/h38_31
+  perturbed_against: hodgkin1952_inact/h38_0
+  purpose: validation
+  joint_envelope: true
+  quantities: *qh
+  conditions_ok: >
+    Axon 38 at 5 degC, h at rest over h at +31 mV. A constant factor between the units of h of the two papers cancels in the ratio.
+    Temperature and sodium as in val_h_hh1952b_axon38.
+  basis: *basish
+- id: val_tau_hh1952b_axon37
+  model: h_tau_fitted_plus80
+  inputs: {K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: hodgkin1952_inact/tau_dd_37}
+  output: tau
+  against: hodgkin1952_inact/tau_dd_37
+  purpose: validation
+  joint_envelope: true
+  quantities: &qt
+    hodgkin1952_inact/inactivation_time_constant: tau_h
+    hodgkin1952_inact/membrane_displacement: membrane_potential
+    hodgkin1952_inact/temperature: temperature
+  conditions_ok: >
+    Axon 37 was at 3 degC, the lower end of this paper's 3.5 ± 0.5 degC; a Q10 of 3 makes that 5 % in tau_h. The 0 mV entry is interpolated by its
+    authors and printed as a range. Potassium and sodium as in val_h_hh1952b_axon38.
+  basis: &basist >
+    This paper used a procedure and analysis "similar to that used by Hodgkin and Huxley (1952 b, compare Fig. 3)" (p. 688): tau_h is the time constant of the
+    test current against the duration of the prepulse in both. It calls Hodgkin and Huxley's functions special cases, for 10 mM K, of its equations
+    (p. 700). These were fitted to axon 68-50 only, so this is an independent test. The corrected Eq. 5 is used (q_eq5_offset_read).
+- id: val_tau_ratio_hh1952b_axon38
+  model: h_tau_fitted_plus80
+  baseline: {E: hodgkin1952_inact/V1_fig1, K: K_10, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  perturbed: {E: hodgkin1952_inact/V1_fig2}
+  operator: ratio
+  output: tau
+  baseline_against: hodgkin1952_inact/tau38_m8
+  perturbed_against: hodgkin1952_inact/tau38_31
+  purpose: validation
+  joint_envelope: true
+  quantities: *qt
+  conditions_ok: >
+    Axon 38 was at 5 degC, the rates are for 3.5 degC: the change of tau_h from -8 to +31 mV is judged as a ratio, in which a Q10 common to
+    alpha_h and beta_h cancels. Potassium and sodium as in val_h_hh1952b_axon38.
+  basis: *basist
+
+# Cross-record validation against clay2005 (Clay 2005, a review). It cites this paper for the recording arrangement only.
+#
+# Its Fig. 11 (data of Clay 2003a) plots the sodium current left after a 50 ms prepulse against the potential of the prepulse.
+- id: val_h_clay2005_fig11
+  model: h_tau_fitted_plus80
+  inputs: {K: K_o_clay2005, A0: A0, kA: kA, Ec: a5_offset_corrected, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  sweep: {E: clay2005/fig11_hh_d}
+  output: h
+  against: clay2005/fig11_hh_d
+  purpose: validation
+  joint_envelope: true
+  quantities:
+    clay2005/na_inactivation_steady: h_inf
+    clay2005/membrane_potential: membrane_potential
+  conditions_ok: >
+    The rates are for 3.5 degC, clay2005 gives 6 degC for the experiments it reviews (its p. 61): h_oo is a ratio of rates, so a Q10 common to
+    alpha_h and beta_h cancels. The 50 ms prepulse is several times the longest tau_h of the rates in 5 or 10 mM K, and clay2005 sets it apart from
+    the slow inactivation of minutes. The unit of h may differ: this paper divides by the largest current in K-free solution (p. 692), clay2005 does
+    not say what its points are relative to (clay2005/q_fig11_protocol) and they reach 1. Potassium is added (K_o_clay2005). The sodium of Fig. 11 is not
+    printed, and the rates have no sodium term. The points positive to -40 mV lie beyond the fitted potentials.
+  basis: >
+    In this paper h_oo is the steady peak sodium current after a prepulse, relative to its largest value, and "follows the logic behind the original
+    Hodgkin-Huxley (1952 b, p. 501) definition" (p. 692). clay2005 (p. 76, Fig. 11 legend) plots "Steady-state inactivation obtained with a 50 ms
+    duration pulse (results labeled HH)", the same measurement in squid axons. Neither paper makes the comparison, and the rates were fitted to axon 68-50
+    only, so this is an independent test. The corrected Eq. 5 is used because the printed one does not give this paper's own curves (q_eq5_offset_read).
+  explained_by: q_crossval_clay2005

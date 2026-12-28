@@ -21,7 +21,12 @@ import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import monitor as M
+from .lineage import note as lineage_note
+from .products import search_index
 from .report import _fit_text as _fit_paren
+from .report import miss_size, miss_text
+from .synthesis import validation_rows
 
 PURPOSES = {
     "reproduction": "A result the source prints, recomputed from its own model and inputs.",
@@ -175,15 +180,25 @@ def overview_data(syn: dict) -> dict:
                     for mid, v in sorted(pv.items())]
         verdicts = [{"comparison": v["comparison"], "purpose": v["purpose"], "printed": v.get("printed_text"),
                      "computed": _fmt(v.get("computed_value")), "verdict": v.get("verdict") or "no verdict",
-                     "page": v.get("page")}
+                     "page": v.get("page"), "against": v.get("printed"), "miss": v.get("miss"), "dof": v.get("dof"),
+                     "miss_text": miss_text(v.get("miss")), "miss_size": miss_size(v.get("miss")),
+                     "lineage": lineage_note(v), "note": v.get("verdict_note"), "explained_by": v.get("explained_by"),
+                     "reported_only": (v.get("reported_only") or {}).get("dataset")}
                     for v in sorted(p.get("verdicts", []), key=lambda v: (v["purpose"], v["comparison"]))]
+        qs = p.get("questions", [])
+        is_open = lambda q: q.get("status", "open") == "open" and q.get("kind") != "bookkeeping"  # noqa: E731
         sources.append({
             "id": sid, "label": labels[sid], "kind": kind, "title": p.get("title"), "authors": p.get("authors") or [],
             "year": p.get("year"), "venue": p.get("venue"),
             "tally": p.get("tally", {}), "by_purpose": p.get("tally_by_purpose", {}),
             "checked": {v: sum(tp.get(v, 0) for tp in (p.get("tally_by_purpose") or {}).values()) for v in VERDICTS},
             "counts": p.get("counts", {}), "models": models, "variants": variants, "verdicts": verdicts,
-            "questions": [{"id": q["id"], "kind": q.get("kind"), "text": q.get("text")} for q in p.get("questions", [])],
+            "questions": [{"id": q["id"], "kind": q.get("kind"), "text": q.get("text")} for q in qs if is_open(q)],
+            # what a person has looked at, and notes about the record itself (DECISIONS, Review state)
+            "reviewed": [{k: q.get(k) for k in ("id", "kind", "text", "status", "reviewed_by", "reviewed_on", "note")}
+                         for q in qs if q.get("status", "open") != "open"],
+            "notes": sum(q.get("kind") == "bookkeeping" and q.get("status", "open") == "open" for q in qs),
+            "misses": p.get("misses") or {"causes": 0, "explained": 0, "unexplained": 0}, "causes": p.get("causes") or [],
             "of": sorted(taken[sid]) if kind in ("software", "dataset") else [],
             "takes_from": sorted(taken[sid]),
         })
@@ -202,7 +217,8 @@ def overview_data(syn: dict) -> dict:
         (len(sources) - n_other, "paper", "papers"),
         (n_other, "source of code and data", "sources of code and data"),
         (len(out_links), "tested link", "tested links")))
-    return {"sources": sources, "links": out_links, "families": families, "counts": counts}
+    return {"sources": sources, "links": out_links, "families": families, "counts": counts,
+            "validations": validation_rows(syn.get("validations", []))}
 
 
 def _count(n: int, one: str, many: str) -> str:
@@ -377,7 +393,8 @@ def _evidence(syn: dict, ref: str, outdir: Path, case: str) -> dict:
         return {"kind": kind, "source": sid, "id": cid, "purpose": v["purpose"], "printed": v.get("printed_text"),
                 "computed": _fmt(v.get("computed_value")), "computed_2se": _fmt(2 * se) if isinstance(se, float) else None,
                 "verdict": v.get("verdict") or "no verdict", "per_value": v.get("per_value"),
-                "fit": _fit_text(v.get("fit")), "page": v.get("page"), "quote": v.get("quote")}
+                "fit": _fit_text(v.get("fit")), "page": v.get("page"), "quote": v.get("quote"),
+                "lineage": lineage_note(v)}
     if kind == "relation":
         r = next((r for r in sorted(syn["relations"], key=lambda r: (r["status"] != "verified", r["a"], r["b"]))
                   if r.get("key") == key), None)
@@ -472,14 +489,58 @@ def _image(step_image: dict, outdir: Path, content_dir: Path | None, case: str) 
     return {"kind": "image", "caption": step_image.get("caption", ""), "views": views}
 
 
+_REF = re.compile(r"\{\s*(verdict|computed|printed)\s*:\s*([^{}\s]+)\s*\}")
+_TYPED = re.compile(r"[(\"“]\s*(not reproduced|reproduced|close|no verdict)\s*[)\"”]")
+
+
+def _judged(syn: dict, key: str, case: str) -> dict:
+    """The comparison or validation '<record>/<id>' of the build."""
+    sid, _, cid = key.partition("/")
+    v = next((v for v in syn["papers"].get(sid, {}).get("verdicts", []) if v["comparison"] == cid), None)
+    v = v or next((x for x in syn.get("validations", []) if x["id"] == key), None)
+    if v is None:
+        raise CaseStudyError(f"case study {case}: {key} is neither a comparison nor a validation of the build")
+    return v
+
+
+def _fill(syn: dict, text: str, case: str) -> str:
+    """Case-study prose with its references filled from the build: {verdict: <record>/<id>}, {computed: ...},
+    {printed: ...}, each naming a comparison or a validation (DECISIONS, Case studies cite the build)."""
+    def one(m: re.Match) -> str:
+        what, v = m.group(1), _judged(syn, m.group(2), case)
+        if what == "verdict":
+            return v.get("verdict") or "no verdict"
+        x = v.get("computed_value") if what == "computed" else v.get("printed_text")
+        return ", ".join(_fmt(i) if what == "computed" else str(i) for i in x) if isinstance(x, list) else (
+            _fmt(x) if what == "computed" else str(x))
+
+    return _REF.sub(one, text or "")
+
+
+def _check_typed_verdicts(text: str, evidence: dict | None, case: str) -> None:
+    """A verdict word typed into a step's prose, in brackets or quotes, must be the verdict of the evidence
+    the step shows: a typed word drifts when the build changes, a reference does not."""
+    if not evidence or not evidence.get("verdict"):
+        return
+    for word in _TYPED.findall(_REF.sub("", text or "")):
+        if word != evidence["verdict"]:
+            raise CaseStudyError(f"case study {case}: the text says {word!r}, but the evidence it shows "
+                                 f"({'/'.join(x for x in (evidence.get('source'), evidence.get('id') or evidence.get('relation')) if x)}) "
+                                 f"is {evidence['verdict']!r}; "
+                                 f"cite the verdict by reference, {{verdict: <record>/<id>}}")
+
+
 def _case_studies(syn: dict, content: dict, outdir: Path, content_dir: Path | None = None) -> list[dict]:
     out = []
     for cs in content.get("case_studies") or []:
-        steps = [{"text": st.get("text", ""),
-                  "evidence": _evidence(syn, st["show"], outdir, cs["id"]) if st.get("show")
-                  else _image(st["image"], outdir, content_dir, cs["id"]) if st.get("image") else None}
-                 for st in cs.get("steps", [])]
-        out.append({"id": cs["id"], "title": cs.get("title", ""), "summary": cs.get("summary", ""),
+        steps = []
+        for st in cs.get("steps", []):
+            ev = (_evidence(syn, st["show"], outdir, cs["id"]) if st.get("show")
+                  else _image(st["image"], outdir, content_dir, cs["id"]) if st.get("image") else None)
+            _check_typed_verdicts(st.get("text", ""), ev, cs["id"])
+            steps.append({"text": _fill(syn, st.get("text", ""), cs["id"]), "evidence": ev})
+        out.append({"id": cs["id"], "title": _fill(syn, cs.get("title", ""), cs["id"]),
+                    "summary": _fill(syn, cs.get("summary", ""), cs["id"]),
                     "teaches": cs.get("teaches", ""), "sources": cs.get("sources", []), "steps": steps})
     return out
 
@@ -539,6 +600,7 @@ def _matrix_cell(v: dict | None, *, validation_id: str | None = None, note: str 
         "upstream_findings": v.get("upstream_findings") or [],
         "correspondences": v.get("correspondences") or [],
         "basis": v.get("basis"),
+        "lineage": lineage_note(v),
         "note": None,
     }
 
@@ -577,21 +639,28 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
     val_by_id = {v["id"]: v for v in validations}
     out = []
 
+    family = {m: i for i, fam in enumerate(syn.get("families") or []) for m in fam}
+
     for spec in specs:
         cols = []
+        by_family: dict[int, dict] = {}
         for idx, m in enumerate(spec.get("models") or []):
             src = m.get("source") or ""
             ref_name = m.get("pipeline") or m.get("model") or ""
             key = f"{src}/{ref_name}" if src and ref_name else (ref_name or src)
             cid = m.get("id") or key or f"m{idx + 1}"
-            cols.append({
-                "id": cid,
-                "label": m.get("label") or cid,
-                "source": src,
-                "model": m.get("model"),
-                "pipeline": m.get("pipeline"),
-                "key": key,
-            })
+            col = {"id": cid, "label": m.get("label") or cid, "source": src, "model": m.get("model"),
+                   "pipeline": m.get("pipeline"), "key": key, "members": [key], "member_ids": [cid]}
+            # models joined by a verified same-as relation are one function: they share a column (DECISIONS, Coverage)
+            first = by_family.get(family[key]) if key in family else None
+            if first is not None:
+                first["label"] += f" = {col['label']}"
+                first["members"].append(key)
+                first["member_ids"].append(cid)
+                continue
+            if key in family:
+                by_family[family[key]] = col
+            cols.append(col)
 
         # Normalize explicit cell overrides (nested {test_id: {model_id: val_id}} or flat "test|model")
         explicit: dict[tuple[str, str], str] = {}
@@ -608,6 +677,20 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
                     tk, mk = (p.strip(" ()'\"") for p in k.split(",", 1))
                     explicit[(tk, mk)] = str(val)
 
+        def member_cell(tid: str, target: str, mid: str, key: str, explicit=explicit) -> dict:
+            exp_vid = explicit.get((tid, mid)) or explicit.get((tid, key))
+            if exp_vid is not None:
+                v = val_by_id.get(exp_vid)
+                return _matrix_cell(v, validation_id=exp_vid,
+                                    note=None if v is not None else f"validation {exp_vid!r} not in build")
+            hits = _match_validation_for_cell(validations, key, target)
+            if len(hits) == 1:
+                return _matrix_cell(hits[0])
+            if len(hits) == 0:
+                return _matrix_cell(None, note="no matching validation in build")
+            names = ", ".join(sorted(x["id"] for x in hits))
+            return _matrix_cell(None, note=f"ambiguous: {len(hits)} validations match ({names}); specify in cells")
+
         rows = []
         for idx, t in enumerate(spec.get("tests") or []):
             tid = t.get("id") or t.get("target") or f"t{idx + 1}"
@@ -615,52 +698,51 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
             target = t.get("target") or ""
             row_cells: dict[str, dict] = {}
             for col in cols:
-                cid = col["id"]
-                exp_vid = explicit.get((tid, cid)) or explicit.get((tid, col["key"]))
-                if exp_vid is not None:
-                    v = val_by_id.get(exp_vid)
-                    row_cells[cid] = _matrix_cell(
-                        v, validation_id=exp_vid,
-                        note=None if v is not None else f"validation {exp_vid!r} not in build",
-                    )
-                else:
-                    hits = _match_validation_for_cell(validations, col["key"], target)
-                    if len(hits) == 1:
-                        row_cells[cid] = _matrix_cell(hits[0])
-                    elif len(hits) == 0:
-                        row_cells[cid] = _matrix_cell(None, note="no matching validation in build")
-                    else:
-                        names = ", ".join(sorted(x["id"] for x in hits))
-                        row_cells[cid] = _matrix_cell(
-                            None, note=f"ambiguous: {len(hits)} validations match ({names}); specify in cells"
-                        )
+                cands = [member_cell(tid, target, mid, key) for mid, key in zip(col["member_ids"], col["members"])]
+                cell = next((c for c in cands if c["status"] == "checked"), cands[0])  # the family's first checked member
+                if len(col["members"]) > 1 and cell["status"] == "checked":
+                    cell["member"] = col["members"][cands.index(cell)]
+                row_cells[col["id"]] = cell
             rows.append({
                 "id": tid,
                 "label": t.get("label") or tid,
                 "target": target,
                 "kind": kind,
                 "cells": row_cells,
+                "checked_models": sum(1 for c in row_cells.values() if c["status"] == "checked"),
                 "discriminator": False,
                 "discriminator_reason": None,
             })
 
-        # Surviving vs eliminated models (strictly surviving = zero "not reproduced" on measured rows)
+        # Coverage: a model is a survivor only if it was checked on every measured row and failed none.
+        # One with unchecked cells is untested on those rows: it has not survived a test it never took.
         fail_counts = {
             col["id"]: sum(
                 1 for r in rows if r["kind"] == "measured" and r["cells"][col["id"]]["verdict"] == "not reproduced"
             )
             for col in cols
         }
-        surviving = [col["id"] for col in cols if fail_counts[col["id"]] == 0]
+        for col in cols:
+            col["coverage"] = {"checked": sum(1 for r in rows if r["cells"][col["id"]]["status"] == "checked"),
+                               "rows": len(rows)}
+            col["untested_rows"] = [r["id"] for r in rows if r["cells"][col["id"]]["status"] != "checked"]
+        unmeasured = {col["id"]: any(r["kind"] == "measured" and r["cells"][col["id"]]["status"] != "checked" for r in rows)
+                      for col in cols}
         eliminated = [col["id"] for col in cols if fail_counts[col["id"]] > 0]
+        surviving = [col["id"] for col in cols if fail_counts[col["id"]] == 0 and not unmeasured[col["id"]]]
+        untested = [col["id"] for col in cols if fail_counts[col["id"]] == 0 and unmeasured[col["id"]]]
         min_fails = min(fail_counts.values()) if fail_counts else 0
-        active = surviving if surviving else [col["id"] for col in cols if fail_counts[col["id"]] == min_fails]
+        standing = surviving + untested  # not failed where checked
+        active = [col["id"] for col in cols if col["id"] in standing] if standing else \
+            [col["id"] for col in cols if fail_counts[col["id"]] == min_fails]
 
-        # Automatic discriminator summary across active surviving models
+        # Automatic discriminator summary across the models still standing, over rows where at least two are checked
         discriminators = []
         if len(active) >= 2:
             for r in rows:
-                acells = {mid: r["cells"][mid] for mid in active}
+                acells = {mid: r["cells"][mid] for mid in active if r["cells"][mid]["status"] == "checked"}
+                if len(acells) < 2:
+                    continue
                 reason = None
                 if r["kind"] == "measured":
                     verdicts_seen = {
@@ -670,7 +752,7 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
                     if len(verdicts_seen) >= 2:
                         reason = "surviving models disagree in verdict"
                 else:
-                    checked = {mid: c for mid, c in acells.items() if c["status"] == "checked"}
+                    checked = acells
                     signs = {c["computed_sign"] for c in checked.values() if isinstance(c.get("computed_sign"), str)}
                     if len(signs) >= 2:
                         reason = "surviving models predict distinct signs"
@@ -692,8 +774,10 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
                     r["discriminator_reason"] = reason
                     positions = {}
                     for mid in active:
-                        c = acells[mid]
-                        if r["kind"] == "prediction" and c["status"] == "checked":
+                        c = r["cells"][mid]
+                        if c["status"] != "checked":
+                            positions[mid] = "untested"
+                        elif r["kind"] == "prediction":
                             sgn = c.get("computed_sign") or ""
                             val = c.get("computed") or ""
                             positions[mid] = f"{sgn} ({val})" if sgn and val else (sgn or val or "prediction")
@@ -707,6 +791,8 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
                         "positions": positions,
                     })
 
+        for col in cols:
+            del col["member_ids"]
         out.append({
             "id": spec.get("id") or f"matrix_{len(out) + 1}",
             "title": spec.get("title") or spec.get("id") or "Model competition",
@@ -715,6 +801,7 @@ def build_matrices(syn: dict, content: dict | None) -> list[dict]:
             "rows": rows,
             "surviving_models": surviving,
             "eliminated_models": eliminated,
+            "untested_models": untested,
             "strict_survivors": bool(surviving),
             "discriminators": discriminators,
         })
@@ -752,9 +839,12 @@ def render_overview(syn: dict, outdir: str | Path, title: str = "Synthesis overv
     data["links_out"] = content.get("links") or []
     data["purposes"] = PURPOSES
     data["title"] = title
+    data["build"] = syn.get("build") or {}
+    data["search"] = search_index(syn)  # every source, model and question: what the search box looks through
     payload = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = (_PAGE.replace("__TITLE__", html.escape(title))
-            .replace("__NOTICE__", _notice(content.get("notice")))
+            .replace("__NOTICE__", _notice({"text": M.partial_note(syn)} if M.partial_note(syn) else None)
+                     + _notice(content.get("notice")))
             .replace("__DATA__", payload))
     path = outdir / "index.html"
     path.write_text(page)
@@ -1179,6 +1269,8 @@ __NOTICE__
     if (!ms.length) return "";
     return '<section aria-labelledby="m-h"><h2 id="m-h">Model competition</h2>' + ms.map(function (m, mi) {
       var surv = {}; (m.surviving_models || []).forEach(function (id) { surv[id] = true; });
+      var elim = {}; (m.eliminated_models || []).forEach(function (id) { elim[id] = true; });
+      var unt = {}; (m.untested_models || []).forEach(function (id) { unt[id] = true; });
       var colLabel = {}; m.models.forEach(function (c) { colLabel[c.id] = c.label; });
       var discHtml = "";
       if (m.discriminators && m.discriminators.length) {
@@ -1189,13 +1281,15 @@ __NOTICE__
           }).join("") + "</ul></div>";
       }
       var ths = m.models.map(function (c) {
-        var el = !surv[c.id] && m.strict_survivors;
+        var el = !!elim[c.id];
+        var cov = c.coverage ? " · checked " + c.coverage.checked + "/" + c.coverage.rows : "";
+        var state = elim[c.id] ? " · eliminated" : unt[c.id] ? " · untested on " + c.untested_rows.length + (c.untested_rows.length === 1 ? " row" : " rows") : surv[c.id] ? " · survivor" : "";
         return '<th data-col="' + esc(c.id) + '" class="' + (el ? "elim" : "") + '">' + esc(c.label) +
-          '<div class="mono muted" style="font-size:11px;text-transform:none">' + esc(c.key) + (el ? " · eliminated" : "") + "</div></th>";
+          '<div class="mono muted" style="font-size:11px;text-transform:none">' + esc((c.members || [c.key]).join(" = ")) + cov + state + "</div></th>";
       }).join("");
       var trs = m.rows.map(function (r, ri) {
         var tds = m.models.map(function (c) {
-          var el = !surv[c.id] && m.strict_survivors;
+          var el = !!elim[c.id];
           var cell = r.cells[c.id] || {verdict: "unchecked"};
           return '<td class="cell' + (el ? " elim" : "") + '" data-mi="' + mi + '" data-ri="' + ri + '" data-cid="' + esc(c.id) + '" tabindex="0">' +
             renderMatrixCell(r, c, cell) + "</td>";
@@ -1290,6 +1384,7 @@ __NOTICE__
       (more ? '<section aria-labelledby="a-h"><h2 id="a-h">How the review works</h2><div class="lede plain">' + more + "</div></section>" : "") +
       renderMatrices() +
       '<section aria-labelledby="c-h"><h2 id="c-h">Case studies</h2><p class="muted" style="max-width:70ch">Each one follows a single thread from what a paper prints to what the record finds.</p><div class="cases">' + cases + "</div></section>" +
+      '<section aria-labelledby="q-h"><h2 id="q-h">Search</h2><div class="mtx-filters"><label>Sources, models and questions <input type="search" id="ov-search" placeholder="a name, a symbol, a word" autocomplete="off" style="min-width:260px;font:inherit;padding:4px 8px"></label></div><div id="ov-search-results" class="muted" aria-live="polite"></div></section>' +
       '<section aria-labelledby="s-h"><h2 id="s-h">The sources</h2>' + KEY +
       '<div class="tbl"><table><thead><tr><th>Source</th><th>Kind</th><th class="num">Models</th><th class="num">Comparisons</th><th>Verdicts</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
       "<footer><div>A verdict is computed at the precision the value was printed with. It says whether a result follows from its stated inputs, not whether it is right about the world.</div>" +
@@ -1298,6 +1393,15 @@ __NOTICE__
     app.querySelector("#view-sources").addEventListener("click", function () { setView("sources"); });
     renderGraph();
     wireMatrices();
+    app.querySelector("#ov-search").addEventListener("input", function (ev) {
+      // ov-search-index: D.search holds one entry per source, model and question
+      var words = ev.target.value.toLowerCase().split(/\s+/).filter(Boolean), box = app.querySelector("#ov-search-results");
+      if (!words.length) { box.innerHTML = ""; return; }
+      var hits = (D.search || []).filter(function (e) { var t = e.text.toLowerCase(); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
+      box.innerHTML = hits.length ? "<div>" + hits.length + (hits.length === 1 ? " match" : " matches") + (hits.length > 40 ? ", the first 40 shown" : "") + "</div>" +
+        hits.slice(0, 40).map(function (e) { return '<div><span class="eyebrow">' + esc(e.kind) + '</span> <a href="#source-' + esc(e.source) + '">' + esc(e.id) + "</a> " + esc(e.text.slice(0, 160)) + "</div>"; }).join("")
+        : "No source, model or question holds all of those words.";
+    });
     app.querySelectorAll("tr.go").forEach(function (tr) { tr.addEventListener("click", function (ev) { if (ev.target.tagName !== "A") location.hash = tr.dataset.href; }); });
   }
 
@@ -1321,8 +1425,13 @@ __NOTICE__
       var rels = m.relations.map(function (r) { var o = r.other.split("/")[0];
         return '<div>' + esc(relName[r.kind] || r.kind) + ' <a href="#source-' + esc(o) + '">' + esc(short(S[o])) + "</a> <span class=\"mono\">" + esc(r.other.split("/")[1]) + "</span> · " + esc(statusName[r.status] || r.status) + (r.stated ? " (stated by the paper)" : "") + "</div>"; }).join("");
       return "<tr><td>" + esc(m.name || m.id) + '<div class="mono muted">' + esc(m.id) + "</div></td><td>" + (m.variant_of ? "corrected variant of <span class=\"mono\">" + esc(m.variant_of) + "</span>" : esc(m.role || "")) + "</td><td>" + (rels || '<span class="muted">none tested</span>') + "</td></tr>"; }).join("");
-    var vrows = s.verdicts.map(function (v) {
-      return '<tr><td class="mono">' + esc(v.comparison) + "</td><td>" + esc(v.purpose.replace("_", " ")) + '</td><td class="mono">' + esc(v.printed) + '</td><td class="mono">' + esc(v.computed) + "</td><td>" + pill(v.verdict) + '</td><td class="num">' + esc(v.page || "") + "</td></tr>"; }).join("");
+    function vrowsOf(bySize, least) {
+      var vs = s.verdicts.filter(function (v) { return !least || (v.miss_size != null && v.miss_size >= least); });
+      if (bySize) vs = vs.slice().sort(function (a, b) { return (b.miss_size == null ? -1 : b.miss_size) - (a.miss_size == null ? -1 : a.miss_size); });
+      return vs.map(function (v) {
+        return '<tr><td class="mono">' + esc(v.comparison) + '<div class="muted">against ' + esc(v.against || "") + "</div></td><td>" + esc(v.purpose.replace("_", " ")) + (v.lineage ? '<div class="muted">' + esc(v.lineage) + "</div>" : "") + (v.note ? '<div class="muted">' + esc(v.note) + "</div>" : "") + (v.reported_only ? '<div class="muted">reported only: needs ' + esc(v.reported_only) + "</div>" : "") + '</td><td class="mono">' + esc(v.printed) + '</td><td class="mono">' + esc(v.computed) + "</td><td>" + pill(v.verdict) + '</td><td class="mono">' + esc(v.miss_text || "") + '</td><td class="num">' + esc(v.page || "") + "</td></tr>"; }).join("");
+    }
+    var vrows = vrowsOf(false, 0);
     var fixes = (s.variants || []).map(function (v) {
       var cs = v.corrections.map(function (c) { return '<div class="q"><div class="eyebrow">' + esc(c.equation) + "</div><div><b>" + esc(c.change) + '</b></div><div class="muted">' + esc(c.evidence) + "</div></div>"; }).join("");
       return '<div class="fix"><div class="row"><span class="mono">' + esc(v.model) + '</span> <span class="muted">corrects</span> <span class="mono">' + esc(v.of) + "</span></div>" + cs +
@@ -1336,8 +1445,17 @@ __NOTICE__
       (from ? "<p>Takes values from " + from + ", each checked against the source it comes from.</p>" : "") + "</section>" +
       '<section><h2>Models</h2><div class="tbl"><table><thead><tr><th>Model</th><th>Role</th><th>Tested relations to other sources</th></tr></thead><tbody>' + (models || '<tr><td colspan="3" class="muted">No models.</td></tr>') + "</tbody></table></div></section>" +
       (fixes ? '<section><h2>Corrections</h2><p class="muted" style="max-width:70ch">Where an equation is evidently misprinted, the record keeps the model as printed and adds a corrected variant beside it, with the evidence for the correction. The paper\'s own tally above counts only the model as printed.</p>' + fixes + "</section>" : "") +
-      '<section><h2>Every comparison</h2><details><summary>' + s.verdicts.length + ' comparisons, each with the printed and the computed value</summary><div><div class="tbl"><table><thead><tr><th>Comparison</th><th>Purpose</th><th>Printed</th><th>Computed</th><th>Verdict</th><th class="num">Page</th></tr></thead><tbody>' + vrows + "</tbody></table></div></div></details></section>" +
-      '<section><h2>Open questions</h2><details><summary>' + s.questions.length + " questions the record leaves open</summary><div>" + qs + "</div></details></section>";
+      '<section><h2>Every comparison</h2><details><summary>' + s.verdicts.length + ' comparisons, each with the printed and the computed value</summary><div><div class="tbl"><table><thead><tr><th>Comparison</th><th>Purpose</th><th>Printed</th><th>Computed</th><th>Verdict</th><th>Size of the miss</th><th class="num">Page</th></tr></thead><tbody id="vrows">' + vrows + "</tbody></table></div>" +
+      '<div class="mtx-filters"><label><input type="checkbox" id="v-sort"> Largest miss first</label> <label>Hide misses under <select id="v-least"><option value="0">(show all)</option><option value="0.01">1%</option><option value="0.05">5%</option><option value="0.2">20%</option><option value="1">100%</option></select></label></div>' +
+      "</div></details></section>" +
+      (s.causes.length ? '<section><h2>Misses by cause</h2><p class="muted" style="max-width:70ch">' + s.misses.explained + " comparisons that are not reproduced name " + s.misses.causes + " cause" + (s.misses.causes === 1 ? "" : "s") + "; " + s.misses.unexplained + " name none.</p>" +
+        s.causes.map(function (c) { return '<div class="q"><div class="eyebrow">' + esc((c.kind || "").replace(/_/g, " ")) + " · " + c.members.length + ' comparisons</div><div>' + esc(c.text) + '</div><div class="muted mono">' + esc(c.members.join(", ")) + "</div></div>"; }).join("") + "</section>" : "") +
+      '<section><h2>Open questions</h2><details><summary>' + s.questions.length + " questions the record leaves open" + (s.notes ? ", and " + s.notes + " notes about the record" : "") + "</summary><div>" + qs + "</div></details></section>" +
+      (s.reviewed.length ? '<section><h2>Reviewed</h2>' + s.reviewed.map(function (q) { return '<div class="q"><div class="eyebrow">' + esc((q.status || "").replace(/_/g, " ")) + " · " + esc(q.reviewed_by) + " · " + esc(q.reviewed_on) + '</div><div>' + esc(q.text) + "</div>" + (q.note ? '<div class="muted">' + esc(q.note) + "</div>" : "") + "</div>"; }).join("") + "</section>" : "");
+    var redraw = function () {
+      document.getElementById("vrows").innerHTML = vrowsOf(document.getElementById("v-sort").checked, Number(document.getElementById("v-least").value)); };
+    document.getElementById("v-sort").addEventListener("change", redraw);
+    document.getElementById("v-least").addEventListener("change", redraw);
     window.scrollTo(0, 0);
   }
 
@@ -1373,6 +1491,7 @@ __NOTICE__
           : '<div class="detail">' + esc(e.status) + "</div>") +
         (e.fit ? '<div class="detail">Fit: ' + esc(e.fit) + "</div>" : "") +
         '<div class="detail">Why this model should predict it: ' + esc(e.basis) + "</div>" +
+        (e.lineage ? '<div class="detail">' + esc(e.lineage) + "</div>" : "") +
         (e.envelope ? '<div class="detail">Parameter envelope: <span class="mono">' + esc(JSON.stringify(e.envelope)) + "</span></div>" : "") +
         (e.correspondences.length ? '<div class="detail">Taken as the same quantity: ' + esc(e.correspondences.join("; ")) + "</div>" : "") + "</div>";
     }

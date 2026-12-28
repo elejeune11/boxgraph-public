@@ -11,20 +11,36 @@ equation: >
   skipped); spikes = the corpus's shared spikes.spike_times (upward crossing of 0 mV, re-armed below -10 mV)
   (reader's choices; the paper defines neither).
 inputs:
-  C: {quantity: membrane_capacitance, unit: uF/cm^2}
-  gNa: {quantity: max_na_conductance, unit: mmho/cm^2}
-  gK: {quantity: max_k_conductance, unit: mmho/cm^2}
-  gA: {quantity: max_a_conductance, unit: mmho/cm^2}
-  gL: {quantity: leak_conductance, unit: mmho/cm^2}
-  ENa: {quantity: na_reversal_potential, unit: mV}
-  EK: {quantity: k_reversal_potential, unit: mV}
-  EA: {quantity: a_reversal_potential, unit: mV}
-  EL: {quantity: leak_reversal_potential, unit: mV}
-  MSHFT: {quantity: m_voltage_shift, unit: mV}
-  HSHFT: {quantity: h_voltage_shift, unit: mV}
-  NSHFT: {quantity: n_voltage_shift, unit: mV}
-  phi: {quantity: temperature_scaling_factor, unit: dimensionless}
-  tn_factor: {quantity: tau_n_multiplier, unit: dimensionless}
+  C: {quantity: membrane_capacitance, unit: uF/cm^2,
+      referent: {what: "the membrane capacitance of the model axon (p. 102)", known: mapped, note: "'Squid axon values were used, i.e. CM = 1 uF/cm2' (p. 102): taken over from the squid axon, not measured on the crab axons"}}
+  gNa: {quantity: max_na_conductance, unit: mmho/cm^2,
+        referent: {what: "the normalization factor of the sodium conductance, gNa = gbar_Na m^3 h (pp. 84, 101)", known: mapped, note: "the squid-axon value, printed beside 'ENa retains its usual value' (p. 101)"}}
+  gK: {quantity: max_k_conductance, unit: mmho/cm^2,
+       referent: {what: "the normalization factor of the delayed potassium conductance, gK = gbar_K n^4 (p. 101)", known: assumed, note: "'reduced from 36 to 20' (p. 101) because in the crab axons 'the magnitude of IK relative to INa is smaller' (p. 89); the paper gives no measurement of it"}}
+  gA: {quantity: max_a_conductance, unit: mmho/cm^2,
+       referent: {what: "the normalization factor of the transient potassium conductance of repetitive crab walking leg axons, gA = gbar_A A^3 B (pp. 88, 102)", known: fitted, note: "'its experimentally determined value' (p. 90): 'The parameters gA, A_oo(v), and tau_A were evaluated by fitting the peak value and time to peak of gA' (p. 88)"},
+       range: {lower: {datum: gA_33, kind: other_preparation, note: "'gA was reduced to 33 mmho/cm2 ... The total current corresponds to records taken from intermediate fibers' (p. 90)"},
+               upper: {datum: gA_477, kind: independent_measurement, note: "'its experimentally determined value' (p. 90), the standard value"}}}
+  gL: {quantity: leak_conductance, unit: mmho/cm^2,
+       referent: {what: "the leakage conductance of the model axon (p. 102)", known: mapped, note: "'Squid axon values were used, i.e. ... gL = 0.3 mmho/cm2' (p. 102)"}}
+  ENa: {quantity: na_reversal_potential, unit: mV,
+        referent: {what: "the sodium equilibrium potential (pp. 84, 101)", known: mapped, note: "'ENa retains its usual value, +55 mV' (p. 101): the squid-axon value"}}
+  EK: {quantity: k_reversal_potential, unit: mV,
+       referent: {what: "the equilibrium potential of the delayed potassium conductance (p. 102)", known: mapped, note: "'The usual value of EK was used, -72 mV' (p. 102): the squid-axon value"}}
+  EA: {quantity: a_reversal_potential, unit: mV,
+       referent: {what: "the equilibrium battery for the transient potassium conductance (p. 102)", known: assumed, note: "'was made slightly more negative than EK' (p. 102); no measurement is cited"}}
+  EL: {quantity: leak_reversal_potential, unit: mV,
+       referent: {what: "the leakage battery (pp. 92, 102)", known: assumed, note: "altered 'from the usual value to - 17 mV to counterbalance certain effects of IA' (p. 102): the value that goes with the chosen standard rest of -68 mV (p. 92)"}}
+  MSHFT: {quantity: m_voltage_shift, unit: mV,
+          referent: {what: "the shift of the squid m functions along the voltage axis (p. 101)", known: fitted, note: "chosen with HSHFT so that m_oo and h_oo overlap as the crab data of Fig. 1 suggest (pp. 85-86) and so that the 'spike threshold [is] at a value corresponding to microelectrode measurements (Connor, unpublished)' (p. 101); no fitting procedure is given"}}
+  HSHFT: {quantity: h_voltage_shift, unit: mV,
+          referent: {what: "the shift of the squid h functions along the voltage axis (p. 101)", known: fitted, note: "as MSHFT: 'The squid h_oo was made to overlay the pooled crab data' (Fig. 1 caption, p. 84) and the pair of shifts placed the spike threshold at the measured value (p. 101)"}}
+  NSHFT: {quantity: n_voltage_shift, unit: mV,
+          referent: {what: "the shift of the squid n functions along the voltage axis (pp. 89, 102)", known: assumed, note: "'This over-precise shift value was used to give an optimally flat I-V relationship in the steady state' (p. 89)"}}
+  phi: {quantity: temperature_scaling_factor, unit: dimensionless,
+        referent: {what: "the temperature scaling factor of the squid time constants (p. 101), all of which 'were scaled to 18 degC' (p. 83)", known: assumed, note: "no Q10 or derivation is given (q_temperature_factor)"}}
+  tn_factor: {quantity: tau_n_multiplier, unit: dimensionless,
+              referent: {what: "the factor by which the squid tau_n was multiplied (p. 102)", known: assumed, note: "guided by the crab tau_n points of Fig. 5, which lie nearer the doubled squid curve (p. 89); the paper does not call it a fit"}}
   I: {quantity: stimulus_current_density, unit: uA/cm^2}
 outputs:
   freq: {quantity: firing_frequency, unit: 1/s}

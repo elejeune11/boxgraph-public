@@ -256,11 +256,11 @@
   text: >
     The paper states Class 1 excitability for the alternative quadratic 0.04v^2 + 4.1v + 108 with
     b = -0.1 (p. 3) by its bifurcation (saddle-node on invariant circle), without an f-I sweep or a
-    range of currents. The class here is computed with spikes.excitability_class on a sweep of the
-    reader's (I = 0 to 20, t_max = 2000 ms, RS a, c, d), which reaches repetitive firing at about
-    1.8 Hz against a top rate of about 46 Hz. The paper states no class for the printed quadratic;
+    range of currents. The class here is computed with excitability.excitability_sweep on a sweep of the
+    reader's (I = 0 to 20, t_max = 10000 ms, RS a, c, d), which reaches repetitive firing at about
+    0.4 Hz against a top rate of about 12.5 Hz at 2.5 times the onset current. The paper states no class for the printed quadratic;
     its sweep (run_class_rs_printed) is a contrast and is not compared; it begins repetitive firing
-    at about 7 Hz against about 44 Hz, a fraction (0.16) the shared rule leaves undecided.
+    at about 4.3 Hz against about 21 Hz, a fraction (0.21) the shared rule leaves undecided.
 - id: q_ch_interburst
   kind: unstated_input
   about: [ch_interburst_max, pattern_ch]
@@ -340,3 +340,84 @@
     are printed to run one on. This paper has no measured datum, so brette2015's models have nothing
     here to predict.
   citation: {none: "brette2015 names the model but compares no printed value with it; the job's finding"}
+
+# --- audit: re-read with the revised guide ---
+- id: q_convention_potentials
+  kind: reading
+  about: [resting_potential, membrane_potential, threshold_potential, reset_potential, spike_peak_potential, initial_potential, rest_range, v_peak]
+  text: >
+    The paper never writes in which sense v is measured (inside minus outside) and calls v
+    dimensionless (q_units). The potentials are declared absolute with sign +1 because v "represents
+    the membrane potential of the neuron" on an mV scale, the rest is printed as -70 to -60 mV (so v
+    is not a displacement from rest) and the spike apex as +30 mV (depolarization positive). This is
+    the reader's inference from those printed values, not a statement of the paper.
+  citation: {page: 1, quote: "v represents the membrane potential of the neuron and u represents a"}
+- id: q_quadratic_fit
+  kind: unstated_input
+  about: [k1_eq1, k0_eq1, neuron_dc_step, neuron_step_shared]
+  text: >
+    The quadratic 0.04v^2 + 5v + 140 of Eq. (1) "was obtained by fitting the spike initiation dynamics
+    of a cortical neuron (other choices also feasible)". Neither the neuron, its data nor the fitting
+    method is printed, so the coefficients are entered as reported values with no `fitted_to`, and the
+    fit cannot be repeated. The coefficient 0.04 stays a number in the models' code: it is the same
+    in both quadratics the paper prints.
+  citation: {page: 1, quote: "was obtained by fitting the spike initiation"}
+- id: q_rest_constants_in_code
+  kind: bookkeeping
+  about: [rest_eq1_2, k1_eq1, k0_eq1]
+  text: >
+    (Re-read with the revised guide.) The printed 5 and 140 of Eq. (1) were made inputs (k1, k0, fed
+    by k1_eq1 and k0_eq1) of saddle_threshold, neuron_dc_step, step_spike_times, step_trace and
+    network_pcnn. rest_eq1_2 keeps them in its code: validations.yaml runs it with the inputs b and
+    I only, and that file was not to be changed in this pass, so new required inputs would break
+    val_rest_rs_vs_teeter_excitatory. The validator's warning for rest_eq1_2 therefore stays.
+- id: q_fig1_recordings
+  kind: bookkeeping
+  about: [pattern_rs, pattern_ib, pattern_fs]
+  text: >
+    (Re-read with the revised guide.) The paper's only recordings are the three traces of Fig. 1
+    ("neurons recorded from the rat's motor cortex. Data are kindly shared by N. Desai"), labelled
+    by cell type only (RS, IB, FS), with no cell or animal label, no number of cells and no axes; no
+    datum of the record is a measurement, so no `specimen`, `n` or `spread` is given anywhere.
+  citation: {page: 1, quote: "Data are kindly shared by N. Desai,"}
+
+# --- second audit: repairs for cross-record comparison ---
+- id: q_bifurcation_rule
+  kind: choice
+  about: [rest_bifurcation, bif_typical, bif_rs_alt, cmp_bif_typical, cmp_bif_rs_alt]
+  text: >
+    The paper states that b < a (b > a) corresponds to a saddle-node (Andronov-Hopf) bifurcation of
+    the resting state and cites [10] for it, without the analysis. rest_bifurcation is the reader's
+    analysis of the printed Eqs. (1)-(2) (marked reconstructed): on the branch of resting states the
+    Jacobian has trace f'(v) - a and determinant a(b - f'(v)), with f'(v) = 0.08v + 5 rising with I,
+    so the first of trace = 0 (Andronov-Hopf) and determinant = 0 (saddle-node) to be met decides.
+    Two choices are the reader's: the rule is printed in general and is entered as a label for the
+    typical a = 0.02, b = 0.2 (bif_typical); and for the alternative quadratic of p. 3 the paper
+    prints "saddle-node on invariant circle", of which only "saddle-node" is tested, with the typical
+    a = 0.02 (no a is printed for the alternative). Whether the saddle-node lies on an invariant
+    circle is not decided here; cmp_class_rs_alt tests its consequence (Class 1) by an f-I sweep.
+  citation: {page: 1, quote: "to saddle-node (Andronov–Hopf) bifurcation of the resting state"}
+- id: q_tc_hyper_quantity
+  kind: reading
+  about: [tc_hyper_approx, tc_label_87, resting_potential, step_spike_times, step_trace]
+  text: >
+    tc_hyper_approx ("v is around -90 mV") and tc_label_87 (the "-87 mV" label of Fig. 2) are entered
+    under resting_potential, which is mapped to the registry's resting potential. The paper prints
+    them as the potential of a TC cell held hyperpolarized by "a negative current step", in contrast
+    with the cell "at rest (v is around -60 mV)": they are steady potentials under an unprinted
+    current, not resting potentials. The same holds for the input v_hold of step_spike_times and
+    step_trace when it is fed tc_label_87. The entries are left as the earlier readers made them; the
+    holding current cannot be put on the data as a condition because it is not printed
+    (q_tc_hyper_current). A comparison across records should not take these two values as resting
+    potentials.
+  citation: {page: 3, quote: "ative current step is delivered so that the membrane potential is"}
+- id: q_no_temperature
+  kind: bookkeeping
+  about: [firing_rate, neuron_dc_step, neuron_step_shared]
+  text: >
+    (Second audit.) The paper prints no temperature, solution, specimen or holding protocol for any
+    value, and no model of the record holds a temperature or another registry condition as a number
+    in its code, so no condition of that kind was added to a datum or made a model input. The only
+    printed condition of a result is the current step I = 10 of Fig. 2 (no unit), now on the pattern
+    labels and the left TC panel's readings under input_current, which has no registry entry because
+    it has no unit.

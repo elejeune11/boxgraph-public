@@ -313,6 +313,9 @@ Each can be revisited; the tests in `docs/TESTS.md` pin the current choice.
     command writes files). Not covered: network access and `git`, which
     agents are not given but could reach through Python; a commit by an
     agent is still stopped by CI's copyright test.
+  - The copyright test looks at what a commit would take, not only at what is committed: tracked
+    files and new files git does not ignore. A file seen only once tracked passed on the machine
+    that made it and failed first in CI.
   - A log the gate requires (`audit.md`, `figures.md`) must be written by
     this job, not left by an earlier one. A record whose id does not match
     its folder, or that holds no data and no models, is not sound.
@@ -323,6 +326,9 @@ Each can be revisited; the tests in `docs/TESTS.md` pin the current choice.
   - When a paper's PDF or page range changes, its finished jobs and the
     relation jobs it is part of leave the ledger and run again. A PDF that
     cannot be ingested stops only its own paper.
+  - `--papers` limits every stage, ingest included: a run for two papers extracts the pages of
+    those two, however many others are waiting, and never clears another paper's finished jobs
+    because its file changed.
   - The run ends with a summary of what was spent and what needs a person,
     and exits 0 only if every job passed and the build succeeded.
 
@@ -358,6 +364,17 @@ Each can be revisited; the tests in `docs/TESTS.md` pin the current choice.
   the system allows it (Linux user and network namespaces), with no network.
   Copies of released code or data (`.m`, `.mat`, spreadsheets) written into a
   record fail the attempt and are refused by the copyright test.
+
+- **Code and data are audited against the source itself.** A record of kind `software` or `dataset`
+  gets an audit job after its reading job, like a paper's: a second reading with the guide as it is
+  now, gated by the validator and by an `audit.md` the job wrote itself. It has no page images; it
+  opens the code, or reads the data's cells, where the record's `file` points, and first checks that
+  the digest is still the record's `version` (`audit_code.md`, `audit_data.md`). The job exists only
+  while the source is present under `corpus/`: without it there is nothing to read again. It is not
+  owed: an entry of code or data is finished once read, as before, so a ledger written before this
+  job existed still says what it said, and a fresh clone without the files still passes the corpus
+  check. It runs with the `audit` stage, so a run of the default stages on a corpus whose code or
+  data was never audited makes these jobs; `--papers` and `--jobs` choose among them.
 
 ## Verdicts (v0.6)
 
@@ -500,6 +517,15 @@ Each can be revisited; the tests in `docs/TESTS.md` pin the current choice.
   and comparisons that need them, are reported as left out, and the rest of
   the record is still sound and judged. A missing paper is no longer an
   error of the record.
+
+- **A reading is saved when its job passes, not only when a build follows.** A build with
+  `--save-readings` writes every reading it made from a page, a second reading (`second_of`) like any
+  other. But a run of the figure stages alone (`--stages reading`, or `digitize` without `build`) ends
+  with no build, and `boxgraph build` saves nothing unless asked: readings made that way were on no
+  disk but the cache's, and a later build without the paper left them out. So when a digitize or
+  reading job passes, the pipeline reads that record's figures from their pages and writes
+  `readings.json` (`engine.read_and_save`): the figures only, none of the record's models. What it
+  writes is what a build would.
 
 ## Rounded inputs in verdicts (v0.9)
 
@@ -753,8 +779,11 @@ fell to one job at a time.
   (the runner puts the folder on the import path). A quantity every paper of a field computes the same
   way, such as the threshold or rate of a train of spikes, is then computed by one function, so two
   models do not differ only because two readers wrote two detectors.
-- **Part of every result it touches.** The shared code is part of each model's cache key and of each
-  record's digest, so a change to it runs every model again.
+- **Part of every result it touches.** The shared modules a model's code imports, directly or through
+  another shared module, are part of its cache key, so a change to one runs again the models that use it and
+  no others. The imports are read from the code, not run; where they cannot be read (code that imports by a
+  name it computes), all the shared code counts. First, all of it always counted, and one new function in it
+  ran every model of the corpus again. A record's digest still covers all the shared code.
 - **Field content stays out of `boxgraph/`** (principle 12): BoxGraph knows only that a corpus may have
   shared code, never what it computes. Agents use the shared code and do not edit it; a change to it is
   made by a person, with its tests in `tests/`.
@@ -770,3 +799,545 @@ fell to one job at a time.
   the code declined. There is no close: a label is right or wrong. The report gives both labels.
 - **The rule that gives the label is the model's,** stated with its basis like any model (the paper's own
   definition where it gives one), and kept in the corpus's shared code when several papers use it.
+- **A rule should not depend on how the reader sampled.** In `action_potential` a class of excitability was
+  first given by the rates at the currents a reader chose to run, so a wider or finer list of currents could change
+  it. Where the model can be run, the shared rule now finds the onset itself and measures the top rate at a stated
+  multiple of it (`shared/excitability.py`). It gives no label more often, and says why; its limits were not moved
+  to recover a printed label.
+
+## An observable build
+
+- **A build knows its plan before it runs anything.** Its units are what it iterates over: every run and
+  figure reading of every record the validator finds sound, every relation test, every validation, and
+  the cross-paper checks as one stage. `boxgraph build` prints the count by kind first, then done /
+  planned at intervals (`--progress-every`, 30 s by default) with what is running and the slowest units
+  so far, and ends with the done count. Planned units a build never reaches because their record turned
+  out not sound stay planned and not done: the last line then shows the gap.
+- **"Cached" is what an earlier build finished on the same records.** Whether a run is in the cache
+  cannot be known before its inputs are computed, which is the build itself. The cache folder therefore
+  keeps a ledger (`ledger.json`): for each unit, the digest of the records it rests on and the time it
+  took when it last ran uncached. The plan counts a unit as cached when the digest is unchanged, and
+  gives the time the others took last time. The ledger only informs the log; the cache keys decide what
+  is run.
+- **Timings.** Every unit's time and its number of uncached executions are written to
+  `OUT/timings.json`; `--profile [N]` prints the slowest. A run repeated under an alternative, a
+  refinement or the rounding of an input adds to its unit's time and is counted once. Timings are
+  never part of the Synthesis, which stays a function of the records alone.
+- **A budget ends new work, not the build.** `--budget MINUTES` is a limit on the whole build. Once it
+  is spent, anything the cache does not hold is skipped, a run in progress is stopped, and the build
+  goes on with what is cached. An interrupt (Ctrl-C, SIGTERM) does the same at once; a second one quits.
+  A skipped run is not a problem of its record: the record stays sound and lists what was skipped under
+  `incomplete`. What rests on a skipped run is skipped with it: a run that takes its output, a
+  comparison of it, a comparison whose input-rounding runs were not all made, an alternative of an
+  added input, a refinement, a relation test, a validation (also when only one of its alternatives
+  was skipped, since its envelope is then not known). None of these gets a verdict or enters a tally.
+- **A partial build says so everywhere.** `synthesis.json` carries `build`: `partial`, the plan, and
+  every skipped unit with its reason. The overview, the report and the command's output carry the
+  same notice, and `boxgraph publish` refuses to copy a partial build to a site. A budgeted build
+  depends on the machine, so it is never what is published. A complete build's Synthesis is the same
+  file with or without a budget.
+- **Each record's product is written as the record finishes** (`OUT/records/<id>.json`), so a build that
+  is stopped has left what it reached.
+- **Workers are model processes.** `--workers N` lets N isolated runner processes be alive at one time,
+  whatever asked for them; a single counter caps them. The work is spread at every level where it is
+  independent: records, the runs of a record that wait on nothing unfinished, the calls of one run (a
+  sweep's points, a stochastic model's seeds), the runs that try the rounding of each printed input,
+  and validations. The threads that wait for the processes gather their results in sorted order, and a
+  run's calls give the same list under the same cache key however many processes made them, so the
+  Synthesis does not depend on N. A model's code must keep nothing between calls, as the record guide
+  already requires. Relation tests and cross-paper checks stay on one thread (their symbolic steps use a timer
+  that only the main thread may set), though the calls inside them are spread.
+- **Figures are read by the workers too.** A record's figures are read first, together, on as many
+  threads as the build has workers (until then they were read one at a time under one lock for the
+  whole build, which was most of a first build with the papers present). A reading is a function of
+  its page and its recipe alone, and the readings are gathered in sorted order, so nothing depends on
+  N. The page renderer is a process and takes one of the build's process slots, as figure-reading
+  code in the runner already did; a second counter keeps the figures in hand (a page image each) to
+  N. One figure is read by one thread at a time, so a value that needs it waits for the reading
+  instead of making it twice. The caches are unchanged: a page by its file, page, resolution and
+  crop; a reading by code, by its code and the image's content.
+- **Record code computes on one thread.** The runner sets the numerical libraries' thread counts to 1:
+  several workers then do not fight over the cores, and a result does not depend on how many cores the
+  machine has.
+
+## The size of the miss
+
+- **Every comparison carries numbers beside its verdict word** (`miss`), in the printed value's unit and
+  scale: for one number the signed difference (computed minus printed) and that difference relative to
+  the printed value; for a curve the number of values, the RMS, the largest and the mean difference,
+  the RMS as a share of the printed range, and the largest relative difference. On a logarithmic scale
+  a difference is already a ratio: no relative one is given, and the factor it stands for is. "Not reproduced" then tells a
+  last-digit miss from a factor of two.
+- **No threshold on a miss makes a verdict.** As with a fit's residuals, any threshold would be ours.
+  The numbers are for sorting, filtering and for a reader's own tolerance, stated as theirs.
+- **Where they are.** In each record's verdicts and each validation in `synthesis.json` (with the
+  datum judged against, the differences and the degrees-of-freedom counts); in the report's tables;
+  in the overview's data and its "Every comparison" table, which can be sorted by the miss and
+  filtered by its size; and from the command line: `boxgraph validations --json` prints one object per
+  validation (ids, purpose, verdict, computed, printed, difference, relative difference, RMS, RMS of
+  range, degrees of freedom, condition notes, alternatives, envelope). `--ids record/validation`
+  evaluates named validations and builds only the records they need.
+
+## Coverage in competition matrices
+
+- **A survivor was checked on every measured row and failed none.** A model with an unchecked measured
+  cell is *untested* on that row and is never a survivor: it has not passed a test it did not take.
+  Each column reports its coverage (checked cells out of rows) and the rows it is untested on.
+  A model that failed a row it was checked on is eliminated whatever its coverage.
+- **Discriminators need two checked models.** A row can discriminate only among models that are
+  checked on it; an unchecked cell is shown as "untested", never as a position.
+- **One function, one column.** Models joined by a verified same-as relation (a family of the atlas)
+  share a column that names all of them; each cell is the validation of the first member checked on
+  that row. Four columns are then not read as four independent models when two are one function.
+
+## Published products
+
+- **A page is published with the Synthesis it was built from.** `boxgraph publish BUILD SITE` (what
+  `make site` runs) copies the overview and, beside it, `synthesis.json` (the build's file, written
+  compactly), `report.md`, `findings.tsv` (one finding per row), `verdicts.tsv` (every comparison and
+  every validation, one row each, with its verdict and the size of its miss) and `built_from.json`:
+  the git commit of the records, whether they had uncommitted changes, each record's digest and the
+  engine's version. A reader, or an agent, can then load every verdict of a corpus without installing
+  or running the engine, and can tell which records the numbers belong to.
+- **Nothing computed is kept in a record.** These files live under `site/`, which is a copy of a build,
+  never under `corpora/`.
+- **A partial build is refused**, with what it skipped, and nothing is written.
+
+## Running a model from the command line
+
+- **`boxgraph run RECORD/RUN`** runs one recorded run through the isolated runner and the cache, exactly
+  as a build does, and prints its outputs in the model ports' units (`--json` for the inputs, settings,
+  outputs and units). Runs it takes inputs from are run first; nothing else of the record is. An agent
+  that needs a model's numbers has no reason to import the model's code or to write it again.
+- **`--set name=value`** replaces an input, given in its port's unit, or a setting of the run's model.
+  The record is not touched and nothing is judged: an overridden run is a question put to the model,
+  not a result of the paper. A swept input, a curve port and a pipeline's run cannot be overridden.
+- **`--batch params.csv`**: one column per input or setting, one run per row, one JSON line per row.
+  Rows the cache does not hold go to the runner in one request.
+- **`run_batch(inputs, settings)`** is optional in `model.py`: a list of input dicts and one settings
+  dict in, one output dict per input out. A batch calls it once per stretch of rows that share their
+  settings. A model without it is run once per row, and those rows are cached under the same keys as
+  single runs.
+- **The two paths are checked against each other.** `run` and `run_batch` are two pieces of code that
+  can drift. The validator runs every recorded run of a model that defines both through both and
+  reports a difference beyond 1e-9 relative as an error. Because the two may still differ in the last
+  digits, rows computed by `run_batch` are cached apart from single runs: a build never reads them, so
+  it does not depend on whether a batch was run before it.
+- **A run is not a comparison, and says which comparisons judge it.** A comparison may allow what a run
+  alone never applies: a bounded shift along x (`align_x`), or conditions that differ under a label
+  (`conditions_ok`). The difference between a run's output and the printed value is then not the build's
+  miss. `boxgraph run` still judges nothing and applies none of it: it prints the outputs as computed.
+  But it names every comparison of the record whose computed value is one of the run's outputs
+  (`comparisons` in `--json`: its id, purpose, output, printed datum and `allowances`), and in text it
+  names those that allow something, with the allowance and its basis, and says that it was not applied.
+  The verdict and the miss, aligned and unaligned, are the build's (`alignment` on the comparison).
+  A batch's lines do not repeat the list. Validations against other records name a model, not a run,
+  and are not listed.
+- **No sampler in the engine.** Drawing parameter sets and reporting the fraction that fits is
+  inference, and belongs to whoever does it; batches are what it needs from the engine.
+
+## Fitting lineage
+
+- **A record says which data a value was fitted to; the build derives what follows.** `fitted_to` is
+  optional on a datum, an added input and a model (for constants built into its code). It lists datum
+  ids of the record, or `<record>/<datum>` of another. `tuned_to` stays as it was, for one value set by
+  hand to one datum, and counts the same way. Nothing derived from these is written into a record.
+- **What is derived**, from the records alone and before anything runs (`boxgraph/lineage.py`):
+  a value passes its fitting data to every run that takes it; the output of a `role: fit` model is
+  fitted to the data its run takes; a model inherits the fitting data of the models it is built from
+  or a variant of, of the models whose outputs its runs take, and of the models it is `same_as` or
+  `derived_from`. A value cited from another record's datum is that datum.
+- **A test against fitting data is reported as a fit.** A comparison or validation entered with
+  `purpose: validation`, whose printed side is in the lineage of its computed side, is judged and
+  reported as fit quality. It keeps the purpose that was written (`purpose_declared`) and names the
+  datum and the way it was inherited (`fitted_to`: datum, through). Other purposes are untouched: a
+  reproduction is the paper's verdict on itself whatever its model was fitted to.
+- **Declared relations carry lineage whatever their test says.** Lineage is about where values came
+  from, not about whether two models agree numerically, and a refuted relation is already a finding of
+  its own. Following every declared `same_as` and `derived_from` can only turn a claimed test into a
+  fit, never the reverse, and it lets the gate of one job (`boxgraph validations`), which tests no
+  relations, reach the same answer as the full build. `reduces_to`, `scales_as` and
+  `approximated_by` carry nothing.
+- **One record's check sees one record's lineage.** `boxgraph validate` builds a record alone, so it
+  derives a fit only from what that record says. The full build and `boxgraph validations` load every
+  record of the corpus and may derive more.
+- **A paper's own data are not counted as fitting data unless something says so.** A record's
+  comparisons already carry their purposes, and a paper may hold data its model was not fitted to.
+- **A value the authors set** for a model (a chosen conductance, not measured and not fitted) carries
+  a `basis` on the datum in place of a new origin: where chosen ends and fitted begins is hard to
+  read the same way twice. Such inputs are counted on their own in a validation's degrees of freedom
+  (`n_chosen_inputs`, present only where there are some), apart from measured ones.
+- **The synthesis lists** under `lineage.data`, for each datum that fits or tests a model, the models
+  fitted to it (with the way) and the models judged against it that are not. `lineage.unresolved`
+  lists every `fitted_to` that names a datum no record holds; it changes no verdict.
+
+## Quantity registry
+
+- **One vocabulary for a corpus, held by the corpus.** Quantity ids are each record's own, so the same
+  thing has many names and a name pattern groups the wrong things. A corpus may hold
+  `corpora/<name>/quantities.yaml`, beside its records folder: a list of canonical quantities, each
+  with an `id`, a `name`, a `group`, optionally a `dimension`, and `requires`, the canonical ids of the
+  conditions every value of it must name. BoxGraph knows only that a corpus may have a registry, never
+  what is in it (principle 12). Like shared code, it is edited by a person, not by a reading agent.
+- **A record quantity maps to it or says it has none**: `canonical: <id>`, or `canonical_none: "<why>"`,
+  never both. Both are optional, so records that predate the registry stay sound.
+- **What `validate` checks, only where the corpus has a registry.** Errors: a `canonical` the registry
+  does not hold, and a record quantity whose dimension is not its canonical quantity's. Warnings: the
+  record's quantities that are neither mapped nor said to have none (one line listing them), and each
+  datum or added input whose canonical quantity requires a condition it does not name. A condition is
+  recognised under the record's own id for it, through that id's `canonical`.
+- **A required condition named on one side of a comparison is a warning, not yet a rule.** The verdict
+  is kept. The build lists these under `quantities.one_sided`, for comparisons and for validations
+  (where the other record's names for the conditions are read through its own mapping). Withholding
+  the verdict could remove many existing ones; that waits until the corpora are mapped and the count
+  is known.
+- **The synthesis holds the coverage** under `quantities`: for each canonical quantity every datum
+  mapped to it, with record, printed value, unit, origin, page and its conditions under canonical ids;
+  the unmapped record quantities with how many data each has; and the data that lack a required
+  condition. `boxgraph quantities RECORDS` prints the same from the records alone, without building.
+- **The registry is not part of a record's digest**: it changes what is listed and warned about, not
+  any computed value.
+- Not done here: no corpus has a registry yet. Writing one and mapping the records is field work for a
+  person and a migration job, not something to infer from names.
+
+## Validations against measurements
+
+- **A measurement's last digit is not its uncertainty.** A printed 1.20 allows 1.195 to 1.205, which no
+  model of an experiment meets: specimens differ by far more. Judged that way, most validations in the
+  action potential corpus were "not reproduced", while a fit-quality comparison in the same position
+  got no verdict.
+- **The rule.** A comparison or validation with `purpose: validation`, whose printed side has origin
+  `measured`, is judged only on the values printed with a spread: `v ± u`, a range `a to b`, or an
+  error bar read from a figure. The others get no verdict word. Its differences and the size of its
+  miss are reported in every case, and `verdict_note` says which case applied. A figure reading's own
+  band is the reader's estimate, not a printed spread, and does not count. A measured curve that
+  carries its own spread column is still judged as a pair of curves, as before.
+- **Unchanged:** reproduction and consistency (the paper's verdict on itself, at printed precision),
+  fit quality, and a validation against a value that is not a measurement (another paper's printed
+  prediction, say).
+- **What it changed in `action_potential`** (rebuilt 2026-12-21): of 170 validations between records,
+  57 moved to no verdict (43 from not reproduced, 13 from close, 1 from reproduced), and 139 of the
+  records' own validation comparisons did. No reproduction tally changed.
+- A tolerance beyond the printed spread belongs to whoever applies it and is stated with their
+  verdict; the engine applies none. Spread as a field of its own, with its kind and n, is still to come.
+
+## Tallies by cause
+
+- **One misprint can fail many comparisons.** A comparison or validation may name, in `explained_by`,
+  the question of its record that explains its miss, or the corrected variant model (one with
+  `corrections`). `validate` refuses a name that is neither.
+- **Derived:** each record's summary lists its `causes`, each with its text and the comparisons that
+  are not reproduced and name it, and `misses`: the number of causes, of explained misses and of
+  misses that name nothing. The synthesis holds the same for the corpus, validations included. A
+  comparison that names a cause and is reproduced is not a member.
+- **The tally by verdict is unchanged.** Naming a cause does not change a verdict or hide a miss; it
+  says how many independent things went wrong.
+
+## Review state
+
+- **A question can record that a person looked at it**: `status` (`open`, `confirmed`, `dismissed`,
+  `fixed_upstream`), `reviewed_by`, `reviewed_on` and a `note`. Any status but `open` needs who and
+  when. A reviewed question stays in the record; it leaves the open count, and the page lists it
+  under Reviewed. Reading agents never set these fields.
+- **Notes about the record itself** ("no validation was entered") get the kind `bookkeeping`: kept,
+  and not counted as open questions. Existing records are not migrated here.
+
+## Reported only
+
+- **Some results cannot be rerun because their data are not in the corpus.** A datum, a comparison or
+  a validation may carry `reported_only: {dataset, location, digest, note}` naming the data it would
+  need. A comparison so marked, or judged against a datum so marked, is not run and gets no verdict;
+  it is left out of the tallies and does not make its record unsound.
+- **The synthesis lists, under `reported_only`, each missing dataset with what waits on it**: the
+  work order for fetching data.
+
+## Case studies cite the build
+
+- **A case study's prose may cite the build by reference**: `{verdict: <record>/<id>}`,
+  `{computed: <record>/<id>}` and `{printed: <record>/<id>}`, where the id is a comparison or a
+  validation. They are filled when the page is built, in step text, titles and summaries. A reference
+  to nothing in the build stops the build.
+- **A typed verdict word that disagrees stops the build.** A step that shows evidence with a verdict
+  may not type another verdict word in brackets or quotes ("(not reproduced)"); the error says to cite
+  it by reference. The same words in running prose ("is reproduced by", "close to") are not checked:
+  they are ordinary words.
+
+## A record's digest
+
+- The digest of a record hashes what is written in it and its code, leaving out fields at their
+  default. A field the schema gains later then does not change the digest of every record, which the
+  build's plan ("already cached"), the per-record products and `built_from.json` rely on. Digests made
+  before this (2026-12-21) differ from those made after.
+
+## Specimen identity
+
+- **A datum or a run may say which specimen it is of** (`specimen`: the label the source gives it, as
+  printed). A run's outputs are of the specimen the run names, or else of the one specimen its inputs
+  share. Nothing is inferred from ids or notes.
+- **The corpus says which labels are one specimen**: `corpora/<name>/specimens.yaml`, beside the
+  records folder, lists each specimen with what it is, its preparation and treatment, and the label
+  each record gives it. A label it does not map is a specimen of its own record (`<record>:<label>`).
+  `validate` warns about a label the file gives a record that none of its data or runs carries.
+- **The synthesis lists, under `specimens`, what was measured on each**: its data and runs in every
+  record and the distinct quantities among its data, under canonical ids where mapped. Three or more
+  quantities on one specimen mark it a candidate for a joint test (`joint_candidate`): the list is
+  the work order, the test itself is entered as a validation like any other.
+- **A comparison between two specimens keeps its verdict and says so** (`specimen_note`). Whether two
+  specimens may be compared is the reader's call, as with differing conditions.
+
+## Kind of value
+
+- **A datum may say what kind of number it is**: `stat` (`single`, `mean`, `median`), `n`, and the
+  `spread` it is printed with, exactly one of `sd`, `sem`, `range: [lower, upper]`,
+  `ci95: [lower, upper]`, each as printed. `printed` then holds the value alone.
+- **The spread is what the value is judged against**: one sd or sem either side, or the range or
+  interval as given, in place of the printed digits. A validation against a measurement
+  (Validations against measurements) is judged where the datum gives one, and its note names the kind.
+  The engine does not turn one kind of spread into another: an sd is not divided by the root of n.
+- **A single value with n above one is an error; a range that does not hold its value is a warning.**
+- **Values of one canonical quantity that are of different kinds are flagged**, in the registry's
+  coverage (`mixed_kinds`) and by `boxgraph quantities`: a mean of nine and one specimen's value are
+  not to be pooled as they are. Values that state no kind are counted as unstated, not guessed.
+
+## Sign and reference conventions
+
+- **A quantity may say how its values are printed**: `convention: {sign: 1 | -1, reference: absolute
+  | relative, relative_to: <datum or added id>}`, meaning printed = sign x (value - reference). It is
+  a property of the record's quantity, so every value of it in the record is in that convention. The
+  printed values stay as printed.
+- **The conversion is made where a value crosses to another record, and only there**: when a
+  validation takes a value, a curve or a curve's index from another record, the copy it runs on is
+  put into the convention of the quantity that takes it (through absolute terms: value = sign x
+  printed + reference, with the printed interval carried along), and the validation's
+  correspondences say so. Within a record both sides of a comparison are in the one convention and
+  nothing is converted.
+- **Only where both quantities declare a convention.** A quantity with no `convention` has not said
+  it is absolute: most records were read before the field existed and print displacements from
+  rest without saying so. Where one side declares a convention and the other declares none, the
+  value is taken as printed and the correspondences say that a convention is declared on one side
+  only. A quantity whose values are plain says so with `convention: {sign: 1, reference:
+  absolute}`. (The first pilot re-read showed why: one record declaring its displacement convention
+  turned eight sound validations by records that had not yet declared theirs into misses.)
+- **Two displacements from the same kind of reference are the same displacement.** Where both
+  quantities are relative, each to a value of its own record, and those two references are of one
+  canonical quantity (each record's own resting level, say), the value crosses with its sign only
+  and each record keeps its reference: a displacement of 10 from one record's rest is a
+  displacement of 10 from the other's, whatever absolute value each takes for rest. The references
+  are then not inputs of the validation. Where the references have no canonical quantity in
+  common, the value goes through absolute terms and is shifted by their difference.
+- **A difference is its own kind** (`reference: difference`): a change of a value between two
+  conditions, or a gap between two values. It crosses to or from another difference or a relative
+  quantity with its sign only, and cannot be compared with an absolute quantity (the validation is
+  not checked and says why).
+- **A relative value with no reference blocks the comparison.** Where the record neither gives nor
+  adds the reference, a validation that needs the value cannot be checked and says why; `validate`
+  warns on the quantity. Where the reference is an added input with alternatives, it counts among the
+  validation's inputs: the comparison runs at the chosen value and is repeated under each alternative,
+  as for any added input.
+- A value printed on a log scale in a convention is refused, not converted.
+
+## Printed constants in code
+
+- **A constant the paper prints is an input of the model, not a number in its code.** A value in
+  `model.py` is off the graph: it has no citation, cannot be varied, and a comparison cannot say it
+  depends on it. `validate` warns when a model's code holds a number equal to a scalar datum or added
+  input of its record, naming them. Small whole numbers (up to 12 in size), a half and powers of ten are left
+  alone: code holds those for its own sake. It is a warning, not an error: the same number can occur
+  twice by chance, and released code read into a record is not rewritten.
+
+## Model x observation matrix
+
+- **`boxgraph matrix RECORDS --question FILE`** takes the observations a question names
+  (`{id, title, observations: ['<record>/<datum>'], models?}`) and, for each, every runnable model with
+  an output that is the observation's canonical quantity. The correspondence is the registry's and
+  nothing else: an observation or a port that is not mapped is listed as missing, never matched by
+  name or dimension.
+- **A model is run at the observation's own conditions, or the cell is not scored** (2026-12-22;
+  before, a condition the model had no value for was listed and the model ran at its own value, so
+  a time constant at rest was scored against one measured at another potential). Its other inputs
+  are those of a run its record already holds (the first, by id, that sweeps nothing). Every pair
+  of an observation and a model output of its canonical quantity is a cell with one of three
+  statuses and a `reason`: `checked` (a prediction), `not comparable`, `own inputs`.
+- **Setting a condition.** Each condition of the observation is set on the one input of the model
+  that is the same canonical quantity, put into that input's declared convention by the code that
+  carries a value between records in a validation (Sign and reference conventions: only where both
+  quantities declare one; the cell's `notes` say what was done or not done). Two inputs of the one
+  quantity, or a condition that is not one value with a unit, make the cell not comparable.
+- **A missing condition is named, not defaulted.** Where the observation gives no value for an
+  input of the model, the cell is not comparable if the model varies with that input: its
+  canonical quantity is one the observed quantity requires, or one that some value of the observed
+  quantity in a sound record is stated at (a condition, or a table's index), or the model's record
+  sweeps the input in a run. Other inputs are the model's parameters and keep its own values. The
+  reason names the quantity and lists the observation's conditions that are not mapped to the
+  registry, which is usually why.
+- **Required conditions the model cannot take.** For each condition the registry requires of the
+  quantity and the model has no input for, the observation's value is compared with the one the
+  model's run holds (the conditions of its inputs). Different: not comparable, with both values,
+  and no miss is given. The run holds none, or the observation states none: scored, with a caveat.
+  Equal means equal as printed or numerically; a question may state a tolerance (`within:
+  {<canonical condition>: "<value with unit>"}`), which is then the question's, is printed at the
+  head of the matrix and is a caveat of each cell it let through. The engine applies none itself.
+- **Which models count as predicting.** The schema has no field that says a model is a reduction
+  of another measurement beyond `role` (`fit`, `processing`), and a fit can still be evaluated at
+  an observation's conditions. So the basis is what the model takes: a model on which nothing of
+  the observation could be set (no condition, no index) is run at its own inputs and listed apart
+  (`own inputs`, with its declared role), never among the predictions and never in the coverage,
+  if its role is not `model` or the observation states any condition. A `role: model` against an
+  observation that states no conditions at all is scored, with a caveat.
+- **Series.** An observation that is a table or a figure reading is compared over its index: by
+  sweeping the one input of the model that is the index quantity, or, where the model's output is
+  a curve port over that canonical quantity, by one run whose curve is compared with the series.
+  The comparison is the engine's for curves in records: the same x values after unit conversion
+  (a computed curve may hold more points, of which those at the observation's x are taken), never
+  list position and never interpolation; a curve with no value at an observed x is not comparable.
+  A measured series is judged on its printed spreads (Validations against measurements); a
+  figure's reading band gives no verdict word, and each cell reports instead whether each
+  computed value lies inside the printed interval (`inside_printed_interval`), which for a figure
+  reading is that band.
+- **A cell is judged as a validation is**, with the numbers, the size of the miss and the counts of
+  measured, added, fitted and chosen inputs. Where the lineage says the model was fitted to the
+  observation, the cell is fit quality and says through what. Coverage (cells checked of observations
+  asked) is given per model, as in the competition matrices. Only an observation with no model at
+  all (unmapped quantity or index, no such datum) is listed as `missing`.
+- **These are results of this work.** They are computed when asked, written into no record, and
+  enter no paper's tallies.
+
+## Protocols
+
+- **A corpus may declare protocols** in `corpora/<name>/protocols.yaml`: `{id, title, vary, unit,
+  values, observe, set?}`, where `vary`, `observe` and the keys of `set` are canonical quantities. The
+  build runs each on every runnable model with exactly one input that is the varied quantity and an
+  output that is the observed one, its other inputs from the model's own run as in the matrix, and
+  lists the models that give the observed quantity but could not be run, with the reason.
+- **The results are labelled as results of this work, and no paper is judged by them.** A point at the
+  value the model's own run uses repeats the paper (`reported`); every other point is a prediction at
+  conditions the paper did not report.
+- **A protocol is a sweep of one input.** One that needs a feature computed from a model's output
+  (a firing rate from a voltage trace, say) is a model or pipeline of some record that gives that
+  feature as its output; the engine does not extract features. Fractions of a model's plausible
+  range that give each outcome wait for ranges on model inputs.
+- Protocol runs go through the run cache and are not counted among the build's planned units.
+
+## Parameter lineage tables
+
+- **For each canonical quantity with values, the synthesis lists them** (`parameter_lineage`) with
+  source, page, kind of value, specimen and conditions, and joins pairs that one record cites from the
+  other (`cited`) or that two records print as the same number in convertible units (`identical`).
+- **An identical pair with no citation between them is a candidate link**: a prompt for the relate
+  job, not a claim that one value came from the other. Common round values will be offered too; that
+  is the price of not guessing which coincidences matter.
+
+## Cycle consistency
+
+- **A model may declare its state graph** in `model.yaml` (`scheme`): states, one transition per
+  direction that exists with its rate as an expression, and the points (`at`) at which to check.
+- **Around each closed cycle the build multiplies the rates both ways** at every point. Equal
+  products (to one part in 10^9) are balanced. Otherwise the cycle is unbalanced, and the steps with
+  no return are named.
+- **An imbalance is a question about the model, not a verdict** (finding `cycle_imbalance`, in the
+  review queue): an irreversible step is often a deliberate approximation. A model that names what
+  drives its cycles (`driven_by`) is recorded as driven and makes no finding.
+- The check reads the declared rates, not the model's code: that the two agree is the reader's to
+  see, as with a model's `equation`.
+
+## Sources with no tested link
+
+- **A job that looks for a link and enters none says why**, in the record's `declined.yaml`:
+  `{id, job, with, cause, reason}`, with cause one of `no_shared_port`, `no_shared_quantity`,
+  `no_citation`, `other`.
+- **The synthesis lists, under `unlinked`, each sound source no test joins to another** (a relation
+  that was tested, a validation that was checked, a cited value that was checked), with those reasons,
+  and groups the sources by cause; one whose record says nothing is under `not said`.
+
+## Review queue
+
+- **The build writes `review_queue.md`, and `review_queue` in the synthesis**: open questions of kind
+  possible error or unexplained difference, stated relations the test refutes, cycles that do not
+  balance, and misses that no question, correction or queued entry covers.
+- **Entries are ranked by what rests on them**: first the number of records, then the number of
+  verdicts, among the comparisons and validations downstream of what the entry is about (and the
+  misses that name it in `explained_by`). Each gives the page, the quote and the runs to look at.
+- **A question a person has reviewed leaves the queue** (Review state). The queue orders attention;
+  it changes no verdict and no tally.
+
+## Query and search
+
+- **`boxgraph query SYNTHESIS`** reads a built synthesis and nothing else: `values --quantity ID`
+  (every value of a canonical quantity with source and page), `verdicts` by purpose, verdict word and
+  least size of miss, `findings` by kind, and `search WORDS` over sources, models and questions.
+- **The overview page has a search box** over the same index (every source, model and question).
+  A match must hold every word typed; it links to its source.
+
+## Ranges and referents
+
+- **A model input may declare the range of values it may plausibly take**: `range: {lower: {datum,
+  kind}, upper: {datum, kind}, scale: linear | log}`. Each bound cites a datum or an added input, of
+  the record or of another (`<record>/<id>`), and says what kind of evidence it is: `physical_limit`,
+  `independent_measurement`, `other_preparation` or `author_fit`. A bound that cites nothing is not a
+  record: it fails `validate`, as does a bound of another dimension, a lower bound not below the
+  upper, and a log range that reaches zero. A datum printed as a range may give both ends.
+- **An input may say what it stands for** (`referent: {what, known}`), with `known` one of
+  `measured`, `mapped`, `fitted`, `assumed`.
+- **The synthesis lists them** (`ranges`, `referents`): each range with both bounds in the port's
+  unit, the datum, page and kind behind each, and where the value of the model's own run sits.
+- **A protocol is also run at each end of each declared range**, one input at a time, the others as
+  in the model's own run (`range_ends`): the spread a reader can check by hand.
+- **The engine does not sample a range.** Drawing parameter sets from ranges and reporting the
+  fraction that gives an outcome is inference and belongs to the layer above, which has what it
+  needs: the ranges here and batch runs (`boxgraph run --batch`).
+
+## Second readings
+
+- **A figure may be read twice.** A reading with `second_of: <reading id>` is a second, independent
+  reading of the figure that reading reads: the same quantities on the same axes, with its own crop
+  and its own calibration. It needs no datum; a second reading of a second reading, or of another
+  quantity, fails `validate`.
+- **The build compares the two point by point** (`second_reading` on the first reading's result):
+  points are paired by x (markers found twice do not land on exactly one x, so a pair may be up to
+  2% of the x span apart), and each pair gives the two values and their difference.
+- **The measured difference is the band.** A value read twice is the first reading's, and its
+  interval is that value plus and minus the figure's measured difference: the root mean square of
+  the pairs' differences over the figure, or the point's own difference where that is larger, in
+  place of the band the reader estimated; the value says so ("band measured from two readings").
+  The figure's typical difference is used because one pair that happens to coincide measures
+  nothing. Where no pair differs at all, the reader's own band stays: two readings cannot measure a
+  band of zero. A point with an error bar keeps the bar: that interval is the paper's.
+- **Readings further apart than their own bands is a question, not a verdict**: finding
+  `readings_disagree`, in the review queue, naming the points. One reading is off or the bands were
+  too narrow; a person looks at the figure.
+- **Independence is by instruction.** The second reading's job is told not to open the first
+  reading, its code or its saved numbers, and to choose its own crop, so pixel positions cannot be
+  copied; nothing enforces it. Two readings by the same kind of reader share that reader's habits:
+  the measured band is a lower bound on the reading error.
+- **A reading that has no second reading keeps its recipe's fingerprint**, so numbers saved before
+  this field existed stay in use.
+
+## Fetching sources
+
+- **A record pins the file it was read from**: a document by the sha256 taken when its pages were
+  extracted (`ingest.json`), code and data by the digest of their contents (`version` in
+  `source.yaml`). Nothing new is written into a record for this.
+- **`boxgraph fetch RECORDS --from STORE`** copies every absent source into the place its record
+  names, under the ignored `corpus/`, from a store: a folder, or a folder shared by link. A file is
+  looked for by the name the record gives it and is put in place only if its digest is the pinned
+  one; a file of that name with another digest is a `mismatch`, nothing is put in place and the
+  command fails. Code and data are also looked for inside zip archives of the store, at the
+  archive's root or in a folder of it; an archive entry that would land outside its folder, or a
+  link, is left out. With `--urls` the `url` of a code or data record is tried too when it is a
+  direct link to a file: an open dataset is a record like released code, with its licence, URL and
+  digest. `--plan` only lists what is absent.
+- **The store's location is never written into the repository**: it is given on the command line
+  or in `$BOXGRAPH_SOURCES`. The papers are copyrighted and whoever builds supplies them.
+- **What is fetched is data.** Nothing in it is run by the fetch; an archive is unpacked in a
+  temporary folder and only the pinned tree is moved into place.
+- **A document that is not the pinned one is not read.** A build that finds the source file with
+  another digest reads no figure from it: the saved readings are used as if it were absent, the
+  figure's notes say why, and `validate` warns. A record with no `ingest.json` has no pin and is
+  read as before.
+- **A paper stored as an article and a supplement joined into one file cannot be fetched by
+  digest** unless the joined file is in the store: joining is not reproducible byte for byte.
+- **A figure reading can be asked for before its page is there**: `reading_requests.yaml` in a
+  record, `- {id, page, where, what, region?, second_of?, why?}`. `boxgraph fetch` lists each as
+  waiting for its source, ready, or done (a reading of that id exists). The pipeline's `reading`
+  stage (`--stages reading`, never run by default) makes one agent job per ready request; a request
+  with `second_of` asks for a second reading (Second readings).

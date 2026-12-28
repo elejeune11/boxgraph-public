@@ -1,0 +1,35 @@
+# Cross-record validation against hodgkin1952_components (Hodgkin & Huxley 1952, J. Physiol. 116:473-496).
+#
+# That paper steps axon 26 from rest to -84 mV (its sign: depolarization negative) for 0.63 ms and then back to
+# rest, and prints the potassium current just before and just after the second step: -1.83 and -0.22 mA/cm2.
+# Eq. 1 with A and K_o unchanged across the step (ghk_tail_from_step) predicts their ratio. The ratio is judged and not
+# the single currents: A cancels in it, and so does the sign with which each record prints a current.
+- id: val_ghk_instantaneous_hh_axon26
+  model: ghk_tail_from_step
+  baseline: {V_tail: hodgkin1952_components/v_m84, I_step: I_outward, V_step: V_pulse_50K, Ko: Ko_hh_axon26_added, Ki: Ki_hh_axon26_added, kTq: kTq}
+  perturbed: {V_tail: hodgkin1952_components/v_rest}
+  operator: ratio
+  output: I_tail
+  baseline_against: hodgkin1952_components/ik_m84
+  perturbed_against: hodgkin1952_components/ik_0
+  purpose: validation
+  joint_envelope: true
+  quantities:
+    hodgkin1952_components/membrane_displacement: tail_potential
+    hodgkin1952_components/ionic_current_density: inward_tail_current_density
+    hodgkin1952_components/temperature: temperature
+  conditions_ok: >
+    Axon 26 was intact, in choline sea water at 20 degC; this paper's axons were perfused, in 50 to 500 mM K+ at 7 to 9
+    degC. Temperature enters Eq. 1 only through kT/q (25.3 mV at 20 degC, against the ~25 mV used here), and the potassium
+    concentrations are added for axon 26. The currents are the total ionic current; that paper neglects the contribution of
+    chloride and other ions (its p. 15) and puts the leak at about 0.008 mA/cm2 at the potassium potential (its p. 16).
+  basis: >
+    This paper takes the current through open potassium channels of squid axons to follow the Goldman-Hodgkin-Katz
+    equation (Eq. 1, p. 2), and fits the current at the end of a pulse and the initial tail with one constant A and one
+    K_o. hodgkin1952_components measures the same two currents on either side of a sudden step, and finds the
+    instantaneous relation "to fall very close to a straight line" (its p. 16), where Eq. 1 is curved. Nothing here was
+    fitted to those currents; only the added K_o rests on the reversal potential measured in the same axon.
+    Neither paper compares the two: this one cites Hodgkin and Huxley 1952 for the gating kinetics, and another paper of
+    that year (117:500-544).
+  note: >
+    I_step and V_step cancel in the ratio, so the values of this paper's own experiment are left in them.

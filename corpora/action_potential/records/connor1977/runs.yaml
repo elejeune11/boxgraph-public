@@ -349,3 +349,38 @@
            MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_818}
   settings: {t_window: 1500.0}
   outputs: {outcome: outcome_818_pred}
+
+# ---- re-read with the revised guide (second audit): the bound on the relaxation times (p. 97) ----
+- id: run_tau_max
+  model: max_relaxation_time
+  inputs: {MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2,
+           tB_factor: tB_factor_one}
+  outputs: {tau_max: tau_max_pred}
+  note: "the standard parameters, over -120 to +80 mV (the range is the reader's; the paper gives none)"
+
+# ---- repairs for cross-record comparison: the leakage battery of the squid rest and of the four-branch circuit at a rest of -60 mV (p. 92) ----
+- id: run_EL_squid_normal
+  model: leak_for_rest
+  inputs: {V_rest: rest_squid_60, gNa: gNa_120, gK: gK_36, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75,
+           MSHFT: mshft_zero, HSHFT: hshft_zero, NSHFT: nshft_zero, phi: phi_38, tn_factor: tn_factor_one}
+  outputs: {EL: EL_squid_normal_pred}
+  note: "the unmodified squid membrane of the Appendix (no shifts, gbar_K = 36, no I_A) at 'the normal -60 mV' (p. 92): the E_L that rest needs, to set against the 'normal value, -49.4 mV' (p. 92). phi and tn_factor do not enter a steady state"
+- id: run_EL_4b_rest60
+  model: leak_for_rest
+  inputs: {V_rest: rest_squid_60, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2}
+  outputs: {EL: EL_4b_rest60_pred}
+  note: "as run_EL_4b, for 'EL adjusted to give a rest potential of -60 mV' (p. 92); this E_L is not printed either"
+- id: run_4b_74_rest60
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_rest60_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_74}
+  settings: {t_count: 40.0}
+  outputs: {n_spikes: n_spikes_74_rest60_pred, freq: freq_4b_74_rest60_pred}
+  note: "the four-branch circuit of Fig. 7 with the rest at -60 mV, which the paper says gave 'nearly identical results to Fig. 7' (p. 92); window as run_4b_74"
+- id: run_4b_75_rest60
+  model: five_branch
+  inputs: {C: CM_1, gNa: gNa_120, gK: gK_20, gA: gA_zero, gL: gL_03, ENa: ENa_55, EK: EK_72, EA: EA_75, EL: EL_4b_rest60_pred,
+           MSHFT: mshft_appendix, HSHFT: hshft_appendix, NSHFT: nshft_appendix, phi: phi_38, tn_factor: tn_factor_2, I: I_75}
+  settings: {t_count: 40.0}
+  outputs: {freq: freq_4b_75_rest60_pred, n_spikes: n_spikes_75_rest60_pred}

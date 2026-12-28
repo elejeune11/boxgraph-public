@@ -38,6 +38,12 @@ KINDS = {
     "reader_model_differs": ("Reader's model differs",
                              "A model the reader built for an analysis the paper does not give misses the paper's result: "
                              "the paper or the reader's model may be at fault."),
+    "cycle_imbalance": ("Cycle does not balance",
+                        "Around a closed cycle of a model's states the rates multiply to different products the two ways "
+                        "round, and the model does not say what drives the cycle. A question about the model, not a verdict."),
+    "readings_disagree": ("Two readings disagree",
+                          "A figure read twice, independently, gave values further apart than the two readings' own bands "
+                          "allow. One reading is off, or the bands are too narrow."),
     "non_identifiable": ("Non-identifiable perturbations",
                          "Distinct single-input perturbations of the same model reproduce the same target set."),
 }

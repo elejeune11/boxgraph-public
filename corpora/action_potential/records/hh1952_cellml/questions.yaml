@@ -193,3 +193,135 @@
     0.1 msec. Which reading of the 9.8 nC/cm2 shock is the fair test is open; the alternatives of
     dep_fig12l_98 show whether the label depends on it.
   citation: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}
+# --- second reading of the code against the record (audit, 2026-12-22) ---
+- id: q_audit_ratio_limit
+  kind: reading
+  about: [cellml_rates, cellml_rates_bn_sign, am_v1_code, am_v2_code, an_v1_code, an_v2_code]
+  text: >
+    The file writes alpha_m and alpha_n as a plain quotient, -k (V + v)/(exp(-(V + v)/s) - 1) (lines
+    179-216 and 400-437), with no branch where V = -v: there the file's expression is 0/0 (V = -50 mV for
+    alpha_m, -65 mV for alpha_n). The port's _ratio adds a branch within 1e-9 of that point and returns
+    k s (1 + x/2) with x = -(V + v)/s. Two things differ from the file as written: the branch itself, which
+    the file does not have, and the sign of its first-order term (the limit of k s x/(exp(x) - 1) is
+    k s (1 - x/2)). Both act only within 1e-9 of the singular potential, where the term is below 1e-9 of the
+    value, so no result of the record moves; the code was left as the first reader wrote it. Whether a
+    port should fill a singularity the source leaves open is for a person to decide.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "193", quote: 'cellml:units="millivolt">50</cn>'}
+- id: q_audit_constants_in_code
+  kind: choice
+  about: [cellml_membrane, cellml_shock, I_stim_off_code, I_stim_code]
+  text: >
+    Numbers the ports hold in their code and not as inputs. (1) The 0 of i_Stim outside the pulse (line 99)
+    is now a datum (I_stim_off_code) but stays written in cellml_membrane (`else 0.0`): making it an input
+    would reorganise the first reader's port and change no result. (2) The dimensionless 1 of
+    exp(...) - 1, exp(...) + 1 and (1 - m), (1 - h), (1 - n) (lines 213, 256, 322, 342, 434, 474) is the
+    form of the equations, not a parameter, and is not entered as data; the 1 per millisecond of beta_h
+    (line 304) is (bh_a_code). (3) The validator reports that cellml_membrane holds 20, which the record
+    prints as I_stim_code: the 20 in the code is not the stimulus but the level of hodgkin1952d's Table 4
+    measure 'Duration of rising phase, 20 mV to peak', part of the measurement the first reader ported from
+    the paper's record, not a value of the file. It is left in the code. (4) The absolute tolerance 1e-11
+    of the integrator and the physical constants F and R are written in cellml_membrane and are not
+    settings; the file names no integrator (q_numerics).
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "99", quote: 'cellml:units="microA_per_cm2">0</cn>'}
+- id: q_audit_sim_metadata
+  kind: unstated_input
+  about: [sim_max_step_code, sim_end_code, sim_point_density_code, cellml_membrane]
+  text: >
+    The file's simulation metadata (line 596) give maximumStepSize 0.1, endingValue 30 and pointDensity
+    50000 with no unit. They are entered in ms, the unit of the file's time variable (line 66), which is
+    how the first reader set max_step and t_end of cellml_membrane. pointDensity sits in a namespace the
+    file itself marks 'nonstandard'; what it counts is not stated and no model uses it. None of the three
+    is in the paper, which integrates by Hartree's method with a step it varied 'between about 0.01 msec
+    at the beginning of a run' and '1 msec during the small oscillations which follow the spike'
+    (hodgkin1952d PDF p. 24, journal p. 523).
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "596", quote: 'xml:lang="en">0.1</maximumStepSize>'}
+- id: q_audit_initial_gate_quantity
+  kind: reading
+  about: [m_init_code, h_init_code, n_init_code, cmp_m_init_rest]
+  text: >
+    The file's initial m, h and n (lines 173, 270, 394) are recorded under m_inf, h_inf and n_inf, 'as the
+    resting value it stands for', and those quantities are mapped to the registry's steady states. The
+    file does not say they are steady states: they are initial values of state variables, and the
+    record's own comparisons (cmp_m_init_rest and its like) show they are not exactly the steady state of
+    the file's rates at E_R. Listed among the corpus's values of m_oo, h_oo and n_oo they would read as
+    steady-state values at an unnamed potential. The second reading would have given them a quantity of
+    their own (an initial gate value, unmapped); the first reader's choice is left, and no
+    membrane_potential condition was added to them because the file states none.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "173", quote: 'initial_value="0.05" name="m"'}
+- id: q_audit_leak_offset
+  kind: unexplained_difference
+  about: [cellml_leak_offset, cmp_leak_offset, EL_off_code, 'hodgkin1952d/cmp_vl']
+  text: >
+    The file writes E_L = E_R + 10.613 without saying where the number comes from; hodgkin1952d gives it
+    as the 'Exact value chosen to make the total ionic current zero at the resting potential' (Table 3
+    footnote, p. 520). cellml_leak_offset applies that condition to the file's own currents and rates, and
+    cmp_leak_offset sets the result against the written 10.613. The two need not agree to the printed
+    digits: the paper's record finds the same of the paper's own equations (hodgkin1952d/cmp_vl). Where
+    they differ, the file's model is not exactly at rest at V = E_R even with its gates at their steady
+    state, apart from the rounded initial gates (q_initial_gates). The sign of the beta_n exponent does
+    not enter (at V = E_R the exponent is zero).
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "501", quote: 'cellml:units="millivolt">10.613</cn>'}
+- id: q_audit_trace_models
+  kind: choice
+  about: [cellml_shock_trace, cellml_shock_trace_bn_sign, t_after_shock_added, run_trace_15_t0, 'hodgkin1952d/fig12u_15_curve', 'hodgkin1952d/fig19_gK_curve', 'hodgkin1952d/fig12l_92_trace']
+  text: >
+    hodgkin1952d prints time courses for the 6 degC membrane action potentials the file's model can be
+    asked for: the computed curves of Fig. 12 (90, 15, 7 and 6 mV), Fig. 13 (15 mV) and Fig. 19 (g_K and
+    h), and the recorded traces of axon 17 (Fig. 12, lower family). The first reader left them out because
+    cellml_shock gives scalar features only (q_hodgkin1952d_measurements_not_used, point 1). The second
+    reading adds cellml_shock_trace and its beta_n variant, which read the same simulation at a time after
+    the shock, and validations of each against those curves and traces; that point of the earlier question
+    no longer holds for Fig. 12, and still holds for Figs. 13 (9.1 degC), 14 and 22 (no temperature in the
+    file; no anode-break protocol). Choices of ours: the shock protocol and the 10 ms of settling are
+    those of cellml_shock; the curves are captioned 6 degC and the file's rates are for 6.3 degC; inside the
+    record each trace model is run once, at an added time just after the shock (t_after_shock_added), so
+    that it has a run whose inputs state the temperature. The cross-record validations were entered and
+    checked for structure by the validator; they could not be run in the session that wrote them.
+  citation: {file: hodgkin_huxley_1952.cellml, lines: "14", quote: "the authors developed a mathematical description of the behaviour of the membrane based upon these experiments"}
+- id: q_audit_temperature_conditions
+  kind: reading
+  about: [cellml_rates, cellml_rates_bn_sign, V_rest_paper, t_after_shock_added, t2_alpha_h_paper, t2_beta_h_paper, t2_tau_h_paper, cmp_t1_alpha_n, cmp_t2_alpha_m]
+  text: >
+    The registry requires a temperature of every rate constant, time constant and conductance. The file
+    has none anywhere: no variable, no factor, no comment (q_no_temperature); that its rates are for
+    6.3 degC is the paper's statement (hodgkin1952d p. 20), not the file's. So no temperature input was
+    declared on cellml_rates or the models built on it: their code holds no temperature, and an input the
+    code ignores would let the model be put at another temperature and still give the same rates
+    (hodgkin1952d/q_repair_rates_temperature says the same of hh_rates). The 6.3 degC is instead a
+    condition of V_rest_paper, the paper's input of run_rates_rest and run_rates_bn_rest, and of the added
+    time of the trace runs. The Table 1 and 2 columns copied from the paper now name 6 to 7 degC and axon
+    17 as the paper's record does; the sweeps over them have no input that names a temperature, so the
+    validator reports the temperature as named on one side only for the comparisons of alpha_n, beta_n,
+    tau_n, alpha_m, beta_m and tau_m. That is the state of the source and is left. The alpha_h, beta_h and
+    tau_h columns name no temperature, as in the paper's record (their bracketed rows come from Hodgkin &
+    Huxley 1952c at temperatures hodgkin1952d does not restate).
+- id: q_audit_registry_mapping
+  kind: reading
+  about: [initial_membrane_potential, stimulus_time, spike_height, positive_phase_amplitude, membrane_depolarization, stimulus_current_density, gate_exponent]
+  text: >
+    Every quantity now maps to the registry or says why not. Judgements a person may want to revisit.
+    (1) initial_membrane_potential is not mapped to membrane_potential, although it is a value of V: as a
+    mapped input it would read as the potential the outputs were taken at (other records of the corpus go
+    both ways). (2) stimulus_time is not mapped to time: the registry's time is the index of a time course.
+    (3) No convention was declared on spike_height and positive_phase_amplitude. They are gaps between two
+    potentials, but hodgkin1952_hhk declares its action-potential amplitude as absolute, and a difference
+    cannot cross to an absolute quantity, so declaring one here would stop val_hhk_shock_ap_amplitude.
+    (4) membrane_depolarization is mapped to membrane_potential_displacement with sign +1 relative to the
+    file's E_R, as hodgkin1952d's record maps its own -V. (5) gate_exponent is mapped to gating_exponent;
+    m_pow and n_pow are then two inputs of one canonical quantity, and each port's description says which.
+    (6) The applied current is declared positive when depolarizing from the sign in the file's dV/dt
+    (lines 103-129); the file does not say so in words.
+- id: q_audit_explained_by
+  kind: bookkeeping
+  about: [cmp_s15_fall, cmp_s6_response, cmp_t1_beta_n, cellml_shock, cellml_rates]
+  text: >
+    The comparisons and validations of the file as written whose result depends on the sign of the beta_n
+    exponent now name q_beta_n_sign in explained_by, so that their misses are counted as one cause. They
+    were chosen by running the as-written and corrected models side by side on the paper's shocks, not
+    from a built report: the spike heights, peak intervals, rising, falling and positive phases, maximum
+    rates of rise, the fluxes other than the sodium influx, the 6 mV response, the beta_n, n_inf and tau_n
+    columns of Table 1, and the as-written validations against the paper's curves of Figs. 4, 5, 12, 13
+    and 19. The peak conductances, the sodium influx and the responses to 90, 15 and 7 mV were
+    not marked: there the as-written model is no further from the paper than the corrected one, or agrees.
+    A build may show a marked comparison reproduced, or an unmarked one missed; the marks should then be
+    revised.

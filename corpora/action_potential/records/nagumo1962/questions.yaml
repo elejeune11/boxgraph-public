@@ -123,6 +123,54 @@
     a, b, c, h of Eq. 2 or to the velocity of Eq. 30 because the tunnel-diode constants rho, K, e0 of
     Eq. 6 are not printed.
   citation: {page: 7, quote: "The circuit used in our experiments"}
+# --- re-read with the revised guide ---
+- id: q_bvp_J_sign
+  kind: reading
+  about: [bvp_rest_eq2]
+  text: >
+    (Re-read.) No convention is declared on bvp_J, bvp_u or bvp_w. The paper gives the sign of the H-H
+    current I ("inward current positive", p. 1) and says only that u, w and J of Eq. 2 "correspond to" the
+    pair (V, m), the pair (h, n) and I; it does not say in which direction J is positive, nor which sign
+    of u is depolarization. In the circuit, J = (rho/K) j with j the current into the two-terminal
+    circuit of Fig. 2 (Eq. 5), which is a direction on a diagram, not a membrane direction. The record
+    holds no value of J, u or w, so nothing rests on it here.
+  citation: {page: 2, quote: "The variables u, w and J in the BVP model (2)"}
+- id: q_resting_reference
+  kind: unstated_input
+  about: [resting_potential_added, VNa_printed, VK_printed, VL_printed]
+  text: >
+    (Re-read.) V, V_Na, V_K and V_L are displacements from the resting potential E_R with depolarization
+    negative (pp. 1, 10), and E_R is never printed ("E_R is the absolute value of the resting
+    potential"). The reference is therefore an added input (resting_potential_added, -60 mV inside minus
+    outside, with alternatives), used only to put these values in absolute terms for another record.
+    The paper says the displacement is of E, drawn in Fig. 24 between "Outside" and "Inside", without
+    saying in words which side E is measured from; the sign -1 declared on the quantities rests on
+    "depolarization negative" alone.
+  citation: {page: 10, quote: "and ER is the absolute value of the resting potential"}
+- id: q_code_constants_leak_rest
+  kind: bookkeeping
+  about: [leak_rest_eq1]
+  text: >
+    (Re-read.) The validator warns that leak_rest_eq1's code holds 20 and 30, which the record prints as
+    C_fig20, z0_fig9, height_in_fig19a and width_in_fig20b. The match is by chance: in the code they are
+    the 20 of alpha_h = 0.07 exp(V/20) and the 30 of beta_h = [exp((V + 30)/10) + 1]^-1 of Eq. 1, not a
+    capacitance, a stimulus height, a pulse height or a pulse width. Feeding the model from those data
+    would be wrong, so the code is left as it is. The numerical constants of the six rate functions of
+    Eq. 1 are not data of the record; they stay in the code as part of the printed equation.
+  citation: {page: 1, quote: "resting potential, depolarization negative"}
+- id: q_bounds_strict
+  kind: bookkeeping
+  about: [b_lower_bound, b_upper_bound, bvp_line_eq23, bvp_rest_eq2]
+  text: >
+    (Re-read.) The range on b (bvp_rest_eq2) is the paper's own condition (1 > b > 0, conditions 3),
+    entered with kind physical_limit as the nearest kind: it is a condition of the model (monostability
+    of the circuit), a strict inequality, not a measurement. The paper also prints 3/16 > epsilon > 0
+    (Eqs. 22-23), but its upper end is a fraction, which cannot be entered as a printed number without
+    turning it into a decimal the paper does not print; so no range is declared on epsilon and the
+    condition is named in the referent's note of bvp_line_eq23. No range is given for mu (only mu > 0 is
+    printed, no upper end) nor for a (its lower end 1 - 2b/3 depends on b, and its upper end is 1 in
+    conditions 3 but 2 in conditions 13 and 20).
+  citation: {page: 2, quote: "The first condition: 1 > b > 0 is"}
 # --- cross-validation job with fitzhugh1961 ---
 - id: q_no_crossval_fitzhugh1961
   kind: choice
@@ -221,3 +269,55 @@
     tunnel-diode line (pulse widths and heights, Figs. 17, 19, 20), which no model of
     hodgkin1952_components describes.
   citation: {page: 1, quote: "resting potential, depolarization negative"}
+# --- third reading (audit and repairs for cross-record comparison) ---
+- id: q_beta0_formula
+  kind: possible_error
+  about: [beta0_printed, beta0_powers, other_roots_real_eq28, rel_beta0_printed_eq28, rel_beta0_powers_eq28]
+  text: >
+    (Third reading.) The formula printed for beta0(mu) after Eq. 28, (1/27)(2 mu^2 - 9 mu +
+    2 sqrt(mu^4 - 9 mu^3 + 27 mu^2 - 27)), does not give the beta at which the two other roots of the
+    printed Eq. 28 turn from real to complex. The discriminant of beta lambda^3 - lambda^2 - mu lambda - 1
+    is -27 beta^2 + (4 mu^3 - 18 mu) beta + mu^2 - 4, which is not negative for beta up to
+    (1/27)(2 mu^3 - 9 mu + 2 sqrt(mu^6 - 9 mu^4 + 27 mu^2 - 27)): the printed form with 2 mu^3 for
+    2 mu^2 and mu^6 - 9 mu^4 for mu^4 - 9 mu^3. Both forms vanish at mu = 2, in agreement with the text's
+    "when mu > 2", and differ above it: at mu = 3 the printed form puts beta0 below the paper's own
+    beta = 0.44488 and 0.938, which would make the other roots complex there, while Eq. 28 has three real
+    roots at both. The page image and the text file agree on the printed powers, so this is not an OCR
+    error. The printed formula is kept as the model beta0_printed, the other form as its variant
+    beta0_powers, and both are tested against Eq. 28 itself (other_roots_real_eq28) by relations. The
+    paper prints no value of beta0 and uses it for nothing else, so no printed result depends on it.
+  citation: {page: 6, quote: "wise they are complex conjugate with negative real"}
+- id: q_temperature_eq1
+  kind: unstated_input
+  about: [leak_rest_eq1]
+  text: >
+    (Third reading.) The paper prints no temperature for the H-H equations (1): the rate functions are
+    Hodgkin and Huxley's (ref. 2), which hold for 6.3 degC there, but neither p. 1 nor the Appendix
+    (p. 10) names a temperature or a temperature factor. Nothing is added: the only model of this record
+    that uses Eq. 1, leak_rest_eq1, takes the gates at their steady values alpha/(alpha + beta) at V = 0,
+    in which a common temperature factor cancels, and it gives no rate or time constant (the quantities
+    for which the registry requires a temperature). A model of another record run with these constants
+    for a rate would have to take the temperature from ref. 2, not from this paper.
+  citation: {page: 1, quote: "resting potential, depolarization negative"}
+- id: q_stage_condition
+  kind: bookkeeping
+  about: [height_out_fig19, width_out_fig20]
+  text: >
+    (Third reading.) The stage at which the output pulses of Figs. 19 and 20 were observed is now a
+    condition of the data (line_stage 9) and no longer only in their notes. The captions print it in
+    words ("ninth"; Fig. 20: "The correspondence of lines and stages is the same as that in Fig. 19"),
+    so the "9" is the reader's numeral for a printed word. The input pulses (30 and 380 mV; 5 and 30 us)
+    for which the one printed output value holds are two per datum and stay in the notes: a condition
+    takes one value, and the paper prints one output for both. No stage is entered for the inputs: the
+    captions give them as the signal applied, while the first CRO line of Figs. 19 and 20 is the first
+    stage and that of Fig. 17 the input signal itself.
+  citation: {page: 8, quote: "in the bottom lines in (a) and (b) are equal and 150 mv"}
+- id: q_eq4_constants
+  kind: bookkeeping
+  about: []
+  text: >
+    (Third reading.) The constants of Eq. 4, u* = V - 36m and w* = (1/2)(n - h) (p. 2, repeated in the
+    legend of Fig. 1(b)), are not data of the record: they define the plane in which FitzHugh's
+    trajectories of Fig. 1(b) are drawn (reproduced from ref. 9), and no model of this paper produces a
+    printed result from them.
+  citation: {page: 2, quote: "Comparing Fig. 1(a) to Fig. 1(b), it is observed that"}

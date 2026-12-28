@@ -1,0 +1,97 @@
+# ---- against clay2005 (Prog. Biophys. Mol. Biol. 88, 59-90), cross-validation job 2026-12-23 ----
+# clay2005's K+ data are Clay (1998) (its Fig. 2) and Clay and Shlesinger (1983) (its Fig. 1). V_o = 19.7 mV was fitted
+# to Fig. 4 of this paper (p. 4), whose family of steps (from -75 mV, to -55 ... +35 mV) is neither of them.
+- id: val_n4_clay2005_fig2
+  model: ninf4
+  inputs: {Vo: Vo_revised}
+  sweep: {V: clay2005/fig2k_points_d}
+  output: n4
+  against: clay2005/fig2k_points_d
+  purpose: validation
+  quantities: {clay2005/k_activation_steady: k_activation_steady, clay2005/membrane_potential: membrane_potential}
+  conditions_ok: "clay2005's axons were at 6 degC, this paper's at 6.8 degC; the model has no temperature"
+  basis: "The revised n_oo^4 (V_o = 19.7 mV, p. 4) describes end-of-step I_K normalized by GHK[(V - E_K)]; clay2005 Fig. 2 plots the same normalization of other axons, from Clay (1998)."
+- id: val_n4_clay2005_fig2_low
+  model: ninf4
+  inputs: {Vo: Vo_revised}
+  sweep: {V: clay2005/fig2k_points_low_d}
+  output: n4
+  against: clay2005/fig2k_points_low_d
+  purpose: validation
+  quantities: {clay2005/k_activation_steady: k_activation_steady, clay2005/membrane_potential: membrane_potential}
+  conditions_ok: "as val_n4_clay2005_fig2"
+  basis: "as val_n4_clay2005_fig2: the four circles at the foot of the same plot"
+- id: val_io_clay2005_fig2
+  model: io_revised
+  inputs: {Vo: Vo_revised, Isat: Isat_ghk, EK: EK_ghk, kTq: kTq}
+  sweep: {V: clay2005/fig2_Io_d}
+  output: Io
+  against: clay2005/fig2_Io_d
+  purpose: validation
+  quantities: {clay2005/k_current_density: k_current_density, clay2005/membrane_potential: membrane_potential}
+  conditions_ok: "clay2005's axon was at 6 degC and held at -70 mV, this paper's at 6.8 degC and held at -75 mV; the formula is a steady state and has neither"
+  basis: "I_o = n_oo^4(V) delta q N_K GHK[(V - E_K)] (p. 3) gives the current at the end of a step. Its scale, 0.151 mA cm^-2, is that of this paper's axon, so the amplitude also tests how alike two axons are."
+  explained_by: q_val_clay2005_scale
+- id: val_ik_clay2005_fig2_m30
+  pipeline: ik_step_unscaled
+  inputs: {V: clay2005/V_m30, Vh: clay2005/Vh_fig2}
+  sweep: {t: clay2005/fig2_ik_m30_d}
+  output: IK
+  against: clay2005/fig2_ik_m30_d
+  purpose: validation
+  quantities: {clay2005/k_current_density: k_current_density, clay2005/membrane_potential: membrane_potential, clay2005/holding_potential: holding_potential, clay2005/time_after_step: time_after_step}
+  conditions_ok: "clay2005's axon was at 6 degC, this paper's at 6.8 degC; the model has no temperature"
+  basis: "The revised model is said to match the rise of I_K, delay included, for starting potentials down to about -100 mV (p. 4). clay2005 Fig. 2 has three such records from -70 mV, of Clay (1998)."
+  explained_by: q_val_clay2005_scale
+- id: val_ik_clay2005_fig2_m10
+  pipeline: ik_step_unscaled
+  inputs: {V: clay2005/V_m10, Vh: clay2005/Vh_fig2}
+  sweep: {t: clay2005/fig2_ik_m10_d}
+  output: IK
+  against: clay2005/fig2_ik_m10_d
+  purpose: validation
+  quantities: {clay2005/k_current_density: k_current_density, clay2005/membrane_potential: membrane_potential, clay2005/holding_potential: holding_potential, clay2005/time_after_step: time_after_step}
+  conditions_ok: "as val_ik_clay2005_fig2_m30"
+  basis: "as val_ik_clay2005_fig2_m30"
+  explained_by: q_val_clay2005_scale
+- id: val_ik_clay2005_fig2_10
+  pipeline: ik_step_unscaled
+  inputs: {V: clay2005/V_p10, Vh: clay2005/Vh_fig2}
+  sweep: {t: clay2005/fig2_ik_10_d}
+  output: IK
+  against: clay2005/fig2_ik_10_d
+  purpose: validation
+  quantities: {clay2005/k_current_density: k_current_density, clay2005/membrane_potential: membrane_potential, clay2005/holding_potential: holding_potential, clay2005/time_after_step: time_after_step}
+  conditions_ok: "as val_ik_clay2005_fig2_m30"
+  basis: "as val_ik_clay2005_fig2_m30"
+  explained_by: q_val_clay2005_scale
+- id: val_ik_clay2005_fig1_m30
+  pipeline: ik_step_unscaled
+  inputs: {V: clay2005/Vstep_fig1, Vh: clay2005/Vh_fig1}
+  sweep: {t: clay2005/fig1_ik_m30_onset_d}
+  output: IK
+  against: clay2005/fig1_ik_m30_onset_d
+  purpose: validation
+  quantities: {clay2005/k_current_density: k_current_density, clay2005/membrane_potential: membrane_potential, clay2005/holding_potential: holding_potential, clay2005/time_after_step: time_after_step}
+  conditions_ok: "as val_ik_clay2005_fig2_m30"
+  basis: "as val_ik_clay2005_fig2_m30, from -80 mV: the first step of clay2005 Fig. 1 (Clay and Shlesinger 1983). The reading with time from the step is used, as clay2005 advises (its q_fig1_onset)."
+#
+# The single spike of the axon under a long pulse, 'regardless of pulse amplitude or duration' (clay2005 p. 72)
+- id: val_n_long_clay2005_10
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  output: n_spikes
+  against: clay2005/n_axon_long
+  purpose: validation
+  quantities: {clay2005/spike_count: spike_count}
+  conditions_ok: "clay2005 prints no amplitude or duration because it says the count depends on neither; the model is run at this paper's 10 uA cm^-2 for 80 ms (Fig. 6)"
+  basis: "The revised model is said to turn type 2 into the axon's type 3 behaviour, one spike (p. 4), and clay2005 is cited for that behaviour (p. 2). The variant with a depolarizing stimulus is used (q_eqA1_stim_sign)."
+- id: val_n_long_clay2005_50
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_50, dur: dur_fig6, Vx: V_terminate_fig7}
+  output: n_spikes
+  against: clay2005/n_axon_long
+  purpose: validation
+  quantities: {clay2005/spike_count: spike_count}
+  conditions_ok: "as val_n_long_clay2005_10, at the largest amplitude this paper names, 50 uA cm^-2 (Fig. 6 caption)"
+  basis: "as val_n_long_clay2005_10"

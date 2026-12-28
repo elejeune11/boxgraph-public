@@ -6,6 +6,8 @@
 #   p_n1          prior probability that the noise component is n1 (node 100)
 #   c_pos, c_neg  the model graph's pos_coupling_factor and neg_coupling_factor (graph_model.py 47-48)
 #   n_grid        number of t points of a compiled model's run_model (additive_model_compiler.py line 98)
+#   n_noise       number of components of model_dict that are not additive_model_ids (model_specs.py lines
+#                 14-26): the noise components (added by the audit of 2026-12-22)
 import importlib.util
 import os
 
@@ -22,7 +24,7 @@ def run(inputs, settings):
     am = ms.additivemodel
     prior = _base.exact_prior()
     np.random.seed(int(settings["seed"]))
-    t, _ = am.sample_model(max_len_token=20).run_model()
+    t, _ = am.sample_model(max_len_token=int(settings["max_len_token"])).run_model()
     return {
         "n_models": float(sum(1 for p in prior.values() if p > 0)),
         "n_params": float(am.total_params),
@@ -31,4 +33,5 @@ def run(inputs, settings):
         "c_pos": float(am.model_graph.pos_coupling_factor),
         "c_neg": float(am.model_graph.neg_coupling_factor),
         "n_grid": float(len(t)),
+        "n_noise": float(len(am.model_dict) - len(am.additive_model_ids)),
     }

@@ -1,0 +1,132 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_tau_h_modified_hh_rates
+  kind: reduces_to
+  a: gillespie1980/hh_tau_h
+  b: hodgkin1952d/hh_rates_at_t
+  mapping: {V: "E0 - V", T: "T", Q10: "q10_h"}
+  output_map: {tau_h: tau_h}
+  limit: {divisor: "1", T_ref: "6.3"}
+  regime: {V: [-90, 30], E0: [-66, -60], T: [0, 13], T_ref: [5, 7], q10_h: [2, 4], divisor: [1, 3]}
+  provenance: stated
+  citation: {page: 6, printed_page: "294", quote: "values from Hodgkin & Huxley (1952) divided", where: "text: 'We used the alpha_h and beta_h values from Hodgkin & Huxley (1952) divided by 3 to account for the effect of internal fluoride and then scaled from 6.3 to 3.8 degC with a Q10 of 3'"}
+  assumptions:
+    - "Potentials here are absolute, depolarization positive; Hodgkin and Huxley's V is the displacement from rest with depolarization negative, so V_HH = -(V - E0). The paper does not print E0, the absolute potential it took as rest (added inputs E0_m60 to E0_m66)"
+    - "The paper states the division by 3 as its own change to the 1952 rates; with a divisor of 1 and the 1952 reference temperature of 6.3 degC the model should be the 1952 one. With the divisor of 3 of Figs. 3 to 5 tau_h is three times the 1952 value at the same temperature"
+    - "regime added: V from the prepulse levels to beyond the largest depolarization (15 mV), E0 over the added resting potentials, T over the paper's 0-13 degC (p. 1), Q10 around the 3 and 3.79 used"
+- id: rel_two_pulse_trace_ina_step
+  kind: reduces_to
+  a: gillespie1980/hh_two_pulse_trace
+  b: hodgkin1952d/ina_clamp_step
+  mapping: {gNa: "-gbar_Na", VNa: "E0 - V_Na", V: "E0 - V_test", V0: "E0 - E_hold", t: "t", T: "T", Q10: "3"}
+  output_map: {INa: I}
+  limit: {dt_cond: "0", gap: "0", divisor: "1", T_ref: "6.3", q10_m: "3", q10_h: "3"}
+  regime: {E_hold: [-66, -60], V_cond: [-43, 15], V_test: [-10, 5], dt_cond: [0, 1], gap: [0, 1], gbar_Na: [30, 150], V_Na: [55, 60], E0: [-66, -60], T: [0, 13], T_ref: [5, 7], q10_m: [2, 4], q10_h: [2, 4], divisor: [1, 3], t: [0.1, 10]}
+  provenance: stated
+  citation: {page: 5, printed_page: "293", quote: "for the same pulse programmes from the equations of Hodgkin & Huxley (1952) with", where: "Fig. 4 legend"}
+  assumptions:
+    - "ina_clamp_step is a helper model added to hodgkin1952d for this relation: eqns. (3), (14), (17) and (18) of 1952d for one voltage step from a steady state, with the rates of hh_rates_at_t"
+    - "Potentials here are absolute, depolarization positive, and in 1952d displacements from rest, depolarization negative, so each maps as E0 minus the potential"
+    - "The current here is outward positive and in 1952d inward positive (p. 505). An output map cannot carry a sign, so the sign is carried by gNa = -gbar_Na; both conductances are positive quantities"
+    - "The limits take away what this paper adds: the conditioning pulse and the gap (durations to 0, which leaves the test pulse alone, record a of Fig. 4B), the division of the h rates by 3, and separate Q10s for m and h (both 3, the 1952 value)"
+    - "regime added: the potentials, conductances and temperatures of Figs. 3 to 8, and test-pulse times from 0.1 to 10 msec"
+# --- relate job with hodgkin1952_inact (J. Physiol. 116, 497-506), which this paper does not list among its references:
+# its "Hodgkin & Huxley (1952)" is the 1952d paper (p. 19). So no relation is stated and no value is linked in cited.yaml.
+# Not entered: exp_decay and time_course_fig3 are one exponential with a final level, but exp_decay gives the current in
+# mA/cm2 and time_course_fig3 the current relative to the unconditioned one, so they differ by the factor I_0, which the
+# output map cannot carry; hh_two_pulse and q10_to_6C share only a temperature and a Q10 (q10_to_6C converts a measured
+# curve of time constants, and hh_two_pulse gives a peak current and its time).
+- id: rel_recovery_exp_hh1952_inact_fig7
+  kind: same_as
+  a: gillespie1980/recovery_exp
+  b: hodgkin1952_inact/recovery_fig7
+  mapping: {A: "1 - r0", tau: "tau", t: "dt"}
+  output_map: {y: r}
+  regime: {r0: [0.05, 0.99], tau: [5, 20], dt: [0.1, 30]}
+  provenance: proposed
+  reason: >
+    Both are the curve drawn through a two-pulse recovery experiment: the current in the second pulse, relative to a
+    control without inactivation by the first, against the interval between the pulses (Fig. 14 here; Fig. 7 there). Each
+    rises to 1 along one exponential; Hodgkin and Huxley print its amplitude, 0.63, and this paper the value at zero
+    interval, I_0/I_oo, which is 1 less the amplitude. Neither paper states the relation.
+  assumptions:
+    - "the controls differ in kind: an unconditioned pulse in Fig. 7 there, the current after a very long gap in Fig. 14 here; both are taken as the fully recovered current"
+    - "the relation joins the expressions, not the values: the first pulse, the potential in the interval, the temperature and the external sodium differ between the two experiments"
+    - "this paper reports a dip in the recovery after the 1 and 7 msec pulses (p. 305), which the exponential leaves out"
+    - "regime added: r0 and tau around the values of Fig. 14 (0.075 to 0.975; 9.6 and 15.5 msec) and Fig. 7 there (0.37; 12 msec), dt up to the 30 msec of both figures"
+- id: rel_hh1952_inact_fig3_regression_decay
+  kind: reduces_to
+  a: hodgkin1952_inact/time_course_fig3
+  b: gillespie1980/regression_decay
+  mapping: {y_start: "1 - h1/h0", t_start: "0", tau: "tau", dt: "t"}
+  output_map: {y: y}
+  limit: {h1: "0"}
+  regime: {h1: [0, 0.4], h0: [0.4, 1], tau: [1.5, 12], t: [0, 8]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    Both give the test-pulse sodium current, relative to that without a conditioning pulse, against the duration of the
+    conditioning pulse. Fig. 3 there keeps the final level y_oo = h(V1)/h(0); the ordinate of Fig. 12 here has the final
+    level (at 30 msec) subtracted, so its line is the decaying part alone. The two coincide when the conditioning pulse
+    inactivates completely, h(V1) -> 0. Neither paper states this limit. This paper says that Hodgkin and Huxley (1952)
+    showed inactivation to develop exponentially without an obvious initial delay (pp. 289, 305), but lists only the
+    1952d paper for it.
+  assumptions:
+    - "for any h(V1) the two differ by the constant y_oo alone, as y_start = 1 - y_oo is the size of the decaying part"
+    - "t_start = 0: the decay is taken from the start of the conditioning pulse, as in Fig. 3 there; the regression lines here start at 50 or 100 usec, to allow for a possible initial delay (p. 302)"
+    - "regime added: h1 below h0 (a depolarizing conditioning pulse), h0 around and above the resting h there, tau and t over a range that covers most of the time constants and durations of both papers"
+    - "tolerance 1e-5 is added: at the last step of the test h1 is 1e-8, not zero, and is compared with a decayed current"
+# --- relate job with bezanilla1977 (part I). This paper cites it (pp. 289, 305) for its sigmoid time course and disputes the
+# method; it states no relation between models and takes no value from it, so nothing is stated here or linked in cited.yaml.
+# Not entered: exp_decay and coupled_channel share units only (a peak test current against the duration of a conditioning
+# pulse; a current during one pulse); recovery_exp is the law that recovery_exponential_fit there fits, but the latter takes a
+# whole curve and gives back a time constant, which the test cannot handle.
+- id: rel_two_pulse_trace_bezanilla_m3h
+  kind: reduces_to
+  a: gillespie1980/hh_two_pulse_trace
+  b: bezanilla1977/hh_m3h
+  mapping:
+    t: "t"
+    alpha_m: "q10_m**((T - T_ref)/10) * 0.1*(25 - (V_test - E0))/(exp((25 - (V_test - E0))/10) - 1)"
+    beta_m: "q10_m**((T - T_ref)/10) * 4*exp(-(V_test - E0)/18)"
+    alpha_h: "q10_h**((T - T_ref)/10)/divisor * 0.07*exp(-(V_test - E0)/20)"
+    beta_h: "q10_h**((T - T_ref)/10)/divisor / (exp((30 - (V_test - E0))/10) + 1)"
+    m0: "0.1*(25 - (E_hold - E0))/(exp((25 - (E_hold - E0))/10) - 1) / (0.1*(25 - (E_hold - E0))/(exp((25 - (E_hold - E0))/10) - 1) + 4*exp(-(E_hold - E0)/18))"
+    h0: "0.07*exp(-(E_hold - E0)/20) / (0.07*exp(-(E_hold - E0)/20) + 1/(exp((30 - (E_hold - E0))/10) + 1))"
+    Ibar: "gbar_Na*(V_test - V_Na)/1000"
+  output_map: {I: I}
+  limit: {dt_cond: "0", gap: "0"}
+  regime: {E_hold: [-66, -60], V_cond: [-43, 15], V_test: [-10, 5], dt_cond: [0, 1], gap: [0, 1], gbar_Na: [30, 150], V_Na: [55, 60], E0: [-66, -60], T: [0, 13], T_ref: [6.3, 6.3], q10_m: [2, 4], q10_h: [2, 4], divisor: [1, 3], t: [0.1, 10]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    Both papers set the sodium current of Hodgkin and Huxley (1952) beside their own records: Bezanilla and Armstrong for one
+    step, with the four rates and the full-open current as numbers (Table III, Fig. 2c), and this paper for a test pulse after
+    a conditioning pulse, with the rates computed from potential and temperature (Fig. 4B). With no conditioning pulse and no
+    gap the test pulse is a single step from the holding potential. Neither paper states the relation.
+  assumptions:
+    - "the mapping writes the four rates at the test potential, and the steady m and h at the holding potential, from the 1952 rate expressions as this paper modifies them; the temperature factors and the divisor cancel in m0 and h0"
+    - "currents are outward positive in both; Ibar = gbar_Na (V_test - V_Na), divided by 1000 to turn uA/cm2 into mA/cm2"
+    - "the relation joins the equations, not the values: Bezanilla and Armstrong chose the rates of Table III so that m3h follows trace A of Fig. 2a, and they need not lie on the 1952 expressions"
+    - "regime added: the potentials, conductances and temperatures of Figs. 3 to 8 here, and test-pulse times from 0.1 to 10 msec"
+    - "tolerance 1e-5 is added: at the last step of the test the conditioning pulse and the gap last 1e-8 msec, not zero"
+- id: rel_bezanilla_coupled_two_pulse_regression_decay
+  kind: reduces_to
+  a: bezanilla1977/coupled_two_pulse
+  b: gillespie1980/regression_decay
+  mapping: {y_start: "1", t_start: "0", tau: "1/kappa", dt: "t"}
+  output_map: {y: r}
+  limit: {a: "oo", lam: "0", eps: "0"}
+  regime: {t: [0, 10], a: [0.5, 9], b: [0, 0.88], kappa: [0.8, 1.1], lam: [0, 0.5], eps: [0, 0.35], pi_h: [0, 1.9], x4_0: [0, 1]}
+  tolerance: 1.0e-3
+  provenance: proposed
+  reason: >
+    Both give the relative test current against the duration of the conditioning pulse, the measurement on which the papers
+    disagree: Bezanilla and Armstrong find a lag, which their model gives because only open channels inactivate, and this paper
+    finds an exponential after at most 50-100 usec and attributes the lag seen without a gap to the rise of m during the
+    conditioning pulse (p. 305). The coupled model gives the exponential without a lag only when activation is infinitely fast;
+    at finite a, as in Table IV there, the lag stays. Neither paper states this limit.
+  assumptions:
+    - "lambda -> 0 (its value in Table IV there) and epsilon -> 0 make inactivation complete, so the final level subtracted in Fig. 12 here is zero, and y_start = 1"
+    - "t_start = 0: with activation instantaneous the decay starts with the conditioning pulse; the regression lines here start at 50 or 100 usec"
+    - "regime: a, b, kappa, epsilon and pi span Table IV there; lambda up to 0.5 per ms, t up to 10 ms and any starting split between x4 and x3 are added"
+    - "tolerance 1e-3 is added: at the last step of the test lambda and epsilon are 1e-8 per ms, not zero, and are compared with a current that has decayed to as little as about 2e-5"

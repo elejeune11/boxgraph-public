@@ -288,3 +288,95 @@
     here have nothing in it to predict. The same shape of current_noise_isi and code_isi (I in, mean ISI
     and CV out) makes them comparable model to model, which is a relation between models, not a validation.
   citation: {page: 6, quote: "accurate description of observed spiking activity in the squid giant", where: text}
+# --- re-read with the revised guide ---
+- id: q_convention_potentials
+  kind: reading
+  about: [membrane_potential, na_reversal, k_reversal, leak_reversal, resting_potential_added, V_fig1a, V_fig4a]
+  text: >
+    The paper never says in words which convention its V is in: the text has only 'V is the membrane
+    voltage' (p. 2), and prints no value of ENa, EK, EL or of a resting potential. The convention declared
+    on membrane_potential (a displacement from rest, depolarization positive) is read from the axes of
+    Fig. 1A (p. 5) and Fig. 4A (p. 7), where the quiescent membrane sits at 0 mV and the spike rises to
+    about +100 mV, and from the reference to [20] for the parameters. The convention on the three reversal
+    potentials is that of the record's own added values (ENa_hh, EK_hh, EL_hh), not of anything printed.
+    The absolute resting potential is added (resting_potential_added, -60 mV, as in hodgkin1952d) with
+    alternatives; it matters only where a value of this record is compared with another record's. For
+    Fig. 4A the same axis is assumed although its model ([41]) is usually written in absolute potentials.
+  citation: {page: 2, quote: "Here, V is the membrane voltage, and the gating variables", where: text}
+- id: q_fig3a_h_labels
+  kind: possible_error
+  about: [syst_size_fixed_v, syst_size_isi, binomial_open_stats]
+  text: >
+    Fig. 3A (p. 6) labels each vertical pair of arrows between (i,0) above and (i,1) below as
+    'beta_h (down arrow) (up arrow) alpha_h'. Fig. 3B on the same page uses the same layout ('j down, up g'
+    between I4 and C4, 'i down, up f' between I and O), and there the left label belongs to the downward
+    arrow (in the scheme of [40], I4 -> C4 is j and O -> I is f). Read the same way, Fig. 3A gives
+    (i,0) -> (i,1) the rate beta_h and (i,1) -> (i,0) the rate alpha_h. With the open state (3,1), that
+    makes the mean open fraction m^3 (1 - h), against 'y_o = m^3 h' (p. 4) and Eq. 2. The scheme declared
+    on syst_size_fixed_v is as the figure labels it; model.py (na_transitions in binomial_open_stats)
+    uses alpha_h for (i,0) -> (i,1), the form that agrees with Eqs. 2, 8 and 10, and no result depends
+    on the figure's labels. Read on the page image only (the figure job may confirm the label positions).
+  citation: {page: 6, quote: "Kinetic scheme for the classical HH model of the", where: "Fig. 3(A)"}
+- id: q_fig4_trace_reference
+  kind: possible_error
+  about: [V_fig4a, mean_na_fig4b, mean_k_fig4b]
+  text: >
+    The text says the Fig. 4 statistics are computed 'using the same voltage trace (Figure 4B) as the
+    input'. Fig. 4B shows the mean open fractions; the voltage trace is Fig. 4A, as the caption says
+    ('for the voltage trace shown in (A)'). Probably a misprinted panel letter; no value depends on it.
+  citation: {page: 6, quote: "from 5,000 repeated simulations of the model using the same", where: text}
+- id: q_fig2_points_kind
+  kind: reading
+  about: [fig2A_mc, fig2A_subunit, fig2A_syst, fig2A_current, fig2A_vclamp, fig2B_mc, fig2B_subunit, fig2B_syst, fig2B_current, fig2B_vclamp]
+  text: >
+    The Fig. 2 points are entered as means of n = 10 repeated measurements (n = 4 for the Markov chain):
+    the caption says the error bars are the 'standard error in the mean for ten repeated measurements for
+    all models except the Markov chain model, for which only four repeated measurements were used', each
+    measurement using 500 spikes. It does not say in so many words that the plotted point is the mean of
+    those measurements; that is the reading taken here.
+  citation: {page: 6, quote: "repeated measurements for all models except the Markov chain model", where: "Fig. 2 caption"}
+# --- re-read for cross-record comparison ---
+- id: q_eq1ss_time_argument
+  kind: possible_error
+  about: [syst_size_isi, vclamp_conductance_noise]
+  text: >
+    Eq. 1** (p. 2) is printed 'C dV/dt = -gNa (m^3 h + xi_Na)(V - E_Na(t)) - gK (n^4 + xi_K(t))(V - E_K)
+    - gL (V - E_L) + I': the time argument stands on the reversal potential E_Na and not on the noise
+    term xi_Na, while the K+ term has 'xi_K(t)' and the sentence below the equation speaks of 'the noise
+    processes xi_Na(t) and xi_K(t)'. E_Na is a constant everywhere else (Eqs. 1, 1*, 5). Probably a
+    misplaced '(t)'. The model's equation string now gives the equation as printed (it had the '(t)' on
+    xi_Na); model.py takes xi_Na as the process and E_Na as a constant, which is what the text says, and
+    no result depends on it.
+  citation: {page: 2, quote: "where the noise processes jNa (t) and jK (t) are Gaussian", where: "Eq. 1**"}
+- id: q_fig4_step_condition
+  kind: reading
+  about: [V_fig4a, mean_na_fig4b, mean_k_fig4b, var_na_markov_fig4c, var_na_syst_fig4c, var_k_markov_fig4d, var_k_syst_fig4d, spike_hist_markov_fig4e, spike_hist_syst_fig4e, I_step_fig4, t_step_fig4]
+  text: >
+    The Fig. 4 data now carry the condition applied_current_density = 10 uA/cm^2. The stimulus is a step
+    'from 0 to 10 uA cm-2 at 50 ms' (pp. 6, 7), and a condition holds one value: it is the level after the
+    step, and the part of each curve before 50 ms was computed at 0. The onset time is the datum
+    t_step_fig4; the registry has no quantity for the onset of a stimulus, so it is not a condition. A
+    model put at this condition as a constant current from the start is not the paper's protocol. No
+    membrane area is printed for Fig. 4 (only 6,000 Na+ and 1,800 K+ channels), so none is entered,
+    although the same numbers go with 100 um2 in Figs. 1 and 2.
+  citation: {page: 7, quote: "Input current is increased from 0 to 10 mA cm", where: "Fig. 4 caption"}
+- id: q_temperature_not_printed
+  kind: unstated_input
+  about: [binomial_open_stats, syst_size_isi, subunit_isi, current_noise_isi, fig2A_mc, fig2B_mc, V_fig1a]
+  text: >
+    The paper prints no temperature anywhere (pp. 1-9), so no datum carries one as a condition and no
+    model takes one as an input. The record's rate functions are those of [20] as HH give them for 6.3 degC
+    (binomial_open_stats/model.py, q_hh_parameters); that the paper's simulations used them unscaled is the
+    first reader's assumption. Their agreement with the plotted Fig. 1 and Fig. 2 results supports it. A
+    comparison of the Fig. 2 intervals with another record's model has to add the temperature itself.
+  citation: {page: 5, quote: "All simulations use standard parameter values for the"}
+- id: q_potential_mapping
+  kind: bookkeeping
+  about: [membrane_potential]
+  text: >
+    membrane_potential is now mapped to the registry's membrane_potential_displacement, with the convention
+    declared in the earlier re-read (sign +1, relative to resting_potential_added), as hodgkin1952d maps
+    its 'membrane depolarization -V'. The registry's note still says displacements with depolarization
+    positive wait for a declared sign; this record now declares one. The three reversal potentials stay
+    unmapped, as in hodgkin1952d: the registry's entries are absolute and say a displacement from rest is
+    not mapped there.

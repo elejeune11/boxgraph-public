@@ -195,3 +195,110 @@
     direction this record holds no measurement, and goncalves2020's HH model is not runnable
     (goncalves2020/q_hh_not_runnable).
   citation: {file: utils.py, lines: "28", quote: "true_params = np.array([50., 5., 0.1, 0.07, 6e2, 60., 0.1, 70.])"}
+# ---- added in the audit of 2026-12-22 (second reading of the code; see audit.md) ----
+- id: q_tau_u_differs_from_pospischil
+  kind: unexplained_difference
+  about: [tauu_const_code, tauu_divisor_code, tauu_numerator_code, gbar_T_code]
+  text: >
+    The code's time constant of the T-current inactivation gate is 30.8/3.7 + (211.4 + exp(v2/5))/(3.7 (1 +
+    exp(v1/3.2))): the constant 30.8 is divided by 3.7 alone. Pospischil et al. (2008) print it over the whole
+    denominator, (30.8 + (211.4 + exp[(V + Vx + 113.2)/5]))/(3.7 (1 + exp[(V + Vx + 84)/3.2])) (pospischil2008
+    p. 4, printed page 430, with unbalanced brackets), and pospischil2008/cell_pulse is written that way. The
+    two forms differ wherever exp(v1/3.2) is not small, that is above about -86 mV. Which form Pospischil et
+    al. meant is a question of that record; here the difference has no effect on any result, because gbar_T = 0
+    and u never enters V. The other gating functions of the code (m, h, n, p, q, r, s_inf, u_inf) have
+    Pospischil's printed coefficients, slopes and offsets term by term.
+  citation: {file: HodgkinHuxleyBioPhys.py, lines: "143", quote: "return 30.8/3.7 + (211.4 + Exp(v2/5))/(3.7*(1 + Exp(v1/3.2)))"}
+- id: q_fig4a_step_amplitude
+  kind: reading
+  about: [curr_level_code, soma_radius_code, q_hidden_stimulus, q_true_params]
+  text: >
+    The one scale goncalves2020 prints for the HH stimulus is the axis of Fig. 4a (p. 10), "input (nA)" with
+    ticks 0.00 and 0.55 (goncalves2020/q_fig4a_input_in_nA); the drawn step runs from about 10 to about 110 ms
+    of 120 ms. The code's default step is curr_level = 5e-4, which its comments make 5e-4 uA = 0.5 nA
+    (curr_level/A_soma is commented muA/cm2 with A_soma in cm2), from t_on = 10 to duration - t_on = 110 ms.
+    The timing agrees with the figure. The amplitude cannot be checked: 0.55 is a tick, not a stated
+    amplitude, and no value is read from the figure in either record. If the paper's step were 0.55 nA and
+    not the code's default 0.5 nA, the features of the comparisons would be computed at another current; the
+    scripts that made the figure are not released.
+  citation: {file: utils.py, lines: "37", quote: "curr_level = 5e-4, seed=None):"}
+- id: q_outputs_without_printed_value
+  kind: reading
+  about: [hh_code_features, run_code_fig4c_obs, n_spikes_code, rest_pot_code, f_norm_sd_code]
+  text: >
+    Three outputs of the run have no printed value to be compared with. (1) n_spikes: goncalves2020 prints no
+    spike count for its observation. Its drawn traces (Fig. 4a, and the 'observation' of Fig. 4c and 4e, p. 10)
+    show five spikes; a count taken off a drawn trace by eye is not a printed value and is not entered. The
+    count enters the comparisons only as feature 1 of f_norm, divided by its prior SD. (2) rest_pot: no
+    resting potential is printed; it enters only as feature 2. What the code calls rest_pot is the mean of the
+    noisy trace over t < t_on (here the first 10 ms), starting from V0 with every gate at its steady state at
+    V0; it is a resting potential only as far as V0 is the model's rest, which the code does not check. The
+    first reader mapped it to the registry's resting_potential; that mapping is kept, with this caveat.
+    (3) f_norm_sd: the caption of Fig. 4c says the bars carry +- the standard deviation across 100
+    simulations, but goncalves2020's readings of the bars hold no error-bar ends, so there is nothing to
+    compare the SD with. Feature 3 (sigma_rpot) was not read in either panel, so it is in no comparison.
+  citation: {file: HodgkinHuxleyStatsMoments.py, lines: "82", quote: "rest_pot = np.mean(x['data'][t<t_on])"}
+- id: q_range_kind
+  kind: reading
+  about: [hh_code_features, gNa_low_code, gNa_high_code, gK_low_code, gK_high_code, gl_low_code, gl_high_code, gM_low_code, gM_high_code, tau_max_low_code, tau_max_high_code, minus_VT_low_code, minus_VT_high_code, noise_low_code, noise_high_code, minus_El_low_code, minus_El_high_code]
+  text: >
+    The ranges of the eight parameter inputs of hh_code_features are the bounds of the code's uniform prior
+    (utils.prior with prior_extent=True). The code gives no basis for them. goncalves2020 (p. 23) prints the
+    same sixteen numbers and says they "are similar to the ones obtained in Pospischil et al., 2008, when
+    fitting the above model to a set of electrophysiological recordings". The bounds are entered with kind
+    author_fit, the nearest of the four kinds, but they are neither a fit of these authors nor Pospischil's
+    fitted ranges themselves: "similar to" is all that is stated, Pospischil et al. fitted no noise amplitude,
+    and the bounds on the noise (1e-4 to 0.15) rest on nothing either source states. The default prior of the
+    same function (prior_extent=False) is instead 0.5 to 1.5 times the true parameters (lines 182-183); the
+    model uses prior_extent=True, whose bounds are those the paper prints.
+  citation: {file: utils.py, lines: "185", quote: "np.array([.5,1e-4,1e-4,1e-4,50.,40.,1e-4,35.])"}
+- id: q_leak_reversal_mapped_negated
+  kind: reading
+  about: [minus_El_true_code, minus_El_low_code, minus_El_high_code, El_reduced_code, minus_VT_true_code, VT_reduced_code, q_sign_convention]
+  text: >
+    leak_reversal_potential_negated is mapped to the registry's leak_reversal_potential with convention sign
+    -1, absolute: the code's parameter is the same quantity printed with the opposite sign (E_leak =
+    -params[0,7]), so 70 here is E_leak = -70 mV, which the reduced model writes directly (E_leak = -70.,
+    El_reduced_code, under the plain quantity leak_reversal_potential). The first reader kept the negated
+    quantity unmapped; the mapping is the audit's. -V_T is given the same convention but no canonical
+    quantity, because the registry holds no V_T. The code never says in words that potentials are inside
+    minus outside; the conventions on E_Na, E_K, E_Ca, E_leak and the potentials of the feature rules are
+    declared absolute with sign 1 because they all enter on the one scale of V, on which spikes rise towards
+    E_Na = 53.
+  citation: {file: HodgkinHuxleyBioPhys.py, lines: "48", quote: "E_leak = -self.params[0,7]"}
+- id: q_code_values_not_entered
+  kind: reading
+  about: [hh_code_features, q_allen_loader, q_unused_currents]
+  text: >
+    Values the code holds that are not data of the record, because no path the model runs reaches them:
+    (1) the noisy-current branch of utils.syn_current (step_current=False): tau_n = 3., a mean 0.2*I and an
+    amplitude 2*I*sqrt(tau_n) of an Ornstein-Uhlenbeck current (lines 47-58); (2) the default prior of
+    utils.prior, 0.5 to 1.5 times the true parameters (lines 182-183), and the Gaussian prior whose covariance
+    is the squared range over 12 (line 198); (3) utils.resting_potential, the mean of the data up to 5
+    samples before t_on (line 177), a second definition of the resting potential that the summary statistics
+    do not use; (4) the Allen loader's cut of 1450 ms from 815 ms and its default cell 464212183, sweep 33
+    (lines 83, 93-94; q_allen_loader); (5) the log transform of the parameters (prior_log), off by default;
+    (6) the solvers of the Cython variant (forwardeuler is selected, backwardeuler and hinesmethod are
+    commented out, HodgkinHuxleyBioPhysCython.py lines 5-7), which needs a compile step and was not read
+    further. None is in goncalves2020. Entered in this audit, though the run does not reach them either: the
+    fixed values of the 2-parameter reduced model and the constants of the switched-off Ca2+ currents, since
+    they are constants of the simulator's own file.
+  citation: {file: utils.py, lines: "52-54", quote: "nois_fact = 2*I*np.sqrt(tau_n)"}
+- id: q_fixed_constants_not_inputs
+  kind: bookkeeping
+  about: [hh_code_features, C_code, E_Na_code, E_K_code, E_Ca_code, Vx_code, gbar_L_code, gbar_T_code, nois_fact_obs_code]
+  text: >
+    The constants C, E_Na, E_K, E_Ca, Vx, gbar_L, gbar_T and nois_fact_obs, the gating constants and the soma
+    radius are fixed inside the released files, which the model runs as they are; they are data of the record
+    but cannot be made inputs of hh_code_features without rewriting the released code. No temperature is an
+    input or a condition: neither the code nor goncalves2020 states one for this model, and none of its
+    outputs is a registry quantity that requires one (pospischil2008 gives 36 degC for the kinetics the code
+    takes over, pospischil2008/T_kinetics; the code does not say so). No specimen is named: the run is of
+    synthetic parameters, not of a cell.
+- id: q_model_default_n_prior
+  kind: bookkeeping
+  about: [hh_code_features, run_code_fig4c_obs]
+  text: >
+    models/hh_code_features/model.py falls back to n_prior = 100 when the setting is absent, while model.yaml
+    and the run give 200. Every run of the record states the setting, so no result depends on the fallback;
+    model.py is left as it is (an edit would make the run be computed again).

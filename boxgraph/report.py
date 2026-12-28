@@ -15,10 +15,12 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import monitor as M
 from .synthesis import cross_id
 
 KIND_ORDER = ["not_reproduced", "refuted_relation", "family_conflict", "cited_value", "belongs_to_numerics",
-              "depends_on_added_input", "reader_model_differs", "non_identifiable"]
+              "depends_on_added_input", "reader_model_differs", "cycle_imbalance", "readings_disagree",
+              "non_identifiable"]
 
 KIND_TEXT = {
     "not_reproduced": "A printed result does not follow from the paper's own model and inputs",
@@ -28,6 +30,8 @@ KIND_TEXT = {
     "family_conflict": "A conflict inside a family",
     "cited_value": "A cited value does not match its source",
     "reader_model_differs": "The reader's model of an analysis the paper does not give misses the paper's result",
+    "cycle_imbalance": "A closed cycle of a model's states does not balance, and the model does not say what drives it",
+    "readings_disagree": "Two readings of one figure differ by more than their bands allow",
     "non_identifiable": "Distinct single-input perturbations are non-identifiable at this target set",
 }
 
@@ -260,6 +264,9 @@ def review(syn: dict) -> list[Sentence]:
                 [v["id"]], "cross"))
             continue
         how = "fitted to" if v.get("purpose") == "fit_quality" else "judged against"
+        if v.get("purpose_declared") and v.get("fitted_to"):  # derived, not written (DECISIONS, Fitting lineage)
+            corr += "; entered as a " + v["purpose_declared"] + ", a fit by lineage: " + "; ".join(
+                f"{f['datum']} ({f['through']})" for f in v["fitted_to"])
         where_txt = f", measured in {v['against_record']}" if v.get("against_record") else ""
         target_txt = v.get("against") or "target"
         S.append(Sentence(
@@ -299,8 +306,65 @@ def _matrix_cell_text(row: dict, c: dict) -> str:
     return f"{head} [{', '.join(extras)}]" if extras else head
 
 
+def _g(x: float) -> str:
+    return f"{x:.3g}"
+
+
+def _coverage_text(m: dict) -> str:
+    """Who was checked on how many rows, and what follows: survivors, the eliminated, and the untested."""
+    label = {c["id"]: c["label"] for c in m.get("models") or []}
+    cov = "; ".join(f"{c['label']} {c['coverage']['checked']}/{c['coverage']['rows']}" for c in m.get("models") or []
+                    if c.get("coverage"))
+
+    def names(key):
+        return ", ".join(label.get(i, i) for i in m.get(key) or []) or "none"
+
+    return (f"Coverage (checked cells out of rows): {cov}. Survivors (checked on every measured row, none failed): "
+            f"{names('surviving_models')}. Eliminated: {names('eliminated_models')}. "
+            f"Untested on some measured rows, so not survivors: {names('untested_models')}.")
+
+
+def _is_open(q: dict) -> bool:
+    """A question nobody has reviewed, that is not a note about the record itself (DECISIONS, Review state)."""
+    return q.get("status", "open") == "open" and q.get("kind") != "bookkeeping"
+
+
+def miss_text(miss: dict | None) -> str:
+    """The size of a miss in a few words, to stand beside a verdict word."""
+    if not miss:
+        return ""
+    if miss.get("n") == 1 and "difference" in miss:
+        d, r = miss["difference"], miss.get("relative")
+        return (f"off by {d:+.3g}" + (f", {r * 100:+.2g}%" if r is not None else "")
+                + (f", a factor of {miss['ratio']:.3g}" if miss.get("ratio") is not None else ""))
+    parts = [f"RMS {_g(miss['rms'])}"]
+    if miss.get("rms_of_range") is not None:
+        parts.append(f"{miss['rms_of_range'] * 100:.2g}% of the range")
+    if miss.get("max_relative") is not None:
+        parts.append(f"largest {miss['max_relative'] * 100:.2g}%")
+    return ", ".join(parts) + f" over {miss['n']} values"
+
+
+def miss_size(miss: dict | None) -> float | None:
+    """One number to sort misses by: the relative difference of a single value, or for a curve its largest
+    relative difference; on a logarithmic scale how far the factor is from 1; failing those, a curve's RMS
+    as a share of the printed range."""
+    if not miss:
+        return None
+    for k in ("relative", "max_relative"):
+        if miss.get(k) is not None:
+            return abs(miss[k])
+    for k in ("ratio", "max_ratio"):  # a logarithmic scale: how far the factor is from 1, either way
+        if miss.get(k) is not None:
+            f = miss[k]
+            return max(f, 1 / f) - 1 if f > 0 else None
+    return abs(miss["rms_of_range"]) if miss.get("rms_of_range") is not None else None
+
+
 def render_markdown(syn: dict, sentences: list[Sentence], matrices: list[dict] | None = None) -> str:
     out = ["# Synthesis", ""]
+    if M.partial_note(syn):
+        out += [f"**{M.partial_note(syn)}**", ""]
     for key, title in SECTIONS:
         ss = [s for s in sentences if s.section == key]
         if not ss:
@@ -323,6 +387,7 @@ def render_markdown(syn: dict, sentences: list[Sentence], matrices: list[dict] |
                 cells = [_matrix_cell_text(r, r["cells"][c["id"]]) for c in cols]
                 out.append(f"| {label} | {r['kind']} | " + " | ".join(cells) + " |")
             out.append("")
+            out += [_coverage_text(m), ""]
             if m.get("discriminators"):
                 out += ["Discriminator summary:", ""]
                 for d in m["discriminators"]:
@@ -335,15 +400,24 @@ def render_markdown(syn: dict, sentences: list[Sentence], matrices: list[dict] |
         if not p.get("sound"):
             out += ["Not sound:", ""] + [f"- {e}" for e in p.get("errors", [])] + [""]
             continue
-        out += ["| comparison | purpose | printed | computed | verdict | page |", "|---|---|---|---|---|---|"]
+        out += ["| comparison | purpose | printed | computed | verdict | size of the miss | page |", "|---|---|---|---|---|---|---|"]
         for v in p["verdicts"]:
             out.append(f"| {v['comparison']} | {_purpose_text(v)} | {_fmt(v['printed_text'])} | {_fmt_computed(v['computed_value'], v.get('computed_se'))} | "
-                       f"{_verdict_text(v)} | {v['page'] or ''} |")
+                       f"{_verdict_text(v)} | {miss_text(v.get('miss'))} | {v['page'] or ''} |")
         out.append("")
         if p["cannot_check"]:
             out += ["Cannot be checked:", ""] + [f"- {next(iter(c.values()))}: {c['why']}" for c in p["cannot_check"]] + [""]
-        if p["questions"]:
-            out += ["Open questions:", ""] + [f"- **{q['kind']}** {q['text']} `[{', '.join(q['about'])}]`" for q in p["questions"]] + [""]
+        if p.get("causes"):
+            m = p["misses"]
+            out += [f"Misses by cause: {m['explained']} explained by {m['causes']} cause(s), {m['unexplained']} unexplained.", ""]
+            out += [f"- **{c['cause']}** ({len(c['members'])}): {c['text']} `[{', '.join(c['members'])}]`" for c in p["causes"]] + [""]
+        open_q = [q for q in p["questions"] if _is_open(q)]
+        if open_q:
+            out += ["Open questions:", ""] + [f"- **{q['kind']}** {q['text']} `[{', '.join(q['about'])}]`" for q in open_q] + [""]
+        seen_q = [q for q in p["questions"] if q.get("status", "open") != "open"]
+        if seen_q:
+            out += ["Reviewed:", ""] + [f"- **{q['status'].replace('_', ' ')}** by {q['reviewed_by']} on {q['reviewed_on']}: {q['text']}"
+                                        + (f" ({q['note']})" if q.get("note") else "") for q in seen_q] + [""]
     return "\n".join(out)
 
 
@@ -394,6 +468,8 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
          f"<title>{e(title)}</title><style>{CSS}</style></head><body><main>",
          f"<h1>{e(title)}</h1><p class=muted>An executable literature review: what each paper states, what checks out "
          f"within each paper, and what checks out across papers. Every sentence lists the record ids it rests on.</p>"]
+    if M.partial_note(syn):
+        o.append(f"<p><b>{e(M.partial_note(syn))}</b></p>")
     o.append("<h2>Findings</h2>")
     if not syn["findings"]:
         o.append("<p class=muted>No findings.</p>")
@@ -418,6 +494,7 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
             o.append(f"<h3>{e(m['title'])}</h3>")
             if m.get("summary"):
                 o.append(f"<p class=muted>{e(m['summary'])}</p>")
+            o.append(f"<p>{e(_coverage_text(m))}</p>")
             if m.get("discriminators"):
                 items = "".join(
                     f"<li><b>{e(d['label'])}</b> ({e(d['kind'])}): {e(d['reason'])} — "
@@ -426,7 +503,7 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
                 )
                 o.append(f"<div class=card><div class=kind>Discriminator summary</div><ul>{items}</ul></div>")
             cols = m.get("models") or []
-            ths = "".join(f"<th>{e(c['label'])}<div class=trace>{e(c['key'])}</div></th>" for c in cols)
+            ths = "".join(f"<th>{e(c['label'])}<div class=trace>{e(' = '.join(c.get('members') or [c['key']]))}</div></th>" for c in cols)
             o.append(f"<div class=tbl><table><tr><th>Test</th><th>Kind</th>{ths}</tr>")
             for r in m.get("rows") or []:
                 disc_tag = " <span class=kind>Discriminator</span>" if r.get("discriminator") else ""
@@ -450,11 +527,11 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
         if not p.get("sound"):
             o.append("<p>Not sound:</p><ul>" + "".join(f"<li>{e(x)}</li>" for x in p.get("errors", [])) + "</ul>")
             continue
-        o.append("<div class=tbl><table><tr><th>comparison</th><th>purpose</th><th>printed</th><th>computed</th><th>verdict</th><th>page</th></tr>")
+        o.append("<div class=tbl><table><tr><th>comparison</th><th>purpose</th><th>printed</th><th>computed</th><th>verdict</th><th>size of the miss</th><th>page</th></tr>")
         for v in p["verdicts"]:
             verdict = _verdict_text(v)
             o.append(f"<tr><td><code>{e(v['comparison'])}</code></td><td>{e(_purpose_text(v))}</td><td>{e(_fmt(v['printed_text']))}</td>"
-                     f"<td>{e(_fmt_computed(v['computed_value'], v.get('computed_se')))}</td><td class='{_vcls(v['verdict'])}'>{e(verdict)}</td><td>{e(str(v['page'] or ''))}</td></tr>")
+                     f"<td>{e(_fmt_computed(v['computed_value'], v.get('computed_se')))}</td><td class='{_vcls(v['verdict'])}'>{e(verdict)}</td><td>{e(miss_text(v.get('miss')))}</td><td>{e(str(v['page'] or ''))}</td></tr>")
         o.append("</table></div>")
         if p.get("figures"):
             o.append("<p class=muted>Figure readings, drawn over the figure (magenta: value and its interval):</p><div class=figs>")
@@ -468,10 +545,11 @@ def render_html(syn: dict, sentences: list[Sentence], title: str = "BoxGraph Syn
         if p["cannot_check"]:
             o.append("<p class=muted>Cannot be checked:</p><ul>" + "".join(
                 f"<li><code>{e(str(next(iter(c.values()))))}</code> {e(c['why'])}</li>" for c in p["cannot_check"]) + "</ul>")
-        if p["questions"]:
+        open_q = [q for q in p["questions"] if _is_open(q)]
+        if open_q:
             o.append("<p class=muted>Open questions:</p><ul>" + "".join(
                 f"<li><b>{e(q['kind'].replace('_', ' '))}</b> {e(q['text'])}<span class=trace>{e(', '.join(q['about']))}</span></li>"
-                for q in p["questions"]) + "</ul>")
+                for q in open_q) + "</ul>")
     o.append("</main></body></html>")
     return "\n".join(o)
 

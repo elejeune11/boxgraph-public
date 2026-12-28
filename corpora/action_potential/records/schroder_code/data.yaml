@@ -226,6 +226,8 @@
   unit: dimensionless
   origin: predicted
   printed: "6.87"
+  stat: mean
+  n: 1000
   citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Reference column)"}
   from_source: schroder2024
   from_datum: rmse_ref_mean_printed
@@ -242,6 +244,8 @@
   unit: dimensionless
   origin: predicted
   printed: "15.24"
+  stat: mean
+  n: 1000
   citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Prior column: '15.24 (7.95)'); left out of its record (q_additive_prior_weights)"}
   from_source: schroder2024
 - id: rmse_prior_sd_printed
@@ -251,3 +255,52 @@
   printed: "7.95"
   citation: {none: "printed in schroder2024 (p. 19, Table S3, RMSE row, Prior column: '15.24 (7.95)'); left out of its record (q_additive_prior_weights)"}
   from_source: schroder2024
+
+# ============================================================ added by the audit of 2026-12-22
+# ---- defaults and notebook settings of the released sampler (values written in the code, not in the paper)
+- id: dt_default_code
+  quantity: additive_t_step
+  unit: dimensionless
+  origin: reported
+  printed: "0.01"
+  citation: {file: sbmi/graph_prior/additive_model/additive_model_compiler.py, lines: "31", quote: "dt=0.01,"}
+  note: "default of AdditiveModelGraph.__init__; overridden by model_specs.py line 144 (dt_code), so no released result uses it"
+- id: pos_coupling_factor_default_code
+  quantity: coupling_weight_factor
+  unit: dimensionless
+  origin: reported
+  printed: "2.0"
+  citation: {file: sbmi/graph_prior/graph_model.py, lines: "22", quote: "pos_coupling_factor=2.0,"}
+  note: "default of ModelGraph.__init__ (also graph_model.py line 286 and additive_model_compiler.py line 30); model_specs.py line 37 passes the same value (pos_coupling_factor_code)"
+- id: max_walk_length_default_code
+  quantity: walk_length_cap
+  unit: dimensionless
+  origin: reported
+  printed: "1000"
+  citation: {file: sbmi/graph_prior/graph_model.py, lines: "92", quote: "def get_random_walk(self, max_walk_length=1000, starting_node=0, return_p=False):"}
+  note: "default of the random walk; Model.sample_model (line 343) defaults to the same number, written 1_000"
+- id: max_len_token_notebook
+  quantity: walk_length_cap
+  unit: dimensionless
+  origin: reported
+  printed: "20"
+  citation: {file: sbmi/graph_prior/additive_model/sample_additive_dataset.ipynb, lines: "277", quote: "max_len_token=20)"}
+  note: "the cap sample_additive_dataset.ipynb passes to get_dataset (also line 92); graph_layout.ipynb passes 100 (lines 84, 167, 458). A walk of the released graph ends after at most six steps, so no cap of these binds. It is the max_len_token setting of run_resample_rmse."
+- id: n_dataset_notebook
+  quantity: prior_sample_count
+  unit: dimensionless
+  origin: reported
+  printed: "5000"
+  citation: {file: sbmi/graph_prior/additive_model/sample_additive_dataset.ipynb, lines: "271", quote: "n = 5_000"}
+  note: "written 5_000: the number of prior draws of the notebook's dataset, from which it plots the empirical model prior (calc_model_prior_sample, line 335); the stored output of the next cell is torch.Size([5000, 500]), i.e. 500 grid points"
+
+# ---- what the paper prints (copied from its record): the number of noise components
+- id: n_noise_printed
+  quantity: noise_component_count
+  unit: dimensionless
+  origin: reported
+  printed: "2"
+  citation: {none: "printed in schroder2024 (p. 4, Sect. 3.1: 'two different noise terms (details in Table S1)'); in the code only as the two noise entries of model_dict (model_specs.py lines 19 and 22)"}
+  from_source: schroder2024
+  from_datum: N_noise_additive
+  note: "printed 'two'"

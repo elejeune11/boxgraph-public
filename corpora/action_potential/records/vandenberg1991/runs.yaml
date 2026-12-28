@@ -54,6 +54,70 @@
     <<: *ext
   sweep: {V: tau_rec_ba}
   outputs: {tau: tau_rec_pred_ba}
+# ---- repairs for cross-record comparison: the two-pulse quantity.
+# The runs above (ext_recovery) give the time constant of the decline of Itot = I4 + I5 + I, the paper's own
+# calculation (Fig. 11 legend). The runs below (ext_two_pulse_recovery) give what a two-pulse experiment
+# measures: the time constant with which the peak open probability in a second pulse recovers with the interval.
+- id: run_2p_recovery_curve
+  model: ext_two_pulse_recovery
+  inputs: &twop
+    <<: *ext
+    V_hold: V_hold_2p
+    V_pulse: V_P1_fig11
+    V_test: V_test_2p
+    T: T_rec
+    T_ref: T_fit_table3
+    Q10: Q10_fig11
+  sweep: {V: tau_rec_fig11}
+  outputs: {tau: tau_2p_pred}
+  note: "two-pulse recovery at the model's own 5 degC (T = T_ref, so the rates are Table 3's), at the potentials of the plotted predicted line of Fig. 11"
+- id: run_2p_recovery_keynes
+  model: ext_two_pulse_recovery
+  inputs:
+    <<: *twop
+  sweep: {V: tau_rec_keynes}
+  outputs: {tau: tau_2p_pred_keynes}
+- id: run_2p_recovery_ba
+  model: ext_two_pulse_recovery
+  inputs:
+    <<: *twop
+  sweep: {V: tau_rec_ba}
+  outputs: {tau: tau_2p_pred_ba}
+# At the conditions of the validations against armstrong1977 Table V B (8 degC, potentials shifted 15 mV):
+# the decline of Itot with the nine rates scaled by hand (the earlier form of those validations, kept), and the
+# two-pulse quantity with the temperature as an input. cmp_2p_itot_arm_* compares the two.
+- id: run_itot_arm_m60
+  model: ext_recovery
+  inputs: &ext8
+    <<: *ext
+    A_y: A_y_8C
+    A_z: A_z_8C
+    A_a: A_a_8C
+    A_b: A_b_8C
+    A_c: A_c_8C
+    A_d: A_d_8C
+    A_f: A_f_8C
+    A_i: A_i_8C
+    A_g: A_g_8C
+    V: V_arm_m60
+  outputs: {tau: tau_itot_arm_m60}
+  note: "decline of Itot, rates scaled to 8 degC by hand (added A_*_8C): what val_arm_tauh_* computed before they were pointed at the two-pulse model"
+- {id: run_itot_arm_m70, model: ext_recovery, inputs: {<<: *ext8, V: V_arm_m70}, outputs: {tau: tau_itot_arm_m70}}
+- {id: run_itot_arm_m100, model: ext_recovery, inputs: {<<: *ext8, V: V_arm_m100}, outputs: {tau: tau_itot_arm_m100}}
+- {id: run_itot_arm_m130, model: ext_recovery, inputs: {<<: *ext8, V: V_arm_m130}, outputs: {tau: tau_itot_arm_m130}}
+- {id: run_itot_arm_m150, model: ext_recovery, inputs: {<<: *ext8, V: V_arm_m150}, outputs: {tau: tau_itot_arm_m150}}
+- id: run_2p_arm_m60
+  model: ext_two_pulse_recovery
+  inputs: &twop8
+    <<: *twop
+    T: T_arm_8C
+    V: V_arm_m60
+  outputs: {tau: tau_2p_arm_m60}
+  note: "two-pulse recovery at 8 degC (Table 3 rates times 2.5^(3/10) through the inputs T, T_ref and Q10)"
+- {id: run_2p_arm_m70, model: ext_two_pulse_recovery, inputs: {<<: *twop8, V: V_arm_m70}, outputs: {tau: tau_2p_arm_m70}}
+- {id: run_2p_arm_m100, model: ext_two_pulse_recovery, inputs: {<<: *twop8, V: V_arm_m100}, outputs: {tau: tau_2p_arm_m100}}
+- {id: run_2p_arm_m130, model: ext_two_pulse_recovery, inputs: {<<: *twop8, V: V_arm_m130}, outputs: {tau: tau_2p_arm_m130}}
+- {id: run_2p_arm_m150, model: ext_two_pulse_recovery, inputs: {<<: *twop8, V: V_arm_m150}, outputs: {tau: tau_2p_arm_m150}}
 - id: run_rec_charge
   model: recovery_charge
   inputs: {tau: tau_rec_pred, RT_F: RT_F_24}

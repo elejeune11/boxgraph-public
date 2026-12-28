@@ -42,18 +42,20 @@
     (Eq. A5) as z_alpha + z_beta, where Zagotta's z_alpha is Vandenberg's valence
     times electrical distance q_f x_f.
 - id: rel_hh_beta_n_is_A4
-  kind: same_as
-  a: hodgkin1952d/hh_rates
-  b: zagotta1994/reverse_rate_A4
-  mapping: {k0: "125", z: "24.08/80", V: "-V", VT: "24.08"}
-  output_map: {k: beta_n}
-  regime: {V: [-100, 50]}
+  kind: derived_from
+  a: zagotta1994/reverse_rate_A4
+  b: hodgkin1952d/hh_rates
+  mapping: {V: "-V"}
+  output_map: {beta_n: k}
+  steps: ["subs: k0 = 125", "subs: z = 24.08/80", "subs: VT = 24.08"]
   provenance: proposed
   reason: >
     Zagotta et al. take the Hodgkin and Huxley (1952) potassium scheme as their class A
     (p. 4, p. 35), and write each subunit's reverse rate as a single-barrier exponential,
     delta = delta0 e^(-z FV/RT) (Eqs. A2, A4). Hodgkin and Huxley's reverse rate of the
-    n particle, beta_n = 0.125 exp(V/80) per ms (eqn. 13), has that form. The mapping
+    n particle, beta_n = 0.125 exp(V/80) per ms (eqn. 13), is that form at one set of
+    constants, so it is entered as derived from it and not as the same model (until 2026-12-22
+    it was same_as, which put every other user of the form in the family of the 1952 rates). The mapping
     takes Zagotta's V as membrane potential measured from Hodgkin and Huxley's resting
     potential with depolarization positive, V_Z = -V_HH (HH count depolarization negative),
     so delta0 = 0.125/ms = 125/s is the rate at rest; RT/F = 24.08 mV at 6.3 degC, the
@@ -106,3 +108,126 @@
   assumptions:
     - "Zagotta's V is taken from HH's resting potential with depolarization positive (V_Z = -V_HH)"
     - "the Boltzmann constants K0 and z are matched to HH's n_oo at its midpoint and slope there, computed from HH eqns. 12 and 13; neither paper prints them"
+# Relations to White and Bezanilla (1985). This paper cites them twice: for a rising phase of the ON gating current read as
+# nonindependent gating (p. 16), and for slow transitions that would reduce the sigmoidal delay (p. 35). Neither sentence says how a
+# model there relates to one here, and no value is taken from them, so nothing is entered as stated or linked in cited.yaml.
+- id: rel_white_five_states_is_scheme1_steady
+  kind: reduces_to
+  a: white1985/sequential_steady_state
+  b: zagotta1994/po_eq3_power_boltzmann
+  mapping: {n: "4", K0: "exp(WB1 - WAl)", z: "zl", VT: "0.0861733326214518*T", V: "V"}
+  output_map: {Po: fo}
+  limit:
+    n: "5"
+    z1: "1.25"
+    zm: "1.25"
+    zp: "1.25"
+    zl: "1.25"
+    WA1: "20.8137056388801094"   # 22.2 - ln 4
+    WAm: "21.1013877113318902"   # 22.2 - ln 3
+    WAp: "21.5068528194400547"   # 22.2 - ln 2
+    WAl: "22.2"
+    WB1: "24.0"
+    WBm: "23.3068528194400547"   # 24.0 - ln 2
+    WBp: "22.9013877113318902"   # 24.0 - ln 3
+    WBl: "22.6137056388801094"   # 24.0 - ln 4
+  regime:
+    n: [5, 16]
+    z1: [0.33, 1.25]
+    zm: [0.303, 1.25]
+    zp: [0.33, 1.25]
+    zl: [0.66, 1.25]
+    WA1: [20, 23]
+    WAm: [18, 22]
+    WAp: [20, 22]
+    WAl: [19, 23]
+    WB1: [21, 24]
+    WBm: [19, 24]
+    WBp: [22, 24]
+    WBl: [20, 23]
+    T: [283.15, 295.15]
+    V: [-100, 50]
+  provenance: proposed
+  reason: >
+    White and Bezanilla's model is a linear chain of n - 1 closed states and one open state with exponential rates (their
+    Scheme 1, Eqs. A1a, A1b). Scheme I here is such a chain with five states and the equilibrium constants 4K, 3/2 K, 2/3 K,
+    1/4 K, whose equilibrium Po is Eq. 3 with n = 4 (p. 5). With five states, equal charges and barriers that differ only by
+    the logarithms of 1 to 4, the 1985 chain should therefore give Eq. 3. Neither paper says so.
+  assumptions:
+    - "the 16-state model of Table AI is not this case. White and Bezanilla reject any model of identical, independent particles (their p. 10-11), so the relation says what the two model forms share, not that the fitted 1985 model is a class A model"
+    - "constants added: 1.25 e per transition is the 1985 paper's total of 5 e per channel shared by four steps; the barriers 22.2 and 24.0 kT are those chosen in white1985/rel_sequential_five_states_cole_power4. The limit needs numbers; neither paper prints these"
+    - "RT/F here is kT/e there; both papers count V as an absolute membrane potential, depolarization positive"
+    - "tested by running the model, whose number of states is an input; its symbolic form is written for 16 states only and is not used"
+- id: rel_white_five_states_is_scheme1_kinetics
+  kind: reduces_to
+  a: white1985/sequential_currents
+  b: zagotta1994/scheme1_activation_from_rest
+  mapping:
+    alpha: "20836619123.33*T*exp(-WAl + 5.80225906077504*zl*V/T)"   # (kT/h) exp(-W_A + z eV/2kT), 1/s
+    beta: "20836619123.33*T*exp(-WB1 - 5.80225906077504*zl*V/T)"    # (kT/h) exp(-W_B - z eV/2kT), 1/s
+    n: "4"
+    t: "t"
+  output_map: {Po_rel: I_K}
+  limit:
+    n: "5"
+    z1: "1.25"
+    zm: "1.25"
+    zp: "1.25"
+    zl: "1.25"
+    WA1: "20.8137056388801094"   # 22.2 - ln 4
+    WAm: "21.1013877113318902"   # 22.2 - ln 3
+    WAp: "21.5068528194400547"   # 22.2 - ln 2
+    WAl: "22.2"
+    WB1: "24.0"
+    WBm: "23.3068528194400547"   # 24.0 - ln 2
+    WBp: "22.9013877113318902"   # 24.0 - ln 3
+    WBl: "22.6137056388801094"   # 24.0 - ln 4
+    V_hold: "-600"               # stands for minus infinity: every channel in C1 before the step
+    t_pre: "0"
+  regime:
+    n: [5, 16]
+    z1: [0.33, 1.25]
+    zm: [0.303, 1.25]
+    zp: [0.33, 1.25]
+    zl: [0.66, 1.25]
+    WA1: [20, 23]
+    WAm: [18, 22]
+    WAp: [20, 22]
+    WAl: [19, 23]
+    WB1: [21, 24]
+    WBm: [19, 24]
+    WBp: [22, 24]
+    WBl: [20, 23]
+    T: [283.15, 293.15]
+    V_hold: [-120, -60]
+    V_pre: [-120, -120]
+    t_pre: [0, 5]
+    t_ref: [5, 5]
+    V: [0, 50]
+    t: [0.2, 5]
+  provenance: proposed
+  reason: >
+    The kinetic side of rel_white_five_states_is_scheme1_steady. Four independent and identical transitions are a chain of
+    five states with forward rates 4a, 3a, 2a, a and reverse rates b, 2b, 3b, 4b (Scheme I, p. 5). The 1985 chain with these
+    rates, started with every channel in C1, should give the same rise of the open probability. It matters because this paper
+    judges the earlier models, the 1985 one among them, by the sigmoidal delay of that rise (p. 35). Neither paper says so.
+  assumptions:
+    - "the same added charge and barriers as in rel_white_five_states_is_scheme1_steady; the 16-state model of Table AI, whose first step is the slowest, is not this case"
+    - "Scheme I is started from C1, which the 1985 model reaches only as the holding potential goes to minus infinity; -600 mV is a number for that limit, not an experimental potential"
+    - "both sides are relative to the final value at the test potential; the 1985 ionic current is taken as proportional to the open fraction at a fixed driving force"
+- id: rel_white_total_charge_classB
+  kind: derived_from
+  a: white1985/model_total_charge
+  b: zagotta1994/total_charge_classB
+  mapping: {N: "n - 2", z1: "zm", z2: "zl"}
+  output_map: {Z: q}
+  regime: {n: [6, 16], z1: [0.1, 2], zm: [0.1, 2], zp: [0.1, 2], zl: [0.1, 2]}
+  steps: ["subs: z1 = zm", "subs: zp = zm"]
+  provenance: proposed
+  reason: >
+    Both papers take the total gating charge as the sum over the transitions before opening. Scheme VIII here (class B, p. 15)
+    is a chain of N equal transitions and one last transition with a charge of its own. The 1985 chain (Table AI) becomes that
+    when its first and its next-to-last transitions carry the same charge as the middle ones, with N = n - 2. In Table AI those
+    two charges are 0.330 e and the middle ones 0.303 e, so the paper's own model is near this case but is not it.
+  assumptions:
+    - "the relation joins the two sums of charge, not the rates of the two schemes; N is the number of subunits (four) in this paper and only a count of steps in the 1985 model"

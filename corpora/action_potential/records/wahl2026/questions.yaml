@@ -175,6 +175,49 @@
     (about 250.2) is therefore not comparable with the Table 1 median 256.00, and no comparison
     is made.
   citation: {page: 8, quote: "ModelSMC convergence across runs, showing the mean"}
+- id: q_convention_potentials
+  kind: reading
+  about: [mcur_V_spike, ih_V_rest, mcur_Vhalf, ih_Vhalf, ih_Vhalf_shifted, base_E_Na, base_E_K]
+  text: >
+    (Added in the re-read.) The paper never says in words which sign and zero its potentials
+    have. They are declared absolute, inside minus outside (convention sign 1, reference
+    absolute), because they are printed signed with the values of that scale: a resting voltage
+    of -70 mV and action potentials at +40 mV (pp. 42, 55), E_Na = 53.0 mV and E_K = -107.0 mV in
+    the base simulator code (p. 36), and "Membrane potential (mV)" as the simulator's output
+    (p. 42). The half-activation voltages are levels on the same scale (the code subtracts them
+    from V, p. 48).
+  citation: {page: 55, quote: "at a typical resting voltage of -70 mV"}
+- id: q_ih_prior_ratio
+  kind: possible_error
+  about: [ih_prior_ratio_low_printed, ih_prior_ratio_high_printed, ih_gbar_prior_upper, ih_gbar_phys_lower, ih_gbar_phys_upper, cmp_ih_prior_ratio_low, cmp_ih_prior_ratio_high]
+  text: >
+    (Added in the re-read.) The printed LLM feedback (App. H.3.1, p. 55) says the prior upper
+    bound of gbar_Ih (120 mS/cm2) is "~25–100x the physiological range (0.05–5 mS/cm2)". The
+    bound divided by the upper end of that range gives the lower multiple (about 25), but the
+    bound divided by the lower end is far more than 100 times; a multiple of 100 belongs to
+    neither printed end. Both printed multiples are approximate, so neither gets a verdict.
+    Like q_two_cosh, this is arithmetic inside an LLM response the paper prints as an example,
+    not the paper's own method.
+  citation: {page: 55, quote: "is ~25–100× the physiological range"}
+- id: q_metric_avg_definition
+  kind: reading
+  about: [nle_avg_p54, nle_total_p54, hh_observations, cmp_nle_avg_p54]
+  text: >
+    (Added in the re-read.) The feedback prompt on p. 54 prints two metrics of one particle,
+    neg_avg_log_marginal_NLE: 35.3 and neg_log_marginal_NLE: 353, without defining them. The
+    record reads the first as the second divided by the number of observed instances (the 10
+    Allen recordings, pp. 7 and 27), since the weight is a product over observed instances
+    (Eq. D-36); the definition is the reader's, taken from the metric names.
+  citation: {page: 54, quote: "neg_avg_log_marginal_NLE: 35.3, neg_log_marginal_NLE: 353"}
+- id: q_ci90_not_recorded_as_spread
+  kind: bookkeeping
+  about: [tg1_hh_modelsmc, t2_default, tg1_hh_modelsmc_ci_lo, tg1_hh_modelsmc_ci_hi]
+  text: >
+    (Added in the re-read.) Tables 2 and G-1 print each median with a 90% bootstrap confidence
+    interval. The `spread` field holds sd, sem, range or ci95 only, and a 90% interval is none
+    of these, so no spread is recorded on the medians (stat: median, n: 10); the interval ends
+    of the default HH configuration stay as the separate data they were.
+  citation: {page: 30, quote: "report the median metric together with a 90% confidence interval"}
 
 # --- cross-validation job with teeter2018 ---
 - id: q_no_crossval_teeter2018
@@ -445,3 +488,39 @@
     kidney data of Fig. 3(b), which allen_sweep_features (an NWB sweep reader) cannot give. See
     allen_cells_data/q_no_crossval_wahl2026.
   citation: {page: 27, where: "App. F.4.1", quote: "which consists of 10 in- vitro recordings from a mouse cortex"}
+
+# --- third reading (repairs for cross-record comparison) ---
+- id: q_fig2_median_or_mean
+  kind: reading
+  about: [fig2_t0_fig, fig2_t4_fig, fig2_t9_fig, fig2_t14_fig, fig2_t19_fig, fig2_t19_start_fig, target_share_upper_bound_observed]
+  text: >
+    (Added in the third reading.) The caption of Fig. 2 calls its lines the "Median proportion of the
+    target model in the population, averaged over ten random seeds": a median and an average in one
+    phrase. App. G.1 (p. 29) speaks of "the median proportion" and the shading is an interval "of the
+    median", so the record keeps stat: median, n: 10 on these readings; if the lines are means over
+    the seeds the statistic is another one, though the expected share the record compares them with
+    at iterations 0 and 1 is the same for both.
+  citation: {page: 6, quote: "in the population, averaged over ten random seeds, for five target"}
+- id: q_kidney_budget_not_printed
+  kind: bookkeeping
+  about: [cmp_budget_kidney_n1, run_budget_kidney, run_budget_kidney_n1]
+  text: >
+    (Added in the third reading.) The paper prints the new-particle budget for the SIR and HH tasks
+    but not for the kidney task; it only says (App. G.3, p. 30) that ModelSMC and ModelSMC N=1
+    generate the same expected number of particles on all three tasks. cmp_budget_kidney_n1 therefore
+    has a computed value on both sides (the budget K(1 - alpha)N from the kidney settings of p. 27 for
+    each method), not a printed one.
+  citation: {page: 30, quote: "generate the same expected number of particles"}
+- id: q_fig3b_conditions_infusion
+  kind: reading
+  about: [fig3b_hkhn_k_fig, fig3b_hkhn_aldo_fig, fig3b_hkln_k_fig, fig3b_hkln_aldo_fig, fig3b_lkhn_k_fig, fig3b_lkhn_aldo_fig, fig3b_lkln_k_fig, fig3b_lkln_aldo_fig]
+  text: >
+    (Added in the third reading.) The diet of each group is now a condition of the Fig. 3(b) data
+    (potassium 40 or 200 mEq/day, sodium 10 or 200 mEq/day, App. F.3.1), matched to the panels by
+    their titles (High/Low K, High/Low Na). The values stay in the printed unit mEq/day, which the
+    build does not convert. The infusion common to all groups (potassium chloride at 0.62 mEq/min
+    for 120 min, then 180 min recovery; diets held for 6-10 days) is not entered as a condition: it
+    does not differ between the data and no model of the record takes it. The paper gives the diet
+    for the measurements of Dluhy et al. (1972); that the model lines of the same panels are
+    simulated under the same diets is read from the panels, not stated.
+  citation: {page: 27, quote: "low/high potassium (40 vs. 200 mEq/day) and low/high sodium"}

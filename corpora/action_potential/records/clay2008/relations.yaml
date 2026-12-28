@@ -230,3 +230,173 @@
   assumptions:
     - "the models use CODATA values of k, e and of R, F, which agree to about 1e-10 relative"
     - "regime added: 0-40 degC, around the squid-axon recording temperatures of both papers (5-7 degC)"
+#
+# Clay 2005 (record clay2005, ref-clay2005), checked 2026-12-23. This paper cites it once (p. 2), for experiments
+# only: "These results are consistent with the experimental observations of type 3 excitability in previous reports
+# (Clay 1998, 2005)." It states no relation between the models of the two papers, so every relation below is
+# proposed. The two papers write the same equations with the same HH constants; clay2005's models take every
+# printed constant of the rate functions as an input, this record's have them fixed in the equation and leave V_o
+# free. So clay2005's are the general forms, and the relations are derived_from or reduces_to at HH's constants,
+# not same_as.
+# - The revisions of b_n are different fits, not one model: 0.1 exp(-(V+60)/25) in clay2005 (pp. 61-62, fitted to
+#   Clay 1998's points) and 0.125 exp(-(V+60)/19.7) here (p. 4, V_o alone fitted to Fig. 4). ninf4 cannot take
+#   clay2005's 0.1, so the relations hold at b_n's prefactor 0.125, for any voltage constant.
+# - The papers differ on what the revision of I_K does under a long pulse. Clay 2005 (p. 72, Fig. 9C): with the
+#   revised I_K and HH's I_Na at 120 mS/cm^2 "similar behavior occurs", i.e. repetitive firing, and one spike needs
+#   g'Na reduced to 65 mS/cm^2 (or the Vandenberg-Bezanilla I_Na). Here (p. 4, Fig. 6b) the change in b_n alone, at
+#   120 mS/cm^2, gives a single spike. The two revised membranes differ in the b_n constants, in the I_K-V law (GHK
+#   with E_K = -82 mV there, ohmic with E_K = -72 mV here), so this is not a relation between equal models.
+# - Not entered: clay2005/clay1995_membrane and hh_membrane, the pair suggested by their shape. Clay 1995's K+
+#   scheme (C1, C2, O with a time-dependent rate), the GHK law and K+ accumulation are not in this paper; clay2005
+#   offers it as another description of I_K (p. 69), and no limit of its constants gives n^4. The membrane that
+#   does correspond is clay2005/hh_membrane.
+# - Not entered: clay2005/revised_membrane and hh_membrane. Its GHK law has no limit in the ohmic one at the printed
+#   constants. This paper says (p. 4) that its own simulations are "essentially indistinguishable" with either law,
+#   but prints no constants for the GHK simulation, and neither record has that model.
+# - Not entered: clay2005/thermal_voltage and thermal_voltage, both kT/q in one input: a form too plain to mean anything.
+# - Not entered: clay2005/ik_step_hh and ik_kinetics_fig5. The curves of Fig. 5 are scaled to the record's end-of-step
+#   current, so the I_K-V law drops out; the relation is entered once, from ik_step_revised, whose law is this paper's Eq. 3.3.
+# - Not entered: clay2005/midpoint_gap and ninf4_midpoint: a difference of two midpoints against one midpoint.
+# cited.yaml: no datum of this record names ref-clay2005, and clay2005, being earlier, cites nothing of this paper's.
+# The data are not shared either: Fig. 1 there (Clay and Shlesinger 1983, held at -80 mV) and Fig. 3 here (Clay 1989,
+# held at -90 mV) are different experiments, as are Fig. 2 there (Clay 1998, held at -70 mV, steps to -30, -10, 10 mV)
+# and Fig. 2 here (Clay and Shlesinger 1983, held at -75 mV, steps to -25, -5, 15 mV). HH's constants, equal in both
+# papers, are from HH 1952d, not from one another.
+- id: rel_ninf4_from_clay2005_k_activation
+  kind: derived_from
+  a: clay2005/k_activation
+  b: clay2008/ninf4
+  mapping: {V: "V", Vo: "Sb"}
+  output_map: {n4: nx}
+  regime: {V: [-100, 40], x: [4, 4], Va: [50, 50], Vb: [60, 60], shift: [0, 0], Ab: [0.125, 0.125], Sb: [15, 80],
+           an_A: [0.01, 0.01], an_k: [0.1, 0.1]}
+  steps:
+    - "subs: x = 4"
+    - "subs: Va = 50"
+    - "subs: Vb = 60"
+    - "subs: shift = 0"
+    - "subs: Ab = 1/8"
+    - "subs: an_A = 1/100"
+    - "subs: an_k = 1/10"
+  provenance: proposed
+  reason: >
+    Both papers normalize the end-of-step I_K by the GHK dependence and describe the result by HH's n_oo^4 with a
+    changed b_n. Clay 2005's n_oo^x (Fig. 2 legend, p. 63), at HH's exponent and rate constants and with only the
+    voltage constant of b_n left free, is this paper's n_oo^4(V; V_o) (p. 4).
+  assumptions:
+    - "V_o is clay2005's S_b, the voltage constant of b_n: 80 mV for HH in both papers"
+    - "clay2005's own revision (prefactor 0.1 /ms, 25 mV) lies outside this relation, whose b_n prefactor is HH's 0.125 /ms"
+    - "both papers take V as the absolute membrane potential, depolarization positive"
+- id: rel_ghk_fig3_scales_as_clay2005_ghk_iv
+  kind: scales_as
+  a: clay2005/ghk_iv
+  b: clay2008/ghk_current_fig3
+  mapping: {V: "V", EK: "EK", kTq: "24"}
+  regime: {V: [-120, 40], EK: [-85, -60], kTq: [24, 24]}
+  provenance: proposed
+  reason: >
+    Both papers fit the instantaneous I_K-V relation after a prepulse to -30 mV with the GHK equation and one free,
+    unprinted constant: a V (exp((V - E_K)/24) - 1)/(exp(V/24) - 1) (clay2005 Fig. 1 legend, p. 62) and
+    phi (qV/kT)(exp(q(V - E_K)/kT) - 1)/(exp(qV/kT) - 1) with kT/q = 24 mV (Fig. 3 caption, p. 3). The same
+    dependence on V and E_K, with phi = a kT/q.
+  assumptions:
+    - "neither constant is printed, so only the shape is compared"
+    - "kT/q = 24 mV in both, as both papers print it; the dependence on kT/q itself is not compared, since phi carries a factor kT/q that a does not"
+- id: rel_io_revised_from_clay2005_ik_step_revised
+  kind: reduces_to
+  a: clay2005/ik_step_revised
+  b: clay2008/io_revised
+  mapping: {V: "V", Vo: "Sb", Isat: "gK*kTq/1000", EK: "EK", kTq: "kTq"}
+  output_map: {Io: I}
+  limit: {t: "oo", x: "4", Va: "50", Vb: "60", Ab: "0.125", an_A: "0.01", an_k: "0.1"}
+  regime: {V: [-55, 35], Vh: [-90, -60], t: [0, 20], gK: [1, 10], EK: [-85, -65], kTq: [23, 25], x: [4, 6], Va: [50, 80],
+           Vb: [60, 85], Ab: [0.1, 0.125], Sb: [15, 80], an_A: [0.005, 0.02], an_k: [0.05, 0.2]}
+  provenance: proposed
+  reason: >
+    Clay 2005's revised I_K in a step (Eq. 4, p. 64), g'K V n^4 (exp((V - E_K)/24) - 1)/(exp(V/24) - 1), is this
+    paper's Eq. 3.3 with delta q N_K = g'K kT/q. Late in the step, at HH's exponent and rate constants, it is this
+    paper's end-of-step current I_o = n_oo^4(V) delta q N_K GHK[(V - E_K)] (p. 3).
+  assumptions:
+    - "I_o, read at the end of a step, is taken as the steady state (t -> oo), as this paper's formula has it"
+    - "K+ accumulation is left out of both (clay2005's ik_step_revised has E_K constant)"
+    - "g'K in mS/cm^2 times kT/q in mV is in uA/cm^2, hence the 1/1000 to mA/cm^2; that delta q N_K and g'K kT/q play the same part does not make the two papers' values one quantity: they are scales of different axons"
+- id: rel_ik_kinetics_fig5_from_clay2005_ik_step_revised
+  kind: reduces_to
+  a: clay2005/ik_step_revised
+  b: clay2008/ik_kinetics_fig5
+  mapping:
+    t: "t"
+    Vstep: "V"
+    Vh: "Vh"
+    Vo: "Sb"
+    Io: "gK/1000*V*(exp((V-EK)/kTq)-1)/(exp(V/kTq)-1)*((an_A*(V+Va)/(1-exp(-an_k*(V+Va))))/(an_A*(V+Va)/(1-exp(-an_k*(V+Va))) + Ab*exp(-(V+Vb)/Sb)))**x"
+  output_map: {IK: I}
+  limit: {x: "4", Va: "50", Vb: "60", Ab: "0.125", an_A: "0.01", an_k: "0.1"}
+  regime: {V: [-55, 35], Vh: [-90, -60], t: [0.5, 20], gK: [1, 10], EK: [-85, -65], kTq: [23, 25], x: [4, 6], Va: [50, 80],
+           Vb: [60, 85], Ab: [0.1, 0.125], Sb: [15, 80], an_A: [0.005, 0.02], an_k: [0.05, 0.2]}
+  provenance: proposed
+  reason: >
+    Both are HH's n^4 relaxing from its steady state at the holding potential after a step. The curves of Fig. 5
+    (caption, p. 4) are scaled so that they end at the current I_o; with I_o the steady current of clay2005's Eq. 4,
+    and at HH's exponent and rate constants, they are clay2005's revised I_K in the step.
+  assumptions:
+    - "I_o is mapped to the steady current of clay2005's own model; in this paper's Fig. 5 it is the measured end-of-step current of the record"
+    - "V_o is clay2005's S_b"
+- id: rel_clay2005_hh_membrane_to_hh_membrane
+  kind: reduces_to
+  a: clay2005/hh_membrane
+  b: clay2008/hh_membrane
+  mapping: {C: "C", gK: "gK", EK: "EK", gNa: "gNa", ENa: "ENa", gL: "gL", EL: "EL", Vo: "Sb", I: "-I", dur: "dur", Vx: "-59"}
+  output_map: {V_peak: V_peak}
+  limit: {x: "4", Va: "50", Vb: "60", Ab: "0.125", an_A: "0.01", an_k: "0.1", am_A: "0.1", am_V: "35", am_k: "0.1",
+          bm_A: "4", bm_V: "60", bm_S: "18", ah_A: "0.07", ah_V: "60", ah_S: "20", bh_V: "30", bh_k: "0.1"}
+  regime: {C: [0.9, 1.1], gK: [30, 40], EK: [-75, -70], gNa: [110, 130], ENa: [50, 60], gL: [0.25, 0.35], EL: [-52, -48],
+           Sb: [19.7, 80], I: [10, 50], dur: [12, 12], x: [4, 4], Va: [50, 50], Vb: [60, 60], Ab: [0.125, 0.125],
+           an_A: [0.01, 0.01], an_k: [0.1, 0.1], am_A: [0.1, 0.1], am_V: [35, 35], am_k: [0.1, 0.1], bm_A: [4, 4], bm_V: [60, 60],
+           bm_S: [18, 18], ah_A: [0.07, 0.07], ah_V: [60, 60], ah_S: [20, 20], bh_V: [30, 30], bh_k: [0.1, 0.1]}
+  provenance: proposed
+  reason: >
+    Both papers restate HH's (1952d) membrane in the absolute potential with the same equation, dV/dt = -(I_K + I_Na +
+    I_L + I_stim)/C, and the same rate functions (clay2005 Eqs. 2, 3, 5, pp. 62-64; Appendix A, Eq. A1, pp. 6-7).
+    clay2005's model, at HH's printed rate constants with the voltage constant of b_n left free, is this one.
+  assumptions:
+    - "both papers print I_stim beside the outward-positive ionic currents; clay2005's port I is the depolarizing amplitude (I_stim = -I), this model's I is I_stim as printed, hence I = -I (the variant hh_membrane_stim_sign takes I itself)"
+    - "Vx = -59 mV sets only t_cross, which clay2005's model does not give"
+    - "the pulse lasts 12 ms, the whole simulated time of clay2005's model, so that both peaks are taken over the same time"
+    - "both models also give whole curves (spike times, V(t)), and the atlas tests relations between models of single values only"
+#
+# Clay 1986 (record clay1986), checked 2026-12-23. This paper does not cite it (its reference list has Clay 1984, 1989,
+# 1991, 1998, 2000, 2005 and Clay and Shlesinger 1982, 1983), and clay1986 is earlier, so no relation is stated. The two
+# share one law, the Goldman-Hodgkin-Katz potassium current: clay1986's Eq. 1, A V (K_o - K_i exp(qV/kT))/(1 - exp(qV/kT)),
+# is phi GHK[(V - E_K)] of this paper with E_K = (kT/q) ln(K_o/K_i) and phi = A K_o kT/q. It is entered once, below.
+# Not entered:
+# - clay1986/ghk_tail_by_duration and ghk_normalization, the pair suggested by their shape. The first applies
+#   clay1986/ghk_tail_from_step to whole curves, which cannot be tested, so the relation is entered from ghk_tail_from_step.
+#   Nor is ghk_normalization the same as that model: I_o/GHK is only its first half (the step current freed of the driving
+#   force), and the tail is that ratio times GHK at the tail potential. A same_as would have to put that second factor
+#   into the mapping of I_o, and would then join two models that give different things. ghk_current_fig3 is the
+#   instantaneous current itself, as the tail is.
+# - clay1986/ghk_zero_current: E_K from the concentrations. Here E_K is an input (-72 mV) and no model gives it.
+# - clay1986/thermal_voltage and thermal_voltage: both kT/q in one input, a form too plain to mean anything.
+# - clay1986's closing-rate models (Eq. 2, the foot-in-the-door scheme) and ik_kinetics_fig5: clay1986's tau_0^-1 is
+#   4 beta_n with alpha_n = 0, but there it is a fitted input, with no law for its dependence on potential, and here
+#   beta_n has no dependence on K_o. No limit of one gives the other.
+# cited.yaml: no datum of either record names the other paper as its source.
+- id: rel_ghk_fig3_scales_as_clay1986_ghk_tail
+  kind: scales_as
+  a: clay1986/ghk_tail_from_step
+  b: clay2008/ghk_current_fig3
+  mapping: {V: "V_tail", EK: "24*log(60/300)", kTq: "24"}
+  regime: {I_step: [3, 4], V_step: [0, 40], V_tail: [-120, 40], Ko: [60, 60], Ki: [300, 300], kTq: [24, 24]}
+  provenance: proposed
+  reason: >
+    Both papers describe the K+ current at the instant of a step from an activated membrane with the GHK equation and one
+    free constant. In clay1986 (Eq. 1, p. 2) the constant A is the same at the end of the pulse and the start of the tail;
+    here (Fig. 3 caption, p. 3) phi is the only adjustable parameter of the instantaneous I_K-V relation. With E_K the
+    Nernst potential of clay1986's K_o and K_i, the two currents have the same dependence on the potential stepped to.
+  assumptions:
+    - "only the dependence on the potential is compared: the constant is set by the step current in clay1986 and is not printed here"
+    - "one potassium gradient is tested, K_o = 60 mM (clay1986's fitted value for the 4-ms pulse) and K_i = 300 mM (its perfusate's salts), since at a given step current clay1986's constant itself depends on K_o; this paper's E_K = -72 mV is another gradient"
+    - "kT/q = 24 mV in both, as this paper prints it; clay1986 prints about 25 mV"
+    - "clay1986's model gives the inward amplitude and this one the outward current; the sign does not enter a logarithmic slope"
+    - "regime added: clay1986's outward current of 3-4 mA/cm^2, pulses to 0-40 mV around its 0 and 20 mV, and tail potentials from its -120 mV up to 40 mV"

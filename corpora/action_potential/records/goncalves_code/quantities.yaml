@@ -1,41 +1,60 @@
 # ---- the eight inferred parameters, as the code stores them ----
-- {id: max_sodium_conductance, name: Na+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: max_potassium_conductance, name: delayed-rectifier K+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: leak_conductance, name: leak conductance per area, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: max_m_conductance, name: slow M-type K+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: adaptation_time_constant_scale, name: tau_max scaling the time constant of the adaptation gate p, dimension: "[time]"}
-- {id: spike_threshold_parameter_negated, name: "-V_T, the negative of the threshold-adjusting voltage of the Pospischil kinetics (the code stores Vt = -params[5])", dimension: "[electric_potential]"}
-- {id: noise_factor, name: "amplitude nois_fact of the intrinsic noise current; added to the current density as nois_fact*randn/sqrt(dt)", dimension: "[current]/[length]**2*[time]**0.5"}
-- {id: leak_reversal_potential_negated, name: "-E_leak, the negative of the leak reversal potential (the code stores E_leak = -params[7])", dimension: "[electric_potential]"}
+- {id: max_sodium_conductance, name: Na+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_sodium_conductance}
+- {id: max_potassium_conductance, name: delayed-rectifier K+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_delayed_rectifier_conductance}
+- {id: leak_conductance, name: leak conductance per area, dimension: "[current]/[electric_potential]/[length]**2", canonical: leak_conductance}
+- {id: max_m_conductance, name: slow M-type K+ channel density (maximal conductance per area), dimension: "[current]/[electric_potential]/[length]**2", canonical: max_m_conductance}
+- {id: adaptation_time_constant_scale, name: tau_max scaling the time constant of the adaptation gate p, dimension: "[time]", canonical_none: "a scale factor of the M-current time constant in the Pospischil kinetics; the registry holds no such parameter"}
+- {id: spike_threshold_parameter_negated, name: "-V_T, the negative of the threshold-adjusting voltage of the Pospischil kinetics (the code stores Vt = -params[5])", dimension: "[electric_potential]", canonical_none: "the negative of V_T, a shift of the rate functions of the Pospischil kinetics, not a measured threshold; the registry holds no such parameter",
+   convention: {sign: -1, reference: absolute, note: "the code holds -V_T: Vt = -params[0,5] (HodgkinHuxleyBioPhys.py line 44), V_T on the scale of V, inside minus outside"}}
+- {id: noise_factor, name: "amplitude nois_fact of the intrinsic noise current; added to the current density as nois_fact*randn/sqrt(dt)", dimension: "[current]/[length]**2*[time]**0.5", canonical_none: "the amplitude of a zero-mean white-noise current of this simulator; the registry holds no noise amplitude"}
+- {id: leak_reversal_potential_negated, name: "-E_leak, the negative of the leak reversal potential (the code stores E_leak = -params[7])", dimension: "[electric_potential]", canonical: leak_reversal_potential,
+   convention: {sign: -1, reference: absolute, note: "the code holds the leak reversal potential with the opposite sign: E_leak = -params[0,7] (HodgkinHuxleyBioPhys.py line 48), and labels the parameter '-E_leak' (utils.py line 31); E_leak itself is absolute, on the scale of V (g_leak*E_leak in V_inf, line 192)"}}
+- {id: leak_reversal_potential, name: "leak reversal potential E_leak, with its own sign (the fixed value of the 2-parameter reduced model)", dimension: "[electric_potential]", canonical: leak_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "E_leak as it enters g_leak*E_leak in V_inf (HodgkinHuxleyBioPhys.py line 192), on the scale of V"}}
+- {id: spike_threshold_parameter, name: "threshold-adjusting voltage V_T of the Pospischil kinetics, with its own sign (the fixed value of the 2-parameter reduced model)", dimension: "[electric_potential]", canonical_none: "a shift of the rate functions of the Pospischil kinetics, not a measured threshold; the registry holds no such parameter",
+   convention: {sign: 1, reference: absolute, note: "Vt as it is subtracted from V in the rate functions (HodgkinHuxleyBioPhys.py lines 81-101)"}}
 # ---- fixed constants of the simulator ----
-- {id: membrane_capacitance, name: specific membrane capacitance, dimension: "[capacitance]/[length]**2"}
-- {id: sodium_reversal_potential, name: Na+ reversal potential E_Na, dimension: "[electric_potential]"}
-- {id: potassium_reversal_potential, name: K+ reversal potential E_K, dimension: "[electric_potential]"}
-- {id: calcium_reversal_potential, name: Ca2+ reversal potential E_Ca, dimension: "[electric_potential]"}
-- {id: t_voltage_shift, name: voltage shift Vx of the low-threshold Ca2+ (T) current gates, dimension: "[electric_potential]"}
-- {id: max_l_conductance, name: high-threshold Ca2+ (L) channel density, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: max_t_conductance, name: low-threshold Ca2+ (T) channel density, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: observation_noise_sd, name: SD of the noise added to the returned voltage trace (nois_fact_obs), dimension: "[electric_potential]"}
+- {id: membrane_capacitance, name: specific membrane capacitance, dimension: "[capacitance]/[length]**2", canonical: specific_membrane_capacitance}
+- {id: sodium_reversal_potential, name: Na+ reversal potential E_Na, dimension: "[electric_potential]", canonical: sodium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "enters V_inf as g*E_Na on the scale of V (HodgkinHuxleyBioPhys.py line 192); the code does not say inside minus outside in words, its spikes rise towards E_Na = 53"}}
+- {id: potassium_reversal_potential, name: K+ reversal potential E_K, dimension: "[electric_potential]", canonical: potassium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "enters V_inf as g*E_K on the scale of V (HodgkinHuxleyBioPhys.py line 192)"}}
+- {id: calcium_reversal_potential, name: Ca2+ reversal potential E_Ca, dimension: "[electric_potential]", canonical: calcium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "enters V_inf as g*E_Ca on the scale of V (HodgkinHuxleyBioPhys.py line 193); unused while gbar_L = gbar_T = 0"}}
+- {id: t_voltage_shift, name: voltage shift Vx of the low-threshold Ca2+ (T) current gates, dimension: "[electric_potential]", canonical_none: "a shift of the voltage dependence of the T-current gates of the Pospischil kinetics; the registry holds no such parameter",
+   convention: {sign: 1, reference: difference, note: "a shift added to V in s_inf, u_inf and tau_u (HodgkinHuxleyBioPhys.py lines 133-142)"}}
+- {id: max_l_conductance, name: high-threshold Ca2+ (L) channel density, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_l_calcium_conductance}
+- {id: max_t_conductance, name: low-threshold Ca2+ (T) channel density, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_t_calcium_conductance}
+- {id: observation_noise_sd, name: SD of the noise added to the returned voltage trace (nois_fact_obs), dimension: "[electric_potential]", canonical_none: "the SD of a noise added to the simulated trace; the registry holds no noise amplitude"}
 # ---- gating kinetics constants ----
-- {id: gate_rate_coefficient_per_mV, name: "coefficient of a gating rate of the linear-over-exponential form a*v/(1-exp(-v/k))", dimension: "1/[time]/[electric_potential]"}
-- {id: gate_rate_coefficient, name: coefficient of an exponential or sigmoid gating rate, dimension: "1/[time]"}
-- {id: gate_voltage_offset, name: voltage offset of a gating function (relative to V_T or absolute), dimension: "[electric_potential]"}
-- {id: gate_inverse_voltage_scale, name: inverse voltage scale (slope factor) multiplying the voltage in a gating function, dimension: "1/[electric_potential]"}
-- {id: gate_voltage_scale, name: voltage scale dividing the voltage in a gating function, dimension: "[electric_potential]"}
-- {id: tau_p_asymmetry, name: "factor 3.3 weighting the rising exponential in tau_p = tau_max/(3.3 exp(0.05 v) + exp(-0.05 v))", dimension: dimensionless}
+- {id: gate_rate_coefficient_per_mV, name: "coefficient of a gating rate of the linear-over-exponential form a*v/(1-exp(-v/k))", dimension: "1/[time]/[electric_potential]", canonical_none: "a constant inside a rate function, not a rate; the registry holds the rates (alpha_m, ...) and no constants of their formulas"}
+- {id: gate_rate_coefficient, name: coefficient of an exponential or sigmoid gating rate, dimension: "1/[time]", canonical_none: "a constant inside a rate function, not a rate at a potential; the registry holds the rates (alpha_h, ...) and no constants of their formulas"}
+- {id: gate_voltage_offset, name: voltage offset of a gating function (relative to V_T or absolute), dimension: "[electric_potential]", canonical_none: "a constant inside a gating function (some added to V_T, some absolute, as each datum's note says); not a membrane potential of the registry"}
+- {id: gate_inverse_voltage_scale, name: inverse voltage scale (slope factor) multiplying the voltage in a gating function, dimension: "1/[electric_potential]", canonical_none: "a constant inside a gating function; the registry holds no slope factors"}
+- {id: gate_voltage_scale, name: voltage scale dividing the voltage in a gating function, dimension: "[electric_potential]", canonical_none: "a constant inside a gating function; the registry holds no slope factors"}
+- {id: tau_p_asymmetry, name: "factor 3.3 weighting the rising exponential in tau_p = tau_max/(3.3 exp(0.05 v) + exp(-0.05 v))", dimension: dimensionless, canonical_none: "a constant inside the time-constant function of the M-current gate; the registry holds no such constant"}
+- {id: gating_exponent, name: power to which a gating variable is raised in a conductance, dimension: dimensionless, canonical: gating_exponent}
+- {id: tau_u_numerator, name: "constant with the dimension of time in the numerator of tau_u, the time constant of the T-current inactivation gate", dimension: "[time]", canonical_none: "a constant inside the time-constant function of the T-current gate u; the registry holds no such constant"}
+- {id: tau_u_divisor, name: "factor 3.7 dividing tau_u, the time constant of the T-current inactivation gate", dimension: dimensionless, canonical_none: "a constant inside the time-constant function of the T-current gate u; the registry holds no such constant"}
+- {id: numerical_guard, name: "argument at which a function of the code switches to a guard (a floor of the exponential, a series for z/(exp(z)-1))", dimension: dimensionless, canonical_none: "a numerical cut-off of the code, not a physiological quantity"}
 # ---- stimulus and simulation ----
-- {id: simulation_duration, name: duration of a simulated trace, dimension: "[time]"}
-- {id: time_step, name: integration time step, dimension: "[time]"}
-- {id: stimulus_onset, name: onset time of the current step (the step ends at duration - t_on), dimension: "[time]"}
-- {id: step_current_amplitude, name: amplitude of the injected current step (before division by the soma area), dimension: "[current]"}
-- {id: soma_radius, name: radius r of the soma whose area pi r^2 converts the current to a density, dimension: "[length]"}
-- {id: initial_membrane_potential, name: membrane potential at the first time step, dimension: "[electric_potential]"}
+- {id: simulation_duration, name: duration of a simulated trace, dimension: "[time]", canonical_none: "the length of a simulation, not the registry's time (the index of a time course from the start of a step)"}
+- {id: time_step, name: integration time step, dimension: "[time]", canonical_none: "a numerical setting; not the registry's time (the index of a time course)"}
+- {id: stimulus_onset, name: onset time of the current step (the step ends at duration - t_on), dimension: "[time]", canonical_none: "when the step begins within the trace, and with it when it ends; the registry's time is the index of a time course, and it holds no stimulus timing"}
+- {id: step_current_amplitude, name: amplitude of the injected current step (before division by the soma area), dimension: "[current]", canonical: injected_current,
+   convention: {sign: 1, reference: absolute, note: "positive is depolarizing: I is added to the numerator of V_inf (HodgkinHuxleyBioPhys.py line 194) after division by the code's area pi (70 um)^2 (utils.py lines 44-46)"}}
+- {id: soma_radius, name: radius r of the soma whose area pi r^2 converts the current to a density, dimension: "[length]", canonical_none: "a radius; the registry holds membrane_area, and the code's area is pi r^2 of this radius, computed in the code, not a value it holds"}
+- {id: initial_membrane_potential, name: membrane potential at the first time step, dimension: "[electric_potential]", canonical_none: "the starting value of a simulation, not a potential a measurement was taken at; mapping it to membrane_potential would make it read as a condition of the outputs",
+   convention: {sign: 1, reference: absolute, note: "V[0], on the scale of V (HodgkinHuxleyBioPhys.py line 179)"}}
 # ---- summary statistics ----
-- {id: spike_clip_level, name: voltage below which the trace is set to the clip level before spike detection, dimension: "[electric_potential]"}
-- {id: spike_merge_interval, name: minimum interval between two detected spikes (closer peaks are merged), dimension: "[time]"}
-- {id: rest_window_fraction, name: start of the resting-SD window as a fraction of t_on, dimension: dimensionless}
-- {id: spike_count, name: number of spikes during the current step, dimension: dimensionless}
-- {id: resting_potential, name: mean membrane potential before the current step, dimension: "[electric_potential]"}
-- {id: hh_feature_index, name: position of an HH voltage feature (sp rpot sigma_rpot m1 m2 m3 m4) on a figure's category axis, dimension: dimensionless}
-- {id: hh_feature_normalized, name: HH voltage feature divided by the SD of that feature over simulations from the prior, dimension: dimensionless}
-- {id: hh_feature_normalized_sd, name: SD over repeated simulations of an HH voltage feature divided by the SD of that feature over simulations from the prior, dimension: dimensionless}
+- {id: spike_clip_level, name: voltage below which the trace is set to the clip level before spike detection, dimension: "[electric_potential]", canonical_none: "a level of the code's spike-detection rule; the registry holds no detection threshold",
+   convention: {sign: 1, reference: absolute, note: "compared with the simulated V directly (HodgkinHuxleyStatsMoments.py line 47)"}}
+- {id: spike_merge_interval, name: minimum interval between two detected spikes (closer peaks are merged), dimension: "[time]", canonical_none: "a setting of the code's spike-detection rule; the registry holds no such interval"}
+- {id: rest_window_fraction, name: start of the resting-SD window as a fraction of t_on, dimension: dimensionless, canonical_none: "a setting of the code's feature rule"}
+- {id: feature_count, name: "number of summary statistics of a kind that the code computes or keeps (n_xcorr, n_mom, n_summary)", dimension: dimensionless, canonical_none: "a count of summary features; the registry holds physiological quantities only"}
+- {id: spike_count, name: number of spikes during the current step, dimension: dimensionless, canonical: spike_count}
+- {id: resting_potential, name: mean membrane potential before the current step, dimension: "[electric_potential]", canonical: resting_potential,
+   convention: {sign: 1, reference: absolute, note: "the mean of the simulated V over t < t_on (HodgkinHuxleyStatsMoments.py line 82), on the scale of V; see q_outputs_without_printed_value for what it is the mean of"}}
+- {id: hh_feature_index, name: position of an HH voltage feature (sp rpot sigma_rpot m1 m2 m3 m4) on a figure's category axis, dimension: dimensionless, canonical_none: "a position on a figure's category axis"}
+- {id: hh_feature_normalized, name: HH voltage feature divided by the SD of that feature over simulations from the prior, dimension: dimensionless, canonical_none: "seven different features, each divided by its SD over prior simulations; none is a registry quantity in its own unit"}
+- {id: hh_feature_normalized_sd, name: SD over repeated simulations of an HH voltage feature divided by the SD of that feature over simulations from the prior, dimension: dimensionless, canonical_none: "the spread of seven different normalized features over repeated simulations; not a registry quantity"}

@@ -16,7 +16,7 @@ def run(inputs, settings):
     L, Lr, K0r = inputs["L"], inputs["L_ref"], inputs["K0_ref"]
     zs, Z, VT = inputs["zs"], inputs["Ztot"], inputs["VT"]
     V = np.arange(settings["v_min"], settings["v_max"] + 1e-9, settings["dv"])
-    K0 = K0r * ((1.0 + Lr) / (1.0 + L)) ** 0.25
+    K0 = K0r * ((1.0 + Lr) / (1.0 + L)) ** (1.0 / 4)   # fourth root: K enters the limiting Po as K^4 (four transitions)
     y = _po_scheme2(V, L, K0, zs, VT)
 
     def res(p):
@@ -24,5 +24,5 @@ def run(inputs, settings):
         z = Z / n
         return (1.0 / (1.0 + np.exp(-lnK) * np.exp(-z * V / VT))) ** n - y
 
-    fit = least_squares(res, [2.0, np.log(1000.0)], bounds=([0.2, -50.0], [20.0, 50.0]), xtol=1e-14, ftol=1e-14, gtol=1e-14)
+    fit = least_squares(res, [2.0, np.log(1000.0)], bounds=([settings["n_min"], -settings["lnK_max"]], [settings["n_max"], settings["lnK_max"]]), xtol=1e-14, ftol=1e-14, gtol=1e-14)
     return {"n": float(fit.x[0])}

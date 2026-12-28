@@ -1,5 +1,6 @@
 id: hh_code_features
 name: released HH simulator and moment summary statistics, features normalized by their prior SD (Fig. 4c)
+role: model
 stated: {file: HodgkinHuxleyBioPhys.py, lines: "189-195", quote: "for i in range(1, t.shape[0]):"}
 equation: >
   exponential-Euler step of C dV/dt = sum_c g_c (E_c - V) + I + nois_fact*randn/sqrt(dt), gates
@@ -8,25 +9,47 @@ equation: >
   HodgkinHuxleyStatsMoments.calc; each divided by its SD over simulations from the uniform prior of utils.prior
 software: true
 stochastic: true
+# Referents and ranges added in the audit of 2026-12-22. The ranges are the bounds of the code's own uniform
+# prior (utils.py lines 185-186), from which the model itself draws the simulations behind sigma_f,PRIOR.
+# goncalves2020 (p. 23) says of them only that they "are similar to the ones obtained in Pospischil et al.,
+# 2008, when fitting the above model to a set of electrophysiological recordings"; kind author_fit is the
+# nearest of the four kinds, and q_range_kind says what is not known about them.
 inputs:
-  gNa: {quantity: max_sodium_conductance, unit: mS/cm^2}
-  gK: {quantity: max_potassium_conductance, unit: mS/cm^2}
-  gl: {quantity: leak_conductance, unit: mS/cm^2}
-  gM: {quantity: max_m_conductance, unit: mS/cm^2}
-  tau_max: {quantity: adaptation_time_constant_scale, unit: ms}
-  minus_VT: {quantity: spike_threshold_parameter_negated, unit: mV}
-  noise: {quantity: noise_factor, unit: uA/cm^2*ms^0.5}
-  minus_El: {quantity: leak_reversal_potential_negated, unit: mV}
-  duration: {quantity: simulation_duration, unit: ms}
-  dt: {quantity: time_step, unit: ms}
-  t_on: {quantity: stimulus_onset, unit: ms}
-  curr_level: {quantity: step_current_amplitude, unit: uA}
-  V0: {quantity: initial_membrane_potential, unit: mV}
+  gNa: {quantity: max_sodium_conductance, unit: mS/cm^2,
+        referent: {what: "density of Na+ channels of the neuron (params[0], label 'g_Na')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28), which the code sets without a basis"},
+        range: {lower: {datum: gNa_low_code, kind: author_fit}, upper: {datum: gNa_high_code, kind: author_fit}}}
+  gK: {quantity: max_potassium_conductance, unit: mS/cm^2,
+       referent: {what: "density of delayed-rectifier K+ channels of the neuron (params[1], label 'g_K')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+       range: {lower: {datum: gK_low_code, kind: author_fit}, upper: {datum: gK_high_code, kind: author_fit}}}
+  gl: {quantity: leak_conductance, unit: mS/cm^2,
+       referent: {what: "leak conductance of the neuron (params[2], label 'g_leak')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+       range: {lower: {datum: gl_low_code, kind: author_fit}, upper: {datum: gl_high_code, kind: author_fit}}}
+  gM: {quantity: max_m_conductance, unit: mS/cm^2,
+       referent: {what: "density of the slow non-inactivating K+ (M) channels of the neuron (params[3], label 'g_M')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+       range: {lower: {datum: gM_low_code, kind: author_fit}, upper: {datum: gM_high_code, kind: author_fit}}}
+  tau_max: {quantity: adaptation_time_constant_scale, unit: ms,
+            referent: {what: "scale of the time constant tau_p of the M-current gate (params[4], label 't_max')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+            range: {lower: {datum: tau_max_low_code, kind: author_fit}, upper: {datum: tau_max_high_code, kind: author_fit}}}
+  minus_VT: {quantity: spike_threshold_parameter_negated, unit: mV,
+             referent: {what: "the negative of V_T, the voltage that shifts the rate functions of m, h and n (params[5], label '-V_T')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+             range: {lower: {datum: minus_VT_low_code, kind: author_fit}, upper: {datum: minus_VT_high_code, kind: author_fit}}}
+  noise: {quantity: noise_factor, unit: uA/cm^2*ms^0.5,
+          referent: {what: "amplitude of the intrinsic Gaussian noise current (params[6], label 'noise')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+          range: {lower: {datum: noise_low_code, kind: author_fit}, upper: {datum: noise_high_code, kind: author_fit}}}
+  minus_El: {quantity: leak_reversal_potential_negated, unit: mV,
+             description: "the leak reversal potential with the opposite sign, as the code's parameter vector holds it (E_leak = -minus_El); the only input of canonical leak_reversal_potential",
+             referent: {what: "the negative of the leak reversal potential of the neuron (params[7], label '-E_leak')", known: assumed, note: "a parameter to be inferred; the run takes the code's 'Parameters for x_o' (utils.py line 28)"},
+             range: {lower: {datum: minus_El_low_code, kind: author_fit}, upper: {datum: minus_El_high_code, kind: author_fit}}}
+  duration: {quantity: simulation_duration, unit: ms, description: "length of the simulated trace; the step ends at duration - t_on"}
+  dt: {quantity: time_step, unit: ms, description: "step of the exponential-Euler integration and sampling interval of the trace"}
+  t_on: {quantity: stimulus_onset, unit: ms, description: "time at which the current step begins"}
+  curr_level: {quantity: step_current_amplitude, unit: uA, description: "current of the step, which the code divides by its area pi (70 um)^2 (utils.py lines 44-46)"}
+  V0: {quantity: initial_membrane_potential, unit: mV, description: "membrane potential at the first time step; every gate starts at its steady state at V0"}
 outputs:
   f_norm: {quantity: hh_feature_normalized, unit: dimensionless, curve: {quantity: hh_feature_index, unit: dimensionless}}
   f_norm_sd: {quantity: hh_feature_normalized_sd, unit: dimensionless, curve: {quantity: hh_feature_index, unit: dimensionless}}
-  n_spikes: {quantity: spike_count, unit: dimensionless}
-  rest_pot: {quantity: resting_potential, unit: mV}
+  n_spikes: {quantity: spike_count, unit: dimensionless, description: "mean over the n_reps simulations of the number of spikes strictly between t_on and duration - t_on"}
+  rest_pot: {quantity: resting_potential, unit: mV, description: "mean over the n_reps simulations of the mean potential over t < t_on, from V0 at t = 0"}
 settings:
   seed: 0          # added: the code takes a seed but the paper gives none
   n_reps: 100      # the paper's "100 simulations with the same parameter set" (Fig. 4c caption)

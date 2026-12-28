@@ -1,0 +1,24 @@
+# ---- cross-validation job with clay2005
+# Eq. 1 gives the two levels that the expression of Fig. 3 joins, so that a conditioning step can be run at potentials Table 1 does not have.
+- id: onset_eq1_fig3
+  name: "time course of the test-pulse sodium current (Fig. 3 expression) with its levels from Eq. 1"
+  inputs:
+    Vh: {quantity: half_inactivation_displacement, unit: mV}
+    V0: {quantity: membrane_displacement, unit: mV}
+    V1: {quantity: membrane_displacement, unit: mV}
+    tau: {quantity: inactivation_time_constant, unit: ms}
+    t: {quantity: conditioning_duration, unit: ms}
+  stages:
+    - id: before
+      model: h_eq1
+      inputs: {Vh: $Vh, V: $V0}
+    - id: during
+      model: h_eq1
+      inputs: {Vh: $Vh, V: $V1}
+    - id: course
+      model: time_course_fig3
+      inputs: {h1: during.h, h0: before.h, tau: $tau, t: $t}
+  outputs: {y: course.y}
+  basis: >
+    Fig. 5 (p. 5) puts the relative current and h on two scales of one curve, so the level the Fig. 3 expression tends to is h at the
+    conditioning potential over h at the potential before it, both given by Eq. 1.

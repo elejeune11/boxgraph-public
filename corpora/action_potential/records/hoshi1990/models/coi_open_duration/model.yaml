@@ -5,10 +5,25 @@ stated: {page: 2, printed_page: "534", quote: "we have used a partial kinetic sc
 equation: "C <-(gamma, delta)-> O <-(kappa, lambda)-> I; open state left at rate gamma + kappa"
 from_words: true
 inputs:
-  gamma: {quantity: rate_open_to_closed, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless}}
-  kappa: {quantity: rate_open_to_inactivated, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless}}
+  gamma: {quantity: rate_open_to_closed, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless},
+          referent: {what: "rate of closing from the open state to the short-lived closed state C within a burst", known: measured,
+                     note: "calculated from burst statistics (Fig. 4B legend, p. 4); the direction gamma labels is q_gamma_direction"}}
+  kappa: {quantity: rate_open_to_inactivated, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless},
+          referent: {what: "inactivation rate constant: rate of entering the long-lived inactivated state I from the open state", known: measured,
+                     note: "calculated from burst statistics (Fig. 3C and 4B legends, pp. 3-4)"}}
 outputs:
   to: {quantity: mean_open_duration, unit: ms}
   nb: {quantity: mean_openings_per_burst, unit: dimensionless}
 settings: {channel: 1}   # which channel of Fig. 4B (1 = ShB)
 stochastic: false
+# The state graph as printed on p. 2 (C <-> O <-> I, no C-I step). gamma is taken as O -> C and delta as
+# C -> O, as the record does (q_gamma_direction); `lam` stands for the printed lambda. The scheme has no
+# closed cycle; the point in `at` only lets the rates be read and is not a value of the paper.
+scheme:
+  states: [C, O, I]
+  transitions:
+    - {from: O, to: C, rate: "gamma"}
+    - {from: C, to: O, rate: "delta"}
+    - {from: O, to: I, rate: "kappa"}
+    - {from: I, to: O, rate: "lam"}
+  at: [{gamma: 1.0, delta: 1.0, kappa: 1.0, lam: 1.0}]

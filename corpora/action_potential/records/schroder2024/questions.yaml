@@ -447,3 +447,133 @@
     measurement, so this is noted here and not entered as a validation. See
     allen_cells_data/q_no_crossval_schroder2024.
   citation: {page: 23, where: "A7.4", quote: "This stimulus and recording protocol corresponds to the voltage recordings from the Allen Cell database"}
+
+# ---- second audit: re-read with the revised guide (2026-12-21)
+- id: q_convention_potentials
+  kind: reading
+  about: [leak_reversal_potential, threshold_shift, na_reversal_potential, k_reversal_potential, ca_reversal_potential, initial_potential, injected_current_density, EL_lo, Vt_lo, Iinj_hh]
+  text: >
+    (Re-read.) The paper never says in which convention its potentials and its current are printed, and
+    Table S12 prints EL ~ U(-80, -60) and Vt ~ U(-70, -50) without a unit (read as mV, as in Pospischil et
+    al. 2008 and Goncalves et al. 2020, from which the model and the priors are taken). The record declares
+    them absolute with sign +1 (inside minus outside, depolarization positive) from what is printed: the
+    current balance dV/dt = gL(EL - V) + ... + Iinj (p. 23) draws V towards each reversal potential and has
+    Iinj with a plus sign, the bounds of EL and Vt are negative, and the traces of Figs. 7 and S9 carry a
+    40 mV scale bar with upward spikes. ENa, EK, ECa and the initial potential are not printed at all; their
+    added values (added.yaml) are on the same scale. The injected current is taken as positive =
+    depolarizing ('a step current Iinj of 2 uA/cm2', p. 23), which is not stated in words.
+  citation: {page: 23, quote: "where Iinj corresponds to the injected current to stimulate the cell", where: "A7.4"}
+- id: q_reread_spread_judging
+  kind: reading
+  about: [perf_ref_S3_printed, perf_sbmi_S3_printed, perf_ddm_mean_printed, perf_hh_all_mean_printed, perf_hh_spikes_mean_printed, rmse_sbmi_S3_printed, cmp_perf_ref_S3, cmp_rmse_mogr_500k, rmse_ref_mean_printed, lb_dmu_mean_printed, lb_dsigma_mean_printed, lb_dcorrect_mean_printed, mse_pyddm_pooled_printed, mse_sbmi_pooled_printed]
+  text: >
+    (Re-read.) The paper prints these means with a standard deviation over test observations ('0.87±0.21
+    (std.)', '0.88 (0.15)', '7.05 (6.19)'). The SD is now entered as `spread: {sd}` on the six means whose
+    SD was held only in a note, with `stat: mean` and the stated n. A value with a spread is judged against
+    it, and an SD over observations is far wider than the precision of a mean of 100 to 1000 of them, so
+    two comparisons changed their verdict word with no change in any number: cmp_perf_ref_S3 (0.887 against
+    0.88, from close to reproduced; q_audit_perf_ref_mean keeps the difference) and cmp_rmse_mogr_500k (6.86
+    against 7.05, from not reproduced to reproduced; q_fig_rmse_500k keeps the difference). The spread was
+    NOT entered on the means whose SD is already a datum of its own with its own comparison
+    (rmse_ref_mean_printed with rmse_ref_sd_printed, the three lower bounds of Table 1, the pooled MSEs of
+    Table S10): there the SD is itself a result the model predicts, and judging the mean against it would
+    turn, for example, 0.02 s against 0.21 (0.27) s (q_ddm_dsigma) into a reproduction. Whether an SD over
+    observations should stand as the spread a mean of n is judged against is for a person to decide.
+  citation: {page: 19, quote: "We report mean and standard deviation", where: "Table S3 caption"}
+- id: q_reread_bf_additive
+  kind: reading
+  about: [cmp_bf_l1l2, cmp_bf_l1l12, B_l1l2_printed, B_l1l12_printed, additive_prior_fig3b, additive_sbmi_fig3b]
+  text: >
+    (Re-read.) The Bayes factors of A7.2 are recomputed from the SBMI posteriors and the empirical prior
+    plotted in Fig. 3b, taking the models as (l1, sin, n1), (l2, sin, n1) and (l1, l2, sin, n1): columns 11,
+    16 and 26 of the binary image, the two tallest posteriors and the ground-truth model. A7.2 names the
+    models only as those 'with a single linear component' and with both. B_l1l2 comes out at 1.01 against
+    the printed 1.02, B_l1l12 at 1.41 against 1.45. The second rests on the prior of the ground-truth model,
+    a dot read as 0.0051 with a band of 0.003 to 0.007 at the bottom of the axis, so the reading allows
+    about 0.9 to 1.9 and the difference of 3% is within it. Whether the paper used the SBMI or the
+    reference posterior is not stated ('With the inferred model posterior', p. 6, suggests SBMI; the
+    reference posterior of Fig. 3b would give about 1.06 and 1.58).
+  citation: {page: 18, quote: "For the example shown in Fig. 3 we get Bayes factors of", where: "A7.2"}
+- id: q_reread_figS1_mass
+  kind: unexplained_difference
+  about: [cmp_mass_top3_figS1b, cmp_mass_top3_legend, p_top3_figS1d, mass_top3_printed, additive_made_figS1b]
+  text: >
+    (Re-read.) The legend of Fig. S1d gives the three most likely models of the MADE posterior p = 0.32,
+    0.31 and 0.09, which sum to the caption's 72%. The MADE posterior plotted in Fig. S1b for the same
+    observation ('conditioned on xo shown in (d)') has its three largest values at 0.347, 0.328 and 0.097
+    (read by the figure pass, band about 0.0015), which sum to 77%. Each plotted value is above its legend
+    value by 0.01 to 0.03, more than the reading allows. The legend and the plot may come from different
+    training runs, or the legend may be normalized over a different set of models; the paper does not say.
+  citation: {page: 25, quote: "std.) of the three most likely models, covering 72% of the model posterior mass", where: "Fig. S1 caption"}
+- id: q_reread_c2st_hh_p05
+  kind: reading
+  about: [cmp_c2st_p05_hh, c2st_p05_hh_printed, c2st_hist_figS12a]
+  text: >
+    (Re-read.) From the histogram of Fig. S12a (six bars 0.05 wide) the mode is 0.526 and the 95% percentile
+    0.642, as printed (0.53, 0.64); the 5% percentile comes out at 0.470 against the printed 0.49. The
+    processing model spreads each bar's mass evenly over its width; the lowest bar (0.451 to 0.501) holds
+    13% of the mass, so the 5% point lies inside it and any value from 0.45 to 0.50 is compatible with the
+    bars. The printed percentile was presumably taken from the c2st values themselves.
+  citation: {page: 9, quote: "found a c2st mode of 0.53 (with 0.49/0.64 as .05/.95 per-", where: "Sect. 3.3"}
+- id: q_reread_specimens
+  kind: reading
+  about: [sumstats_xo_figS10d, hh_post_figS11b2, mse_pyddm_S11, mse_sbmi_S11]
+  text: >
+    (Re-read.) The only specimen the paper names is 'monkey N' of Roitman & Shadlen (2002), whose trials
+    all experimental-data DDM results are of (Tables S10, S11); those data carry `specimen: "monkey N"`. The
+    ten Allen Cell Types recordings are given no cell or specimen number: the one read from Figs. S10d and
+    S11b is only 'the voltage recording ... shown in Fig. 7 b (upper trace)', so no specimen label is
+    entered for it and it cannot be matched to a cell of another record from this paper alone.
+  citation: {page: 22, quote: "match the dimension of our training data and show the results for ‘monkey N’ throughout the manuscript", where: "A7.3 Dataset"}
+- id: q_reread_code_constants
+  kind: bookkeeping
+  about: [hh_prior_spiking, component_marginal]
+  text: >
+    (Re-read.) The validator finds 13, 20, 28 and 30 in the code of hh_prior_spiking and component_marginal
+    and matches them to the printed counts n_params_S2_printed, N_twenty_additive, n_params_S4_printed and
+    n_models_additive_printed. They are not those values: in hh_prior_spiking they are constants of the
+    Pospischil et al. (2008) rate functions (V - Vt - 13, /20, /28), which this paper gives only by
+    reference, and in component_marginal they are column numbers of the binary image of Fig. 3b. Making
+    them inputs fed by the parameter counts would be wrong, so the code is left as it is.
+
+# ---- third audit: repairs for cross-record comparison (2026-12-22)
+- id: q_repair_sumstats_unmapped
+  kind: bookkeeping
+  about: [normalized_summary_statistic, sumstats_xo_figS10d, hh_posterior_mode_normalized, hh_ground_truth_normalized]
+  text: >
+    (Repair.) The record's one measurement, sumstats_xo_figS10d (ten summary statistics of an Allen Cell
+    Types recording, Fig. S10d), stays unmapped and without conditions. Its axis holds ten different
+    statistics (among them the resting potential, the number of APs and two ISIs) after a normalization
+    the paper does not print, so no value can be turned back into the registry's resting_potential,
+    spike_count or firing_frequency. The paper prints no condition of that recording: no cell or sweep
+    number, no amplitude of its current step (the 2 uA/cm^2 of p. 23 is the simulation's, a density with
+    no membrane area), no temperature. Only the protocol is said to 'correspond' (a 1000 ms step in
+    1450 ms, p. 23), which is the simulation's t_stim_hh and is not entered as a condition of the
+    measurement. The same holds for the parameter posteriors of Fig. S11, plotted on axes normalized to
+    0..1 by an unprinted rule. Mapping any of them needs the normalization (in the released code,
+    schroder_code) and the identity of the cell (allen_cells_data); see q_no_crossval_allen_cells_data.
+  citation: {page: 31, where: "Fig. S10 caption", quote: "Ten example summary statistics for the voltage recording"}
+- id: q_repair_hh_temperature
+  kind: unstated_input
+  about: [hh_prior_spiking]
+  text: >
+    (Repair.) The paper prints no temperature for its Hodgkin-Huxley simulations or for the Allen
+    recordings they are set against; the kinetics are given only by reference to Pospischil et al. (2008).
+    hh_prior_spiking holds no temperature and no temperature factor in its code (the rate functions are
+    used as that reference gives them), and its only output is a count of spiking models, which the
+    registry does not tie to a temperature. So no temperature input is declared and none is added; a
+    comparison of this model's gating rates with a record that states a temperature would have to take
+    the temperature from pospischil2008, not from this paper.
+  citation: {page: 23, quote: "All details can be found in (Pospischil et al., 2008)", where: "A7.4"}
+- id: q_repair_processing_roles
+  kind: bookkeeping
+  about: [mean_of_values, sum_of_values, pooled_mean_sd, table_totals]
+  text: >
+    (Repair.) mean_of_values, sum_of_values, pooled_mean_sd and table_totals were entered by the earlier
+    audits with role: model. Each only reduces values the paper itself prints (an average of a table
+    column, a sum of three legend values, a pooled mean and SD of four rows, a count of rows and of the
+    theta listed in them) to check a printed total against its printed parts; none predicts a
+    measurement. They are now role: processing, so the model-by-observation matrix never lists them as
+    predicting another record's data. Their code, runs and comparisons (all of purpose consistency) are
+    unchanged. bayes_factor, bayes_factor_prior_curve, n_combinations, n_possible_additive_models, the
+    prior models and the simulations stay role: model: they are the paper's stated formulas or simulators.

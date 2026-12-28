@@ -29,7 +29,7 @@ def test_a_model_may_import_its_corpus_shared_code(tmp_path):
 
 
 def test_changing_shared_code_runs_the_model_again(tmp_path):
-    """Shared code is part of every model's cache key: a change to it is run, not served from the cache."""
+    """The shared code a model imports is part of its cache key: a change to it is run, not served from the cache."""
     root = _copy(tmp_path)
     rec = root / "records" / "sharedrec"
     Builder(load_record(rec), cache_dir=tmp_path / "c").build()
@@ -37,6 +37,50 @@ def test_changing_shared_code_runs_the_model_again(tmp_path):
     lib.write_text(lib.read_text().replace("return area / (x[-1] - x[0])", "return 2 * area / (x[-1] - x[0])"))
     b = Builder(load_record(rec), cache_dir=tmp_path / "c").build()
     assert b.comparisons["cmp_mean"].verdict == "not reproduced"
+
+
+def _runs_of(root: Path, cache: Path, monkeypatch) -> list[str]:
+    """The models a build of the fixture runs rather than takes from the cache."""
+    import boxgraph.engine as E
+
+    ran, real = [], E._run_calls
+    monkeypatch.setattr(E, "_CACHE", {})
+    monkeypatch.setattr(E, "_run_calls", lambda req, calls, timeout, mp: ran.append(mp.parent.name) or real(req, calls, timeout, mp))
+    Builder(load_record(root / "records" / "sharedrec"), cache_dir=cache).build()
+    monkeypatch.setattr(E, "_run_calls", real)
+    return ran
+
+
+def test_a_shared_module_a_model_does_not_import_leaves_its_results(tmp_path, monkeypatch):
+    """A shared module no code of the model imports, new or changed, runs nothing again."""
+    root = _copy(tmp_path)
+    assert _runs_of(root, tmp_path / "c", monkeypatch)
+    (root / "shared" / "other.py").write_text("X = 1\n")
+    assert not _runs_of(root, tmp_path / "c", monkeypatch)
+    (root / "shared" / "other.py").write_text("X = 2\n")
+    assert not _runs_of(root, tmp_path / "c", monkeypatch)
+
+
+def test_shared_code_reached_through_shared_code_counts(tmp_path, monkeypatch):
+    """A shared module imported by the shared module a model imports is part of the model's cache key."""
+    root = _copy(tmp_path)
+    lib = root / "shared" / "traces.py"
+    lib.write_text("from other import X  # noqa: F401\n" + lib.read_text())
+    (root / "shared" / "other.py").write_text("X = 1\n")
+    _runs_of(root, tmp_path / "c", monkeypatch)
+    (root / "shared" / "other.py").write_text("X = 2\n")
+    assert _runs_of(root, tmp_path / "c", monkeypatch)
+
+
+def test_code_that_imports_by_a_computed_name_counts_all_shared_code(tmp_path, monkeypatch):
+    """Where a model imports modules by a computed name, any change to the shared code runs it again."""
+    root = _copy(tmp_path)
+    code = root / "records" / "sharedrec" / "models" / "trace_mean" / "model.py"
+    code.write_text(code.read_text() + "\n\nimport importlib\n_M = importlib.import_module('ma' + 'th')\n")
+    (root / "shared" / "other.py").write_text("X = 1\n")
+    _runs_of(root, tmp_path / "c", monkeypatch)
+    (root / "shared" / "other.py").write_text("X = 2\n")
+    assert _runs_of(root, tmp_path / "c", monkeypatch)
 
 
 def test_shared_code_is_part_of_the_record_digest(tmp_path):

@@ -1,0 +1,37 @@
+id: trace_rms_error
+name: root-mean-square difference between the cell-specific and averaged-data hERG models and one cell's recording, as the caption of the released Table F12 script describes its values
+role: model
+software: true
+from_words: true
+reconstructed: "no released script computes these values: every CalculatingGoodnessOfFit*.m computes the eq. F.10 error, sum(sqrt((E-I).^2))/length(I) (trace_error); only the caption written by the Table F12 script says its matrix holds a 'square root of mean square difference'. The code that filled the matrix is not in the release, so this is the audit's stand-in: the simulations and scaling of trace_error with the root of the mean square in place of eq. F.10"
+built_from: [trace_error]
+stated: {file: Figures/table_f_12/results_to_latex_tables.m, lines: "42", quote: "values are square root of mean square difference in nA"}
+equation: >
+  rms = sqrt(sum((E - I).^2)/length(I)), with I and the scaled averaged-data current I_av simulated
+  exactly as in trace_error (MexHH.c, SimulatingData.m, s_av = v*0.01 + 0.000001 from the sine-wave
+  recording); for the sine wave the capacitive-spike windows are left out when drop_spikes is true.
+inputs:
+  cell: {quantity: cell_number, unit: dimensionless, description: "cell 1-9 (ExperimentalData/cell_index.txt gives its recording)"}
+  T: {quantity: temperature, unit: degC, curve: {quantity: cell_number, unit: dimensionless}, description: temperature each script assigns to each recording}
+  R: {quantity: gas_constant, unit: mJ/mol/K}
+  F: {quantity: faraday_constant, unit: C/mol}
+  K_i: {quantity: k_concentration_in, unit: mM}
+  K_o: {quantity: k_concentration_out, unit: mM}
+  a_start: {quantity: conductance_scale_factor, unit: dimensionless, description: "start of the scaling grid (0.000001)"}
+  a_step: {quantity: conductance_scale_factor, unit: dimensionless, description: "step of the scaling grid (0.01)"}
+  a_end: {quantity: conductance_scale_factor, unit: dimensionless, description: "end of the scaling grid (5)"}
+  keep_start: {quantity: sample_index, unit: dimensionless, curve: {quantity: segment_index, unit: dimensionless}, description: first sample of each kept section of the sine-wave trace}
+  keep_end: {quantity: sample_index, unit: dimensionless, curve: {quantity: segment_index, unit: dimensionless}, description: last sample of each kept section of the sine-wave trace}
+outputs:
+  rms_specific: {quantity: root_mean_square_current_error, unit: nA, description: the cell-specific model (maximum-likelihood row of the cell's MCMC chain)}
+  rms_average: {quantity: root_mean_square_current_error, unit: nA, description: "the averaged-data model, its conductance scaled to the cell's sine-wave recording"}
+settings:
+  protocol: sine_wave      # sine_wave | ap | steady_activation | deactivation | inactivation
+  substeps: 1              # as in trace_error
+  index_offset: 1          # as in trace_error (s = v*0.01 + a_start with MATLAB's 1-based v)
+  drop_spikes: true        # sine wave only: leave out the capacitive-spike windows, as the released sine-wave script does for eq. F.10
+stochastic: false
+# Written by the audit of 2026-12-22 (not by the first reader). Our code; `software: true` only so
+# the build hands the model the released folder ($BOXGRAPH_SOURCE). It loads ../trace_error/_hh.py
+# and changes nothing in it. Which windows, scaling and offset the authors' unreleased computation
+# used is not known: the settings are those of the released eq. F.10 scripts (q_f12_script_values).

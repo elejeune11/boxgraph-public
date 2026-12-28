@@ -80,7 +80,8 @@ def test_a_label_lets_differing_conditions_be_compared(toy, tmp_path):
     """A labelled reason lets values under different conditions be compared."""
     t = _with_hot_comparison(toy, conditions_ok="10 K changes the rate by under 4%, inside the printed precision")
     c = Builder(t, cache_dir=tmp_path).build().comparisons["cmp_hot"]
-    assert c.ok and c.verdict == "reproduced"
+    assert c.ok and abs(c.miss["relative"]) < 0.01
+    assert c.verdict == "no verdict"  # a validation against a measurement printed without a spread
     assert "temperature" in c.conditions_note
 
 

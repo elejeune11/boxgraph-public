@@ -30,6 +30,16 @@ each reading was checked on its overlay in `figwork/`. Error bars: none in any f
   as reproduction, the circles as fit quality. The circles agree with Table 1's h* row for axon 38
   within 0.01, except the one at +0.7 mV (0.61 against the printed 0.59 at 0 mV; noted in
   `q_figures_now_read`).
+- Fig. 5 (p. 5), second reading `fig5_points_second` (request of the same name; it measures the reading
+  band and has no datum): the nine open circles again, on the h scale, with its own crop and code
+  (`figures/fig5_points_second.py`). Each circle is the centroid of its white hole. h from the nine
+  right-hand ticks 0.1-0.9, misfit 0.0010 (1.8 px); the abscissa (0) and the upper dashed line (1.0),
+  not fitted, fall within 0.0012 (about 2 px) of the scale. V from the eleven ticks -50 to +50 mV,
+  misfit 0.27 mV (4.8 px; the ticks are unevenly spaced). Circles are carried to the axes along the
+  measured slopes of the drawn horizontals and verticals. Intervals about 0.002 in h, 0.3 mV in V.
+  Its reader did not open the first reading's code, values or overlay, but while reading this file for
+  its layout saw part of the bullet above (which ticks were fitted, their misfit, and the circle at
+  +0.7 mV, 0.61); none of it was used.
 - Fig. 6 (p. 7): current records of the two-pulse experiment (axon 31). No values beyond the caption's
   calibration. Left out; Fig. 7 is the plot made from these records.
 - Fig. 7 (p. 8): sodium current in the second pulse against the interval, axon 31 at 4.5 degC. Read:

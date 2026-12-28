@@ -10,23 +10,78 @@ equation: >-
 from_words: true
 built_from: [colemoore_fig17]
 inputs:
-  alpha0: {quantity: rate_constant, unit: 1/s}
-  za:     {quantity: transition_charge, unit: dimensionless}
-  beta0:  {quantity: rate_constant, unit: 1/s}
-  zb:     {quantity: transition_charge, unit: dimensionless}
-  gamma0: {quantity: rate_constant, unit: 1/s}
-  zg:     {quantity: transition_charge, unit: dimensionless}
-  delta0: {quantity: rate_constant, unit: 1/s}
-  zd:     {quantity: transition_charge, unit: dimensionless}
-  kOCf:   {quantity: rate_constant, unit: 1/s}
-  kCfO0:  {quantity: rate_constant, unit: 1/s}
-  zCfO:   {quantity: transition_charge, unit: dimensionless}
-  theta:  {quantity: closing_slowing_factor, unit: dimensionless}
+  # referents: what each parameter stands for is from the Appendix (p. 38, Eqs. A1-A4 and the text after A6);
+  # all are `fitted`: p. 2, "first estimated from the chi-squared fits to the data ... then adjusted to optimize the overall fits"
+  alpha0: {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the first forward transition R1 -> R2 of a subunit at 0 mV", known: fitted}}
+  za:     {quantity: transition_charge, unit: dimensionless, referent: {what: "equivalent charge movement up to the transition state of R1 -> R2", known: fitted}}
+  beta0:  {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the reverse transition R2 -> R1 of a subunit at 0 mV", known: fitted}}
+  zb:     {quantity: transition_charge, unit: dimensionless, referent: {what: "equivalent charge movement up to the transition state of R2 -> R1", known: fitted}}
+  gamma0: {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the second forward transition R2 -> A of a subunit at 0 mV", known: fitted}}
+  zg:     {quantity: transition_charge, unit: dimensionless, referent: {what: "equivalent charge movement up to the transition state of R2 -> A", known: fitted}}
+  delta0: {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the reverse transition A -> R2 of a subunit at 0 mV", known: fitted}}
+  zd:     {quantity: transition_charge, unit: dimensionless, referent: {what: "equivalent charge movement up to the transition state of A -> R2", known: fitted}}
+  kOCf:   {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the closure O -> Cf to the closed state outside the activation pathway, taken as voltage-independent", known: fitted}}
+  kCfO0:  {quantity: rate_constant, unit: 1/s, referent: {what: "rate of the return Cf -> O at 0 mV", known: fitted}}
+  zCfO:   {quantity: transition_charge, unit: dimensionless, referent: {what: "equivalent charge of the voltage dependence of the Cf -> O rate", known: fitted}}
+  theta:  {quantity: closing_slowing_factor, unit: dimensionless, referent: {what: "factor by which the first closing transition out of the open state is slowed", known: fitted,
+           note: "p. 18: the OFF gating currents of channels that have not opened established its value"}}
   VT:     {quantity: thermal_voltage, unit: mV}
-  V:      {quantity: membrane_voltage, unit: mV}
-  V_ref:  {quantity: membrane_voltage, unit: mV}
-  V_test: {quantity: membrane_voltage, unit: mV}
+  V:      {quantity: holding_voltage, unit: mV, description: "the holding voltage whose delay is computed: the channels are at equilibrium at it before the step (the abscissa of Fig. 16 C)"}
+  V_ref:  {quantity: holding_voltage, unit: mV, description: "the reference holding voltage: the delay after V is divided by the delay after this one (-125 mV, p. 30)"}
+  V_test: {quantity: membrane_voltage, unit: mV, description: "the voltage of the test step during which the current rises to half maximum (0 mV)"}
 outputs:
   D: {quantity: relative_delay, unit: dimensionless}
-settings: {}
+settings:
+  bisection_steps: 80   # halvings of the bracket in the search for the half-maximal time (not the paper's; converged to machine precision)
 stochastic: false
+# the state graph of Fig. 7 (complete form), each rate as labelled there with Eqs. A1-A4; checked at
+# -100, 0 and +50 mV with the constants of Table I and RT/F = 25.5 mV (Fig. 2 legend)
+scheme:
+  states: [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, O, Cf]
+  transitions:
+    - {from: C1, to: C2, rate: "4*alpha0*exp((za*V)/VT)"}
+    - {from: C2, to: C3, rate: "3*alpha0*exp((za*V)/VT)"}
+    - {from: C2, to: C1, rate: "beta0*exp((-zb*V)/VT)"}
+    - {from: C2, to: C6, rate: "gamma0*exp((zg*V)/VT)"}
+    - {from: C3, to: C4, rate: "2*alpha0*exp((za*V)/VT)"}
+    - {from: C3, to: C2, rate: "2*beta0*exp((-zb*V)/VT)"}
+    - {from: C3, to: C7, rate: "2*gamma0*exp((zg*V)/VT)"}
+    - {from: C4, to: C5, rate: "alpha0*exp((za*V)/VT)"}
+    - {from: C4, to: C3, rate: "3*beta0*exp((-zb*V)/VT)"}
+    - {from: C4, to: C8, rate: "3*gamma0*exp((zg*V)/VT)"}
+    - {from: C5, to: C4, rate: "4*beta0*exp((-zb*V)/VT)"}
+    - {from: C5, to: C9, rate: "4*gamma0*exp((zg*V)/VT)"}
+    - {from: C6, to: C7, rate: "3*alpha0*exp((za*V)/VT)"}
+    - {from: C6, to: C2, rate: "delta0*exp((-zd*V)/VT)"}
+    - {from: C7, to: C8, rate: "2*alpha0*exp((za*V)/VT)"}
+    - {from: C7, to: C6, rate: "beta0*exp((-zb*V)/VT)"}
+    - {from: C7, to: C10, rate: "gamma0*exp((zg*V)/VT)"}
+    - {from: C7, to: C3, rate: "delta0*exp((-zd*V)/VT)"}
+    - {from: C8, to: C9, rate: "alpha0*exp((za*V)/VT)"}
+    - {from: C8, to: C7, rate: "2*beta0*exp((-zb*V)/VT)"}
+    - {from: C8, to: C11, rate: "2*gamma0*exp((zg*V)/VT)"}
+    - {from: C8, to: C4, rate: "delta0*exp((-zd*V)/VT)"}
+    - {from: C9, to: C8, rate: "3*beta0*exp((-zb*V)/VT)"}
+    - {from: C9, to: C12, rate: "3*gamma0*exp((zg*V)/VT)"}
+    - {from: C9, to: C5, rate: "delta0*exp((-zd*V)/VT)"}
+    - {from: C10, to: C11, rate: "2*alpha0*exp((za*V)/VT)"}
+    - {from: C10, to: C7, rate: "2*delta0*exp((-zd*V)/VT)"}
+    - {from: C11, to: C12, rate: "alpha0*exp((za*V)/VT)"}
+    - {from: C11, to: C10, rate: "beta0*exp((-zb*V)/VT)"}
+    - {from: C11, to: C13, rate: "gamma0*exp((zg*V)/VT)"}
+    - {from: C11, to: C8, rate: "2*delta0*exp((-zd*V)/VT)"}
+    - {from: C12, to: C11, rate: "2*beta0*exp((-zb*V)/VT)"}
+    - {from: C12, to: C14, rate: "2*gamma0*exp((zg*V)/VT)"}
+    - {from: C12, to: C9, rate: "2*delta0*exp((-zd*V)/VT)"}
+    - {from: C13, to: C14, rate: "alpha0*exp((za*V)/VT)"}
+    - {from: C13, to: C11, rate: "3*delta0*exp((-zd*V)/VT)"}
+    - {from: C14, to: C13, rate: "beta0*exp((-zb*V)/VT)"}
+    - {from: C14, to: O, rate: "gamma0*exp((zg*V)/VT)"}
+    - {from: C14, to: C12, rate: "3*delta0*exp((-zd*V)/VT)"}
+    - {from: O, to: C14, rate: "4*delta0*exp((-zd*V)/VT)/theta"}
+    - {from: O, to: Cf, rate: "kOCf"}
+    - {from: Cf, to: O, rate: "kCfO0*exp(zCfO*V/VT)"}
+  at:
+    - {alpha0: 1120, za: 0.25, beta0: 373, zb: 1.6, gamma0: 2800, zg: 0.32, delta0: 21.2, zd: 1.1, kOCf: 600, kCfO0: 3800, zCfO: 0.17, theta: 9.4, VT: 25.5, V: -100}
+    - {alpha0: 1120, za: 0.25, beta0: 373, zb: 1.6, gamma0: 2800, zg: 0.32, delta0: 21.2, zd: 1.1, kOCf: 600, kCfO0: 3800, zCfO: 0.17, theta: 9.4, VT: 25.5, V: 0}
+    - {alpha0: 1120, za: 0.25, beta0: 373, zb: 1.6, gamma0: 2800, zg: 0.32, delta0: 21.2, zd: 1.1, kOCf: 600, kCfO0: 3800, zCfO: 0.17, theta: 9.4, VT: 25.5, V: 50}

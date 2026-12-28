@@ -1,0 +1,201 @@
+# Models of this record judged against measurements printed in other records.
+
+# --- cross-validation job with hodgkin1952_inact (Hodgkin and Huxley 1952, J. Physiol. 116:497, ref-13) ---
+# (1) The steady state of the coupled model (Fig. 10) against the steady-state h of Table 1 there. kappa/lambda = 1,000 was
+# picked as the best fit to the h_inf curve of ref. 14, which was drawn through these same points: fit quality, not a test.
+# The model depends on V - V_rest only, so the resting potential is taken from the other record on both sides and cancels.
+- id: val_f10_K1000_inact_h38
+  model: coupled_steady_state
+  inputs: &ss {V_rest: 'hodgkin1952_inact/resting_potential_added', K: Kr_1000, am_coef: hh_am_coef, am_offset: hh_am_offset, am_scale: hh_am_scale, bm_coef: hh_bm_coef, bm_scale: hh_bm_scale}
+  sweep: {V: 'hodgkin1952_inact/h_star_38'}
+  output: not_inactivated
+  against: 'hodgkin1952_inact/h_star_38'
+  purpose: fit_quality
+  quantities: &ssq
+    'hodgkin1952_inact/membrane_displacement': membrane_potential
+    'hodgkin1952_inact/resting_potential': resting_potential
+    'hodgkin1952_inact/h_steady': not_inactivated_fraction
+  conditions_ok: &ssc >
+    The model has no temperature: a/b is taken from the m_inf^3 of ref. 14 and kappa/lambda is one constant. The other paper
+    finds that temperature has little effect on the steady-state relation between h and V (its p. 6). Its potentials are
+    displacements from rest; rest is put at -60 mV, which is also this paper's assumption (p. 15), and since the model
+    depends only on V - V_rest the value cancels.
+  basis: &ssb >
+    p. 15: "The third calculation shows that the model predicts a reasonable facsimile of the h_inf curve (14)" and
+    "The curve for kappa/lambda = 1,000 is the best fit to the h_inf curve although it is somewhat too steep". The paper sets
+    1 - x1z, the fraction of channels not inactivated, beside h_inf. That curve was drawn in ref. 14 (its Fig. 10) through
+    the h of Table 1 of hodgkin1952_inact, so what was fitted, through the curve, is this measurement: kappa/lambda, chosen
+    from three values.
+- id: val_f10_K1000_inact_h39
+  model: coupled_steady_state
+  inputs: *ss
+  sweep: {V: 'hodgkin1952_inact/h_star_39'}
+  output: not_inactivated
+  against: 'hodgkin1952_inact/h_star_39'
+  purpose: fit_quality
+  quantities: *ssq
+  conditions_ok: *ssc
+  basis: *ssb
+
+# (2) The course of inactivation in a two-pulse experiment: the coupled model with the rates of Table IV at -30 mV against
+# the circles of Fig. 3 there for V1 = -29 mV. The rates were fitted to Fig. 6a of this paper, another axon: a test.
+- id: val_two_pulse_inact_fig3_m29
+  model: coupled_two_pulse
+  inputs: {a: t4_a_m30, b: t4_b_m30, kappa: t4_kappa_m30, lam: t4_lambda_m30, eps: t4_epsilon_m30, pi_h: t4_pi_m30, x4_0: x4_start}
+  sweep: {t: 'hodgkin1952_inact/fig3_Vm29_pts'}
+  output: r
+  against: 'hodgkin1952_inact/fig3_Vm29_pts'
+  purpose: validation
+  quantities: {'hodgkin1952_inact/conditioning_duration': pulse_duration, 'hodgkin1952_inact/relative_na_current': normalized_test_current}
+  conditions_ok: >
+    With rest at -60 mV, this paper's assumption for the Hodgkin and Huxley axons (p. 15), V1 = -29 mV is a step to -31 mV;
+    the rates are those printed for -30 mV and are not interpolated. Axon 38 was at 5 degC in sea water; the rates were fitted
+    to currents recorded at 2 degC in 325 mM Na (Fig. 6), and their temperature is itself in doubt (q_temperature_table4).
+    Axon 38 started from rest, partly inactivated, and the model starts with no channel inactivated. With lambda = 0 that
+    does not matter for the current relative to the unconditioned one: channels already inactivated stay so and drop out of
+    the ratio. See q_val_inact_fig3.
+  basis: >
+    p. 13: "It is therefore not surprising that a lag was not observed by Hodgkin and Huxley (13) in their original description
+    of inactivation, for the shortest prepulse they used was 2 ms". The paper thus puts its two-pulse course, with its lag,
+    beside theirs, in words only; their Fig. 3 has a shorter step (q_val_inact_lag). Both quantities are the peak sodium current of a test pulse after a conditioning
+    pulse of duration t, relative to that with no conditioning pulse.
+
+# --- cross-validation job with armstrong1977 (part II, "the next paper") ---
+# The fraction of the sodium current that a long prepulse leaves, from the rates fitted to the pronase experiment (Table III).
+- id: val_two_pulse_armstrong_fig6_min
+  model: coupled_two_pulse
+  inputs: {t: prepulse_duration_armstrong_fig6, a: t3_a, b: t3_b, kappa: t3_kappa, lam: t3_lambda, eps: t3_epsilon, pi_h: t3_pi, x4_0: x4_start}
+  output: r
+  against: 'armstrong1977/INa_min_fig6_text'
+  purpose: validation
+  quantities:
+    'armstrong1977/residual_sodium_fraction': normalized_test_current
+    'armstrong1977/temperature': temperature
+  conditions_ok: >
+    The rates are those of Table III, for 0 mV and 10 degC; the measurement is at 8 degC and is the lowest level of the curve,
+    which part II's text puts at a prepulse of about +10 mV. No rates are printed for +10 mV. At the end of a prepulse this long
+    the result is set by lambda/(kappa + lambda), so a change of temperature acts only through the ratio of the two. The
+    measurement tests the current 0.7 ms after the prepulse, at -70 mV, during which some channels recover; the model gives the
+    fraction at the end of the prepulse, so it should lie somewhat below the measurement. See q_val_armstrong1977.
+  basis: >
+    p. 6: the test current "reflects the fraction of the channels that are activatable at the end of the" conditioning pulse,
+    which is what coupled_two_pulse computes. Both quantities are the peak I_Na of a test pulse after a prepulse, relative to
+    that with no prepulse. The rates were fitted to the current of a single pulse in one axon (Fig. 2a), not to a two-pulse
+    experiment, so the level reached in part II's two-pulse experiment is a test of them.
+
+# --- cross-validation job with clay2005 (a later review) ---
+# Fig. 11 there (data of Clay 2003a) plots the Na+ current left after a 50 ms prepulse. The curves of Fig. 10 here predict it.
+# kappa/lambda was chosen on the h_inf curve of ref. 14, not on these data: a test.
+- id: val_f10_K1000_clay2005_fig11
+  model: coupled_steady_state
+  inputs: {V_rest: V_rest_hh, K: Kr_1000, am_coef: hh_am_coef, am_offset: hh_am_offset, am_scale: hh_am_scale, bm_coef: hh_bm_coef, bm_scale: hh_bm_scale}
+  sweep: {V: 'clay2005/fig11_hh_d'}
+  output: not_inactivated
+  against: 'clay2005/fig11_hh_d'
+  purpose: validation
+  quantities:
+    'clay2005/membrane_potential': membrane_potential
+    'clay2005/na_inactivation_steady': not_inactivated_fraction
+  conditions_ok: &c05c >
+    The model is a steady state and has no temperature; the measurement follows a 50 ms prepulse, long against the 2 to 9 ms of
+    Table II (-45 to -35 mV), and clay2005 separates it from the slow inactivation of minutes. clay2005 does not print the
+    holding potential, the test potential, the temperature of this panel or what the points are relative to
+    (clay2005/q_fig11_protocol). Rest is this paper's assumption of -60 mV for the Hodgkin and Huxley axons, from which a/b is taken.
+  basis: >
+    p. 15: "The curve for kappa/lambda = 1,000 is the best fit to the h_inf curve", with 1 - x1z, the fraction of channels not
+    inactivated, set beside h_inf. clay2005 (p. 76, Fig. 11 legend) measures "Steady-state inactivation obtained with a 50 ms
+    duration pulse (results labeled HH)": the same quantity in other squid axons. It does not mention this model.
+  explained_by: q_val_clay2005_fig11
+- id: val_hinf_clay2005_fig11
+  model: hh_h_inf
+  inputs: {V_rest: V_rest_hh, ah_coef: hh_ah_coef, ah_scale: hh_ah_scale, bh_max: hh_bh_max, bh_offset: hh_bh_offset, bh_scale: hh_bh_scale}
+  sweep: {V: 'clay2005/fig11_hh_d'}
+  output: h
+  against: 'clay2005/fig11_hh_d'
+  purpose: validation
+  quantities:
+    'clay2005/membrane_potential': membrane_potential
+    'clay2005/na_inactivation_steady': h_inf_hh
+  conditions_ok: *c05c
+  basis: >
+    The h_inf curve of ref. 14 with rest at -60 mV, which this paper draws in Fig. 10 as the target of its own model (p. 15).
+    clay2005 labels these points "HH", the classical inactivation curve. The equation is Hodgkin and Huxley's, not this paper's;
+    it is run here to show whether the coupled model departs from the points more or less than its target does.
+  explained_by: q_val_clay2005_fig11
+
+# --- cross-validation job with gillespie1980 (Gillespie and Meves 1980, which disputes the lag found here) ---
+# (1) The claim that one-pulse and two-pulse time constants are the same, on one axon measured both ways there. (2) The two-pulse
+# time constant of the coupled model at -30 mV, the one potential of theirs for which rates are printed here.
+- id: val_same_tau_gillespie_prepulse
+  model: two_pulse_same_tau
+  inputs: {tau_h: tauh_prepulse_gillespie1980}
+  output: tau_c
+  against: 'gillespie1980/tau_h_fig12B'
+  purpose: validation
+  quantities: &qsame_gm {'gillespie1980/tau_h': tau_c_two_pulse, 'gillespie1980/conditioning_potential': membrane_potential, 'gillespie1980/temperature': temperature}
+  conditions_ok: &csame_gm >
+    Both time constants are of one axon there, at 15 mV and 1.2 degC in 1/5 sodium. The two-pulse value was measured with a 5 msec gap,
+    where the experiments here print none; the one-pulse value is from a fit with m and h free, not a single exponential through the decay.
+  basis: &bsame_gm >
+    p. 13: "the time course of inactivation is the same whether measured with a one pulse or a two pulse method", said of squid axons in
+    general. gillespie1980 (its p. 14) measured both in one axon, and itself calls its values similar.
+- id: val_same_tau_gillespie_no_prepulse
+  model: two_pulse_same_tau
+  inputs: {tau_h: tauh_no_prepulse_gillespie1980}
+  output: tau_c
+  against: 'gillespie1980/tau_h_fig12A'
+  purpose: validation
+  quantities: *qsame_gm
+  conditions_ok: *csame_gm
+  basis: *bsame_gm
+- id: val_tauc_m30_gillespie_gap
+  model: coupled_tau_methods
+  inputs: &im30_gm {a: t4_a_m30, b: t4_b_m30, kappa: t4_kappa_m30, lam: t4_lambda_m30, eps: t4_epsilon_m30, pi_h: t4_pi_m30, x4_0: x4_start}
+  output: tau_c
+  against: 'gillespie1980/tau_h_fig2A'
+  purpose: validation
+  quantities: {'gillespie1980/tau_h': tau_c_two_pulse, 'gillespie1980/conditioning_potential': membrane_potential, 'gillespie1980/temperature': temperature}
+  conditions_ok: &cm30_gm >
+    The conditioning pulse there goes to -30 mV, the potential of the row of Table IV used. The measurement is at 5.4 degC in an
+    intact Loligo forbesi axon in full sodium; the rates were fitted to currents recorded at 2 degC in 325 mM Na, and their temperature is
+    itself in doubt (q_temperature_table4). The model counts the channels not inactivated at the end of the conditioning
+    pulse; what becomes of them in a gap is not modelled. Its fitting window is added (t_end, skip_lag; q_methods_window).
+  basis: &bm30_gm >
+    p. 15: the fourth computation finds the time constant of inactivation of the model by the two-pulse method. gillespie1980 measured
+    the same time constant with two pulses at -30 mV, from the straight part of a semilogarithmic plot (its Fig. 2). The rates were
+    fitted to Fig. 6a here, another axon: a test.
+- id: val_tauc_m30_gillespie_no_gap
+  model: coupled_tau_methods
+  inputs: *im30_gm
+  output: tau_c
+  against: 'gillespie1980/tau_h_fig2C'
+  purpose: validation
+  quantities: {'gillespie1980/tau_h': tau_c_two_pulse, 'gillespie1980/conditioning_potential': membrane_potential, 'gillespie1980/temperature': temperature}
+  conditions_ok: *cm30_gm
+  basis: *bm30_gm
+  note: "the axon of val_tauc_m30_gillespie_gap, with no gap between the pulses, as in the two-pulse experiments here: not a further independent axon"
+
+# --- cross-validation job with hodgkin1952d (Hodgkin and Huxley 1952, ref. 14) ---
+# The steady state of the coupled model (Fig. 10) against the points of h_inf in Fig. 10 there, through which the curve it was fitted
+# to is drawn: fit quality. The resting potential is that record's own on both sides and cancels.
+- id: val_f10_K1000_hh1952d_fig10
+  model: coupled_steady_state
+  inputs: {V_rest: 'hodgkin1952d/resting_potential_added', K: Kr_1000, am_coef: hh_am_coef, am_offset: hh_am_offset, am_scale: hh_am_scale, bm_coef: hh_bm_coef, bm_scale: hh_bm_scale}
+  sweep: {V: 'hodgkin1952d/fig10_h_inf_pts'}
+  output: not_inactivated
+  against: 'hodgkin1952d/fig10_h_inf_pts'
+  purpose: fit_quality
+  explained_by: q_val_hodgkin1952d_f10
+  quantities:
+    'hodgkin1952d/membrane_potential_displacement': membrane_potential
+    'hodgkin1952d/resting_potential': resting_potential
+    'hodgkin1952d/h_inf': not_inactivated_fraction
+  conditions_ok: >
+    The model has no temperature: a/b is taken from the m_inf^3 of ref. 14 and kappa/lambda is one constant. The points are of three
+    axons at 3 to 19 degC, two of them displaced along the potential axis by that paper to give h = 0.6 at rest. The model depends on
+    V - V_rest only, so the assumed resting potential cancels.
+  basis: >
+    p. 15: "the model predicts a reasonable facsimile of the h_inf curve (14)" and "The curve for kappa/lambda = 1,000 is the best fit
+    to the h_inf curve although it is somewhat too steep". The curve is that of ref. 14, drawn there through these points, so
+    kappa/lambda was picked on them through the curve. The model sets 1 - x1z beside h_inf, as Fig. 10 here does.
+  note: "the points are those of Table 1 of hodgkin1952_inact, two axons displaced: the measurements of val_f10_K1000_inact_h38 and _h39 again, with a third axon, and not further independent data"

@@ -22,7 +22,7 @@ help:
 	@echo "plan      what the pipeline would run for a corpus, with budget caps"
 	@echo "read      run every job not yet done: read, audit, digitize, relate, validate, build"
 	@echo "build     validate and build a corpus's records into build/<name>/: Synthesis, report, overview"
-	@echo "site      copy the built overview into site/<name>/, which GitHub Pages serves (run build first)"
+	@echo "site      copy the built overview, synthesis.json, report.md and tables into site/<name>/ (run build first)"
 	@echo "clean     remove build outputs and caches"
 	@echo "(ingest, plan, read, build and site take CORPUS=<name>: make build site CORPUS=motor_clutch)"
 
@@ -61,6 +61,6 @@ build:
 clean:
 	rm -rf build .pytest_cache
 
-site:  # after a build: the overview, as GitHub Pages serves it (site/index.html is the landing page, kept by hand)
+site:  # after a build: the overview as GitHub Pages serves it, with the Synthesis it was built from (never a partial build)
 	$(NEED)
-	mkdir -p $(SITE) && rm -rf $(SITE)/img && cp -r $(OUT)/overview/. $(SITE)/
+	$(BG) publish $(OUT) $(SITE) --records $(RECORDS)

@@ -12,6 +12,8 @@ look at but that the design does not forbid.
 
 from __future__ import annotations
 
+import ast
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -21,11 +23,14 @@ from pathlib import Path
 import networkx as nx
 
 from . import precision as P
+from . import specimens as SP
 from . import units as U
 from .engine import Builder, parse_tolerance
+from .registry import check_record
 from .schema import AUTHORED_ORIGINS, ComparisonPurpose, Origin
+from .schemes import problems as scheme_problems
 from .sources import code_lines, read_cells, tree_digest
-from .store import LoadedRecord, RecordLoadError, load_record
+from .store import LoadedRecord, RecordLoadError, load_record, load_registry, load_specimens
 
 
 @dataclass
@@ -58,6 +63,44 @@ _OCR_MAP = str.maketrans({
 
 
 CATEGORY = "category"  # the unit and dimension of a label (DECISIONS, Categorical results)
+
+def _value_or_none(text: str | None) -> float | None:
+    try:
+        return P.parse(text).value if text is not None else None
+    except P.PrintedError:
+        return None
+
+
+def bound_value(ref, end: str, unit: str) -> float:
+    """The value a datum gives as one end of a range, in a unit: its own value, or the matching end if it is printed as a range."""
+    p = P.parse(ref.printed)
+    x = (p.lo if end == "lower" else p.hi) if p.how == "range" else p.value
+    return U.convert(x, ref.unit, unit, getattr(ref, "scale", "linear"), "linear")
+
+
+def _trivial(x: float) -> bool:
+    """A number code holds for its own sake: a small whole number, a half, or a power of ten."""
+    if (x == int(x) and abs(x) <= 12) or abs(x) == 0.5:
+        return True
+    lg = math.log10(abs(x))
+    return abs(lg - round(lg)) < 1e-12
+
+
+def code_constants(path: Path) -> list[float]:
+    """The numbers written in a model's code, a leading minus included, without those any code holds."""
+    try:
+        tree = ast.parse(path.read_text())
+    except (OSError, SyntaxError, ValueError):
+        return []
+    neg = {id(n.operand) for n in ast.walk(tree) if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub)}
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            x = -float(n.value) if id(n) in neg else float(n.value)
+            if math.isfinite(x) and not _trivial(x):
+                out.add(x)
+    return sorted(out)
+
 
 def _norm(s: str) -> str:
     s = unicodedata.normalize("NFKD", s).lower().translate(_OCR_MAP)
@@ -117,6 +160,11 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
                 E(f"run {r.id}: output id {oid!r} collides with an existing {ids[oid]}")
             ids[oid] = "output"
     quantities = {q.id: q for q in rec.quantities}
+    printed_numbers: dict[float, str] = {}  # number -> the values of the record printed as it
+    for x in sorted([*rec.data, *rec.added], key=lambda x: x.id):
+        num = _value_or_none(getattr(x, "printed", None))
+        if num is not None and not _trivial(num):
+            printed_numbers[num] = ", ".join(filter(None, [printed_numbers.get(num), f"{x.id} ({x.printed} {x.unit})"]))
 
     # ---- quantities ---------------------------------------------------------
     for q in rec.quantities:
@@ -126,6 +174,53 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
             U.parse_dimension(q.dimension)
         except U.UnitError as e:
             E(f"quantity {q.id}: {e}")
+
+    # sign and reference conventions (DECISIONS, Sign and reference conventions)
+    refs_here = {x.id: x for x in [*rec.data, *rec.added]}
+    for q in rec.quantities:
+        cv = q.convention
+        if cv is None or cv.reference != "relative":
+            continue
+        if cv.relative_to is None:
+            W(f"quantity {q.id}: its values are relative to a reference the record does not give (convention.relative_to): "
+              f"they cannot be compared with another record's until it is given or added")
+            continue
+        ref = refs_here.get(cv.relative_to)
+        if ref is None:
+            E(f"quantity {q.id}: convention is relative to {cv.relative_to!r}, which is not a datum or added input of this record")
+        elif getattr(ref, "printed", None) is None:
+            E(f"quantity {q.id}: convention is relative to {cv.relative_to!r}, which is not a single printed value")
+        elif ref.quantity in quantities:
+            try:
+                same = U.parse_dimension(quantities[ref.quantity].dimension) == U.parse_dimension(q.dimension)
+            except U.UnitError:
+                same = True
+            if not same:
+                E(f"quantity {q.id}: convention is relative to {cv.relative_to!r}, of another dimension")
+
+    # links a job looked for and did not enter (DECISIONS, Sources with no tested link)
+    for dc in rec.declined:
+        if dc.with_ == rec.source.id:
+            E(f"declined {dc.id}: names this record ({rec.source.id}) as the other side")
+        if not dc.reason.strip():
+            E(f"declined {dc.id}: needs its reason")
+
+    # the specimens the corpus names for this record (DECISIONS, Specimen identity)
+    try:
+        for spid, label in SP.unused_labels(lr, load_specimens(lr.path)):
+            W(f"specimens.yaml gives this record the label {label!r} for {spid}, which none of its data or runs carries")
+    except RecordLoadError as e:
+        W(f"the corpus's specimens cannot be read: {e}")
+
+    # the corpus's quantity registry, if it has one (DECISIONS, Quantity registry)
+    try:
+        reg_errors, reg_warnings = check_record(lr, load_registry(lr.path))
+    except RecordLoadError as e:
+        reg_errors, reg_warnings = [], [f"the corpus registry cannot be read: {e}"]
+    for e in reg_errors:
+        E(e)
+    for w in reg_warnings:
+        W(w)
 
     def check_unit(where: str, unit: str, qid: str):
         if qid not in quantities:
@@ -221,6 +316,17 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
             if not ok:
                 E(f"{where}: printed {text!r}, but its cell in {c.sheet}!{c.cells} holds {cell}")
 
+    datum_ids = {d.id for d in rec.data}
+
+    def fitted_to(where: str, names: list[str], own: str | None = None) -> None:
+        """The data a value or a model is fitted to are data of this record, or '<record>/<datum>' of another
+        (which only a build of both can check)."""
+        for name in names:
+            if name == own:
+                E(f"{where}: fitted_to names the value itself")
+            elif "/" not in name and name not in datum_ids:
+                E(f"{where}: fitted_to refers to unknown datum {name!r}")
+
     # ---- data ---------------------------------------------------------------
     for d in rec.data:
         where = f"datum {d.id}"
@@ -255,6 +361,27 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
                 E(f"{where}: {e}")
         if d.tuned_to and d.tuned_to not in ids:
             E(f"{where}: tuned_to refers to unknown {d.tuned_to!r}")
+        # the kind of value (DECISIONS, Kind of value)
+        if d.n is not None and d.n < 1:
+            E(f"{where}: n is {d.n}")
+        if d.stat == "single" and d.n is not None and d.n > 1:
+            E(f"{where}: a single value cannot summarise n = {d.n}; say `stat: mean` or `median`")
+        if d.spread is not None:
+            try:
+                nums = [P.parse(x).value for x in ([getattr(d.spread, d.spread.kind)] if d.spread.kind in ("sd", "sem")
+                                                   else getattr(d.spread, d.spread.kind))]
+            except P.PrintedError as e:
+                E(f"{where}: spread: {e}")
+            else:
+                here = _value_or_none(d.printed)
+                if len(nums) == 2 and nums[0] > nums[1]:
+                    E(f"{where}: spread {d.spread.kind} runs from {nums[0]} down to {nums[1]}; give [lower, upper]")
+                elif len(nums) == 2 and here is not None and not (nums[0] <= here <= nums[1]):
+                    W(f"{where}: its {d.spread.kind} [{nums[0]}, {nums[1]}] does not hold the value {d.printed} "
+                      f"(check the unit and the convention the spread is printed in)")
+                if d.stat == "single" and d.spread.kind in ("sd", "sem"):
+                    W(f"{where}: a single value with an {d.spread.kind}; say what the spread is over (`stat`, `n`)")
+        fitted_to(where, d.fitted_to, d.id)
         if d.from_datum and not d.from_source:
             E(f"{where}: from_datum needs from_source")
         for k in d.conditions:
@@ -281,6 +408,7 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     for a in rec.added:
         where = f"added {a.id}"
         check_unit(where, a.unit, a.quantity)
+        fitted_to(where, a.fitted_to)
         for t in [a.printed, *a.alternatives]:
             try:
                 P.parse(t)
@@ -331,7 +459,15 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
                 P.parse(t)
             except P.PrintedError as e:
                 E(f"{where}: {e}")
-        if not any(d.figure == fr.id for d in rec.data):
+        if fr.second_of is not None:
+            first = next((f for f in rec.figures if f.id == fr.second_of), None)
+            if first is None or first is fr:
+                E(f"{where}: it is a second reading of {fr.second_of!r}, which is not another reading of this record")
+            elif first.second_of is not None:
+                E(f"{where}: it is a second reading of {fr.second_of!r}, itself a second reading; name the first")
+            elif (first.x.quantity, first.y.quantity) != (fr.x.quantity, fr.y.quantity):
+                E(f"{where}: a second reading reads the same quantities on the same axes as {fr.second_of!r}")
+        elif not any(d.figure == fr.id for d in rec.data):
             W(f"{where}: no datum uses this reading")
     if rec.figures and lr.source_file() is None:
         # the PDF is never committed: the numbers saved by a build that read it stand in for it,
@@ -346,11 +482,30 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
             msg += f", and {', '.join(missing)} (no saved reading for its recipe) {'is' if len(missing) == 1 else 'are'} left out"
         W(msg)
 
+    differs = lr.source_differs()
+    if differs and rec.figures:
+        W(f"the source file {rec.source.file!r} is not the one this record was read from ({differs}): figure readings "
+          f"({', '.join(f.id for f in rec.figures[:6])}{', ...' if len(rec.figures) > 6 else ''}) are not read from it; "
+          f"fetch the pinned file (`boxgraph fetch`)")
+    seen_requests = set()
+    for rq in rec.reading_requests:
+        where = f"reading request {rq.id}"
+        if rq.id in seen_requests:
+            E(f"{where}: listed twice")
+        seen_requests.add(rq.id)
+        if page_lo is not None and not (page_lo <= rq.page <= page_hi):
+            E(f"{where}: page {rq.page} is outside this source's pages {page_lo}-{page_hi}")
+        if rq.region is not None and (len(rq.region) != 4 or rq.region[0] >= rq.region[2] or rq.region[1] >= rq.region[3]):
+            E(f"{where}: `region` is [x0, y0, x1, y1] with x0 < x1 and y0 < y1")
+        if rq.second_of is not None and (rq.second_of == rq.id or not any(f.id == rq.second_of and f.second_of is None for f in rec.figures)):
+            E(f"{where}: it asks for a second reading of {rq.second_of!r}, which is not a first reading of this record")
+
     # ---- models -------------------------------------------------------------
     question_about = {x for q in rec.questions for x in q.about}
     for m in rec.models:
         where = f"model {m.id}"
         check_citation(where, m.stated)
+        fitted_to(where, m.fitted_to)
         for sym, port in {**m.inputs, **m.outputs}.items():
             check_unit(f"{where} port {sym}", port.unit, port.quantity)
             if (port.categories is not None) != (port.unit == CATEGORY):
@@ -363,8 +518,43 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
         if m.runnable:
             if m.id not in lr.model_code:
                 E(f"{where}: runnable but has no model.py")
+            else:  # a constant the paper prints belongs on the graph (DECISIONS, Printed constants in code)
+                held = [(x, printed_numbers[x]) for x in code_constants(lr.model_code[m.id]) if x in printed_numbers]
+                if held:
+                    W(f"{where}: model.py holds {'; '.join(f'{x:g}, which the record prints as {who}' for x, who in held)}: "
+                      f"make each an input of the model, so that the value is on the graph and can be varied")
         elif m.id not in question_about:
             E(f"{where}: cannot be made runnable, so it needs an open question about it saying why")
+        for sym, port in sorted(m.outputs.items()):
+            if port.range is not None or port.referent is not None:
+                E(f"{where} port {sym}: a range or a referent belongs to an input")
+        for sym, port in sorted(m.inputs.items()):  # ranges (DECISIONS, Ranges and referents): every bound cites a datum
+            if port.range is None:
+                continue
+            ends = {}
+            for end in ("lower", "upper"):
+                b = getattr(port.range, end)
+                if "/" in b.datum:
+                    continue  # another record's value: resolved by the build
+                ref = refs_here.get(b.datum)
+                if ref is None:
+                    E(f"{where} input {sym}: its {end} bound cites {b.datum!r}, which is not a datum or added input of this record")
+                elif getattr(ref, "printed", None) is None:
+                    E(f"{where} input {sym}: its {end} bound cites {b.datum!r}, which is not a single printed value")
+                elif not U.same_dimension(ref.unit, port.unit):
+                    E(f"{where} input {sym}: its {end} bound {b.datum!r} is in {ref.unit!r}, which does not fit the port's {port.unit!r}")
+                else:
+                    try:
+                        ends[end] = bound_value(ref, end, port.unit)
+                    except (P.PrintedError, U.UnitError) as e:
+                        E(f"{where} input {sym}: its {end} bound {b.datum!r}: {e}")
+            if len(ends) == 2 and not ends["lower"] < ends["upper"]:
+                E(f"{where} input {sym}: its lower bound ({ends['lower']:g}) is not below its upper bound ({ends['upper']:g})")
+            if port.range.scale == "log" and ends.get("lower", 1) <= 0:
+                E(f"{where} input {sym}: a range on a log scale needs a lower bound above zero")
+        if m.scheme is not None:
+            for prob in scheme_problems(m.scheme):
+                E(f"{where}: scheme: {prob}")
         if m.runnable and not any(r.model == m.id for r in rec.runs):
             W(f"{where}: never run")
         if m.stochastic and "seed" not in m.settings:
@@ -668,6 +858,13 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
     if not any(c.purpose == ComparisonPurpose.reproduction for c in rec.comparisons) and rec.models:
         W("no reproduction comparisons: nothing in this paper is checked against itself")
 
+    # ---- causes: a miss may name the question or the corrected model that explains it ---------------
+    cause_ids = {q.id for q in rec.questions} | {m.id for m in rec.models if m.corrections}
+    for what, items in (("comparison", rec.comparisons), ("validation", rec.validations)):
+        for c in items:
+            if c.explained_by and c.explained_by not in cause_ids:
+                E(f"{what} {c.id}: explained_by {c.explained_by!r} is neither a question nor a model with corrections")
+
     # ---- questions, references, relations ------------------------------------
     known = set(ids) | {q.id for q in rec.quantities} | {f"quantity:{q.id}" for q in rec.quantities}
     for q in rec.questions:
@@ -685,11 +882,18 @@ def validate(lr: LoadedRecord, run: bool = True, cache_dir: Path | None = None) 
 
     # ---- every model that can run does run -----------------------------------
     if run and not rep.errors:
-        b = Builder(lr, cache_dir=cache_dir).build()
+        builder = Builder(lr, cache_dir=cache_dir)
+        b = builder.build()
         for p in b.problems:
             E(p)
         for w in b.warnings:
             W(w)
+        # a model's two code paths may not drift apart (DECISIONS, Running a model from the command line)
+        for r in sorted(rec.runs, key=lambda r: r.id):
+            if r.id in b.runs and b.runs[r.id].ok:
+                differs = builder.check_batch(r)
+                if differs:
+                    E(f"run {r.id}: {differs}")
     return rep
 
 

@@ -1,0 +1,20 @@
+id: convergence_across_runs
+name: mean and percentile band over the HH ModelSMC runs of the running-best -log p(xo|m) per iteration (Fig. 4(a)), from summary.csv
+role: processing
+software: true
+stated: {file: figures/Fig_4_Hodgkin_Huxley/notebooks/base_panels.ipynb, lines: "306", quote: "mean = np.mean(run_curves, axis=0)"}
+equation: >
+  per run: r_t = min_{j<=t} min over the particles of iteration j of neg_log_marginal_NLE, t = 0..max_time_step;
+  mean_t = mean over runs of r_t; band = [2.5th, 97.5th] percentile over runs of r_t
+inputs: {}
+outputs:
+  mean: {quantity: neg_log_ml_across_runs, unit: dimensionless, curve: {quantity: smc_iteration, unit: dimensionless}}
+  band_hi: {quantity: neg_log_ml_across_runs, unit: dimensionless, curve: {quantity: smc_iteration, unit: dimensionless}, description: "the upper percentile over the runs"}
+  band_lo: {quantity: neg_log_ml_across_runs, unit: dimensionless, curve: {quantity: smc_iteration, unit: dimensionless}, description: "the lower percentile over the runs"}
+  n_runs: {quantity: run_count, unit: dimensionless, description: "runs in summary.csv"}
+settings:
+  folder: main_results/allen/modelsmc/sonnet   # notebook line 48: results_dir
+  metric: neg_log_marginal_NLE                 # notebook line 73: the config's task.metric_to_optimize
+  max_time_step: 10                            # notebook line 287; the runs have 15 iterations (q_fig4a_ten_iterations)
+  upper_percentile: 97.5                       # notebook line 307
+  lower_percentile: 2.5                        # notebook line 308

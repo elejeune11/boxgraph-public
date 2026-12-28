@@ -4,7 +4,8 @@
   python -m pipeline.run_papers --corpus motor_clutch [--papers a,b] [--stages ...] [--concurrency 3]
 
 Stages: ingest (code) -> read -> audit -> digitize (one agent per paper and
-stage, papers in parallel; released code or data is only read) -> relate
+stage, papers in parallel; released code or data is read, and audited against
+the source itself where it is present) -> relate
 (one agent per pair of records that show a sign of a relation, see
 pipeline/pairs.py) -> validate (one agent per related pair: each one's models
 against the other's measurements) -> build (code). Every agent job is gated
@@ -112,8 +113,9 @@ def _with_extra(js: list[Job], extra: str) -> list[Job]:
 
 def jobs(model: str, budget_read: float, budget_audit: float, budget_relate: float, extra: str = "",
          budget_digitize: float | None = None) -> dict[str, list[Job]]:
-    """The per-paper jobs: read, then audit, then digitize, for every paper in the corpus list.
-    (Relation jobs depend on which records exist; see relate_jobs.)"""
+    """The per-paper jobs: read, then audit, then digitize, for every paper in the corpus list. Released code
+    or data is read, and audited against the source itself where that is present; an entry is finished once
+    read (stages_of). (Relation jobs depend on which records exist; see relate_jobs.)"""
     ps = papers()
     ids = [p["id"] for p in ps]
     today = dt.date.today().isoformat()
@@ -130,6 +132,15 @@ def jobs(model: str, budget_read: float, budget_audit: float, budget_relate: flo
                 allowed_tools=[*reader_tools(p["id"]), f"Bash({VENV}/boxgraph digest:*)"],
                 append_system_prompt_file=guide, model=model, max_turns=400, budget_usd=budget_read, max_attempts=3,
                 depends_on=[f"read:{x}" for x in p.get("papers") or []], writable=mine))
+            if (ROOT / p["file"]).exists():  # a second reading needs the source itself: there are no page images
+                audit = "audit_code.md" if p["kind"] == "software" else "audit_data.md"
+                out["audit"].append(Job(
+                    id=f"audit:{p['id']}", kind="audit", prompt=(PROMPTS / audit).read_text().format(**fmt, date=today),
+                    cwd=str(ROOT),
+                    validate=_gate_with_log(p["id"], "audit.md", "the audit must log its changes and disagreements there"),
+                    allowed_tools=[*reader_tools(p["id"]), f"Bash({VENV}/boxgraph digest:*)"],
+                    append_system_prompt_file=guide, model=model, max_turns=300, budget_usd=budget_audit, max_attempts=2,
+                    depends_on=[f"read:{p['id']}"], writable=mine, fresh=[f"{RECORDS}/{p['id']}/audit.md"]))
             continue
         fmt = dict(id=p["id"], records=RECORDS, file=p["file"], first=p["pages"][0], last=p["pages"][1], page_note=p.get("note", ""),
                    others=", ".join(i for i in ids if i != p["id"]) or "none", date=today, model=model)
@@ -156,9 +167,54 @@ def jobs(model: str, budget_read: float, budget_audit: float, budget_relate: flo
     return out
 
 
+SECOND = """This is a SECOND, INDEPENDENT reading of a figure the record already reads as `{first}`. Its purpose is to
+measure how far two readings of the same figure differ, so it is worth nothing if it copies the first. Do not open
+`readings.json`, the `figures.yaml` entry `{first}`, its code under `figures/`, or the images of it under `figwork/`.
+Choose your own crop from the page, find the tick marks yourself, and read the same curve or points at the same x
+positions: {at}. Read the same quantities in the same units as the first reading ({axes})."""
+
+
+def reading_jobs(model: str, budget: float, extra: str = "") -> list[Job]:
+    """One job per figure reading that a record asks for (its reading_requests.yaml) and whose page is there:
+    requests whose source is absent wait, and are run once `boxgraph fetch` has brought it."""
+    from boxgraph.fetch import reading_queue
+    from boxgraph.store import load_record
+
+    files = {p["id"]: p["file"] for p in papers()}
+    today = dt.date.today().isoformat()
+    out = []
+    for q in reading_queue(ROOT / RECORDS, root=ROOT):
+        rid, req = q["record"], q["id"]
+        if q["state"] != "ready" or rid not in files:
+            continue
+        second, field, datum = "", "", (
+            f"Make it a datum in `{RECORDS}/{rid}/data.yaml` (`figure: {req}`, origin as the figure shows), and, where one "
+            "of the record's models can produce it, a run and a comparison.")
+        if q.get("second_of"):
+            first = next(f for f in load_record(ROOT / RECORDS / rid).record.figures if f.id == q["second_of"])
+            second = SECOND.format(first=first.id, at=", ".join(first.at) or "every point or bar the figure shows",
+                                   axes=f"x: {first.x.quantity} in {first.x.unit}; y: {first.y.quantity} in {first.y.unit}")
+            field = f", with `second_of: {first.id}`"
+            datum = "Add no datum: the build compares this reading with the first, point by point."
+        prompt = (PROMPTS / "reading.md").read_text().format(
+            id=rid, records=RECORDS, file=files[rid], request=req, where=q["where"], page=q["page"], what=q["what"],
+            region=q.get("region") or "not given", why=q.get("why") or "not said", second=second, second_field=field,
+            datum=datum, date=today)
+        has = (f"{VENV}/python -c \"import sys, yaml; sys.exit(0 if any(f.get('id') == '{req}' for f in "
+               f"yaml.safe_load(open('{RECORDS}/{rid}/figures.yaml')) or []) else 1)\" "
+               f"|| {{ echo 'no reading {req} in figures.yaml'; exit 1; }}")
+        out.append(Job(
+            id=f"reading:{rid}+{req}", kind="reading", prompt=prompt, cwd=str(ROOT),
+            validate=["sh", "-c", f"{_validate(rid)} && {has}"],
+            allowed_tools=[*reader_tools(rid), f"Bash({VENV}/boxgraph figure:*)", "Bash(pdftoppm:*)", "Bash(mkdir:*)"],
+            append_system_prompt_file=str(PROMPTS / "record_guide.md"), model=model, max_turns=200, budget_usd=budget,
+            max_attempts=2, locks=[rid], writable=[f"{RECORDS}/{rid}/**"]))
+    return _with_extra(out, extra)
+
+
 def relate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: float, extra: str = "") -> list[Job]:
     """One relation job per pair of records. Each may edit only its two records' relations, questions,
-    quantities and models, and holds a lock on both, so two jobs never edit one record at once."""
+    quantities, models and declined links, and holds a lock on both, so two jobs never edit one record at once."""
     guide = str(PROMPTS / "record_guide.md")
     out = []
     for (a, b), reasons in sorted(pairs.items()):
@@ -167,7 +223,7 @@ def relate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: flo
                  f"Bash({VENV}/python:*)", *READ_ONLY_SHELL, *write_rules(f"{check}/**")]
         writable = [f"{check}/**"]
         for rid in (a, b):
-            for f in ("relations.yaml", "questions.yaml", "quantities.yaml", "cited.yaml", "models/**"):
+            for f in ("relations.yaml", "questions.yaml", "quantities.yaml", "cited.yaml", "declined.yaml", "models/**"):
                 tools += write_rules(f"{RECORDS}/{rid}/{f}")
                 writable.append(f"{RECORDS}/{rid}/{f}")
         prompt = (PROMPTS / "relate.md").read_text().format(
@@ -183,7 +239,8 @@ def relate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: flo
 
 def validate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: float, extra: str = "") -> list[Job]:
     """One validation job per pair of records: the models of each judged against the other's measurements.
-    Each may write only its two records' validations, pipelines, added inputs and questions, and locks both."""
+    Each may write only its two records' validations, pipelines, added inputs, questions and declined links, and
+    locks both."""
     guide = str(PROMPTS / "record_guide.md")
     out = []
     for (a, b), reasons in sorted(pairs.items()):
@@ -192,7 +249,7 @@ def validate_jobs(pairs: dict[tuple[str, str], list[str]], model: str, budget: f
                  f"Bash({VENV}/python:*)", *READ_ONLY_SHELL, *write_rules(f"{check}/**")]
         writable = [f"{check}/**"]
         for rid in (a, b):
-            for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml"):
+            for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml", "declined.yaml"):
                 tools += write_rules(f"{RECORDS}/{rid}/{f}")
                 writable.append(f"{RECORDS}/{rid}/{f}")
         prompt = (PROMPTS / "validate.md").read_text().format(
@@ -213,9 +270,9 @@ def select(js: dict[str, list[Job]], stages: list[str], only: list[str] | None,
            job_ids: list[str] | None = None) -> list[Job]:
     """The jobs of the chosen stages, for the chosen papers (all if `only` is None); a relation job
     is kept when either of its papers is chosen. `job_ids`, if given, keeps only those jobs."""
-    out = [j for s in (*PER_PAPER, "relate", "validate") if s in stages for j in js.get(s, [])]
+    out = [j for s in (*PER_PAPER, "reading", "relate", "validate") if s in stages for j in js.get(s, [])]
     if only is not None:
-        out = [j for j in out if set(_paper_ids(j)) & set(only)]
+        out = [j for j in out if set(_paper_ids(j)[:1 if j.kind == "reading" else None]) & set(only)]
     if job_ids is not None:
         out = [j for j in out if j.id in job_ids]
     return out
@@ -301,6 +358,29 @@ def _build(title: str) -> int:
     return subprocess.run([str(ROOT / VENV / "boxgraph"), "build", RECORDS, "--out", BUILD, "--cache", CACHE, "--save-readings", "--title", title,
                            *content],
                           cwd=ROOT, check=False).returncode
+
+
+def _save_readings(rid: str) -> bool:
+    """Read one record's figures from their pages and save the numbers beside it; whether the file changed."""
+    from boxgraph.engine import read_and_save
+    from boxgraph.store import load_record
+
+    return read_and_save(load_record(ROOT / RECORDS / rid), cache_dir=ROOT / CACHE)
+
+
+def save_new_readings(results: dict[str, dict]) -> list[str]:
+    """Save the readings of every record a figure job (digitize, or a reading asked for) has just passed on, so
+    that they are beside the record whether or not a build follows the run. Returns the records read."""
+    rids = sorted({_paper_ids_of(jid)[0] for jid, r in results.items()
+                   if jid.startswith(("digitize:", "reading:")) and r.get("status") == "passed"})
+    for rid in rids:
+        try:
+            changed = _save_readings(rid)
+        except Exception as e:  # noqa: BLE001 - the job passed; what could not be saved is said, and a build saves it
+            print(f"{rid}: its figure readings could not be saved ({e}); a build with --save-readings saves them", flush=True)
+            continue
+        print(f"{rid}: figure readings {'saved' if changed else 'already saved'} in {RECORDS}/{rid}/readings.json", flush=True)
+    return rids
 
 
 def _lock(state: Path):
@@ -401,8 +481,10 @@ def main(argv=None) -> int:
     # code and data are related to their papers; papers to what their entries name
     manual = {p["id"]: [*(p.get("relate_with") or []), *(p.get("papers") or [])] for p in ps}
     done = load_completed(LEDGER)
-    per = select(jobs(a.model, a.budget_read, a.budget_audit, a.budget_relate, extra=extra,
-                      budget_digitize=a.budget_digitize), stages, only, job_ids)
+    all_jobs = jobs(a.model, a.budget_read, a.budget_audit, a.budget_relate, extra=extra, budget_digitize=a.budget_digitize)
+    if "reading" in stages:  # figure readings asked for whose pages are there; asked for by name, never by default
+        all_jobs["reading"] = reading_jobs(a.model, a.budget_digitize, extra=extra)
+    per = select(all_jobs, stages, only, job_ids)
 
     def ready() -> list[str]:  # records whose per-paper jobs are all done
         return [e["id"] for e in ps if all(f"{s}:{e['id']}" in done for s in stages_of(e))]
@@ -437,6 +519,8 @@ def main(argv=None) -> int:
     if "ingest" in stages:
         finished = finished_ids(ps, done)
         for p in ps:
+            if only is not None and p["id"] not in only:  # --papers limits every stage
+                continue
             absent = p["id"] in finished and not (ROOT / p["file"]).exists()  # done; its pages are not needed
             need = None if p.get("kind") in ("software", "dataset") or absent else _ingest_needed(p)
             if not need:
@@ -477,6 +561,7 @@ def _runs(a, o, todo, done, stages, only, job_ids, manual, extra, ps, results, f
     if todo:
         results.update(_run(o, todo, done))
         done = load_completed(LEDGER)
+        save_new_readings(results)
     if "relate" in stages:
         pairs, shape_only = split_pairs(candidate_pairs(ROOT / RECORDS, ready(), manual))
         for (x, y), why in shape_only.items():

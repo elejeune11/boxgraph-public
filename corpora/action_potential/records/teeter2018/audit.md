@@ -89,3 +89,114 @@ Second reading, 2026-12-10, against the page images and text of
   recorded as `q_table7_features_not_run` (unstated_input).
 
 Validator: SOUND (0 errors, 0 warnings), with every model run.
+
+## Second audit
+
+2026-12-22. An independent second reading against the page images (pp. 5, 6, 10, 12, 38, 39, 40, 42, 43,
+44-47) and the page text. Nothing was deleted; no printed value, equation, added input or run was changed.
+Figures were not read or rendered.
+
+### Checked, no change
+
+- p. 5, Table 2 (`ev_table2`, `n_per_level_table2`) and the text percentages and spike cut lengths
+  (`ev_text_inhibitory_g2_g5`, `ev_text_excitatory_g2_g5`, `cut_text_inhibitory`, `cut_text_excitatory`): match.
+- p. 6, Fig. 2 table (`n_lines_excitatory`, `n_lines_inhibitory`, `n_groups`, `n_inhibitory`, `n_excitatory`,
+  `n_all`) and the stimulus durations in its caption: match.
+- p. 10, Table 3: the medians of all 19 rows (`ev_table3_*`), the n column (`n_*_table3`) and the bracketed
+  values of the first three rows (`ev_table3_*_q1`, `_q3`): match, NaN cells of Chat included.
+- pp. 7, 8, 9, 56, 57: `avoi_bound_main`, `ari_text_cre`, `avoi_text_cre`, `ev_biophys_passive`,
+  `ev_biophys_active`, `ev_discussion_all_g1`, `avoi_bound_si`, `n_cells_avoi`, `n_per_level_si`: match.
+- p. 38, SI Table 2 (`R_groups`, `C_groups`, `tau_groups`, `EL_groups`, `thinf_groups`, `dthinf_groups`, and the
+  scalars `R_*`, `C_*`, `EL_*`, `thinf_*`, `RASC_*`, `Q1_*`): all 18 rows match, signs and row order included.
+- p. 39, SI Table 3 (`Q2_*`, `cut_si_*`, `fv_*`, `dV_*`, `aspike_*`, `inv_bs_*`, `avbv_*`, `log10bv_*`): match,
+  with the units of the column heads (a_spike in V, 1/b_spike in s).
+- p. 40, SI Table 4 (`R_clusters`, `C_clusters`, `tau_clusters`, `EL_clusters`, `thinf_clusters`,
+  `dthinf_clusters`) and p. 42, SI Table 6 (`Ithreshold_clusters`): all 16 rows match.
+- Models `glif1`-`glif5` against main Eqs. 1-8 (p. 12) and SI Eqs. 1-12 (pp. 44-46): as printed, including
+  `- delta V` in Eq. 5 / SI Eqs. 4, 9, 12 (the SI text on p. 46 writes `+ delta V`; already `q_reset_sign`) and
+  f_j = 1 (p. 12) against exp(-k_j delta t) (p. 45; already `q_fj_value`). The 0.2 ms step is printed (p. 53).
+  `glif_params`, `tau_rc`, `threshold_above_rest`, `ev_ratio`: as stated.
+- `added.yaml`: every added input has a basis and alternatives. No change.
+- No transcription error was found.
+
+### Added
+
+- `taum_clusters_feature`, `Ri_clusters_feature`, `Vrest_clusters_feature`, `Vthreshold_clusters_feature`
+  (p. 42, SI Table 6) and `fI_slope_clusters_feature` (p. 43, SI Table 7): the medians of the 16 clusters,
+  checked against the page images; quartiles left out as for `Ithreshold_clusters`. Each carries
+  `stimulus_duration: "1 s"` (the features are from one-second steps, p. 14) and `stat: median`.
+- Quantities `input_resistance` (the measured R_i), `spike_threshold_long_square`, `fi_slope`.
+- Comparisons `cmp_tau_clusters_feature` (GLIF tau = RC of SI Table 4 against the measured tau_m) and
+  `cmp_EL_clusters_Vrest` (E_L against V_rest), purpose validation. Neither gets a verdict word: the
+  measured medians print quartiles, not one spread.
+
+### Disagreements and new questions
+
+- `q_vrest_vs_el` (reading, p. 42): the note of `Ithreshold_clusters` says V_rest "matches" E_L row by row;
+  the columns differ in 14 of 16 rows, by up to 0.6 mV. The note is left as written.
+- `q_table5_cluster_parameters` (reading, p. 41): `q_table7_features_not_run` and the "Not entered" bullet
+  above say the per-cluster reset-rule, threshold and spike-cut parameters are not printed. SI Table 5
+  prints them for all 16 clusters; only the choice of basis time constants is missing. A GLIF4 run per
+  cluster against the f-I slope of SI Table 7 is therefore possible; it was not made here (the first
+  reader's choice of protocol), and SI Table 5 is not entered.
+- `q_threshold_long_vs_short` (unexplained_difference, p. 42): the long-square V_threshold medians lie 2.9 to
+  12 mV above the Theta_inf medians of the same clusters; bears on `q_rheobase_clusters`.
+- `q_temperature_not_printed` (unstated_input): no temperature, solution or junction-potential statement
+  anywhere in the 58 pages.
+- `q_ri_not_compared_with_glif_r`, `q_registry_mapping_choices` (bookkeeping).
+
+## Repairs for cross-record comparison
+
+2026-12-22. Nothing printed was changed and no id was removed.
+
+### 1. Quantities mapped to the registry (`quantities.yaml`)
+
+- Mapped: `explained_variance_ratio`, `ev_ratio_cell`, `ev_median_measured_theta` and
+  `explained_variance_biophysical` to `spike_time_explained_variance` (the ratio EV_DM/EV_D of SI Eq. 42,
+  p. 54; the biophysical values of p. 9 print neither window nor normalisation, said in the description);
+  `membrane_resistance` and `membrane_resistance_asc` to `input_resistance` (R of Eq. 1, p. 12, is the input
+  resistance of a one-compartment model; a fit, said in the description); the new `input_resistance` and
+  `fi_slope` to `input_resistance` and `frequency_current_slope`. Seven quantities were already mapped.
+- `canonical_none`, each with its reason: the 71 others (counts and table indices, GLIF-only parameters,
+  thresholds, clustering scores, quantiles, AIC differences, `time_window`, `time_since_spike`,
+  `stimulus_duration`, `first_spike_time`, `ev_data_self`, `ev_model_data`). `ev_model_data` (undivided
+  EV_DM) could be put under the registry's entry by its description; it is kept apart so it is not pooled with
+  the ratio. For the owner: `q_registry_mapping_choices`.
+- Conventions declared: `resting_potential` (absolute, sign 1; E_L -72.2 mV, p. 38; "RMP -67 mV", p. 6),
+  `injected_current` (sign 1; +I_e/C in Eq. 1, p. 12), `rheobase_current` (sign 1; p. 42),
+  `threshold_above_rest` (a difference).
+- No class of excitability is printed (`q_no_class_labels`): nothing to map to `excitability_class`.
+
+### 2. Conditions on the datum (`data.yaml`)
+
+- `time_window: "10 ms"` on the 165 data of the explained-variance ratio and its quantiles (tables, text and
+  figure readings): "The EV ratio at a resolution of Delta t = 10 ms ... is used as the explained variance
+  metric throughout" (p. 54), and the head of Table 2 (p. 5). Not put on `ev_biophys_*` (p. 9), whose
+  window is not printed.
+- `stimulus_duration: "1 s"` on `Ithreshold_clusters` (p. 42, the dagger "long square"; one-second steps,
+  p. 14). `cmp_rheobase_clusters` now notes the condition on one side only; its run uses t_max = 1000 ms and
+  its verdict (none) is unchanged.
+- `stat: median` on the 65 printed values the paper calls medians (Table 3 rows, SI Tables 2-4 and 6, p. 5
+  and p. 9 text), with `n` on `ev_discussion_all_g1` (645), `ev_biophys_passive` (195) and
+  `ev_biophys_active` (107). Not put on `ev_table2`, which its caption calls an average
+  (`q_table2_average`), nor on the rounded text percentages of p. 4, nor on figure readings.
+- Temperature, solution, specimen: none is printed for any value here (`q_temperature_not_printed`); nothing
+  added.
+
+### 3. Model inputs
+
+- No model computes a quantity whose registry entry requires a condition, and no `model.py` holds a
+  temperature or other condition as a fixed number. No change.
+- Two inputs of one quantity: `dI1`/`dI2` and `k1`/`k2` of `glif3`, `glif4`, `glif5`, and `Q1`/`Q2`,
+  `tau1`/`tau2` of `glif_params`, now say in their `description` which after-spike current each is
+  (`model.yaml` only; no `model.py` was touched).
+- Roles: `threshold_above_rest` (Theta_inf - E_L of two measured medians, p. 7) changed from `model` to
+  `processing`. `tau_rc` is left `role: model` (tau = RC is the model's time constant from its parameters);
+  `count_total`, `glif_params`, `ev_ratio` and its variant were already `processing`.
+
+### Checked after the repairs
+
+- The committed record and the repaired one were both built with every model run: all 123 comparisons that
+  existed before keep their verdict and per-value verdicts, all 42 runs and every produced value are the
+  same. The two new validations get no verdict word, as said above.
+- Validator: SOUND (0 errors, 0 warnings), with every model run.

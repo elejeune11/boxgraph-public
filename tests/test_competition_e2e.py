@@ -300,7 +300,7 @@ def test_all_five_milestones_end_to_end_and_order_independent(tmp_path):
 
     # M5: competition matrix highlights pred_z as discriminator (+ vs -)
     mats = build_matrices(to_json(syn), ov_content)
-    assert mats[0]["surviving_models"] == ["pipe", "alt"]
+    assert mats[0]["surviving_models"] == ["pipe"] and mats[0]["untested_models"] == ["alt"]  # alt has an unchecked measured row
     assert [d["test_id"] for d in mats[0]["discriminators"]] == ["t_pred_z"]
 
     # Review tracer + Markdown/HTML/Overview outputs

@@ -14,3 +14,34 @@ outputs:
   var_k: {quantity: var_open_k, unit: dimensionless, curve: {quantity: time, unit: ms}}
 settings: {dt: 0.01, n_trials: 5000, seed: 20111117, t_burn: 30.0}
 stochastic: true
+# The Markov chain of the Na+ channel whose transition matrix is A_Na(V), as printed in Fig. 3A (p. 6):
+# state m<i>h<j> is the figure's (i, j); the open state is m3h1 = (3,1). am, bm, ah, bh stand for the
+# figure's alpha_m, beta_m, alpha_h, beta_h, which the paper gives as symbols only ("see [20]"), so the
+# points of `at` are arbitrary positive numbers for the cycle check, not values of the paper. The vertical
+# steps are as the figure labels them (beta_h beside the downward arrow, alpha_h beside the upward one);
+# model.py uses alpha_h for (i,0) -> (i,1): see q_fig3a_h_labels. The K+ chain is described in words only
+# (p. 4) and its rates are not printed, so it is not declared.
+scheme:
+  states: [m0h0, m1h0, m2h0, m3h0, m0h1, m1h1, m2h1, m3h1]
+  transitions:
+    - {from: m0h0, to: m1h0, rate: "3*am"}
+    - {from: m1h0, to: m0h0, rate: "bm"}
+    - {from: m1h0, to: m2h0, rate: "2*am"}
+    - {from: m2h0, to: m1h0, rate: "2*bm"}
+    - {from: m2h0, to: m3h0, rate: "am"}
+    - {from: m3h0, to: m2h0, rate: "3*bm"}
+    - {from: m0h1, to: m1h1, rate: "3*am"}
+    - {from: m1h1, to: m0h1, rate: "bm"}
+    - {from: m1h1, to: m2h1, rate: "2*am"}
+    - {from: m2h1, to: m1h1, rate: "2*bm"}
+    - {from: m2h1, to: m3h1, rate: "am"}
+    - {from: m3h1, to: m2h1, rate: "3*bm"}
+    - {from: m0h0, to: m0h1, rate: "bh"}
+    - {from: m0h1, to: m0h0, rate: "ah"}
+    - {from: m1h0, to: m1h1, rate: "bh"}
+    - {from: m1h1, to: m1h0, rate: "ah"}
+    - {from: m2h0, to: m2h1, rate: "bh"}
+    - {from: m2h1, to: m2h0, rate: "ah"}
+    - {from: m3h0, to: m3h1, rate: "bh"}
+    - {from: m3h1, to: m3h0, rate: "ah"}
+  at: [{am: 1.0, bm: 1.0, ah: 1.0, bh: 1.0}, {am: 0.5, bm: 3.0, ah: 0.2, bh: 2.0}]

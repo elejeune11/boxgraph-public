@@ -8,6 +8,7 @@ import math
 def run(inputs, settings):
     a, b, c, d = inputs["a"], inputs["b"], inputs["c"], inputs["d"]
     current, vpeak = inputs["I"], inputs["v_peak"]
+    k1, k0 = inputs["k1"], inputs["k0"]  # the printed 5 and 140 of Eq. (1)
     n = int(round(inputs["n"]))
     dt, t_max = float(settings["dt"]), float(settings["t_max"])
     v = inputs["v_hold"]
@@ -19,7 +20,7 @@ def run(inputs, settings):
             if count == n:
                 return {"t_spike": k * dt}
             v, u = c, u + d
-        dv = 0.04 * v * v + 5 * v + 140 - u + current
+        dv = 0.04 * v * v + k1 * v + k0 - u + current
         du = a * (b * v - u)
         v, u = v + dt * dv, u + dt * du
         if not math.isfinite(v):

@@ -369,3 +369,28 @@ def test_align_x_handles_same_domain_swept_curves_via_interior_overlap():
     assert res["aligned_only"] is True
     assert abs(res["shift"] - shift_true) < 0.02
     assert res["aligned"]["n_overlap"] >= 45
+
+
+def test_run_names_the_comparisons_that_judge_it_and_what_they_allow(tmp_path):
+    """`boxgraph run` names each comparison that judges the run's output and the allowance it carries (an alignment along x, a conditions label), in text and in --json, since the run alone applies none."""
+    import json
+    import subprocess
+    import sys
+
+    root = _make_alignment_corpus(tmp_path / "r")
+
+    def cli(*args):
+        return subprocess.run([sys.executable, "-m", "boxgraph", "run", str(root / "theory" / "r_ramp"), *args],
+                              capture_output=True, text=True)
+
+    r = cli("--json")
+    assert r.returncode == 0, r.stdout + r.stderr
+    by = {c["comparison"]: c for c in json.loads(r.stdout)["comparisons"]}
+    assert sorted(by) == ["cmp_local_aligned", "cmp_local_spread"]
+    al = by["cmp_local_aligned"]
+    assert al["output"] == "curve" and al["printed"] == "local_shifted" and al["purpose"] == "validation"
+    assert al["allowances"] == {"align_x": {"max_shift": "1.0 s", "basis": "clock origin uncertainty up to 1.0 s"}}
+    assert by["cmp_local_spread"]["allowances"] == {}
+    text = cli().stdout
+    assert "cmp_local_aligned" in text and "1.0 s" in text and "clock origin uncertainty" in text
+    assert "not applied here" in text

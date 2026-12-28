@@ -109,12 +109,12 @@ def _calls(log: Path) -> list[dict]:
 
 @needs_poppler
 def test_a_corpus_runs_end_to_end_and_a_second_run_spends_nothing(project, capsys):
-    """Two papers and one paper's code go through ingest, read, audit, digitize, relate, validate and build; the ledger lists every
+    """Two papers and one paper's code go through ingest, read, audit (the code against its own source), digitize, relate, validate and build; the ledger lists every
     job; the code's value that differs from the paper is a finding; a rerun runs no agent."""
     root, fake, log = project
     assert rp.main(["--corpus", "toys", "--agent", str(fake)]) == 0, capsys.readouterr().out
     done = rp.load_completed(root / "corpora" / "toys" / "completed.yaml")
-    assert sorted(done) == ["audit:toy", "audit:toy2", "digitize:toy", "digitize:toy2", "read:toy", "read:toy2",
+    assert sorted(done) == ["audit:toy", "audit:toy2", "audit:toycode", "digitize:toy", "digitize:toy2", "read:toy", "read:toy2",
                             "read:toycode", "relate:toy+toy2", "relate:toy+toycode", "validate:toy+toy2",
                             "validate:toy+toycode"]
     syn = json.loads((root / "build" / "toys" / "synthesis.json").read_text())

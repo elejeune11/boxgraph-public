@@ -10,18 +10,27 @@
 # rates are scaled to 8 degC; added.yaml). The pulse that inactivates is this paper's Fig. 11 pulse
 # (10 ms to +10 mV from -108 mV): armstrong1977 does not give the prepulse of Table V B, and the time
 # constant of the decline hardly depends on it (q_xval_armstrong1977_pulse).
+#
+# Repair for cross-record comparison: these twelve validations first ran ext_recovery, which gives the time
+# constant of the decline of Itot = I4 + I5 + I, with the nine rates scaled to 8 degC by hand (added A_*_8C).
+# Table V B is a two-pulse measurement (recovery of peak I_Na in P2), so they now run
+# ext_two_pulse_recovery, which puts the model through the two pulses and fits the recovery of the peak open
+# probability in P2; the temperature is its input T (8 degC, Table V B), with the printed Table 3 rates,
+# T_ref = 5 degC and the paper's Q10 of 2.5. The test pulse is added (V_test_2p). The earlier computation is
+# kept as the runs run_itot_arm_* (runs.yaml), and cmp_2p_itot_arm_* shows the two give the same number to
+# within 0.1% (q_two_pulse_recovery): the verdicts do not change.
 - id: val_arm_tauh_JL235B_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: &arm
-    A_y: A_y_8C
-    A_z: A_z_8C
-    A_a: A_a_8C
-    A_b: A_b_8C
-    A_c: A_c_8C
-    A_d: A_d_8C
-    A_f: A_f_8C
-    A_i: A_i_8C
-    A_g: A_g_8C
+    A_y: A_y
+    A_z: A_z
+    A_a: A_a
+    A_b: A_b
+    A_c: A_c
+    A_d: A_d
+    A_f: A_f
+    A_i: A_i
+    A_g: A_g
     q_y: q_y
     q_z: q_z
     q_a: q_a
@@ -41,9 +50,13 @@
     x_i: x_i
     x_g: x_g
     RT_F: RT_F_24
-    V_hold: V_hold_fig11
-    V_pulse: V_pulse_fig11
+    V_hold: V_hold_2p
+    V_pulse: V_P1_fig11
     t_pulse: t_pulse_fig11
+    V_test: V_test_2p
+    T: T_arm_8C
+    T_ref: T_fit_table3
+    Q10: Q10_fig11
     V: V_arm_m70
   output: tau
   against: 'armstrong1977/tauhrec_JL235B_m70'
@@ -57,16 +70,22 @@
     potential; this model is fitted at 5 degC without divalents. This paper relates the two exactly so for
     the same lab's 1977 recovery data (Fig. 11 legend, p. 16): a 15 mV negative shift (12 mV divalents,
     3 mV junction) and a Q10 of 2.5. The model is run at the shifted potential with its rates scaled to
-    8 degC (added). RT/F is kept at this paper's 24 mV (at 8 degC it would be about 1% larger).
+    8 degC (its input T = 8 degC with T_ref = 5 degC and Q10 = 2.5, the same factor 2.5^(3/10) on every
+    rate as the hand-scaled A_*_8C used before). RT/F is kept at this paper's 24 mV (at 8 degC it would be
+    about 1% larger). armstrong1977 prints neither the prepulse nor the test pulse of Table V B: the first
+    pulse is this paper's Fig. 11 pulse and the test pulse is added (V_test_2p).
   basis: &armb >
-    The extended model's Itot = I4 + I5 + I is the inactivated fraction; its decline after an inactivating
-    pulse is the recovery of availability that armstrong1977 measures as the recovery of peak I_Na in a
-    two-pulse experiment (its p. 9, "Time constants for recovery of INa (tau_h)"; Table V B). This paper
+    armstrong1977 measures the recovery of peak I_Na in the second pulse of a two-pulse experiment (its
+    p. 9, "Time constants for recovery of INa (tau_h)"; Table V B). ext_two_pulse_recovery puts the extended
+    model through the same two pulses and fits the recovery of the peak open probability in the second
+    pulse, to which the model's sodium current at one test potential is proportional. The paper's own
+    measure, the decline of Itot = I4 + I5 + I (ext_recovery), gives the same time constant to within 0.1%
+    with the same fit rule (cmp_2p_itot_arm_*). This paper
     plots its predicted recovery time constant against the companion paper's measurements of the same
     quantity (Fig. 11, p. 16: "the time constant is plotted together with data reported by Bezanilla and
     Armstrong (1977)") and says the model incorporates aspects of Armstrong and Bezanilla (1977) (p. 16).
 - id: val_arm_tauh_JL235B_m130
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m130}
   output: tau
   against: 'armstrong1977/tauhrec_JL235B_m130'
@@ -75,7 +94,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_SE135C_m60
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m60}
   output: tau
   against: 'armstrong1977/tauhrec_SE135C_m60'
@@ -84,7 +103,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_SE135C_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m70}
   output: tau
   against: 'armstrong1977/tauhrec_SE135C_m70'
@@ -93,7 +112,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_SE135C_m150
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m150}
   output: tau
   against: 'armstrong1977/tauhrec_SE135C_m150'
@@ -102,7 +121,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_AU266A_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m70}
   output: tau
   against: 'armstrong1977/tauhrec_AU266A_m70'
@@ -111,7 +130,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_AU266A_m100
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m100}
   output: tau
   against: 'armstrong1977/tauhrec_AU266A_m100'
@@ -120,7 +139,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_Se106A_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m70}
   output: tau
   against: 'armstrong1977/tauhrec_Se106A_m70'
@@ -129,7 +148,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_Se106A_m100
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m100}
   output: tau
   against: 'armstrong1977/tauhrec_Se106A_m100'
@@ -138,7 +157,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_Se036B_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m70}
   output: tau
   against: 'armstrong1977/tauhrec_Se036B_m70'
@@ -147,7 +166,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_Se036B_m100
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m100}
   output: tau
   against: 'armstrong1977/tauhrec_Se036B_m100'
@@ -156,7 +175,7 @@
   conditions_ok: *armc
   basis: *armb
 - id: val_arm_tauh_Se096D_m70
-  model: ext_recovery
+  model: ext_two_pulse_recovery
   inputs: {<<: *arm, V: V_arm_m70}
   output: tau
   against: 'armstrong1977/tauhrec_Se096D_m70'
@@ -361,3 +380,236 @@
   quantities: *hhpkq
   conditions_ok: *hhpkc
   basis: *hhpkb
+
+# Cross-record validations against adelman1969 (Adelman and Palti 1969, "The influence of external potassium on the
+# inactivation of sodium currents in the giant axon of the squid"). Neither paper cites the other.
+#
+# adelman1969 measures tau_h from the peak sodium current of a test pulse against the duration of a prepulse. At prepulses
+# more negative than the holding potential the current rises: removal of inactivation, the protocol of
+# ext_two_pulse_recovery without its first pulse. The model has no potassium, so only the two solutions with least
+# potassium are used (q_xval_adelman1969).
+- id: val_ap_tau_Kfree_m120
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_ap, t_pulse: t_nopulse_ap, V_test: V_test_ap, T: 'adelman1969/T_exp', V: V_ap_m120}
+  output: tau
+  against: 'adelman1969/tau_Kfree'
+  purpose: validation
+  quantities: &apq
+    'adelman1969/tau_h': recovery_time_constant
+    'adelman1969/temperature': temperature
+    'adelman1969/membrane_potential': membrane_potential
+  conditions_ok: &apc >
+    adelman1969 worked at 3.5 degC in 230 mM Na with 10 mM Ca and 50 mM Mg, and mentions no junction correction; this model
+    is for 5 degC without divalents. As this paper did for the published recovery data (Fig. 11 legend, p. 16), the
+    potentials are taken 15 mV negative and a Q10 of 2.5 relates the temperatures (T = 3.5 degC). RT/F is kept at 24 mV. The
+    model has no potassium term, and adelman1969 finds tau_h longer in more potassium.
+  basis: &apb >
+    adelman1969 (its pp. 6, 10) takes tau_h from the exponential change of the peak transient current in a test pulse with
+    the duration of a hyperpolarizing prepulse. ext_two_pulse_recovery, with no first pulse, is that experiment: equilibrium
+    at the holding potential, an interval at V, a test pulse in which the peak open probability is read. This paper (p. 12)
+    takes recovery as a test of "the predictive power of the model for data that were not included in the formulation"
+    and compares it with other squid axon data (Fig. 11), not with adelman1969. No rate was fitted to adelman1969.
+- id: val_ap_tau_K5
+  model: ext_two_pulse_recovery
+  inputs:
+    A_y: A_y
+    A_z: A_z
+    A_a: A_a
+    A_b: A_b
+    A_c: A_c
+    A_d: A_d
+    A_f: A_f
+    A_i: A_i
+    A_g: A_g
+    q_y: q_y
+    q_z: q_z
+    q_a: q_a
+    q_b: q_b
+    q_c: q_c
+    q_d: q_d
+    q_f: q_f
+    q_i: q_i
+    q_g: q_g
+    x_y: x_y
+    x_z: x_z
+    x_a: x_a
+    x_b: x_b
+    x_c: x_c
+    x_d: x_d
+    x_f: x_f
+    x_i: x_i
+    x_g: x_g
+    RT_F: RT_F_24
+    V_hold: V_hold_ap
+    V_pulse: V_P1_fig11
+    t_pulse: t_nopulse_ap
+    V_test: V_test_ap
+    T: 'adelman1969/T_exp'
+    T_ref: T_fit_table3
+    Q10: Q10_fig11
+  sweep: {V: tau_rec_fig11}
+  output: tau
+  against: 'adelman1969/tau_4_K5'
+  purpose: validation
+  quantities: *apq
+  align_x:
+    max_shift: "15 mV"
+    basis: "This paper moves squid data taken with external divalents and an uncorrected junction potential 15 mV negative before comparing them with its model (Fig. 11 legend, p. 16: 12 mV and 3 mV); a shift of +15 mV of the computed curve is that correction"
+  conditions_ok: *apc
+  basis: *apb
+
+# Cross-record validations against gillespie1980 (Gillespie and Meves 1980), Fig. 14: recovery of the peak sodium current at
+# -75 mV after a first pulse of 0.2, 1 or 7 ms to 15 mV. This paper cites gillespie1980 (p. 1) for the lag of inactivation only
+# and fits nothing to it. The model is given the whole programme of the inset, moved 15 mV negative (added.yaml, *_gm).
+- id: val_gm_recovery_7ms
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_gm, V_pulse: V_P1_gm, t_pulse: t_P1_gm_7ms, V: V_gap_gm, V_test: V_test_gm, T: T_gm}
+  output: tau
+  against: 'gillespie1980/tau_rec_7ms'
+  purpose: validation
+  quantities: &gmq
+    'gillespie1980/tau_recovery': recovery_time_constant
+    'gillespie1980/gap_potential': membrane_potential
+    'gillespie1980/first_pulse_potential': prepulse_potential
+    'gillespie1980/first_pulse_duration': pulse_duration
+    'gillespie1980/test_potential': test_pulse_potential
+    'gillespie1980/temperature': temperature
+  conditions_ok: &gmc >
+    gillespie1980 worked at 2.6 degC in 1/5 Na sea water with 11 mM Ca and 55 mM Mg, on axons perfused with 218 mM KF, and mentions no
+    junction correction; this model is for 5 degC without divalents. As this paper did for the published recovery data (Fig. 11
+    legend, p. 16), the potentials are taken 15 mV negative and a Q10 of 2.5 relates the temperatures (T = 2.6 degC). RT/F is
+    kept at 24 mV. External sodium does not enter: the currents are relative to a control in the same solution, and the model
+    has no effect of sodium on gating.
+  basis: &gmb >
+    gillespie1980 Fig. 14 (its p. 16) plots the current of a test pulse, relative to that after a very long gap, against the
+    gap, and prints the time constant of the exponential drawn through it. ext_two_pulse_recovery is that experiment: a first
+    pulse, a gap at V, the peak open probability in a test pulse relative to that after an infinite gap. This paper (p. 12) takes
+    recovery as a test of "the predictive power of the model for data that were not included in the formulation" and compares it
+    with other squid axon data (Fig. 11), not with gillespie1980.
+- id: val_gm_recovery_1ms
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_gm, V_pulse: V_P1_gm, t_pulse: t_P1_gm_1ms, V: V_gap_gm, V_test: V_test_gm, T: T_gm}
+  output: tau
+  against: 'gillespie1980/tau_rec_1ms'
+  purpose: validation
+  quantities: *gmq
+  conditions_ok: *gmc
+  basis: *gmb
+- id: val_gm_recovery_200us
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_gm, V_pulse: V_P1_gm, t_pulse: t_P1_gm_200us, V: V_gap_gm, V_test: V_test_gm, T: T_gm}
+  output: tau
+  against: 'gillespie1980/tau_rec_200us'
+  purpose: validation
+  quantities: *gmq
+  conditions_ok: *gmc
+  basis: *gmb
+
+# Cross-record validations against bezanilla1977 (Bezanilla and Armstrong 1977, part I; ref-bezanilla-armstrong1977 here), Fig. 9:
+# recovery of peak I_Na at -70 and -130 mV after a 10 ms prepulse to 10 mV, 8 degC. These are the measurements this paper itself
+# sets against its prediction (Fig. 11, filled circles; tau_rec_ba here, shifted and corrected to 5 degC by the authors). Here the
+# model is moved to the measurement's conditions and judged against the values as first printed. No rate was fitted to them.
+- id: val_ba_recovery_m70
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_ba, V_pulse: V_P1_ba, V_test: V_test_ba, T: T_ba_8C, V: V_ba_m70}
+  output: tau
+  against: 'bezanilla1977/taurec_m70'
+  purpose: validation
+  quantities: &baq
+    'bezanilla1977/tau_recovery': recovery_time_constant
+    'bezanilla1977/membrane_potential': membrane_potential
+    'bezanilla1977/prepulse_potential': prepulse_potential
+    'bezanilla1977/test_potential': test_pulse_potential
+    'bezanilla1977/pulse_duration': pulse_duration
+    'bezanilla1977/temperature': temperature
+  conditions_ok: &bac >
+    bezanilla1977 worked at 8 degC with external divalents and potentials not corrected for junction potentials (its p. 4); this model
+    is for 5 degC without divalents. This paper relates the two for these same data (Fig. 11 legend, p. 16): potentials 15 mV
+    negative (12 mV divalents, 3 mV junction) and a Q10 of 2.5. All potentials of the programme are moved so and the rates are taken
+    to 8 degC. RT/F is kept at 24 mV. The 10 ms prepulse is that of both papers. External sodium (88 mM) does not enter: the currents
+    are relative to that without prepulse, and the model has no effect of sodium on gating.
+  basis: &bab >
+    p. 12: "A test of the quality of the model can be made by examining the predictive power of the model for data that were not
+    included in the formulation of the model", and its predictions "were compared to published rates of recovery from inactivation"
+    of Bezanilla and Armstrong (1977). bezanilla1977 (its p. 12, Fig. 9) prints the time constants of recovery of peak I_Na in a test
+    pulse against the interval after a prepulse; ext_two_pulse_recovery is that experiment.
+  note: "the same measurement as the filled circles of Fig. 11 (tau_rec_ba; cmp_2p_rec_ba), not a further independent one; see q_xval_bezanilla1977"
+- id: val_ba_recovery_m130
+  model: ext_two_pulse_recovery
+  inputs: {<<: *arm, V_hold: V_hold_ba, V_pulse: V_P1_ba, V_test: V_test_ba, T: T_ba_8C, V: V_ba_m130}
+  output: tau
+  against: 'bezanilla1977/taurec_m130'
+  purpose: validation
+  quantities: *baq
+  conditions_ok: *bac
+  basis: *bab
+  note: "the same measurement as the filled circles of Fig. 11 (tau_rec_ba; cmp_2p_rec_ba), not a further independent one; see q_xval_bezanilla1977"
+
+# Cross-record validation against clay2005 (Clay 2005, a review that takes over this paper's extended model), Fig. 2, bottom:
+# sodium activation in squid axons with inactivation removed by N-bromoacetamide. The data are Oxford's (1981), replotted there.
+# This paper removes inactivation from its model by setting g and f to zero (p. 19, Fig. 14); the same is done here.
+- id: val_activation_clay2005_fig2
+  model: ext_peak_popen
+  inputs: &c05act
+    A_y: A_y
+    A_z: A_z
+    A_a: A_a
+    A_b: A_b
+    A_c: A_c
+    A_d: A_d
+    A_f: A_f_removed
+    A_i: A_i
+    A_g: A_g_removed
+    q_y: q_y
+    q_z: q_z
+    q_a: q_a
+    q_b: q_b
+    q_c: q_c
+    q_d: q_d
+    q_f: q_f
+    q_i: q_i
+    q_g: q_g
+    x_y: x_y
+    x_z: x_z
+    x_a: x_a
+    x_b: x_b
+    x_c: x_c
+    x_d: x_d
+    x_f: x_f
+    x_i: x_i
+    x_g: x_g
+    RT_F: RT_F_24
+    V_hold: V_hold_peak
+  sweep: {V: 'clay2005/fig2na_points_d'}
+  output: P_peak
+  against: 'clay2005/fig2na_points_d'
+  purpose: validation
+  quantities: &c05actq
+    'clay2005/na_activation_m3': peak_open_fraction
+    'clay2005/membrane_potential': membrane_potential
+  conditions_ok: >
+    The measurement is a normalized conductance, the model's output the fraction of channels open. Without inactivation that
+    fraction comes to within a few per cent of 1 at the most positive points, so the two scales nearly agree, and it
+    has reached its steady level by the end of the step. clay2005 prints neither temperature, holding potential, solutions nor junction
+    correction for this panel; without inactivation the holding potential does not matter, and the model is for 5 degC without divalents.
+    Here the potentials are taken as printed; val_activation_clay2005_fig2_shifted makes the correction this paper makes for such data.
+  basis: &c05actb >
+    clay2005 (its p. 5, Fig. 2 legend): "Measurements of INa activation in squid giant axons with inactivation removed by
+    N-bromoacetamide (Oxford, 1981)". This paper (p. 19, Fig. 14 legend) simulates its extended model "in the absence of inactivation" by
+    "setting the inactivation rates g and f to zero"; the open fraction then reached in a step is the model's activation curve. No
+    rate was fitted to these data: they come from this paper's own single-channel, ionic and gating currents. Neither paper makes
+    this comparison.
+- id: val_activation_clay2005_fig2_shifted
+  model: ext_peak_popen
+  inputs: {<<: *c05act, A_y: A_y_m15, A_z: A_z_m15, A_a: A_a_m15, A_b: A_b_m15, A_c: A_c_m15, A_d: A_d_m15}
+  sweep: {V: 'clay2005/fig2na_points_d'}
+  output: P_peak
+  against: 'clay2005/fig2na_points_d'
+  purpose: validation
+  quantities: *c05actq
+  conditions_ok: >
+    As val_activation_clay2005_fig2, but with the correction this paper makes for squid data taken with external divalents and an uncorrected
+    junction potential (Fig. 11 legend, p. 16): the potentials of the data are taken 15 mV negative. A sweep takes the potentials as they
+    stand, so the shift is put into the zero-voltage rates (A_*_m15): each is Table 3's rate 15 mV more negative. clay2005 does not print
+    the solutions or a junction correction for this panel, so whether the correction applies to these data is not known.
+  basis: *c05actb

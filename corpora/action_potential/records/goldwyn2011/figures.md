@@ -76,3 +76,35 @@ panel). y: the ticks beside the printed labels, plus the x axis as 0 where the 0
 - q_fig4_model: the paper's statements about Fig. 4 (SDE vs Markov chain variances, spike-time bias
   before 52 and after 53 ms) are now checked between the two plotted models (q_fig4_read_not_run); the
   model itself still cannot be run.
+- fig1c_inset_syst_second (second, independent reading of fig1c_inset_syst; no datum): Fig. 1(C), left inset,
+  the red curve ('Syst. Size') under the black, at 41 to 59 ms in steps of 1 ms. Own crop at 2400 dpi and own code
+  (figures/fig1c_inset_syst_second.py). The inset has no ticks but one on its top edge; its labels sit at the box
+  corners, so the axes are calibrated on the centre lines of the box edges (40 and 60 ms left and right, 0 and 5E-8
+  bottom and top). Misfit: the top tick, taken as 50 ms, lies 0.25 px (0.0025 ms) from where the two edges put it;
+  the bottom edge is hidden under the blue curve and is placed from its lower border where it shows under the blue,
+  which agrees with the end of the right edge line to within 1 px (allowed 3 px, 1.1E-10, in each interval). The
+  curve is read as the middle of the thick red stroke (both edges show beside the thinner black at 13 of 19
+  positions; at 41, 42, 47, 48, 52 and 58 ms one edge is hidden by the black and the stroke thickness of the
+  nearest column showing both is used, with a wider interval).
+- fig1d_inset_syst_second (second, independent reading of fig1d_inset_syst; no datum): Fig. 1(D), inset, the red
+  curve ('Syst. Size') under the black, at 41 to 59 ms in steps of 1 ms. Own crop at 2400 dpi and own code
+  (figures/fig1d_inset_syst_second.py). All four edges of the inset's box show here (the blue curve lies above the
+  bottom edge), and its labels sit at the box corners, so the axes are calibrated on the centre lines of the edges
+  (40 and 60 ms left and right, 0 and 1E-5 bottom and top). Misfit: the box has one small tick in the middle of its
+  top edge and one in the middle of its bottom edge; taken as 50 ms, both lie 0.00 px from where the side edges put
+  it. The y axis has no third mark to check it; 2 px per edge centre line is allowed in each interval (box line
+  16.5 px thick; 1 px is 7.3E-9). The red stroke is drawn over the green and under the black, and is read as the
+  middle of the stroke: both its borders show at 16 of 19 positions; at 50, 56 and 57 ms one border is under the
+  black and the stroke's median vertical thickness (81 px) is used from the other, with a wider interval.
+- fig2_A_syst_second (second, independent reading of fig2_A_syst; no datum): Fig. 2(A), the red points
+  ('Syst. Size') at 0 to 12 uA/cm2 in steps of 1. Own crop at 2400 dpi and own code
+  (figures/fig2_A_syst_second.py). x is fitted to the centre lines of the y axis (0) and of the 4, 8 and 12 ticks:
+  largest misfit 0.70 px (0.003 uA/cm2). y is set by the centre lines of the x axis (0) and of the 50 ms tick, 24.5 px
+  per ms; two marks leave no misfit to report, and the 100 ms tick is hidden under the error-bar caps at x = 0, so
+  1 px is allowed on each line. The red is drawn over the black, blue and green and under the cyan. At 1 to 5 both
+  borders of the error-bar caps show and the point is their middle. At 6 to 12 the cyan covers one border: the point
+  is the middle between the joining strokes extended to it and the visible cap border less half a stroke (the two are
+  1.0 to 3.9 px, at most 0.16 ms, apart), with a wider interval; the error bar there is only an estimate. At 0 the
+  point is read from the steep stroke alone and its bar from the upper cap's lower border (interval 0.34 ms). The
+  first reading's calibration note under Fig. 2 above was seen while this one was made; its values, code and images
+  were not.

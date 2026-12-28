@@ -1,7 +1,8 @@
 """Executes a record's model code in a separate, isolated interpreter.
 
 Reads a JSON request on stdin, writes a JSON reply on stdout. It imports the
-model file by path and calls run(inputs, settings) for each call,
+model file by path and calls run(inputs, settings) for each call (or, for a
+batch, run_batch(inputs, settings) once where the model defines it),
 symbolic() for the atlas, or read(image, at) for a figure read by the record's code. Kept dependency-free so it can run with `python -I`.
 """
 
@@ -61,6 +62,20 @@ def main():
             else:
                 exprs = mod.symbolic()
                 out = {"ok": True, "symbolic": {k: str(v) for k, v in exprs.items()}}
+        elif req.get("want") == "batch" and hasattr(mod, "run_batch"):
+            # run_batch(inputs, settings) once for each stretch of calls that share their settings
+            results, calls, i = [], req["calls"], 0
+            while i < len(calls):
+                settings = dict(calls[i].get("settings", {}))
+                j = i
+                while j < len(calls) and dict(calls[j].get("settings", {})) == settings:
+                    j += 1
+                rs = mod.run_batch([dict(c["inputs"]) for c in calls[i:j]], settings)
+                if not isinstance(rs, list) or len(rs) != j - i or not all(isinstance(r, dict) for r in rs):
+                    raise TypeError("run_batch() must return one dict of outputs per set of inputs")
+                results += [{k: _clean(v) for k, v in r.items()} for r in rs]
+                i = j
+            out = {"ok": True, "results": results}
         else:
             results = []
             for call in req["calls"]:

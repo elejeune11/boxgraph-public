@@ -1,0 +1,38 @@
+id: noise_features
+name: spike counts, rates and agreement of the repeats of one noise stimulus on one released cell
+role: processing
+software: true
+stated: {none: "our own processing of the released recordings; the folder holds no analysis code. The agreement of the repeats is teeter2018's EV_D (SI Eq. 40, PDF p. 54) at its resolution of 10 ms"}
+equation: >
+  For every sweep listed in `sweeps` (repeats of one stimulus): the epochs are the runs of non-zero stimulus of at
+  least 1 s (three of 3 s, 5 s apart); spikes are the shared spike_times (upward crossings of 0 mV, re-armed 10 mV
+  below) from the first epoch's onset to the end of the sweep. n_spikes = their number; rate = spikes inside the
+  epochs / total epoch time; rate_level = the rate in each epoch against the epoch's mean current, mean over the
+  repeats (sample s.d. as spread). With each train convolved with a Gaussian of s.d. sigma = 10 ms and
+  EV(1,2) = [var(1) + var(2) - var(1-2)] / [var(1) + var(2)] over the time from the first epoch's onset to the last
+  epoch's end: ev_data = EV_D = mean over sweeps of EV(sweep, mean of all sweeps); ev_pairs = mean of EV over pairs
+  of different sweeps.
+# Our own code (audit of 2026-12-23), with the reader and the spike times of long_square_features. teeter2018 bins the
+# spike times before the convolution; here the variances are exact sums over pairs of spikes, so there is no bin.
+# teeter2018 does not print the stretch of time the variances are taken over (19 s here, gaps included).
+built_from: [allen_sweep_features, long_square_features]
+inputs:
+  specimen: {quantity: allen_specimen_id, unit: dimensionless}
+  sweeps:
+    quantity: stimulus_amplitude
+    unit: pA
+    curve: {quantity: sweep_number, unit: dimensionless}
+    description: "the sweeps to read, as the sweep table lists them; only the sweep numbers are used"
+outputs:
+  amp: {quantity: stimulus_amplitude, unit: pA, curve: {quantity: sweep_number, unit: dimensionless}, description: "the highest current of the noise"}
+  n_spikes: {quantity: spike_count, unit: dimensionless, curve: {quantity: sweep_number, unit: dimensionless}}
+  rate: {quantity: mean_firing_rate, unit: 1/s, curve: {quantity: sweep_number, unit: dimensionless}}
+  rate_level: {quantity: mean_firing_rate, unit: 1/s, curve: {quantity: stimulus_amplitude, unit: pA}, description: "indexed by the mean current of each epoch, not by the noise's highest current"}
+  repeats: {quantity: repeat_count, unit: dimensionless}
+  ev_data: {quantity: ev_data_self, unit: dimensionless}
+  ev_pairs: {quantity: ev_between_repeats, unit: dimensionless}
+settings:
+  threshold_mV: 0.0        # shared spike_times default
+  hysteresis_mV: 10.0      # shared spike_times default
+  sigma_ms: 10.0           # teeter2018 SI p. 54: "The EVratio at a resolution of 10 ms (standard deviation of the Gaussian kernel ...)"
+stochastic: false

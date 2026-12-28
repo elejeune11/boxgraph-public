@@ -31,7 +31,7 @@ from spikes import adaptation_index, first_rate, interspike_intervals, spike_tim
 def simulate(a, b, c, d, current, vpeak, k1, k0, dt, t_max):
     p = k1 - b
     disc = p * p - 4 * 0.04 * k0
-    v = (-p - math.sqrt(disc)) / 0.08 if disc >= 0 else c
+    v = (-p - math.sqrt(disc)) / (2 * 0.04) if disc >= 0 else c
     u = b * v
     ts, vs = [0.0], [v]
     n = int(round(t_max / dt))

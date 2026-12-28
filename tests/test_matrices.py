@@ -325,3 +325,57 @@ def test_cli_build_renders_overview_and_report_matrices(tmp_path):
     assert "CLI Competition Matrix" in (out / "report.html").read_text()
     d = _embedded((out / "overview" / "index.html").read_text())
     assert len(d["matrices"]) == 1 and d["matrices"][0]["discriminators"][0]["test_id"] == "t_z2"
+
+
+def _val(vid, model, against, verdict="reproduced", status="checked"):
+    return {"id": vid, "model": model, "against": against, "status": status, "verdict": verdict, "purpose": "validation"}
+
+
+def _matrix(validations, models, targets, families=()):
+    syn = {"validations": validations, "families": [list(f) for f in families]}
+    content = {"matrices": [{"id": "m", "models": models,
+                             "tests": [{"id": f"t{i + 1}", "target": t, "kind": "measured"} for i, t in enumerate(targets)]}]}
+    return build_matrices(syn, content)[0]
+
+
+def test_a_model_checked_on_one_row_of_four_has_coverage_and_is_no_survivor():
+    """A model with unchecked cells reports its coverage (checked cells out of rows), is listed as untested on those rows, and is never a survivor."""
+    m = _matrix([_val("a/v1", "a/m", "x/d1", "close")],
+                [{"id": "A", "source": "a", "model": "m"}], ["x/d1", "x/d2", "x/d3", "x/d4"])
+    col = m["models"][0]
+    assert col["coverage"] == {"checked": 1, "rows": 4} and col["untested_rows"] == ["t2", "t3", "t4"]
+    assert m["surviving_models"] == [] and m["strict_survivors"] is False
+    assert m["untested_models"] == ["A"] and m["eliminated_models"] == []
+
+
+def test_a_model_checked_on_every_measured_row_without_a_miss_survives():
+    """A survivor is a model checked on every measured row with no 'not reproduced'; a failed model is eliminated whatever its coverage."""
+    m = _matrix([_val("a/v1", "a/m", "x/d1"), _val("a/v2", "a/m", "x/d2", "close"),
+                 _val("b/v1", "b/m", "x/d1", "not reproduced")],
+                [{"id": "A", "source": "a", "model": "m"}, {"id": "B", "source": "b", "model": "m"}], ["x/d1", "x/d2"])
+    assert m["surviving_models"] == ["A"] and m["eliminated_models"] == ["B"] and m["untested_models"] == []
+    assert m["models"][1]["coverage"] == {"checked": 1, "rows": 2}
+
+
+def test_a_row_discriminates_only_where_two_models_are_checked():
+    """A row where one model is checked and the other is not is no discriminator: an unchecked cell is not a position."""
+    vals = [_val("a/v1", "a/m", "x/d1"), _val("b/v1", "b/m", "x/d1", "close"), _val("a/v2", "a/m", "x/d2", "close")]
+    m = _matrix(vals, [{"id": "A", "source": "a", "model": "m"}, {"id": "B", "source": "b", "model": "m"}], ["x/d1", "x/d2"])
+    rows = {r["id"]: r for r in m["rows"]}
+    assert rows["t1"]["discriminator"] is True and rows["t1"]["checked_models"] == 2
+    assert rows["t2"]["discriminator"] is False and rows["t2"]["checked_models"] == 1
+    assert [d["test_id"] for d in m["discriminators"]] == ["t1"]
+
+
+def test_models_of_one_verified_family_share_a_column():
+    """Two models joined by a verified same-as relation are one column naming both, so the same function is not read as two independent models."""
+    vals = [_val("a/v1", "a/m", "x/d1"), _val("b/v2", "b/m", "x/d2", "close"), _val("c/v1", "c/m", "x/d1")]
+    models = [{"id": "A", "label": "First", "source": "a", "model": "m"}, {"id": "B", "label": "Second", "source": "b", "model": "m"},
+              {"id": "C", "label": "Third", "source": "c", "model": "m"}]
+    m = _matrix(vals, models, ["x/d1", "x/d2"], families=[("a/m", "b/m")])
+    assert [c["id"] for c in m["models"]] == ["A", "C"]
+    fam = m["models"][0]
+    assert fam["label"] == "First = Second" and fam["members"] == ["a/m", "b/m"]
+    rows = {r["id"]: r for r in m["rows"]}
+    assert rows["t1"]["cells"]["A"]["validation_id"] == "a/v1" and rows["t2"]["cells"]["A"]["validation_id"] == "b/v2"
+    assert fam["coverage"] == {"checked": 2, "rows": 2} and m["surviving_models"] == ["A"] and m["untested_models"] == ["C"]

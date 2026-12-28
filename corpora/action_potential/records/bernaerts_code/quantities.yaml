@@ -1,80 +1,171 @@
 # ---- model parameters (theta) and protocol, as in bernaerts2025's record ----
-- {id: specific_capacitance, name: specific membrane capacitance C, dimension: "[capacitance]/[length]**2"}
-- {id: input_resistance, name: input resistance R_input, dimension: "[electric_potential]/[current]"}
-- {id: membrane_time_constant, name: membrane time constant tau, dimension: "[time]"}
-- {id: nat_conductance_density, name: maximal conductance density of the fast inactivating Na+ current g_Nat, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: na_conductance_density, name: maximal conductance density of the Na+ current g_Na, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: kd_conductance_density, name: maximal conductance density of the delayed rectifier K+ current g_Kd, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: m_conductance_density, name: maximal conductance density of the muscarinic K+ current g_M, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: kv31_conductance_density, name: maximal conductance density of the Kv3.1 K+ current g_Kv3.1, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: l_conductance_density, name: maximal conductance density of the high-threshold Ca2+ current g_L, dimension: "[current]/[electric_potential]/[length]**2"}
-- {id: leak_reversal_potential, name: reversal potential of the leak current E_leak, dimension: "[electric_potential]"}
-- {id: adaptation_tau_max, name: "tau_max, time constant scale of the muscarinic current gate", dimension: "[time]"}
-- {id: threshold_parameter, name: "V_T, parameter shifting the Na and Kd rate functions (AP threshold)", dimension: "[electric_potential]"}
-- {id: rate_to_steady_state, name: "r_SS, factor dividing the rates of the Na (m_, h_) and Kd (n) gates", dimension: dimensionless}
-- {id: injected_current, name: amplitude of the injected current step, dimension: "[current]"}
-- {id: noise_current, name: amplitude of the Gaussian current noise I_noise, dimension: "[current]"}
-- {id: stimulus_time, name: time of current step onset or offset (feature window), dimension: "[time]"}
-- {id: time_step, name: integration and sampling time step, dimension: "[time]"}
-- {id: temperature, name: recording temperature the model kinetics are scaled to, dimension: "[temperature]"}
-- {id: q10, name: temperature coefficient Q10 of gating kinetics, dimension: dimensionless}
-- {id: q10_reference_temperature, name: temperature at which a channel's rate functions hold unscaled (Q10 reference), dimension: "[temperature]"}
-- {id: sodium_reversal_potential, name: sodium Nernst potential E_Na+, dimension: "[electric_potential]"}
-- {id: potassium_reversal_potential, name: potassium Nernst potential E_K+, dimension: "[electric_potential]"}
-- {id: calcium_reversal_potential, name: calcium Nernst potential E_Ca2+, dimension: "[electric_potential]"}
+- {id: specific_capacitance, name: specific membrane capacitance C, dimension: "[capacitance]/[length]**2", canonical: specific_membrane_capacitance}
+- {id: input_resistance, name: input resistance R_input, dimension: "[electric_potential]/[current]", canonical: input_resistance}
+- {id: membrane_time_constant, name: membrane time constant tau, dimension: "[time]", canonical: membrane_time_constant}
+- {id: nat_conductance_density, name: maximal conductance density of the fast inactivating Na+ current g_Nat, dimension: "[current]/[electric_potential]/[length]**2",
+   canonical_none: "the code has two sodium currents (simulator.py line 353): gNa m_^3 h_, mapped to max_sodium_conductance as in bernaerts2025's record, and this second one, gNat m^3 h; the registry has one sodium conductance and mapping both would make the model's two inputs one quantity"}
+- {id: na_conductance_density, name: maximal conductance density of the Na+ current g_Na, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_sodium_conductance}
+- {id: kd_conductance_density, name: maximal conductance density of the delayed rectifier K+ current g_Kd, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_delayed_rectifier_conductance}
+- {id: m_conductance_density, name: maximal conductance density of the muscarinic K+ current g_M, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_m_conductance}
+- {id: kv31_conductance_density, name: maximal conductance density of the Kv3.1 K+ current g_Kv3.1, dimension: "[current]/[electric_potential]/[length]**2",
+   canonical_none: "a fast non-inactivating K+ current (gKv31 v, simulator.py line 354) beside the delayed rectifier gKd, which is mapped; the registry's potassium conductances are the delayed rectifier, M, A and K(Ca), none of which is this one"}
+- {id: l_conductance_density, name: maximal conductance density of the high-threshold Ca2+ current g_L, dimension: "[current]/[electric_potential]/[length]**2", canonical: max_l_calcium_conductance}
+- {id: leak_reversal_potential, name: reversal potential of the leak current E_leak, dimension: "[electric_potential]", canonical: leak_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "theta[9]*mV, used as gleak*(Vm - El) on the scale of Vm (simulator.py lines 354, 429); the code does not say 'inside minus outside' in words"}}
+- {id: adaptation_tau_max, name: "tau_max, time constant scale of the muscarinic current gate", dimension: "[time]",
+   canonical_none: "a parameter of the M-current gate's time constant (tau_p, simulator.py line 386); the registry's time constants are of the squid sodium and potassium gates and the passive membrane"}
+- {id: threshold_parameter, name: "V_T, parameter shifting the Na and Kd rate functions (AP threshold)", dimension: "[electric_potential]",
+   canonical_none: "a shift of the rate functions (Vm - VT, simulator.py lines 377-383), not a membrane, resting or reversal potential; the registry has no such quantity"}
+- {id: rate_to_steady_state, name: "r_SS, factor dividing the rates of the Na (m_, h_) and Kd (n) gates", dimension: dimensionless,
+   canonical_none: "a factor this model introduces (rate_to_SS_factor, simulator.py lines 367-369); the registry has no such quantity (its q10 is a temperature coefficient, which the code has besides)"}
+- {id: injected_current, name: amplitude of the injected current step, dimension: "[current]", canonical: injected_current,
+   convention: {sign: 1, reference: absolute, note: "positive = depolarizing: I_inj is subtracted inside dVm/dt = -( ... - I_inj - I_inj_noise)/(C area) (simulator.py lines 352-356)"}}
+- {id: noise_current, name: amplitude of the Gaussian current noise I_noise, dimension: "[current]",
+   canonical_none: "the SD of a random current drawn anew at every time step (simulator.py line 346), not the injected step, which is the registry's injected_current"}
+- {id: stimulus_time, name: time of current step onset or offset (feature window), dimension: "[time]",
+   canonical_none: "a fixed instant of the protocol counted from the start of the trace (start, end; simulator.py lines 66-67); the registry's time is the running index of a time course, and it has no stimulus onset or duration"}
+- {id: time_step, name: integration and sampling time step, dimension: "[time]",
+   canonical_none: "a numerical setting (defaultclock.dt, simulator.py line 294); the registry has no such quantity"}
+- {id: temperature, name: recording temperature the model kinetics are scaled to, dimension: "[temperature]", canonical: temperature}
+- {id: q10, name: temperature coefficient Q10 of gating kinetics, dimension: dimensionless, canonical: q10}
+- {id: q10_reference_temperature, name: temperature at which a channel's rate functions hold unscaled (Q10 reference), dimension: "[temperature]",
+   canonical_none: "the temperature the Q10 scaling is counted from (T_1, simulator.py lines 324, 329), not the temperature of the experiment or simulation, which is the registry's temperature (T_2 = self.T)"}
+- {id: sodium_reversal_potential, name: sodium Nernst potential E_Na+, dimension: "[electric_potential]", canonical: sodium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "signed, in mV on the scale of Vm: ENa = self.E_Na*mV in g (Vm - ENa) (simulator.py lines 315, 353); the notebook computes it as (RT/zF) ln(out/in) (nernst_potentials.ipynb line 76)"}}
+- {id: potassium_reversal_potential, name: potassium Nernst potential E_K+, dimension: "[electric_potential]", canonical: potassium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "signed, in mV on the scale of Vm: EK = self.E_K*mV in g (Vm - EK) (simulator.py lines 316, 353-354); (RT/zF) ln(out/in) in the notebook (line 167)"}}
+- {id: calcium_reversal_potential, name: calcium Nernst potential E_Ca2+, dimension: "[electric_potential]", canonical: calcium_reversal_potential,
+   convention: {sign: 1, reference: absolute, note: "signed, in mV on the scale of Vm: ECa = self.E_Ca*mV in gL q^2 r (Vm - ECa) (simulator.py lines 314, 354); (RT/zF) ln(out/in) in the notebook (line 258)"}}
 
 # ---- Nernst potentials (nernst_potentials.ipynb) ----
-- {id: gas_constant, name: universal gas constant R as written in the notebook, dimension: "[energy]/[temperature]/[substance]"}
-- {id: faraday_constant, name: Faraday constant F as written in the notebook, dimension: "[current]*[time]/[substance]"}
-- {id: na_concentration_out, name: extracellular Na+ concentration, dimension: "[substance]/[length]**3"}
-- {id: na_concentration_in, name: intracellular (pipette) Na+ concentration, dimension: "[substance]/[length]**3"}
-- {id: k_concentration_out, name: extracellular K+ concentration, dimension: "[substance]/[length]**3"}
-- {id: k_concentration_in, name: intracellular (pipette) K+ concentration, dimension: "[substance]/[length]**3"}
-- {id: ca_concentration_out, name: extracellular Ca2+ concentration, dimension: "[substance]/[length]**3"}
-- {id: ca_concentration_in, name: intracellular Ca2+ concentration, dimension: "[substance]/[length]**3"}
+- {id: gas_constant, name: universal gas constant R as written in the notebook, dimension: "[energy]/[temperature]/[substance]",
+   canonical_none: "a physical constant; the registry holds the thermal voltage RT/F, not R"}
+- {id: faraday_constant, name: Faraday constant F as written in the notebook, dimension: "[current]*[time]/[substance]",
+   canonical_none: "a physical constant; the registry holds the thermal voltage RT/F, not F"}
+- {id: na_concentration_out, name: extracellular Na+ concentration, dimension: "[substance]/[length]**3",
+   canonical_none: "the registry's solution quantities are potassium inside and outside and TTX; it has no sodium concentration"}
+- {id: na_concentration_in, name: intracellular (pipette) Na+ concentration, dimension: "[substance]/[length]**3",
+   canonical_none: "the registry's solution quantities are potassium inside and outside and TTX; it has no sodium concentration"}
+- {id: k_concentration_out, name: extracellular K+ concentration, dimension: "[substance]/[length]**3", canonical: external_potassium_concentration}
+- {id: k_concentration_in, name: intracellular (pipette) K+ concentration, dimension: "[substance]/[length]**3", canonical: internal_potassium_concentration}
+- {id: ca_concentration_out, name: extracellular Ca2+ concentration, dimension: "[substance]/[length]**3",
+   canonical_none: "the registry's solution quantities are potassium inside and outside and TTX; it has no calcium concentration"}
+- {id: ca_concentration_in, name: intracellular Ca2+ concentration, dimension: "[substance]/[length]**3",
+   canonical_none: "the registry's solution quantities are potassium inside and outside and TTX; it has no calcium concentration"}
+- {id: ion_valence, name: valence z of an ion in the Nernst equation, dimension: dimensionless,
+   canonical_none: "a charge number (z_Na, z_K, z_Ca in nernst_potentials.ipynb); the registry has no such quantity"}
 
 # ---- prior, training and Table 1 ----
-- {id: n_simulations, name: number of model simulations, dimension: dimensionless}
-- {id: fail_percentage, name: percentage of simulations with at least one undefined summary feature, dimension: dimensionless}
-- {id: table_row, name: row number in Table 1 (training approach), dimension: dimensionless}
-- {id: training_noise_amplitude, name: "eps, the factor multiplying diag(SD of each feature) in the covariance of the Gaussian noise added to training features", dimension: dimensionless}
-- {id: n_closest_simulations, name: number of closest prior simulations kept per observed cell for training, dimension: dimensionless}
-- {id: liquid_junction_potential, name: liquid junction potential subtracted from recorded voltages, dimension: "[electric_potential]"}
+- {id: n_simulations, name: number of model simulations, dimension: dimensionless,
+   canonical_none: "a count of simulations of the inference procedure; the registry has no such quantity (its spike_count is a number of action potentials)"}
+- {id: fail_percentage, name: percentage of simulations with at least one undefined summary feature, dimension: dimensionless,
+   canonical_none: "a performance measure of the inference (Table 1 of bernaerts2025; report_performances.ipynb); the registry has no such quantity"}
+- {id: table_row, name: row number in Table 1 (training approach), dimension: dimensionless,
+   canonical_none: "the reader's row number of an unnumbered table of bernaerts2025, an index of the records only"}
+- {id: training_noise_amplitude, name: "eps, the factor multiplying diag(SD of each feature) in the covariance of the Gaussian noise added to training features", dimension: dimensionless,
+   canonical_none: "a setting of the training schedules (build_amortized_posteriors.ipynb); the registry has no such quantity"}
+- {id: n_closest_simulations, name: number of closest prior simulations kept per observed cell for training, dimension: dimensionless,
+   canonical_none: "a setting of the training schedules (build_amortized_posteriors.ipynb line 208); the registry has no such quantity"}
+- {id: liquid_junction_potential, name: liquid junction potential subtracted from recorded voltages, dimension: "[electric_potential]",
+   canonical_none: "a correction subtracted from every recorded trace (ephys_utils.py lines 430, 570), not a membrane, resting, holding or reversal potential; the registry has no such quantity"}
+- {id: feature_distance, name: Euclidean distance between simulated and experimental features in standardized feature space, dimension: dimensionless,
+   description: "as report_performances.ipynb computes it: each of the 23 features minus the mean and divided by the SD of the observed cells' features (Xo_mean, Xo_std, lines 74-75), then the Euclidean norm of the difference; see q_table1_distance_zscore",
+   canonical_none: "a distance in the standardized space of the 23 summary features; the registry has no such quantity"}
 
 # ---- feature extraction settings (ephys_extractor.py, simulator.py) ----
-- {id: bessel_filter_cutoff, name: cutoff frequency of the low-pass Bessel filter before dV/dt, dimension: "1/[time]"}
-- {id: spike_dvdt_cutoff, name: minimum dV/dt for a putative spike, dimension: "[electric_potential]/[time]"}
-- {id: spike_max_interval, name: maximum time from spike start to peak, dimension: "[time]"}
-- {id: spike_min_height, name: minimum threshold-to-peak height of a spike, dimension: "[electric_potential]"}
-- {id: spike_min_peak, name: minimum absolute peak voltage of a spike, dimension: "[electric_potential]"}
-- {id: threshold_fraction, name: fraction of the average upstroke defining the AP threshold, dimension: dimensionless}
-- {id: count_log_offset, name: offset added to AP counts before the log transform, dimension: dimensionless}
-- {id: latency_log_offset, name: offset added to the latency before the log transform, dimension: "[time]"}
-- {id: sigmoid_steepness, name: steepness of the sigmoid applied to AP average amp adapt, dimension: dimensionless}
-- {id: sigmoid_offset, name: centre of the sigmoid applied to AP average amp adapt, dimension: dimensionless}
-- {id: count_window_end, name: end of an AP-count window (threshold time below it), dimension: "[time]"}
+- {id: bessel_filter_cutoff, name: cutoff frequency of the low-pass Bessel filter before dV/dt, dimension: "1/[time]",
+   canonical_none: "a setting of the spike-feature extraction (ephys_extractor.py line 70); the registry has no such quantity"}
+- {id: spike_dvdt_cutoff, name: minimum dV/dt for a putative spike, dimension: "[electric_potential]/[time]",
+   canonical_none: "a setting of the spike detection (ephys_extractor.py line 71); the registry has no such quantity"}
+- {id: spike_max_interval, name: maximum time from spike start to peak, dimension: "[time]",
+   canonical_none: "a setting of the spike detection (ephys_extractor.py line 72); the registry has no such quantity"}
+- {id: spike_min_height, name: minimum threshold-to-peak height of a spike, dimension: "[electric_potential]",
+   canonical_none: "a setting of the spike detection (ephys_extractor.py line 73), a difference of two potentials; the registry has no such quantity"}
+- {id: spike_min_peak, name: minimum absolute peak voltage of a spike, dimension: "[electric_potential]",
+   canonical_none: "a cut-off of the spike detection on the peak voltage (ephys_extractor.py line 74), not the membrane potential of a measurement; the registry has no such quantity"}
+- {id: threshold_fraction, name: fraction of the average upstroke defining the AP threshold, dimension: dimensionless,
+   canonical_none: "a setting of the spike detection (ephys_extractor.py line 75); the registry has no such quantity"}
+- {id: count_log_offset, name: offset added to AP counts before the log transform, dimension: dimensionless,
+   canonical_none: "a constant of the feature transform (simulator.py lines 546-550); the registry has no such quantity"}
+- {id: latency_log_offset, name: offset added to the latency before the log transform, dimension: "[time]",
+   canonical_none: "a constant of the feature transform (simulator.py line 624); the registry has no such quantity"}
+- {id: sigmoid_steepness, name: steepness of the sigmoid applied to AP average amp adapt, dimension: dimensionless,
+   canonical_none: "a constant of the feature transform (simulator.py line 623); the registry has no such quantity"}
+- {id: sigmoid_offset, name: centre of the sigmoid applied to AP average amp adapt, dimension: dimensionless,
+   canonical_none: "a constant of the feature transform (simulator.py line 623); the registry has no such quantity"}
+- {id: count_window_end, name: end of an AP-count window (threshold time below it), dimension: "[time]",
+   canonical_none: "a fixed instant bounding a feature's counting window, from the start of the trace (simulator.py lines 537-540); the registry's time is the running index of a time course"}
+- {id: min_count_for_3rd_ap, name: number the AP count must exceed for the 3rd-AP features to be computed, dimension: dimensionless,
+   canonical_none: "a condition of the feature code (simulator.py lines 577, 1168); the registry has no such quantity"}
+- {id: n_moments, name: highest central moment of the voltage used as a summary statistic (n_mom), dimension: dimensionless,
+   canonical_none: "a setting of the feature code (simulator.py line 488); the registry has no such quantity"}
+- {id: current_array_bin, name: bin width of the TimedArray that holds the current step, dimension: "[time]",
+   canonical_none: "how the code lays out its current step (simulator.py lines 338, 926); the registry has no such quantity"}
+- {id: n_current_bins, name: number of TimedArray bins in which the current step is on, dimension: dimensionless,
+   canonical_none: "how the code lays out its current step (simulator.py lines 338, 926); the registry has no such quantity"}
+- {id: post_step_duration, name: simulated time after the end of the feature window, dimension: "[time]",
+   canonical_none: "a duration of the simulation protocol (run((self.end+100)*ms), simulator.py line 445); the registry has no such quantity"}
+
+# ---- constants of the gate rate expressions (simulator.py lines 353-354, 372-395; again at 941-942, 960-983) ----
+- {id: gate_exponent, name: power to which a gating variable is raised in a current, dimension: dimensionless, canonical: gating_exponent}
+- {id: rate_prefactor_per_voltage, name: "prefactor of a rate expression of the form A (V - V0)/(1 - exp(...)), as written with its sign", dimension: "1/[time]/[electric_potential]",
+   canonical_none: "a constant inside a rate formula; the registry holds the rates (alpha_m ...) and time constants themselves, not the constants of their formulas"}
+- {id: rate_prefactor, name: "prefactor of a rate expression of exponential or sigmoid form, as written", dimension: "1/[time]",
+   canonical_none: "a constant inside a rate formula; the registry holds the rates and time constants themselves, not the constants of their formulas"}
+- {id: rate_voltage_offset, name: "voltage constant added to or subtracted from Vm (or Vm - VT) inside a rate, steady-state or time-constant expression, as written", dimension: "[electric_potential]",
+   description: "the number as written; each datum's note says with which sign it enters (Vm + 38.*mV, Vm - VT - 15.*mV)",
+   canonical_none: "a constant inside a rate formula, not a membrane potential; the registry has no such quantity"}
+- {id: rate_voltage_scale, name: "voltage that divides the argument of an exponential inside a rate, steady-state or time-constant expression", dimension: "[electric_potential]",
+   canonical_none: "a slope constant inside a rate formula, a difference of potentials; the registry has no such quantity"}
+- {id: time_constant_weight, name: "dimensionless weight of one exponential in the denominator of tau_p (3.3)", dimension: dimensionless,
+   canonical_none: "a constant inside the M-current time-constant formula (simulator.py line 386); the registry has no such quantity"}
+- {id: gate_time_constant_scale, name: "time scale in the numerator of a gate's time-constant expression (tau_v)", dimension: "[time]",
+   canonical_none: "a constant inside the Kv3.1 time-constant formula (simulator.py line 389); the registry's time constants are of the squid sodium and potassium gates and the passive membrane"}
 
 # ---- the 23 summary statistics, as the code returns them ----
-- {id: ap_threshold_feature, name: AP threshold (1st AP), dimension: "[electric_potential]"}
-- {id: ap_amplitude_feature, name: "AP amplitude (1st AP, threshold to peak)", dimension: "[electric_potential]"}
-- {id: ap_width_feature, name: AP width (1st AP), dimension: "[time]"}
-- {id: ahp_feature, name: "AHP (1st AP, fast trough minus threshold)", dimension: "[electric_potential]"}
-- {id: ap3_threshold_feature, name: 3rd AP threshold, dimension: "[electric_potential]"}
-- {id: ap3_amplitude_feature, name: 3rd AP amplitude, dimension: "[electric_potential]"}
-- {id: ap3_width_feature, name: 3rd AP width, dimension: "[time]"}
-- {id: ahp3_feature, name: 3rd AHP, dimension: "[electric_potential]"}
-- {id: ap_count_feature, name: "AP count feature, ln(count + 3)", dimension: dimensionless}
-- {id: ap_count_8th_feature, name: "AP count 1st 8th feature, ln(count + 3)", dimension: dimensionless}
-- {id: ap_count_quarter_feature, name: "AP count 1st quarter feature, ln(count + 3)", dimension: dimensionless}
-- {id: ap_count_1st_half_feature, name: "AP count 1st half feature, ln(count + 3)", dimension: dimensionless}
-- {id: ap_count_2nd_half_feature, name: "AP count 2nd half feature, ln(count + 3)", dimension: dimensionless}
-- {id: ap_amp_adapt_feature, name: "AP amp adapt feature, ln(2nd AP height / 1st AP height)", dimension: dimensionless}
-- {id: ap_avg_amp_adapt_feature, name: "AP average amp adapt feature, sigmoid of the mean consecutive height ratio", dimension: dimensionless}
-- {id: ap_cv_feature, name: "AP CV feature, ln(CV of AP heights)", dimension: dimensionless}
-- {id: isi_adapt_feature, name: "ISI adapt feature, ln(ISI2 / ISI1)", dimension: dimensionless}
-- {id: isi_cv_feature, name: "ISI CV feature, ln(CV of ISIs)", dimension: dimensionless}
-- {id: latency_feature, name: "latency feature, ln(latency in ms + 0.4)", dimension: dimensionless}
-- {id: rest_vm_feature, name: rest Vm mean (mean voltage before the step), dimension: "[electric_potential]"}
-- {id: vm_mean_feature, name: Vm mean during the step, dimension: "[electric_potential]"}
-- {id: vm_variance_feature, name: "the feature the code names 'V_m std': 2nd central moment of Vm during the step", dimension: "[electric_potential]**2"}
-- {id: vm_skewness_feature, name: Vm skewness during the step, dimension: dimensionless}
+- {id: ap_threshold_feature, name: AP threshold (1st AP), dimension: "[electric_potential]",
+   canonical_none: "the voltage at which the first AP starts by a derivative criterion (threshold_v, simulator.py line 572); the registry has no spike threshold"}
+- {id: ap_amplitude_feature, name: "AP amplitude (1st AP, threshold to peak)", dimension: "[electric_potential]",
+   canonical_none: "a height from threshold to peak (peak_height, simulator.py lines 535-536, 573), a difference of two potentials of one trace; the registry has no such quantity"}
+- {id: ap_width_feature, name: AP width (1st AP), dimension: "[time]",
+   canonical_none: "a spike width (simulator.py line 574); the registry has no such quantity"}
+- {id: ahp_feature, name: "AHP (1st AP, fast trough minus threshold)", dimension: "[electric_potential]",
+   canonical_none: "a depth of the afterhyperpolarization from the AP threshold (simulator.py line 571), a difference of two potentials of one trace; the registry has no such quantity"}
+- {id: ap3_threshold_feature, name: 3rd AP threshold, dimension: "[electric_potential]",
+   canonical_none: "the voltage at which the third AP starts (simulator.py line 580); the registry has no spike threshold"}
+- {id: ap3_amplitude_feature, name: 3rd AP amplitude, dimension: "[electric_potential]",
+   canonical_none: "a height from threshold to peak of the third AP (simulator.py line 581); the registry has no such quantity"}
+- {id: ap3_width_feature, name: 3rd AP width, dimension: "[time]",
+   canonical_none: "a spike width (simulator.py line 582); the registry has no such quantity"}
+- {id: ahp3_feature, name: 3rd AHP, dimension: "[electric_potential]",
+   canonical_none: "a depth of the afterhyperpolarization of the third AP from its threshold (simulator.py line 579); the registry has no such quantity"}
+- {id: ap_count_feature, name: "AP count feature, ln(count + 3)", dimension: dimensionless,
+   canonical_none: "the natural log of the spike count plus 3 (simulator.py line 546), not the registry's spike_count, which is the number itself"}
+- {id: ap_count_8th_feature, name: "AP count 1st 8th feature, ln(count + 3)", dimension: dimensionless,
+   canonical_none: "ln(count + 3) over the first eighth of the step only (simulator.py lines 537, 550); not the registry's spike_count of a response"}
+- {id: ap_count_quarter_feature, name: "AP count 1st quarter feature, ln(count + 3)", dimension: dimensionless,
+   canonical_none: "ln(count + 3) over the first quarter of the step only (simulator.py lines 538, 549); not the registry's spike_count of a response"}
+- {id: ap_count_1st_half_feature, name: "AP count 1st half feature, ln(count + 3)", dimension: dimensionless,
+   canonical_none: "ln(count + 3) over the first half of the step only (simulator.py lines 539, 547); not the registry's spike_count of a response"}
+- {id: ap_count_2nd_half_feature, name: "AP count 2nd half feature, ln(count + 3)", dimension: dimensionless,
+   canonical_none: "ln(count + 3) over the second half of the step only (simulator.py lines 540, 548); not the registry's spike_count of a response"}
+- {id: ap_amp_adapt_feature, name: "AP amp adapt feature, ln(2nd AP height / 1st AP height)", dimension: dimensionless,
+   canonical_none: "a summary feature of a trace (ephys_extractor.py line 323, simulator.py line 623); the registry has no such quantity"}
+- {id: ap_avg_amp_adapt_feature, name: "AP average amp adapt feature, sigmoid of the mean consecutive height ratio", dimension: dimensionless,
+   canonical_none: "a summary feature of a trace (ephys_extractor.py line 325, simulator.py line 623); the registry has no such quantity"}
+- {id: ap_cv_feature, name: "AP CV feature, ln(CV of AP heights)", dimension: dimensionless,
+   canonical_none: "a summary feature of a trace (simulator.py lines 565, 624); the registry has no such quantity"}
+- {id: isi_adapt_feature, name: "ISI adapt feature, ln(ISI2 / ISI1)", dimension: dimensionless,
+   canonical_none: "a summary feature of a trace (ephys_extractor.py line 319, simulator.py line 624); the registry has no such quantity"}
+- {id: isi_cv_feature, name: "ISI CV feature, ln(CV of ISIs)", dimension: dimensionless,
+   canonical_none: "a summary feature of a trace (ephys_extractor.py line 336, simulator.py line 624); the registry has no such quantity"}
+- {id: latency_feature, name: "latency feature, ln(latency in ms + 0.4)", dimension: dimensionless,
+   canonical_none: "the natural log of the latency to the first spike plus 0.4 ms (simulator.py lines 593, 624); the registry has no latency"}
+- {id: rest_vm_feature, name: rest Vm mean (mean voltage before the step), dimension: "[electric_potential]",
+   canonical_none: "the mean of the simulated voltage over the time before the step (simulator.py line 615), which starts at E_leak and carries the relaxation and the current noise; not shown to be the registry's resting_potential"}
+- {id: vm_mean_feature, name: Vm mean during the step, dimension: "[electric_potential]",
+   canonical_none: "a mean of the voltage over the stimulus window, spikes included (simulator.py line 626): a summary feature of a trace, not the membrane potential at a time"}
+- {id: vm_variance_feature, name: "the feature the code names 'V_m std': 2nd central moment of Vm during the step", dimension: "[electric_potential]**2",
+   canonical_none: "a variance of the voltage over the stimulus window (simulator.py lines 604-613); the registry has no such quantity"}
+- {id: vm_skewness_feature, name: Vm skewness during the step, dimension: dimensionless,
+   canonical_none: "the third standardized moment of the voltage over the stimulus window (simulator.py lines 604-613); the registry has no such quantity"}

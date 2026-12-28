@@ -19,6 +19,10 @@ with calibrated figure readings, as the guide's section "Reading figures" explai
 5. Write `{records}/{id}/figures.md`: one bullet per figure panel: read (which reading ids, which curve, how
    calibrated, misfit), or left out (why: a drawing or micrograph with no values, curves indistinguishable,
    too blurred...). "No model predicts it" is not a reason to leave out a measurement.
+   Nor is "a table prints its parameters": constants fitted to the points of a figure are a fit, the points are
+   the measurement, and a later question may need exactly the part of the curve the fit describes worst.
+   A figure that is laborious (many records, each on its own zero or scale) is read record by record, or left
+   out with a reading request in `reading_requests.yaml` saying what is to be read and why, never silently.
 
 If `figures.yaml` and `figures.md` already exist from an earlier pass, keep their readings and data
 unchanged, add what that pass left out that this guide now asks for, and update `figures.md`.

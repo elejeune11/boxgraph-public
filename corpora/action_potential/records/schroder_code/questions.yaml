@@ -158,3 +158,71 @@
     Reference RMSE 6.87 that cmp_rmse_gt_mean already compares with resample_rmse, so it is not entered again.
     In the other direction, this record holds no measurements: its data are constants written in the code,
     already compared with the paper's printed values in comparisons.yaml.
+# ---- added by the audit of 2026-12-22
+- id: q_notebook_prior_draws
+  kind: unstated_input
+  about: [n_dataset_notebook, additive_prior, 'schroder2024/additive_prior_fig3b', 'schroder2024/additive_prior_figS1b', 'schroder2024/n_train_fig4_largest']
+  text: >
+    The paper calls the prior plotted in Fig. 3b 'empirical' and does not print how many prior draws it is a
+    histogram of. The only empirical prior in the release is that of sample_additive_dataset.ipynb, which
+    draws n = 5_000 models (line 271) and plots their frequencies (calc_model_prior_sample). The paper's
+    additive training set is '500k prior samples' (p. 5; '5k to 500k', Fig. 4 caption), a hundred times the
+    notebook's number. Which of the two (or another) the plotted prior of Figs. 3b and S1b was counted from
+    is not stated; the scatter of a plotted frequency around the exact prior falls with the square root of
+    that number, so the answer sets how closely the exact prior (run_prior_columns) should meet the plotted
+    one (val_prior_fig3b, val_prior_figS1b).
+  citation: {file: sbmi/graph_prior/additive_model/sample_additive_dataset.ipynb, lines: "271", quote: "n = 5_000"}
+- id: q_code_defaults
+  kind: choice
+  about: [dt_default_code, dt_code, pos_coupling_factor_default_code, pos_coupling_factor_code, max_walk_length_default_code, max_len_token_notebook, run_resample_rmse]
+  text: >
+    Values in the code that the paper does not print, beside the edge weights and the grid (q_edge_weights,
+    q_grid_hidden): the compiler's default grid step dt = 0.01, which model_specs.py overrides with 0.02; the
+    default coupling factor 2.0, equal to the value model_specs.py passes and to the paper's c = 2; and the
+    cap on the length of a random walk, 1000 by default, 20 in sample_additive_dataset.ipynb and 100 in
+    graph_layout.ipynb. The cap should never bind for the released graph (a walk visits at most four
+    additive components, one noise component and the end node), which ref_rmse_walk_cap tests. A user who
+    built an AdditiveModelGraph without passing dt would simulate on a grid twice as fine as that of the
+    released additivemodel.
+  citation: {file: sbmi/graph_prior/additive_model/additive_model_compiler.py, lines: "31", quote: "dt=0.01,"}
+- id: q_audit_numbers_in_adapter
+  kind: bookkeeping
+  about: [additive_prior, n_models_printed, max_len_token_notebook]
+  text: >
+    The validator warns that models/additive_prior/model.py 'holds' 30 and 20, numbers the record also has as
+    data (the printed number of models; the notebook's walk cap). In the adapter both are keys of COLUMNS, the
+    table that names the components of each plotted column of Fig. 3b (the same table as schroder2024's
+    models/component_marginal): indices, not those values. The count n_models_code is computed by
+    prior_summary from the walk and does not read COLUMNS. Left as the first reader organised it.
+- id: q_audit_not_released_lines
+  kind: bookkeeping
+  about: [resample_rmse]
+  text: >
+    q_not_released says compile_and_run_model raises NotImplementedError 'for both' the DDM and the HH model
+    and cites data_handling.py lines 446-447, which is the 'ddm' branch only; the 'hh' branch raises at lines
+    470-471. get_dataset itself (lines 40-47) would call run_model of a DDM or HH model class, but no such
+    class is in the release. The statement is right; the second location is recorded here.
+  citation: {file: sbmi/data_handling.py, lines: "470-471", quote: "raise NotImplementedError(\"not implemented yet\")"}
+- id: q_audit_get_dataset_loop
+  kind: reading
+  about: [resample_rmse, run_resample_rmse]
+  text: >
+    resample_rmse restates the loop of get_dataset (data_handling.py lines 31-57) as its own calls of
+    sample_model and run_model. Two differences from the code's loop, neither of which changes what is
+    estimated: get_dataset first samples and runs one model only to learn the output shape (lines 31-38),
+    which consumes random numbers the adapter does not consume, so the adapter's draws are not the draws
+    get_dataset would make with the same seed; and the adapter draws the reference resample in the same call
+    (run_model(n=2)) and then a further prior model per observation. The standard deviation over
+    observations uses ddof = 1, a choice of the adapter (the paper says only 'mean and standard deviation').
+    Not changed: how the adapter is organised is the first reader's judgement (q_torch_standin,
+    q_rmse_samples_per_obs).
+  citation: {file: sbmi/data_handling.py, lines: "31", quote: "model = model_class.sample_model(max_len_token=max_len_token)"}
+- id: q_audit_no_conditions
+  kind: bookkeeping
+  about: [additive_prior, prior_summary, resample_rmse]
+  text: >
+    Audit of 2026-12-22, repairs for cross-record comparison: the record holds no measurement and no quantity
+    of the corpus registry (every quantity is canonical_none), so there are no conditions, specimens,
+    conventions or ranges to add, and no model holds a registry condition (a temperature, a potential) as a
+    fixed number. The released code has no Hodgkin-Huxley simulator (q_not_released), so nothing here can be
+    put against the membrane measurements of the corpus.

@@ -1,0 +1,38 @@
+id: ramp_features
+name: current and time at the first spike on the slow current ramps of one released cell
+role: processing
+software: true
+stated: {none: "our own processing of the released recordings; the folder holds no analysis code"}
+equation: >
+  For every sweep listed in `sweeps`: the ramp is the longest run of consecutive non-zero stimulus samples; the
+  recording is cut where the file goes over to exact zeros (it was stopped a few spikes in); spikes are the shared
+  spike_times (upward crossings of 0 mV, re-armed 10 mV below) from the ramp's onset. n_spikes = spikes before the
+  stop; t_recorded = time from the ramp's onset to the stop; t_first = time of the first spike from the ramp's
+  onset; i_first = the stimulus current at the first sample at or above 0 mV; the means are over the cell's ramps.
+  t_peak_mean = mean time of the first spike's peak from the first sample of the sweep. ramp_rate = least-squares
+  slope of the stimulus over the ramp.
+# Our own code (audit of 2026-12-23), with the reader, the cut and the spike times of long_square_features. The zero
+# filling matters: with a spike threshold of 0 mV the step from about -60 mV to the filling's 0 would count as a spike
+# (q_ramp_zero_filling).
+built_from: [allen_sweep_features, long_square_features]
+inputs:
+  specimen: {quantity: allen_specimen_id, unit: dimensionless}
+  sweeps:
+    quantity: stimulus_amplitude
+    unit: pA
+    curve: {quantity: sweep_number, unit: dimensionless}
+    description: "the sweeps to read, as the sweep table lists them; only the sweep numbers are used"
+outputs:
+  amp: {quantity: stimulus_amplitude, unit: pA, curve: {quantity: sweep_number, unit: dimensionless}, description: "the highest current of the ramp as stored, not reached before the recording was stopped"}
+  n_spikes: {quantity: spike_count, unit: dimensionless, curve: {quantity: sweep_number, unit: dimensionless}}
+  t_recorded: {quantity: recorded_ramp_time, unit: s, curve: {quantity: sweep_number, unit: dimensionless}}
+  t_first: {quantity: ramp_first_spike_time, unit: s, curve: {quantity: sweep_number, unit: dimensionless}}
+  i_first: {quantity: ramp_first_spike_current, unit: pA, curve: {quantity: sweep_number, unit: dimensionless}}
+  i_first_mean: {quantity: ramp_first_spike_current, unit: pA}
+  t_first_mean: {quantity: ramp_first_spike_time, unit: s}
+  t_peak_mean: {quantity: ramp_first_peak_time, unit: s}
+  ramp_rate: {quantity: ramp_rate, unit: pA/s}
+settings:
+  threshold_mV: 0.0        # shared spike_times default
+  hysteresis_mV: 10.0      # shared spike_times default
+stochastic: false

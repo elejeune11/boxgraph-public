@@ -1,0 +1,159 @@
+- id: rel_eq2_reduces_to_surface
+  kind: reduces_to
+  a: clay1986/closing_rate_eq2
+  b: clay1986/closing_rate_surface
+  mapping: {rate0: "rate0", KD: "KD", Ko: "Ko"}
+  limit: {d: "0"}
+  regime: {rate0: [0.5, 1.2], KD: [50, 200], Ko: [50, 500], V: [-200, -60], kTq: [24, 25]}
+  provenance: stated
+  citation: {page: 4, printed_page: "200", quote: "0, in which case the above analysis is reduced to", where: "text after Eq. 2"}
+- id: rel_scheme_approximated_by_eq2
+  kind: approximated_by
+  a: clay1986/foot_in_door_scheme
+  b: clay1986/closing_rate_eq2
+  mapping: {rate0: "rate0", KD: "KD", Ko: "Ko", d: "d", V: "V", kTq: "kTq"}
+  regime: {rate0: [0.5, 1.2], KD: [50, 200], l0: [500, 2000], Ko: [50, 500], d: [0, 0.5], V: [-120, -60], kTq: [24, 25]}
+  tolerance: 0.02
+  provenance: stated
+  citation: {page: 4, printed_page: "200", quote: "current time constant is given by ral-1 = 4,BQ/(Q + K)", where: "text before Eq. 2"}
+  assumptions:
+    - "alpha = 0 and 4 beta << l_0, kappa_0, as the paper states for V <= -60 mV"
+    - "K_D is l_0/kappa_0, not the printed kappa_0/l_0 (q_KD_inverted)"
+    - "regime added: l_0 within a factor of 2 of the paper's 'order of 1 us^-1', the figures' K_o, and sites up to halfway through the field, since the paper gives no d for the Swenson and Armstrong model"
+    - "tolerance 2% is added: the paper gives no size for the error"
+- id: rel_scheme_approximated_by_eq2_sign
+  kind: approximated_by
+  a: clay1986/foot_in_door_scheme
+  b: clay1986/closing_rate_eq2_sign
+  mapping: {rate0: "rate0", KD: "KD", Ko: "Ko", d: "d", V: "V", kTq: "kTq"}
+  regime: {rate0: [0.5, 1.2], KD: [50, 200], l0: [500, 2000], Ko: [50, 500], d: [0, 0.5], V: [-120, -60], kTq: [24, 25]}
+  tolerance: 0.02
+  provenance: proposed
+  reason: "Eq. 2 is stated as the fast-binding limit of the p. 3 scheme; with the exponent's sign that follows from the printed kappa and l it should approximate the scheme at every d, where the printed sign can do so only at d = 0."
+  assumptions:
+    - "same regime and tolerance as rel_scheme_approximated_by_eq2"
+# Relations to hodgkin1952d (Hodgkin and Huxley 1952, J. Physiol. 117:500-544; ref-hh1952). This paper takes its alpha and
+# beta for the potassium channel from it, but prints no value from it (nothing for cited.yaml). Not entered:
+# - ghk_tail_from_step, ghk_tail_by_duration (Eq. 1) against eqn4_k_conductance: a constant-field current and one linear
+#   in V - V_K; neither paper compares the two laws.
+# - ghk_zero_current against leak_reversal: E_K from two concentrations here, and there the leak potential that makes the
+#   resting current zero. The 1952 record has no model of V_K from concentrations.
+# - the slowing by K_o (K_D, d, l_0): the 1952 rate constants depend on V alone, so only K_o = 0 is a common case.
+# - "activated with traditional Hodgkin and Huxley (1952) kinetics" (p. 2): this record has no model of the rise of the
+#   current during the pulse to set against n4_step or gk_eqn11.
+- id: rel_scheme_reduces_to_hh1952d_n4_decline
+  kind: reduces_to
+  a: clay1986/foot_in_door_scheme
+  b: hodgkin1952d/n4_decline_rate
+  mapping: {alpha_n: "0", beta_n: "rate0/4", n: "1"}
+  output_map: {rate: rate}
+  limit: {Ko: "0"}
+  regime: {rate0: [0.5, 1.2], KD: [50, 200], l0: [500, 2000], Ko: [50, 500], d: [0, 0.5], V: [-120, -60], kTq: [24, 25]}
+  provenance: stated
+  citation: {page: 3, printed_page: "199", quote: "are traditional Hodgkin and Huxley", where: "text after the scheme ('alpha and beta are traditional Hodgkin and Huxley (1952) rate constants for the potassium channel')"}
+  assumptions:
+    - "rate0 is 4 beta, the paper's tau_0^-1 (p. 4), so beta_n = rate0/4"
+    - "alpha_n = 0, as the paper takes it for V <= -60 mV (p. 4); n then has no effect, and is set to 1, all channels open. rel_hh1952d_alpha_n_negligible tests that step on the 1952 rate constants"
+    - "K_o = 0 removes the bound open state O', which the 1952 scheme does not have"
+    - "the identity is of the form of the rate; the value of beta here is fitted to this paper's tails, not computed from eqn. (13) of 1952"
+    - "regime added: as rel_scheme_approximated_by_eq2"
+- id: rel_hh1952d_alpha_n_negligible
+  kind: approximated_by
+  a: hodgkin1952d/hh_rates
+  b: hodgkin1952d/tau_from_rates
+  mapping: {alpha_n: "0", beta_n: "0.125*exp(V/80)"}
+  output_map: {tau_n: tau_n}
+  regime: {V: [0, 140]}
+  tolerance: 0.05
+  provenance: stated
+  citation: {page: 4, printed_page: "200", quote: "channel activation is virtually zero for V < -60 mV", where: "text before Eq. 2, of the forward rate constant alpha"}
+  assumptions:
+    - "the paper says this of alpha, which it calls a Hodgkin and Huxley (1952) rate constant (p. 3); it is tested here on their own expressions, eqns. (12) and (13), by leaving alpha_n out of tau_n = 1/(alpha_n + beta_n)"
+    - "V of 1952 is the displacement from rest with depolarization negative; rest is taken as -60 mV, so V = -(V_Clay + 60). Neither paper prints this resting potential"
+    - "regime: V_Clay from -60 mV, the paper's limit, to -200 mV, the end of Fig. 4 B; it is not narrowed to pass"
+    - "tolerance 5% is added: the paper says only 'virtually zero'"
+    - "the 1952 rates are for 6.3 degC and this paper's tails for 7 to 9 degC; one Q10 multiplies both rates (1952, p. 523), so the relative error does not depend on temperature"
+# Relations to armstrong1965 (Armstrong and Binstock 1965, injected TEA+). Neither paper cites the other: this
+# paper cites Swenson and Armstrong (1981) and Gilly and Armstrong (1982), which are other works. So no relation
+# is stated, and no value here is taken from that paper (nothing for cited.yaml). Not entered:
+# - armstrong1965/rest_equals_ek: the same formula as its nernst_ek, but its output is the resting potential, by
+#   that paper's own assumption for 100 mM K+ or more; this paper makes no statement about a resting potential.
+# - armstrong1965/diode_circuit_9c against Eq. 1 (ghk_tail_*): both give a K+ current that is not linear in V, but
+#   the diode is a block by internal TEA+ with no law printed, and Eq. 1 is the constant-field law without a drug.
+# - the closing-rate models (Eq. 2 and the foot-in-the-door scheme): armstrong1965 has no model of a tail or a rate.
+- id: rel_nernst_ek_ghk_zero_current
+  kind: same_as
+  a: armstrong1965/nernst_ek
+  b: clay1986/ghk_zero_current
+  mapping: {Ko: "K_o", Ki: "K_i", kTq: "1000*8.314462618*T/96485.33212"}
+  regime: {K_o: [10, 500], K_i: [200, 450], T: [276.15, 282.15]}
+  assumptions:
+    - "kT/q is RT/F in mV, with the CODATA R and F that nernst_ek uses"
+    - "regime added: external K+ from Armstrong's sea water (10 mM) to this paper's highest (500 mM), internal K+ around the 300 mM of this paper's perfusate and the 400 mM added for Armstrong's axoplasm, and the two papers' temperatures (3 to 9 degC)"
+  provenance: proposed
+  reason: >
+    With potassium the only permeant ion, the Goldman-Hodgkin-Katz current of Eq. 1 (p. 2) is zero at
+    (kT/q) ln(K_o/K_i), the Nernst potential from which Armstrong and Binstock estimate EK (p. 5, in words).
+    Both count potential inside minus outside. Neither paper cites the other, so the identity is proposed.
+# Relations to hodgkin1952_components (Hodgkin and Huxley 1952 b, J. Physiol. 116:473-496). This paper does not
+# cite it: its "Hodgkin and Huxley (1952)" is J. Physiol. 117:500-544, the record hodgkin1952d (ref-hh1952). So no
+# relation is stated, and no value here is taken from that paper (nothing for cited.yaml). Not entered:
+# - ghk_tail_by_duration against current_at: the same port shape only. current_at reads a current off a curve at a
+#   given potential, with no physical law; ghk_tail_by_duration rescales a current from one potential to another by Eq. 1.
+# - ghk_tail_from_step (Eq. 1) against eq2_gk, eq2_driving_force: Eq. 1 is not linear in V, the 1952 law is linear in
+#   V - VK. The 1952 record has no model that gives a tail current from a step current, neither paper compares the two
+#   laws, and their outputs (a current; a conductance or a potential) differ.
+# - fit_tail_time_constant, fit_tail_from_trace against tail_time_constant: both fit one exponential to a tail, a
+#   general procedure on whole curves (not testable), here of potassium current, there of the current of its Fig. 1.
+# - the closing-rate models (Eq. 2 and the foot-in-the-door scheme) against q10_k: the 1952 record has the decline rate
+#   bK and its temperature correction, but no law for its dependence on external potassium.
+# - the 1952 paper also suggests in words (p. 21) that large outward currents raise potassium at the membrane; it gives
+#   no model of it, and this paper does not refer to that remark.
+- id: rel_concentration_cell_ghk_zero_current
+  kind: same_as
+  a: hodgkin1952_components/concentration_cell
+  b: clay1986/ghk_zero_current
+  mapping: {Ko: "1000*K_ref", Ki: "1000*K_test", kTq: "1000*8.314462618*(T + 273.15)/96485.33212"}
+  output_map: {EK: dEK}
+  regime: {K_test: [0.005, 0.5], K_ref: [0.005, 0.5], T: [3, 22]}
+  assumptions:
+    - "only the form is shared: a change of the potassium potential between two external solutions there, an equilibrium potential between outside and inside here; K_ref standing for K_o and K_test for K_i is a formal correspondence, not one of quantities"
+    - "the 1952 paper counts potentials outside minus inside and this paper inside minus outside; that sign is why the reference, not the test, concentration takes the place of K_o"
+    - "1 mol/kg of water is taken as 1000 mM; only the ratio of the concentrations enters either model"
+    - "kT/q is RT/F in mV, with the CODATA R and F that concentration_cell uses; T is in degC there"
+    - "regime added: from solution A of the 1952 Table 4 (5 g.ions/kg as its legend prints it, taken as mmol) to this paper's highest external potassium (500 mM), and 3 to 22 degC"
+  provenance: proposed
+  reason: >
+    Both are the Nernst logarithm for potassium. The 1952 paper's "ordinary equation for a concentration cell"
+    (p. 21, named and not printed) gives -(RT/F) ln([K]test/[K]ref); the zero of this paper's Eq. 1 (p. 2) is
+    (kT/q) ln(K_o/K_i). Neither paper states the link.
+# Relations to hodgkin1952_na_k (Hodgkin and Huxley 1952 a, J. Physiol. 116:449-472). This paper does not cite it: its
+# "Hodgkin and Huxley (1952)" is J. Physiol. 117:500-544, the record hodgkin1952d (ref-hh1952). So no relation is
+# stated, and no value here is taken from that paper (nothing for cited.yaml). Not entered:
+# - ghk_tail_by_duration against independence_eq12: the same port shape only. independence_eq12 takes a current at one
+#   potential from one external concentration to another; ghk_tail_by_duration takes it from one potential to another at
+#   one external concentration. The laws behind them do agree: at fixed V and A, Eq. 1 at c K_o over Eq. 1 at K_o is
+#   (c w - 1)/(w - 1) with w = (K_o/K_i) exp(-qV/kT), which is the form of Eq. 12 of the 1952 paper. No model here gives
+#   that ratio and neither paper states the link, so testing it would need a helper model that no paper states.
+# - ghk_zero_current against nernst_eq1_internal: the same law solved for a concentration there and for a potential
+#   here, so the outputs differ; the relation below joins the Nernst forms.
+# - ghk_tail_from_step (Eq. 1) against chord_conductance_na: a constant-field current and a conductance linear in
+#   V - VNa; neither paper compares the two laws.
+- id: rel_nernst_shift_eq3_ghk_zero_current
+  kind: same_as
+  a: hodgkin1952_na_k/nernst_shift_eq3
+  b: clay1986/ghk_zero_current
+  mapping: {Ko: "1", Ki: "ratio", kTq: "1000*8.314462618*T/96485.33212"}
+  output_map: {EK: dE}
+  regime: {ratio: [0.1, 6], T: [273.15, 300]}
+  assumptions:
+    - "only the form is shared: a change of the sodium potential between two external solutions there, a potassium equilibrium potential between outside and inside here; [Na]'o/[Na]o standing for K_i/K_o is a formal correspondence, not one of quantities"
+    - "the 1952 paper counts E outside minus inside and this paper V inside minus outside; that sign is why the test, not the reference, concentration takes the place of K_i"
+    - "only the ratio of the concentrations enters, so K_o is set to 1 mM and K_i to the ratio in mM"
+    - "kT/q is RT/F in mV, with the CODATA R and F that nernst_shift_eq3 uses"
+    - "regime added: from the 1952 paper's 10% sodium sea water (0.1) to K_i/K_o for this paper's 300 mM perfusate and 50 mM external potassium (6), and 0 to 27 degC around both papers' temperatures"
+  provenance: proposed
+  reason: >
+    Both are the Nernst logarithm for a monovalent cation. Eq. 3 of the 1952 paper (p. 6) gives the shift of the sodium
+    potential as (RT/F) ln([Na]o/[Na]'o); the zero of this paper's Eq. 1 (p. 2) is (kT/q) ln(K_o/K_i). Neither paper
+    states the link.

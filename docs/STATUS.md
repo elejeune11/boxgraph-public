@@ -21,6 +21,168 @@
   error bars (SEM, SD, 95% CI, range, unstated) carry the outer bar as their
   interval. On eight real panels with known truth the agents' own code beat
   the shared digitizer (0.25% error, 98% coverage, against 0.46-0.60%).
+- **An observable build** (2026-12-21): `boxgraph build` prints its plan and its progress, times every
+  unit (`--profile`, `timings.json`), spreads the work over `--workers` model processes, and under
+  `--budget` or an interrupt skips what is not cached and marks its products partial. Every comparison
+  and validation carries the size of its miss (`boxgraph validations --json`, `--ids`); `boxgraph run
+  RECORD/RUN` runs one recorded run with overrides or in batches; competition matrices report coverage
+  and name no survivor that was not tested; `boxgraph publish` copies a finished build's page with its
+  `synthesis.json`, `report.md` and flat tables. On four cores the 46 records of `action_potential`
+  finished building in 1 h 32 min from a cache a third full (about an hour of earlier, interrupted
+  attempts had filled it; no build from an empty cache was timed), and build from a warm cache in four
+  minutes, to the same Synthesis. With the released code and data fetched from the shared folder and
+  checked against the digests the records pin, all 46 records are sound and the build is whole (3,397
+  of 3,397 units, 170 validations judged): every one of the 2,530 comparison verdicts, the 112 tested
+  links and the families equal those of the published page.
+- **Fitting lineage and a quantity registry** (2026-12-21): a datum, an added input or a model may say
+  which data it was fitted to (`fitted_to`); the build derives the rest, through runs, fit models,
+  cited values and declared `same_as` and `derived_from` relations, and reports a test against data in
+  a model's lineage as fit quality, naming the way (DECISIONS, Fitting lineage). A corpus may hold a
+  quantity registry (`corpora/<name>/quantities.yaml`): records map their quantities to it, `validate`
+  warns about unmapped ones and about a datum that lacks a condition its quantity requires, and the
+  build and `boxgraph quantities` list every value of each canonical quantity (DECISIONS, Quantity
+  registry). Both are optional fields: no record has been migrated and no corpus has a registry yet.
+  Without any `fitted_to`, the existing `tuned_to` and fit runs already turn two entered tests into
+  fits, one each in `cardio` (lortie2007) and `motor_clutch` (chan2008); their pages show it at the
+  next build.
+- **Verdicts on measurements, causes, review state** (2026-12-21): a validation against a measured
+  value is judged only where the measurement prints a spread, and otherwise reports its difference
+  with no verdict word (DECISIONS, Validations against measurements); a miss may name the question or
+  corrected model that explains it, and tallies count each cause once (`explained_by`); a question
+  can record a person's review and leaves the open count when it does, and notes about the record
+  have a kind of their own (`bookkeeping`); a result whose data the corpus does not hold is marked
+  `reported_only`, gets no verdict and is listed under the dataset it waits on; case-study prose cites
+  verdicts and numbers by reference, and a typed verdict word that disagrees with its evidence stops
+  the build. Rebuilt with these rules, `action_potential` keeps every reproduction tally, and 57 of
+  its 170 validations move to no verdict; its published page predates them. No record yet uses
+  `explained_by`, a review state, `bookkeeping` or `reported_only`.
+- **Specimens, kinds of value, conventions, constants in code** (2026-12-21): a datum or run may name
+  its specimen, and `corpora/<name>/specimens.yaml` says which labels are one specimen across
+  records; the build lists what was measured on each and marks those with three or more quantities
+  as candidates for a joint test (DECISIONS, Specimen identity). A datum may say it is a single
+  value, a mean or a median of n, with its spread, which is then what it is judged against; values
+  of one canonical quantity of different kinds are flagged (Kind of value). A quantity may say its
+  values are printed with the other sign or relative to a reference; they are converted where a
+  validation takes them to another record, and a relative value with no reference blocks it (Sign
+  and reference conventions). `validate` warns when a model's code holds a number its record prints
+  (Printed constants in code). No record uses the new fields yet and no corpus has a
+  `specimens.yaml`; the listings are in the Synthesis, not yet on the page.
+- **Products that read the new fields** (2026-12-21): `boxgraph matrix` runs every model whose output is
+  an observation's canonical quantity on the observations a question names (DECISIONS, Model x
+  observation matrix); a corpus may hold `protocols.yaml`, run by the build on every model whose ports
+  allow it (Protocols); the synthesis holds a lineage table per canonical quantity with candidate
+  links (Parameter lineage tables), the detailed-balance check of declared state schemes (Cycle
+  consistency), the sources with no tested link and why (Sources with no tested link), and a ranked
+  review queue, also written as `review_queue.md` (Review queue); `boxgraph query` asks a built
+  synthesis and the overview has a search box (Query and search). The matrix, protocols and lineage
+  tables need a quantity registry, which no corpus has yet; no model declares a scheme and no record
+  has a `declined.yaml`.
+- **Ranges and referents on model inputs** (2026-12-21): an input may declare the range it may
+  plausibly take, each bound citing a datum with its kind of evidence, and what it stands for; a
+  bound that cites no datum fails `validate`; the build lists ranges and referents and runs each
+  protocol at the ends of each range (DECISIONS, Ranges and referents). Sampling ranges stays in the
+  layer above. No model declares a range yet.
+- **Second readings and fetching sources** (2026-12-21): a figure may be read a second time
+  (`second_of`); the build pairs the two readings point by point, takes their measured difference as
+  the band, and raises `readings_disagree` where they differ by more than their own bands (DECISIONS,
+  Second readings). `boxgraph fetch` copies absent sources from a folder or a folder shared by link
+  into `corpus/`, only when their digest is the one the record pins; a document with another digest
+  is not read; a record may queue figure readings (`reading_requests.yaml`) that the pipeline's
+  `reading` stage runs once the pages are there (DECISIONS, Fetching sources). For
+  `action_potential`, 33 of the 37 papers are fetched by digest; the four stored as an article and
+  a supplement joined into one file (beattie2018, bernaerts2025, gouwens2018, teeter2018) are not.
+- **A second round of those repairs** (2026-12-23). *Class of excitability*: the shared rule finds the onset itself
+  instead of reading it off the currents a reader chose (`shared/excitability.py`); five records use it. One
+  printed label is no longer reproduced and gets no verdict (drion2015 at gA = 180, Type II*: its onset rate is
+  0.16 of the top rate, between the rule's limits), and connor1971c's label, which nothing printed is compared
+  with, goes from class 1 to none. *Temperature*: hodgkin1952d has its rates at a temperature, by the paper's
+  Q10; on the sodium question the matrix now checks 24 cells instead of 12. *Families*: zagotta1994's general rate
+  form is derived from the 1952 rate, not the same as it, so vandenberg1991's rate is no longer grouped with it.
+  *Readings*: 23 figure readings and second readings chosen from 316 notes of figures left out; every sweep of
+  the ten Allen cells. *Engine*: a model's cache key counts only the shared code it imports. *Build* (46 records,
+  3,696 units, complete): one verdict moved (above), none lost, 177 new in the papers (2,897 in all) and no
+  validation changed. Of the 60 new ones not reproduced, all on the Allen files, about half differ from the file
+  only in the rounding of its single-precision numbers and say so. None of this has been reviewed by a person.
+- **Repairs asked by four analyses of `action_potential`** (2026-12-22). Four questions were put to the corpus
+  (sodium inactivation, the onset of the potassium conductance, classes of excitability, fits of cortical
+  cells), and what stopped them was repaired. *Engine*: the
+  model-by-observation matrix now puts a model at the observation's conditions or says which condition is
+  missing, and lists apart the models run at their own inputs; `boxgraph run` names the comparisons that judge
+  a run and what they allow; a reading-only pipeline run saves its readings; figures are read through the
+  worker pool; code and data records have an audit job. *Corpus*: every record quantity is mapped to the
+  registry (507) or says it has no canonical entry (1,402); conditions were added or changed on 1,262 data;
+  hodgkin1952d Figs. 3 and 6, the foot of cole1960 Fig. 5a and hodgkin1948's plates were read; beattie2018,
+  bernaerts2025, gouwens2018 and teeter2018 are re-pinned to their article joined with the supplement from
+  the shared folder (the joined files are made on the machine, not kept in the folder) and were re-read, as
+  were the nine code and data records. 46 repair jobs and 8 reading jobs, all passed. *Build* (46 records,
+  3,596 units, complete): no existing verdict changed; 155 new verdicts in the papers and 30 new validations
+  (2,720 and 200 in all). Not done: the shared spike-classification rule, which would change verdicts in five
+  records; the rate models of the 1952 papers still take no temperature, so the matrix refuses rows measured
+  at another temperature instead of scoring them. None of these records has been reviewed by a person.
+- **The rest of `action_potential` re-read, conventions declared on both sides, the 1952 axons
+  identified** (2026-12-22). *Re-read*: the other 29 papers whose file is in the store were audited
+  again with the revised guide (29 agent jobs, all passed). No datum, quantity, model, run,
+  comparison or question was removed, no registry mapping changed, and one printed value was
+  corrected (prinz2003/pulse_fraction_prc, "25%" entered as it is printed). They gained 525
+  specimen labels, 543 kinds of value, 157 sample sizes, 15 spreads, 199 conventions, 30 input
+  ranges, 337 referents, 15 reaction schemes, 141 data, 30 comparisons and 121 questions. Not
+  re-read: the four papers stored as an article joined to its supplement (beattie2018,
+  bernaerts2025, gouwens2018, teeter2018: their file cannot be fetched by digest) and the nine code
+  and data records, which have no audit job. *Conventions*: the engine gained two rules the corpus
+  needed (DECISIONS, Sign and reference conventions): two displacements, each from its own record's
+  value of the same canonical quantity, cross with their sign only; a quantity that is a difference
+  (`reference: difference`) crosses with its sign and is never made absolute. Seven quantities
+  the re-read left undeclared were declared from their own descriptions (hh1952_cellml,
+  goldwyn_code, hodgkin1952_inact, hodgkin1952_components, hodgkin1952_na_k), with an added
+  resting potential where the record held none. Of 170 validations, 62 now take a value across a
+  declared convention on both sides and none on one side only; no verdict and no computed value
+  changed. *Specimens*: `corpora/action_potential/specimens.yaml` says which axon numbers of the
+  five 1952 papers are one axon (10 axons carried by two to four records); five rest on a legend
+  that names the earlier paper for that axon, five only on the shared numbering, and each entry
+  says which. *Build* (46 records, 3,423 units, complete): 2,565 verdicts in the papers (1,588
+  reproduced, 203 close, 429 not reproduced, 345 no verdict); against the build before this
+  re-read two verdicts changed, both in schroder2024 and both because a mean now carries its
+  printed standard deviation (close to reproduced, not reproduced to reproduced); the 170
+  validations are unchanged. The build lists 70 specimens, 47 input ranges, 369 referents and 28
+  cycle checks, 3 of them unbalanced (`cycle_imbalance`); the review queue has 404 entries. The
+  records edited by agent jobs have not been reviewed by a person.
+- **Second readings of five `action_potential` figures, and a pilot re-read of four records**
+  (2026-12-21). *Second readings*: Figs. 4 (beta_n curve), 5 and 8 (points) of hodgkin1952d and the
+  insets of Fig. 1(C) and 1(D) of goldwyn2011, the readings most validations rest on, were read a
+  second time by agent jobs (`reading_requests.yaml`). All points paired (9, 25, 30, 19, 19). The
+  measured differences are well inside the bands the first reader estimated at most points (median
+  difference 0.00006 against a half-band of 0.007 1/ms for Fig. 4; 0.004 against 0.02 for Fig. 5),
+  so the bands narrow; at four points of three figures the readings differ by more than their bands
+  (`readings_disagree`: Fig. 5 at -41 mV, Fig. 8 at -84 mV twice, Fig. 1(C) inset at 55), which a
+  person should look at. With the measured bands two reproductions become close
+  (hodgkin1952d/cmp_fig4_beta_curve, goldwyn2011/cmp_var_k_syst_inset) and two validations move
+  (hh1952_cellml/val_fig4_beta_n_corr reproduced to close; goldwyn_code/val_fig1d_inset_syst_fixed
+  close to not reproduced). *Pilot re-read*: hodgkin1952d, hodgkin1952_inact,
+  hodgkin1952_components and cole1960 were audited again with the revised guide. No transcription
+  error was found. The four records now carry 418 specimen labels (29 distinct), 103 kinds of
+  value, 22 sample sizes, 12 spreads, 17 conventions, 16 input ranges, 26 referents and one reaction
+  scheme, five new comparisons and new questions; one validation gains a verdict because its
+  measurement now has a printed range (nagumo1962/val_leak_rest_hh_Vl_mean, reproduced). Every
+  other tally and verdict is unchanged. The pilot found a flaw in the engine, since corrected: a
+  convention declared by one record was applied against records that declare none (eight false
+  misses); values are now converted only where both sides declare a convention, and 32 validations
+  said that only one side does (settled by the re-read above).
+- **A draft quantity registry for `action_potential`** (2026-12-21): `corpora/action_potential/quantities.yaml`
+  holds 45 canonical quantities (potentials, maximal conductances, passive properties, the gating
+  variables of the squid-axon model and their rates, stimulus and firing measures, a few solutions);
+  334 of the records' 1,737 quantities are mapped to it and 9 say why they are not, by id and
+  dimension, with each mapping read against the quantity's name. All 46 records stay sound and no
+  tally or verdict changes. With it the build lists 21 values that lack a required temperature, 33
+  comparisons where one side alone names it, and a lineage table per quantity with 536 candidate
+  links (the squid value of 120 mS/cm^2 for the sodium conductance in six records, for one). It is a
+  draft for the owner's review, on these points: (1) one id for the fast sodium conductance, and one
+  for the delayed rectifier, across every preparation and model; (2) displacements from rest are
+  mapped only for the records that keep the 1952 convention (depolarization negative); the two
+  records that print depolarization positive wait for a declared sign convention; (3) a model's
+  tau_h and a measured time constant of sodium inactivation share an id, and that of another
+  channel does not; (4) firing frequency holds different statistics (first interval, steady, mean);
+  (5) only temperature is required, and only of time constants and rates. The 1,394 unmapped
+  quantities are mostly used by one record each.
 - **Scaling laws and reconstructed models** (v0.11): a model printed with "~" and no
   prefactor (`prefactor: unknown`) is judged on its shape only, with the prefactor a single
   measurement implies reported in place of a verdict; a model the reader builds for an analysis
@@ -1091,7 +1253,7 @@ pharmacology and gating (tetrodotoxin, TEA, gating currents, sodium inactivation
 models, subunit stoichiometry and the structure of KcsA); and fitted models of cell types and their
 inference (Prinz 2003, Pospischil 2008, Drion 2015, Gouwens 2018, Teeter 2018, Gonçalves 2020, Wahl
 2026). Thirty-one papers read as one batch, then six more with nine released code and data sources
-(batches 3 and 4): forty-six sources.
+(batches 3 and 4), then six on the squid axon (batch 6): fifty-two sources.
 
 **Batch 1** (2026-12-09 to 12-10). All 375 jobs passed: 31 read, 31 audit, 31 figure, 141 relate and
 141 validate. $702.09 recorded: read $143.71, audit $41.61, figures $310.61, relate $78.36, validate
@@ -1254,6 +1416,37 @@ What does not agree (not yet reviewed by a person; 34 possible errors were recom
 - brette2015, beattie2018, schroder2024, schroder_code: figure references, captions and labels (Fig.
   3C for 3B, "left" twice, 5 lines for 6, Pr6 for Pr7).
 
+**Batch 6** (2026-12-23), six squid axon papers that two of the modeling questions had asked for and seen only as abstracts:
+Adelman and Palti 1969, Bezanilla and Armstrong 1977 (part I; part II was already here), Gillespie and Meves 1980, White and
+Bezanilla 1985, Clay 1986 and Clay 2005. All 132 jobs passed at the first attempt, $284.90 recorded: read $33.80, audit $11.60,
+digitize $38.50, 54 relate $65.70, 54 validate $135.30.
+
+| Record | Models | Data | Comparisons | Figure readings | Questions |
+|---|---|---|---|---|---|
+| adelman1969 | 24 | 169 | 96 | 98 | 46 |
+| bezanilla1977 | 18 | 119 | 57 | 39 | 47 |
+| gillespie1980 | 15 | 188 | 88 | 54 | 48 |
+| white1985 | 28 | 85 | 55 | 30 | 29 |
+| clay1986 | 19 | 70 | 37 | 37 | 37 |
+| clay2005 | 49 | 302 | 167 | 122 | 74 |
+
+What does not agree (each of these was checked on the page or by arithmetic; none has been reviewed by a person):
+
+- **adelman1969**: Eq. 5 is printed with E - 40. At -120 mV and 5 mM K it gives 2.46 per ms, where Fig. 7, said to be drawn from it,
+  has 0.66. With E + 80 it gives 0.63.
+- **bezanilla1977** says Hodgkin and Huxley saw no lag because their shortest prepulse was 2 ms. Fig. 3 of that paper has points
+  near 1 ms, on a simple exponential.
+- **gillespie1980** finds inactivation after conditioning pulses of 0.1 ms when a gap separates the pulses, against the lag
+  of several hundred microseconds in bezanilla1977, whose pulses are not said to be separated.
+- **white1985**: by their own time bar the currents of Fig. 2 are about twice as slow as the time constants of Fig. 5 for the same step.
+  Fig. 8 has the opposite problem against the printed model (from the record's fits; not recomputed in the review).
+- **clay2005**: Eqs. A.2 and A.10 leave the open state out of the sum and A.3 takes the loss of C3 from C2, so the printed
+  sodium model does not follow from its diagram. Corrected variants run beside the printed ones.
+
+*Build* (52 records, 4,834 units, complete, 14 minutes on four cores with a warm cache): no existing verdict lost or changed; 500 new
+in the six papers (3,397 in all) and 212 new validations (412). Of the 212, one is reproduced, 9 are close, 48 are not reproduced and 154
+have no verdict word, because the data are curves or ranges or the inputs differ. 122 of 190 relations are verified and 3 are refuted.
+
 ## Known limits
 
 - One reading per paper (plus an audit). Two independent readings compared
@@ -1295,7 +1488,8 @@ What does not agree (not yet reviewed by a person; 34 possible errors were recom
    against the papers.
 3. A processing step for sample tables, so source data measures figure readings.
 4. More synthetic evaluation papers, one per finding kind.
-5. Second independent readings, and a comparison of the two.
+5. Second independent readings of the figures that validations rest on (the comparison is built;
+   see Second readings).
 6. A person reviews the action potential labels that disagree (Morris–Lecar's
    Fig. 10, Connor and Stevens' Fig. 11, Prinz's irregular bursters).
 7. Rebuild the motor_clutch site where its sources are in `corpus/`, so it shows

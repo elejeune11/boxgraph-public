@@ -135,3 +135,27 @@
 - {id: run_c2st_fig4c, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4c}, outputs: {mode: c2st_mode_6_read, p05: c2st_p05_6_read, p95: c2st_p95_6_read}}
 - {id: run_c2st_fig4d_all, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4d_all}, outputs: {mode: c2st_mode_11all_read, p05: c2st_p05_11all_read, p95: c2st_p95_11all_read}}
 - {id: run_c2st_fig4d_top, model: hist_mode_percentiles, inputs: {h: c2st_hist_fig4d_top100}, outputs: {mode: c2st_mode_11top_read, p05: c2st_p05_11top_read, p95: c2st_p95_11top_read}}
+
+# ---- second audit (re-read with the revised guide)
+# c2st mode and percentiles of the Hodgkin-Huxley SBC from the histogram of Fig. S12a
+- {id: run_c2st_figS12a, model: hist_mode_percentiles, inputs: {h: c2st_hist_figS12a}, outputs: {mode: c2st_mode_hh_read, p05: c2st_p05_hh_read, p95: c2st_p95_hh_read}}
+# Bayes factors of A7.2 from the SBMI posterior and the empirical prior plotted in Fig. 3b
+# (columns as in component_marginal: 11 = l1 sin n1, 16 = l2 sin n1, 26 = l1 l2 sin n1, the ground-truth model)
+- {id: run_post_l1_fig3b, model: posterior_at_column, inputs: {post: additive_sbmi_fig3b}, settings: {k: 11}, outputs: {p: post_l1_fig3b}}
+- {id: run_post_l2_fig3b, model: posterior_at_column, inputs: {post: additive_sbmi_fig3b}, settings: {k: 16}, outputs: {p: post_l2_fig3b}}
+- {id: run_post_l12_fig3b, model: posterior_at_column, inputs: {post: additive_sbmi_fig3b}, settings: {k: 26}, outputs: {p: post_l12_fig3b}}
+- id: run_bf_l1l2_fig3b
+  model: bayes_factor_prior_curve
+  inputs: {post1: post_l1_fig3b, post2: post_l2_fig3b, prior: additive_prior_fig3b}
+  settings: {i1: 11, i2: 16}
+  outputs: {B: B_l1l2_fig3b}
+  note: "SBMI posteriors and empirical prior of the models (l1, sin, n1) and (l2, sin, n1), read from Fig. 3b"
+- id: run_bf_l1l12_fig3b
+  model: bayes_factor_prior_curve
+  inputs: {post1: post_l1_fig3b, post2: post_l12_fig3b, prior: additive_prior_fig3b}
+  settings: {i1: 11, i2: 26}
+  outputs: {B: B_l1l12_fig3b}
+  note: "SBMI posteriors and empirical prior of the models (l1, sin, n1) and (l1, l2, sin, n1), read from Fig. 3b"
+# the 72% of Fig. S1d: from the legend's three probabilities, and from the MADE posterior plotted in Fig. S1b
+- {id: run_mass_top3_legend, model: sum_of_values, inputs: {v: p_top3_figS1d}, outputs: {mass: mass_top3_legend}}
+- {id: run_mass_top3_figS1b, model: top_k_mass, inputs: {dist: additive_made_figS1b}, settings: {k: 3}, outputs: {mass: mass_top3_figS1b}}

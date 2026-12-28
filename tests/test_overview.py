@@ -372,3 +372,36 @@ def test_a_label_takes_the_surname_however_the_authors_are_written():
     assert _label({"authors": ["Warren Hedley"], "year": 1952, "kind": "software"}, "x") == "Hedley, code 1952"
     assert _label({"authors": ["Stanford University, The Regents of the University of California, and others"],
                    "year": 2024, "kind": "software"}, "x") == "Stanford University, code 2024"
+
+
+def _case(text: str, show: str = "comparison: toy/cmp_good") -> dict:
+    return {"case_studies": [{"id": "refs", "title": "T", "summary": "", "steps": [{"text": text, "show": show}]}]}
+
+
+def test_case_study_text_takes_its_numbers_and_verdicts_from_the_build(syn, tmp_path):
+    """A case-study sentence that cites a comparison or validation by reference is filled with its computed value, printed value and verdict, and follows the verdict when it changes."""
+    text = "The model gives {computed: toy/cmp_good} s against {printed: toy/cmp_good} ({verdict: toy/cmp_good}); the curve is {verdict: toy2/val_lifetime_vs_toy_curve}."
+    v = next(x for x in syn["papers"]["toy"]["verdicts"] if x["comparison"] == "cmp_good")
+    step = embedded(render_overview(syn, tmp_path / "a", title="T", content=_case(text)).read_text())["case_studies"][0]["steps"][0]
+    assert step["text"].startswith("The model gives 2.7") and f"against 2.7 ({v['verdict']})" in step["text"]
+    assert step["text"].endswith("the curve is reproduced.")
+    changed = copy.deepcopy(syn)
+    next(x for x in changed["papers"]["toy"]["verdicts"] if x["comparison"] == "cmp_good")["verdict"] = "close"
+    step = embedded(render_overview(changed, tmp_path / "b", title="T", content=_case(text)).read_text())["case_studies"][0]["steps"][0]
+    assert "against 2.7 (close)" in step["text"]
+
+
+def test_a_typed_verdict_word_that_disagrees_with_its_evidence_stops_the_build(syn, tmp_path):
+    """A step whose prose types a verdict word, in brackets or quotes, that is not the verdict of the evidence it shows is an error; the same word as the evidence, or in running prose, is not."""
+    with pytest.raises(CaseStudyError, match="not reproduced"):
+        render_overview(syn, tmp_path / "a", title="T", content=_case("The model misses it (not reproduced)."))
+    with pytest.raises(CaseStudyError, match="close"):
+        render_overview(syn, tmp_path / "b", title="T", content=_case('The verdict is "close".'))
+    ok = "The printed value is reproduced by the model (reproduced), and lies close to the curve."
+    render_overview(syn, tmp_path / "c", title="T", content=_case(ok))
+
+
+def test_a_reference_in_case_study_text_to_nothing_in_the_build_is_an_error(syn, tmp_path):
+    """A case-study reference that names no comparison or validation of the build stops the build."""
+    with pytest.raises(CaseStudyError, match="toy/nowhere"):
+        render_overview(syn, tmp_path, title="T", content=_case("It gives {computed: toy/nowhere}."))

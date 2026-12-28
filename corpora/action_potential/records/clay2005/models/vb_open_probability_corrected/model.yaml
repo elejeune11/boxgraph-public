@@ -1,0 +1,64 @@
+# Helper model added by the ModelAtlas job (clay2005 + vandenberg1991): the paper states (p. 86) that p_O of Eq. A.1 "is the
+# probability that any given Na+ channel is in the open state (state O) of the Vandenberg and Bezanilla (1991b) model". The
+# record's other models give p_O only inside a current. It has no run here: the paper prints no number for it.
+id: vb_open_probability_corrected
+name: open probability of the Vandenberg-Bezanilla model of Appendix A in a voltage step, corrected
+role: model
+stated: {page: 28, printed_page: '86', quote: (which follows directly from the diagram), where: 'Appendix A, Eqs. A.2-A.10'}
+equation: Eqs. A.2-A.10 with A.2 and A.3 as the diagram of p. 71 gives them
+inputs:
+  V: {quantity: membrane_potential, unit: mV, description: potential of the voltage step}
+  Vh: {quantity: holding_potential, unit: mV, description: the channels start at the steady state of the equations there}
+  t: {quantity: time_after_step, unit: ms}
+  V10: {quantity: rate_reference_potential, unit: mV}
+  A_a: {quantity: rate_prefactor, unit: 1/ms}
+  A_b: {quantity: rate_prefactor, unit: 1/ms}
+  A_c: {quantity: rate_prefactor, unit: 1/ms}
+  A_d: {quantity: rate_prefactor, unit: 1/ms}
+  A_f: {quantity: rate_prefactor, unit: 1/ms}
+  A_g: {quantity: rate_prefactor, unit: 1/ms}
+  A_i: {quantity: rate_prefactor, unit: 1/ms}
+  A_j: {quantity: rate_prefactor, unit: 1/ms}
+  A_y: {quantity: rate_prefactor, unit: 1/ms}
+  A_z: {quantity: rate_prefactor, unit: 1/ms}
+  s_a: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_b: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_c: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_d: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_f: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_g: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_i: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_j: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_y: {quantity: rate_voltage_slope, unit: 1/mV}
+  s_z: {quantity: rate_voltage_slope, unit: 1/mV}
+outputs:
+  P_O: {quantity: open_probability, unit: dimensionless}
+settings: {}
+stochastic: false
+variant_of: vb_open_probability
+corrections:
+  - {equation: Eq. A.2, change: 'p_O is added inside the last bracket: - y (pC4 + pC5 + pI + pI4 + pI5 + pO)', evidence: 'The equations are said to follow ''directly from the diagram'' (p. 86), where C2 is fed by y pC1 and pC1 is one minus all the other probabilities; the printed sum (also in Eq. A.10) leaves out the open state'}
+  - {equation: Eq. A.3, change: '- (y + z) pC3 instead of the printed - (y + z) pC2', evidence: 'In the diagram (p. 71) C3 is left at the rates y and z, so its loss is in proportion to pC3; as printed C3 has no loss term of its own, and the solution leaves the range 0 to 1'}
+scheme:
+  states: [C1, C2, C3, C4, C5, O, I4, I5, I]
+  transitions:
+    - {from: C1, to: C2, rate: 22.0*exp(0.014*(V-10))}
+    - {from: C2, to: C1, rate: 1.26*exp(-0.048*(V-10))}
+    - {from: C2, to: C3, rate: 22.0*exp(0.014*(V-10))}
+    - {from: C3, to: C2, rate: 1.26*exp(-0.048*(V-10))}
+    - {from: C3, to: C4, rate: 22.0*exp(0.014*(V-10))}
+    - {from: C4, to: C3, rate: 1.26*exp(-0.048*(V-10))}
+    - {from: C4, to: C5, rate: 7.55*exp(0.017*(V-10))}
+    - {from: C5, to: C4, rate: 5.6*exp(-0.00017*(V-10))}
+    - {from: C5, to: O, rate: 21.0*exp(0.06*(V-10))}
+    - {from: O, to: C5, rate: 1.8*exp(-0.02*(V-10))}
+    - {from: I4, to: I5, rate: 7.55*exp(0.017*(V-10))}
+    - {from: I5, to: I4, rate: 5.6*exp(-0.00017*(V-10))}
+    - {from: I5, to: I, rate: 21.0*exp(0.06*(V-10))}
+    - {from: I, to: I5, rate: 1.8*exp(-0.02*(V-10))}
+    - {from: C4, to: I4, rate: 0.998*exp(0.00004*(V-10))}
+    - {from: I4, to: C4, rate: 0.009*exp(-0.038*(V-10))}
+    - {from: O, to: I, rate: 0.56*exp(0.00004*(V-10))}
+    - {from: I, to: O, rate: 0.56*0.009/0.998*exp(-0.038*(V-10))}
+  at: [{V: -80}, {V: -40}, {V: 10}]
+built_from: [vb_open_probability]

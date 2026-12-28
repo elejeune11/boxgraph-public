@@ -1,0 +1,61 @@
+id: long_square_features
+name: firing, rheobase, latency, rest, input resistance and time constant of one released cell from all its one-second current steps
+role: processing
+software: true
+stated: {none: "our own processing of the released recordings; the folder holds no analysis code. The definitions of the cell-level features follow teeter2018 p. 14 ('Electrophysiological features'), which describes the Allen features; each departure is said in the equation"}
+equation: >
+  For every sweep listed in `sweeps`: the step is the longest run of consecutive non-zero stimulus samples, its
+  amplitude the median current over it; spikes are the shared spike_times (upward crossings of 0 mV, re-armed
+  10 mV below) during the step, timed from its onset; v_pre = mean V over the 100 ms before the step; v_peak (sweeps
+  without a spike) = the lowest V during the step for a negative amplitude, the highest for a positive one.
+  Against amplitude (sweeps equal to 0.1 pA are repeats; mean over the repeats, sample s.d. as spread): count =
+  spikes in the step; rate = count / step duration; latency = time of the first spike; rate_first = 1 / first
+  interval; rate_steady = shared steady_rate (1 / mean interval after the first), each over the repeats that have
+  it. rheobase = lowest amplitude with a spike in any sweep; onset_sustained = lowest amplitude of a sweep whose
+  firing lasts the step (shared excitability.sustained: at least 4 spikes, last gap at most 1.5 times the last interval);
+  slope = shared fi_slope: least-squares line through `rate` at the amplitudes where it is above zero.
+  v_rest = mean v_pre over all sweeps. r_in = slope of the least-squares line of (v_peak - v_pre) against
+  amplitude over the steps of -90 to -10 pA; r_in_steady = the same with the mean V of the step's last 100 ms in
+  place of v_peak. tau = mean over those steps of the time constant of a least-squares a + b exp(-t/tau) through V
+  from 10% of the peak deflection to the peak.
+# Our own code (audit of 2026-12-23). teeter2018 prints the definitions of r_in, tau, v_rest, rheobase, slope and
+# latency (p. 14); it does not print the pre-stimulus window (100 ms here), whether repeats are averaged before the
+# line is fitted (they are here), or the spike detector's threshold. r_in_steady, onset_sustained and the first and
+# steady rates are this record's. One run reads one NWB file once, through allen_sweep_features' own parser.
+built_from: [allen_sweep_features]
+inputs:
+  specimen: {quantity: allen_specimen_id, unit: dimensionless}
+  sweeps:
+    quantity: stimulus_amplitude
+    unit: pA
+    curve: {quantity: sweep_number, unit: dimensionless}
+    description: "the sweeps to read, as the sweep table lists them; only the sweep numbers are used, the amplitudes are measured from the stimulus trace"
+outputs:
+  amp: {quantity: stimulus_amplitude, unit: pA, curve: {quantity: sweep_number, unit: dimensionless}}
+  n_spikes: {quantity: spike_count, unit: dimensionless, curve: {quantity: sweep_number, unit: dimensionless}}
+  v_pre: {quantity: pre_stimulus_potential, unit: mV, curve: {quantity: sweep_number, unit: dimensionless}}
+  v_peak: {quantity: peak_step_potential, unit: mV, curve: {quantity: sweep_number, unit: dimensionless}}
+  isi_mean: {quantity: mean_interspike_interval, unit: ms, curve: {quantity: sweep_number, unit: dimensionless}}
+  adaptation: {quantity: adaptation_index, unit: dimensionless, curve: {quantity: sweep_number, unit: dimensionless}}
+  n_fired: {quantity: spike_count, unit: dimensionless, curve: {quantity: stimulus_amplitude, unit: pA}, description: "the sweeps with a spike, one point per sweep in sweep order: repeats of an amplitude are separate points"}
+  count: {quantity: spike_count, unit: dimensionless, curve: {quantity: stimulus_amplitude, unit: pA}, description: "mean over the repeats, zeros included"}
+  repeats: {quantity: repeat_count, unit: dimensionless, curve: {quantity: stimulus_amplitude, unit: pA}}
+  rate: {quantity: mean_firing_rate, unit: 1/s, curve: {quantity: stimulus_amplitude, unit: pA}}
+  latency: {quantity: first_spike_latency, unit: ms, curve: {quantity: stimulus_amplitude, unit: pA}}
+  rate_first: {quantity: first_interval_rate, unit: 1/s, curve: {quantity: stimulus_amplitude, unit: pA}}
+  rate_steady: {quantity: steady_firing_rate, unit: 1/s, curve: {quantity: stimulus_amplitude, unit: pA}}
+  rheobase: {quantity: rheobase, unit: pA}
+  onset_sustained: {quantity: sustained_firing_onset, unit: pA}
+  slope: {quantity: fi_curve_slope, unit: 1/s/pA}
+  v_rest: {quantity: resting_potential, unit: mV}
+  r_in: {quantity: input_resistance, unit: Mohm}
+  r_in_steady: {quantity: input_resistance_steady, unit: Mohm}
+  tau: {quantity: membrane_time_constant, unit: ms}
+settings:
+  threshold_mV: 0.0        # shared spike_times default
+  hysteresis_mV: 10.0      # shared spike_times default
+  baseline_ms: 100.0       # window before the step for v_pre (added: teeter2018 prints no length)
+  steady_ms: 100.0         # end of the step for r_in_steady (added)
+  passive_min_pA: -90.5    # teeter2018 p. 14: steps "from -10 pA to -90 pA", with half a pA of margin
+  passive_max_pA: -9.5
+stochastic: false

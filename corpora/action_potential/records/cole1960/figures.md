@@ -70,6 +70,51 @@ read no figure (q_figures_unread); this pass answers it (q_figures_now_read).
     largest current read at the end of the record). Compared with Eq. 5 for tau = 0.18 msec
     (fit_quality, cmp_fig5a_half_eq5); see q_fig5a_half_rise for how it stands against the
     0.6 x 10^-3 sec of p. 12.
+  - `fig5a_foot`: the foot of the same seven records, below the levels of the first reading. Same
+    crop and calibration (time marks 0, 0.5, 1.0 msec, misfit about 0.005 msec; current dashes 10
+    and 5, two ticks, so no misfit of their own: 0.02 ma/cm^2 is allowed). Each record is taken at
+    its crossing of 2.5 ma/cm^2 (the seven leftmost after 0.15 msec, in label order) and followed
+    down in steps of 0.0125 ma/cm^2 until its line widens past 40 px, no single line continues it,
+    or a neighbour runs into it; it is returned as points (time, current) every 0.1 ma/cm^2. The
+    records can be told apart down to 2.0 ma/cm^2 (-52, -162, -212 mv), 1.9 (-72, -93) and 1.8
+    (-113, -133): 50 points. Below that they cross each other and the early (sodium) transients
+    in a tangle about 0.3 ma/cm^2 deep and are not read; no record can be followed back to the
+    start of the test step, so the reading covers 0.19 to 0.46 msec only. Where -162 joins -212
+    (about 1.9 ma/cm^2) both stop. The interval on each current is the time uncertainty (about
+    0.01 msec) times the record's slope there, plus the current allowance: 0.07 to 0.16 ma/cm^2.
+    One reading holds all seven records (the request asked for one); each point's note names its
+    record, and the datum `fig5a_foot_d` is therefore not a curve of one condition. No model in
+    this record gives the current of one record against time from the step, so no run is made.
+
+  - `fig5a_m212_second`: a second, independent reading of the -212 mv record (`second_of:
+    fig5a_m212`, no datum), asked for so that the reading band of the delay is measured. Its own
+    crop of panel a at 1200 dpi and its own calibration: time from one straight line through the
+    three marks under the axis (0, 0.5, 1.0 msec; they are not evenly spaced, 916 and 944 px apart,
+    so the misfit is 0.005 msec, at the 0.5 mark); current from the two dashes labelled 10 and 5
+    (two ticks, no misfit of their own; half a dash's thickness is allowed); the time axis's tilt
+    (0.003) followed, levels taken parallel to it and times perpendicular. Along the line of each
+    level the rising records are seven separate strokes and the -212 mv record is the last (its
+    leader ends on the rightmost record); its centre is taken from a straight line through the
+    stroke over 32 px about the level. Read at the first reading's nine levels, 2.5 to 4.5 and 7
+    to 7.75 ma/cm^2: 0.456 to 0.913 msec. Each interval (0.012 to 0.021 msec) holds the marks'
+    misfit, half the stroke, the dash allowance carried through the record's slope and the whole
+    tilt correction. All nine crosses sit on the rightmost record on the overlay.
+
+  - `fig5a_m52_second`: a second, independent reading of the -52 mv record (`second_of:
+    fig5a_m52`, no datum), asked for so that the reading band of the delay is measured. Its own
+    crop of panel a at 1100 dpi and its own calibration: the tilt from a straight line through the
+    middle of the rule under the records (slope -0.0032); time from one straight line through the
+    three marks hanging under that rule (0, 0.5, 1.0 msec; 839 and 866 px apart, so the misfit is
+    0.005 msec, at the 0.5 mark), positions taken along the rule; current from the two dashes
+    labelled 10 and 5 (1471 px apart; two ticks, no misfit of their own; half a dash's thickness
+    is allowed), taken perpendicular to the rule. Along the line of each level, after the early
+    transient, the rising records are seven separate strokes at every one of the nine levels; the
+    -52 mv record is the first (its leader ends on the leftmost rising record). The stroke is
+    followed 14 px above and below the level and its middle taken from a straight line through
+    it. Read at the first reading's nine levels, 2.5 to 4.5 and 7 to 7.75 ma/cm^2: 0.259 to
+    0.685 msec. Each interval (0.014 to 0.017 msec) holds the marks' misfit, half the stroke, the
+    dash allowance carried through the record's slope, the whole tilt correction and the
+    stroke's roughness. All nine marks sit on the leftmost rising record on the overlay.
 
 - **Fig. 5b** (p. 7), 1000 dpi, one crop with panel a: panel b has no current scale and is read on
   panel a's (an allowance for the tilt across the gap is in every interval); time from its own 0.5
@@ -81,6 +126,25 @@ read no figure (q_figures_unread); this pass answers it (q_figures_now_read).
 - **Fig. 6** (p. 8): two records at +5 mv after 10 msec prepulses to -75 and -175 mv. Left out: the
   figure has a time scale but no current scale, so no current can be read, and the shift between the
   two records cannot be stated as a quantity of the record without one.
+  - `fig6_delay` (a later pass, on a reading request; it replaces the "left out" above): both records,
+    each as a fraction of its own level at its right-hand end, which needs no current scale. 900 dpi.
+    Time from one straight line through the eight marks (0.5 to 4.0 msec, every second one labelled;
+    misfit 0.007 msec); the marks' centres also give the tilt (0.0044, against 0.0050 for the zero
+    stroke by itself). Zero current is the level stroke left of the records, carried under them with
+    the tilt; it ends at 0.004 msec, so the zero of the time axis is taken as the start of the test
+    step. The figure does not label that stroke: if the true zero were 10 px (0.6 to 0.7 % of the
+    last level) away, the fractions near zero would move by as much, in both records together; this
+    is not in the intervals. The last level is the mean over the final 0.1 msec, short of the pen's
+    end (about 1574 px above zero for one record, 1397 px for the other); the records still rise there, by 2 and
+    4 % of it over the last 0.5 msec, so it is not a steady state. The records share one line down to
+    the inward maximum and are read only after it, where every column holds two lines: at fifteen
+    fractions from -0.4 to 0.95, as points (time, fraction), the -75 mv record first. The later record
+    is taken as -175 mv from the text of p. 9; the figure labels neither. Intervals (0.014 to 0.023)
+    hold half the line, the marks' misfit times the slope, half the tilt correction and 2 to 3 px for
+    the zero and the last level. The later record lags by 0.14 msec at -0.4, 0.18 at 0, 0.26 at 0.5
+    and 0.29 at 0.8 (differences of the readings): the two are not one curve shifted in time. Not
+    compared: the record's models give the potassium current alone, and the paper prints no time
+    constant or delay for this axon.
 
 - **Fig. 7** (p. 10), 1000 dpi, one crop for both panels (panel b shares panel a's I/I_inf axis).
   The x axis is the longest rule, followed with its tilt; panel a's y axis bows by some 30 px (the

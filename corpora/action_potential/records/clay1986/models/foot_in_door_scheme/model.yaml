@@ -1,0 +1,33 @@
+id: foot_in_door_scheme
+name: foot-in-the-door scheme, slow closing rate with alpha = 0
+role: model
+stated: {page: 3, printed_page: "199", quote: "are open states of the channel having", where: "scheme on p. 3"}
+described_from: ref-swenson1981
+equation: "C =(4 alpha, beta)= C =(3 alpha, 2 beta)= C =(2 alpha, 3 beta)= C =(alpha, 4 beta)= O =(kappa, l)= O'; kappa = kappa_0 K_o exp(-dqV/2kT), l = l_0 exp(dqV/2kT)"
+inputs:
+  rate0: {quantity: tail_rate, unit: 1/ms, description: "4 beta, the rate of leaving O for the last closed state"}
+  KD: {quantity: K_binding_constant, unit: mM, description: "l_0/kappa_0, which sets kappa_0 from l_0"}
+  l0: {quantity: unbinding_rate, unit: 1/ms}
+  Ko: {quantity: external_K, unit: mM}
+  d: {quantity: binding_site_depth, unit: dimensionless}
+  V: {quantity: tail_potential, unit: mV}
+  kTq: {quantity: thermal_voltage, unit: mV}
+outputs:
+  rate: {quantity: tail_rate, unit: 1/ms, description: "the slower of the two rates with which O + O' decays"}
+  tau: {quantity: tail_time_constant, unit: ms}
+settings: {}
+stochastic: false
+scheme:
+  states: [C0, C1, C2, C3, O, Ob]
+  transitions:
+    - {from: C0, to: C1, rate: "4*alpha"}
+    - {from: C1, to: C0, rate: "beta"}
+    - {from: C1, to: C2, rate: "3*alpha"}
+    - {from: C2, to: C1, rate: "2*beta"}
+    - {from: C2, to: C3, rate: "2*alpha"}
+    - {from: C3, to: C2, rate: "3*beta"}
+    - {from: C3, to: O, rate: "alpha"}
+    - {from: O, to: C3, rate: "4*beta"}
+    - {from: O, to: Ob, rate: "kappa"}
+    - {from: Ob, to: O, rate: "l"}
+  at: [{alpha: 1.0, beta: 1.0, kappa: 1.0, l: 1.0}]

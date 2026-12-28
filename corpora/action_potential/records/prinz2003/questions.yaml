@@ -478,3 +478,116 @@
     golowasch2002. The shared port shape of stg_neuron and golowasch2002/stg_liu_burster is a
     model-to-model relation (relations.yaml), not a validation against data.
   citation: {page: 1, printed_page: "3998", quote: "may not reproduce that behavior", where: Introduction}
+# Re-read with the revised guide
+- id: q_convention_potentials
+  kind: reading
+  about: [na_reversal, k_reversal, h_reversal, leak_reversal, synaptic_reversal, initial_potential, peak_potential, resting_potential, slow_wave_lowest, slow_wave_highest]
+  text: >-
+    (Re-read.) These quantities are declared `convention: {sign: 1, reference: absolute}`. The paper never
+    writes "inside minus outside"; the declaration rests on how it prints them: every potential is a signed
+    value of the one membrane potential V of I_i = g m^p h (V - E_i) A, with reversal potentials of +50 mV
+    for Na+ and -80 mV for K+ (p. 2), an initial V of -50 mV (p. 4), "depolarized" used for the more
+    positive values (p. 6) and inhibition by a current reversing at -80 mV (p. 3). Nothing is printed as
+    a displacement from rest or from a holding level. The slow-wave amplitude and the area under a peak
+    are differences and declare nothing.
+  citation: {page: 2, printed_page: "3999", quote: "the reversal potential, A", where: text}
+- id: q_rest_diff_sign
+  kind: reading
+  about: [rest_diff_timestep, resting_potential_difference]
+  text: >-
+    (Re-read.) The paper prints the mean and SD of "the difference between the resting potentials in the 2
+    conditions" for the 1,710 silent test neurons (-0.08 and 47.67 uV) without saying whether it is the
+    database value (50 us) minus the high-resolution value (5 us) or the reverse. The sign of the mean
+    therefore has no stated direction, and resting_potential_difference declares no convention. The datum
+    is reported only: it needs the database and the 10,000 randomly drawn neurons, which are not printed.
+  citation: {page: 9, printed_page: "4006", quote: "The mean and SD of this difference were", where: text}
+- id: q_fig2b_kca_offgrid
+  kind: possible_error
+  about: [g_KCa_fig2b, type_fig2b, cmp_type_fig2b]
+  text: >-
+    (Re-read.) The Fig. 2B caption prints "KCa 50" mS/cm2 for the tonically active example (checked on the
+    page image). The grid for IKCa has 6 equidistant values from 0 to a maximum of 25 mS/cm2 (p. 3), so 50
+    is not a database value, although Fig. 2A-D are "examples of steady-state activity categories used to
+    classify all neurons in database". Every other conductance set printed in the captions lies on the
+    grid. The value is kept as printed (g_KCa_fig2b); a misprint (of 5, 15 or 20, say) cannot be told from
+    the paper. The run with the printed value comes out bursting, not tonically active (cmp_type_fig2b,
+    q_activity_regular_bursters), which this may explain.
+  citation: {page: 5, printed_page: "4002", quote: "Na 100, CaT 0, CaS 10, A 40, KCa 50", where: Fig. 2B caption}
+- id: q_range_kind
+  kind: reading
+  about: [stg_neuron, gmax_Na, gmax_CaT, gmax_CaS, gmax_A, gmax_KCa, gmax_Kd, gmax_H, gmax_leak]
+  text: >-
+    (Re-read.) The 8 maximal conductances of stg_neuron carry the range the paper gives: "6 equidistant
+    values, ranging from 0 mS/cm2 to a conductance-specific maximum" (p. 3). The paper does not say what
+    the maxima rest on (a measurement, an earlier model or convenience). The lower bound is entered as a
+    physical limit (the current absent). For the upper bound the schema offers no kind for a search range
+    the authors chose; it is entered as `author_fit` with a note, which is the nearest kind and not
+    literally true: nothing was fitted. Likewise the referents say `known: assumed` because the
+    conductances are free parameters set on a grid, neither measured nor fitted. The ranges and referents
+    are declared on stg_neuron only; stg_prc, stg_fi, stg_fi_shared and stg_activity are built from it
+    and have the same ports.
+  citation: {page: 3, printed_page: "4000", quote: "each conductance over 6 equidistant values, ranging from 0", where: text}
+- id: q_constants_in_code
+  kind: bookkeeping
+  about: [stg_neuron, stg_prc, stg_fi, stg_fi_shared]
+  text: >-
+    (Re-read.) The validator warns that the code of these models holds numbers the record prints (0.05,
+    1.5, 27, 40, 46, 65, 75, 300, 500, -80). None is the datum it names: 0.05 is the default of the setting
+    dt (50 us, in ms); 500 is the default of the setting max_transient_maxima; 1.5, 27, 46, 65, 75, 300 are
+    constants of Table 1 (in mV and ms), and 40 is the +40 mV of the printed integral T; they only equal a
+    conductance, a count or a percentage printed elsewhere. -80 in stg_prc is the default of an argument
+    that run() always fills from the input Esyn (datum E_syn). The Table 1 constants are the equation as
+    printed and stay in the code, as the first reader entered them; no model code was changed, so no
+    result changed.
+# Repairs for cross-record comparison (audit)
+- id: q_range_origin
+  kind: reading
+  about: [range_sw_low, range_sw_high, range_sw_amp, range_period, range_duration, range_duty]
+  text: >-
+    (Audit.) These six ranges are entered with origin `predicted`, as what the selected model neurons are
+    said to give. The paper prints them as properties of the biological neuron: the slow-wave ranges are
+    what is seen "In PD neurons" (p. 14), the period range is "the range typical for pyloric pacemakers"
+    (p. 12), and the burst-duration range is "the range seen in PD neurons" (p. 15). No number of
+    neurons, no mean and no source is given for any of them. Read that way they are measurements
+    (ranges over preparations) that the models were selected to meet, and the comparisons of the Fig. 9D
+    and Fig. 10 neurons with them are fit quality rather than reproduction. The origin is the first
+    reader's judgement and is left as it is; as entered, the ranges are not offered to other records as
+    measurements.
+  citation: {page: 14, printed_page: "4011", quote: "of the slow wave typically lies between", where: text}
+- id: q_pd_prc_conditions
+  kind: unstated_input
+  about: [pd_prc_fig9b]
+  text: >-
+    (Audit.) The one measurement of the paper, the PD-neuron PRC of Fig. 9B, carries the conditions the
+    paper prints: pulses lasting 20 to 30% of the pyloric period, pooled from 3 synaptically isolated
+    pacemakers (p. 12; Fig. 9 caption). The paper does not print the temperature, the amplitude or
+    reversal potential of the inhibitory synaptic conductance used in the experiments, or the saline;
+    it says only that the PRCs "were recorded as described in Prinz et al. (2003)". None of these is
+    added: no model of the record needs them, and the comparison with the model PRC (1,000 nS, -80 mV,
+    25% of the period) is the paper's own.
+  citation: {page: 12, printed_page: "4009", quote: "with durations between 20 and 30% of the pyloric period", where: text}
+- id: q_fig9d_fitted_to
+  kind: reading
+  about: [g_Na_fig9d, g_CaT_fig9d, g_CaS_fig9d, g_A_fig9d, g_KCa_fig9d, g_Kd_fig9d, g_H_fig9d, g_leak_fig9d, pd_prc_fig9b, cmp_prc_fig9d_vs_pd]
+  text: >-
+    (Audit.) The 8 conductances of the Fig. 9D neuron now say `fitted_to: [pd_prc_fig9b]`: the caption
+    calls them the "Maximal conductances for best fit" and the text says the neuron "gave the best PRC
+    fit" by a chi-square deviation from the experimental PRC (p. 13-14). It is a selection among the 80
+    grid neurons left by the period, burst-duration and duty-cycle criteria, not a continuous fit, and
+    those three criteria (range_period, range_duration, range_duty) also set the choice; they are not
+    named in `fitted_to` because they are entered as predictions (q_range_origin). The 9 models of
+    Fig. 10 were selected the same way (among the 35 with acceptable PRC fits, then by the slow-wave
+    ranges) and are not marked: the record compares none of their PRCs with the PD data.
+  citation: {page: 14, printed_page: "4011", quote: "Maximal conductances for best fit", where: Fig. 9 caption}
+- id: q_fig7c_classes
+  kind: reading
+  about: [activity_shares, cmp_share_osb_db, cmp_share_spiking_db, cmp_share_silent_db, cmp_share_irregular_db]
+  text: >-
+    (Audit.) The shares of spiking neurons and one-spike bursters (16% and 19%, p. 6) are checked
+    against the Fig. 7C table through a reading of which classes its columns hold: "tonically active"
+    there is spiking neurons plus one-spike bursters (p. 10, "We therefore treat one-spike bursters and
+    spiking neurons both as tonically active in the following analysis"), "bursting" is regular plus
+    irregular bursters, and the 1,120,235 bursters of the first search step (p. 12) include the
+    one-spike bursters (p. 6). The paper does not state the last two in so many words for the table and
+    the count; the reading rests on the 67% of p. 6 being given as including both.
+  citation: {page: 10, printed_page: "4007", quote: "both as tonically active in the following analysis", where: text}

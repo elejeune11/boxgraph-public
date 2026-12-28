@@ -65,11 +65,11 @@
 - id: run_hh10
   model: hh_membrane_stim_sign
   inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
-  outputs: {n_spikes: nspk_hh10_pred, peak_times: peaks_hh10_pred, t_cross: tcross_hh10_pred}
+  outputs: {n_spikes: nspk_hh10_pred, peak_times: peaks_hh10_pred, t_cross: tcross_hh10_pred, V_undershoot: vund_hh10_pred}
 - id: run_rev10
   model: hh_membrane_stim_sign
   inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
-  outputs: {n_spikes: nspk_rev10_pred, V_after_peak: level_rev10_pred, t_cross: tcross_rev10_pred, V_steady: vsteady_rev10_pred}
+  outputs: {n_spikes: nspk_rev10_pred, V_after_peak: level_rev10_pred, t_cross: tcross_rev10_pred, V_steady: vsteady_rev10_pred, V_undershoot: vund_rev10_pred}
 - id: run_rev50
   model: hh_membrane_stim_sign
   inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, I: I_50, dur: dur_50, Vx: V_terminate_fig7}
@@ -82,23 +82,34 @@
   model: hh_membrane_stim_sign
   inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, I: I_fig1, dur: dur_fig1, Vx: V_terminate_fig7}
   outputs: {n_spikes: nspk_hh15_pred, V_rest: vrest_hh15_pred, V_peak: vpeak_hh15_pred, V_after_peak: level_hh15_pred}
-# ---- Revision, batch 2: type of excitability from each model's own sweep (1-50 uA cm^-2, 80 ms) ----
+# ---- Revision, batch 2: type of excitability from each model's own sweep (1-50 uA cm^-2, 2 s) ----
 - id: run_type_hh_printed
   model: fi_type
-  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_fig6}
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_max_exp}
   outputs: {excitability: type_hh_printed_pred}
 - id: run_type_rev_printed
   model: fi_type
-  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_fig6}
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_max_exp}
   outputs: {excitability: type_rev_printed_pred}
 - id: run_type_hh
   model: fi_type_stim_sign
-  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_fig6}
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_hh, dur: dur_max_exp}
   outputs: {excitability: type_hh_pred}
 - id: run_type_rev
   model: fi_type_stim_sign
-  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_fig6}
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_app, Vo: Vo_revised, dur: dur_max_exp}
   outputs: {excitability: type_rev_pred}
+# ---- Repairs (2026-12-22): the same simulations with E_L = -49.387 mV (added: HH 1952d's value, unrounded) ----
+- id: run_hh10_el_hh
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_hh1952d_unrounded, Vo: Vo_hh, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_hh10_el_hh_pred, peak_times: peaks_hh10_el_hh_pred, V_rest: vrest_hh10_el_hh_pred}
+  note: "As run_hh10 with the added E_L = -49.387 mV in place of the printed -49 mV (q_repair_EL_printed)."
+- id: run_rev10_el_hh
+  model: hh_membrane_stim_sign
+  inputs: {C: C_m, gK: gK_app, EK: EK_app, gNa: gNa_app, ENa: ENa_app, gL: gL_app, EL: EL_hh1952d_unrounded, Vo: Vo_revised, I: I_fig6, dur: dur_fig6, Vx: V_terminate_fig7}
+  outputs: {n_spikes: nspk_rev10_el_hh_pred, V_after_peak: level_rev10_el_hh_pred, V_rest: vrest_rev10_el_hh_pred}
+  note: "As run_rev10 with the added E_L = -49.387 mV in place of the printed -49 mV (q_repair_EL_printed)."
 - id: run_amp_fig1
   model: spike_amplitude
   inputs: {V_peak: Vpeak_exp_fig1, V_rest: Vrest_exp_fig1}

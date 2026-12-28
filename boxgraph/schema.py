@@ -11,9 +11,9 @@ in the build, never in the record (principle 5).
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 
 class Strict(BaseModel):
@@ -107,6 +107,7 @@ class QuestionKind(str, Enum):
     reading = "reading"
     choice = "choice"
     numerics = "numerics"
+    bookkeeping = "bookkeeping"  # a note about the record itself ("no validation was entered"): not an open question
 
 
 class RelationKind(str, Enum):
@@ -191,6 +192,24 @@ class Source(Strict):
     notes: str | None = None
 
 
+class Convention(Strict):
+    """How a quantity's values are printed: printed = sign * (absolute - reference). A record whose values of
+    a quantity are relative to something (a resting level, a holding value) says so here, and names the datum
+    or added input that is the reference, so that the values can be compared with another record's
+    (DECISIONS, Sign and reference conventions)."""
+
+    sign: Literal[1, -1] = 1
+    reference: Literal["absolute", "relative", "difference"] = "absolute"  # difference: a change or a gap between two values
+    relative_to: str | None = None  # the datum or added input that holds the reference, in the quantity's dimension
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _reference(self) -> Convention:
+        if self.reference != "relative" and self.relative_to is not None:
+            raise ValueError("convention: `relative_to` goes with reference: relative")
+        return self
+
+
 class Quantity(Strict):
     """What a datum measures. `dimension` is a pint dimensionality, e.g.
     '[force]', '[length] ** 2 / [time]', or 'dimensionless'."""
@@ -199,6 +218,68 @@ class Quantity(Strict):
     name: str
     dimension: str
     description: str | None = None
+    canonical: str | None = None  # the id of the corpus registry's quantity this is (corpora/<name>/quantities.yaml)
+    canonical_none: str | None = None  # or: why the registry holds no quantity for it
+    convention: Convention | None = None  # the sign and reference its values are printed in, where not plain
+
+    @model_validator(mode="after")
+    def _canonical_or_none(self) -> Quantity:
+        if self.canonical is not None and self.canonical_none is not None:
+            raise ValueError(f"quantity {self.id}: give `canonical` or `canonical_none`, not both")
+        return self
+
+
+class CanonicalQuantity(Strict):
+    """One quantity of a corpus's registry: what a field measures, under one id for every record."""
+
+    id: str
+    name: str
+    group: str  # the part of the field it belongs to; products are grouped by it
+    dimension: str | None = None  # if given, every record quantity mapped here must have it
+    requires: list[str] = []  # canonical ids of the conditions every value of it must name
+    description: str | None = None
+
+
+class SpecimenLabel(Strict):
+    record: str
+    label: str  # as the record's data and runs carry it in `specimen`
+
+
+class Specimen(Strict):
+    """One specimen of a corpus (a cell, a sample, a preparation): what it is, and the label each record
+    gives it. Listed in corpora/<name>/specimens.yaml (DECISIONS, Specimen identity)."""
+
+    id: str
+    what: str
+    preparation: str | None = None
+    treatment: str | None = None
+    labels: list[SpecimenLabel] = []
+
+
+_Text = Annotated[str, BeforeValidator(lambda x: str(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else x)]
+
+
+class Spread(Strict):
+    """The spread a value is printed with, as printed: exactly one kind (DECISIONS, Kind of value)."""
+
+    sd: _Text | None = None  # a standard deviation
+    sem: _Text | None = None  # a standard error of the mean
+    range: list[_Text] | None = None  # [lowest, highest] observed
+    ci95: list[_Text] | None = None  # [lower, upper] of a 95% confidence interval
+
+    @model_validator(mode="after")
+    def _one_kind(self) -> Spread:
+        given = [k for k in ("sd", "sem", "range", "ci95") if getattr(self, k) is not None]
+        if len(given) != 1:
+            raise ValueError("spread: give exactly one of `sd`, `sem`, `range`, `ci95`")
+        for k in ("range", "ci95"):
+            if getattr(self, k) is not None and len(getattr(self, k)) != 2:
+                raise ValueError(f"spread: `{k}` is [lower, upper]")
+        return self
+
+    @property
+    def kind(self) -> str:
+        return next(k for k in ("sd", "sem", "range", "ci95") if getattr(self, k) is not None)
 
 
 class TableData(Strict):
@@ -231,6 +312,20 @@ class AxisCalibration(Strict):
     marks: list[tuple[float, str]] = []  # at least two, except for a reading by the record's own code
 
 
+class ReadingRequest(Strict):
+    """A figure reading asked for and not yet made (DECISIONS, Fetching sources): which figure, which region of
+    its page, what to read. It waits until the source's pages are there; a reading whose id is the request's
+    answers it. With `second_of` it asks for a second, independent reading of a figure already read."""
+
+    id: str  # the id the reading will have
+    page: int
+    where: str  # "Fig. 3(a)"
+    what: str  # which curve or which points, in words
+    region: list[float] | None = None  # [x0, y0, x1, y1] on the page as rendered by `boxgraph figure page`, if known
+    second_of: str | None = None
+    why: str | None = None  # what rests on it
+
+
 class FigureReading(Strict):
     """A calibrated reading of a figure (02-boxgraph.md, Values read from figures).
     The build renders the page region and reads it again every time."""
@@ -239,6 +334,7 @@ class FigureReading(Strict):
     page: int
     where: str  # "Fig. 3(a)"
     what: str  # which curve or which points, in words
+    second_of: str | None = None  # a second, independent reading of the figure another reading reads (DECISIONS, Second readings)
     dpi: int = 300
     crop: tuple[float, float, float, float]  # x0, y0, x1, y1 on the page, in pixels at dpi
     box: tuple[float, float, float, float] | None = None  # plot interior within the crop: c0, r0, c1, r1
@@ -259,6 +355,15 @@ class FigureReading(Strict):
     bar_color: str | None = None  # colour of the error bars, if not the markers' or bars' own
 
 
+class MissingDataset(Strict):
+    """The data a result would need to be rerun, which the corpus does not hold (DECISIONS, Reported only)."""
+
+    dataset: str  # its name, as the source gives it
+    location: str | None = None  # where it is: an archive, a URL, a person's machine
+    digest: str | None = None  # 'sha256:...', if known
+    note: str | None = None
+
+
 class Datum(Strict):
     id: str
     quantity: str
@@ -271,6 +376,13 @@ class Datum(Strict):
     citation: Citation
     conditions: dict[str, str] = {}  # condition quantity id -> printed value with unit
     tuned_to: str | None = None  # datum id this value was set by hand to match
+    fitted_to: list[str] = []  # the data this value was fitted to: datum ids, or '<record>/<datum>'
+    basis: str | None = None  # a value the authors set for a model, not measured or fitted: what they say it rests on
+    reported_only: MissingDataset | None = None  # a result the corpus can only repeat: the data it would need
+    specimen: str | None = None  # the specimen it was measured on, as the source labels it (DECISIONS, Specimen identity)
+    stat: Literal["single", "mean", "median"] | None = None  # what kind of value it is: one specimen's, or a summary of n
+    n: int | None = None  # how many specimens or trials it summarises
+    spread: Spread | None = None  # the spread it is printed with, where `printed` holds the value alone
     from_source: str | None = None  # "reports, indirectly": source id it says it comes from
     from_datum: str | None = None  # optional: the datum in that source, if in the record
     note: str | None = None
@@ -281,6 +393,8 @@ class Datum(Strict):
     def _scalar_table_or_figure(self) -> Datum:
         if sum(x is not None for x in (self.printed, self.table, self.figure, self.category)) != 1:
             raise ValueError(f"datum {self.id}: exactly one of `printed`, `table`, `figure` or `category`")
+        if self.spread is not None and self.printed is None:
+            raise ValueError(f"datum {self.id}: `spread` goes with a `printed` value (a table has its own spread column)")
         return self
 
 
@@ -294,6 +408,7 @@ class Added(Strict):
     printed: str  # the value chosen, written as a printed value
     basis: str  # what it rests on
     alternatives: list[str] = []  # other values it could reasonably take
+    fitted_to: list[str] = []  # the data this value was chosen to match: datum ids, or '<record>/<datum>'
     stands_for: str | None = None  # the symbol / thing in the paper it fills in
     conditions: dict[str, str] = {}
     scale: Literal["linear", "log10", "ln"] = "linear"
@@ -306,10 +421,36 @@ class CurveAxis(Strict):
     unit: str
 
 
+class Bound(Strict):
+    """One end of a range: the datum (or added input) that gives it, and what kind of evidence that is."""
+
+    datum: str  # a datum or added id of the record, or '<record>/<id>'; one printed as a range gives the matching end
+    kind: Literal["physical_limit", "independent_measurement", "other_preparation", "author_fit"]
+    note: str | None = None
+
+
+class InputRange(Strict):
+    """The values a model input may plausibly take (DECISIONS, Ranges and referents). Every bound cites a datum."""
+
+    lower: Bound
+    upper: Bound
+    scale: Literal["linear", "log"] = "linear"  # how the range is to be covered: evenly, or evenly in the logarithm
+
+
+class Referent(Strict):
+    """What a model parameter stands for, and how its value is known."""
+
+    what: str
+    known: Literal["measured", "mapped", "fitted", "assumed"]
+    note: str | None = None
+
+
 class Port(Strict):
     quantity: str
     unit: str
     scale: Literal["linear", "log10", "ln"] = "linear"
+    range: InputRange | None = None  # an input only: the values it may plausibly take
+    referent: Referent | None = None  # an input only: what the parameter stands for and how it is known
     curve: CurveAxis | None = None  # the port takes or gives a whole curve, {"x": [...], "y": [...]}, indexed by this
     categories: list[str] | None = None  # an output that is a label from this closed set (unit "category"), or None
     description: str | None = None
@@ -321,6 +462,38 @@ class Correction(Strict):
     equation: str  # which printed equation, e.g. "Eq. 3"
     change: str  # what the variant changes
     evidence: str  # why the printed form is evidently a misprint: the paper's own figure, text or code, or a sign or dimension argument
+
+
+class Transition(Strict):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    from_: str = Field(alias="from")
+    to: str
+    rate: str  # the rate from `from` to `to`, as an expression in symbols the check points give
+
+
+class Scheme(Strict):
+    """The state graph of a kinetic model: its states, the rate of each step, and the points at which
+    the build checks each closed cycle for detailed balance (DECISIONS, Cycle consistency)."""
+
+    states: list[str]
+    transitions: list[Transition]
+    at: list[dict[str, float]]  # values of the symbols the rates use, one mapping per point
+    driven_by: str | None = None  # what drives its cycles, where they are not meant to balance
+
+
+class Protocol(Strict):
+    """One protocol of a corpus (corpora/<name>/protocols.yaml): an input varied over stated values and an
+    output observed, both named by canonical quantity (DECISIONS, Protocols)."""
+
+    id: str
+    title: str
+    vary: str  # canonical quantity of the input that is varied
+    unit: str
+    values: list[_Text]
+    observe: str  # canonical quantity of the output that is reported
+    set: dict[str, str] = {}  # canonical quantity -> value with unit, held fixed where a model has the input
+    note: str | None = None
 
 
 class Model(Strict):
@@ -335,6 +508,8 @@ class Model(Strict):
     outputs: dict[str, Port]
     settings: dict[str, Any] = {}  # numerical settings with the paper's defaults
     built_from: list[str] = []  # model ids
+    # the data that set constants built into the model's code: datum ids, or '<record>/<datum>'
+    fitted_to: list[str] = []
     described_from: str | None = None  # "describes, indirectly": source it says the model is from
     runnable: bool = True
     not_runnable_reason: str | None = None
@@ -347,6 +522,7 @@ class Model(Strict):
     prefactor: Literal["stated", "unknown"] = "stated"
     # the reader's stand-in for an analysis the paper does not give (why): its verdicts are reported apart
     reconstructed: str | None = None
+    scheme: Scheme | None = None  # its state graph and rates, where it is a kinetic scheme
 
     @model_validator(mode="after")
     def _reason_if_not_runnable(self) -> Model:
@@ -411,6 +587,7 @@ class Run(Strict):
     outputs: dict[str, str] = {}  # output symbol -> id for the produced datum
     sweep: dict[str, str] = {}  # input symbol -> table datum id whose *index* it takes, one run per point
     replicates: int | None = None  # a model with randomness: how many seeds (default 5); 1 otherwise
+    specimen: str | None = None  # the specimen its outputs are of, where its inputs do not say (DECISIONS, Specimen identity)
     note: str | None = None
 
 
@@ -423,6 +600,8 @@ class Comparison(Strict):
     printed: str  # datum id (as printed)
     conditions_ok: str | None = None  # label: why differing conditions may still be compared
     align_x: AlignX | None = None  # optional explicit bounded shift along x for curve comparisons
+    explained_by: str | None = None  # the question, or the corrected model, that explains its miss (DECISIONS, Tallies by cause)
+    reported_only: MissingDataset | None = None  # cannot be rerun here: the data it would need; it gets no verdict
     note: str | None = None
 
 
@@ -446,6 +625,21 @@ class Question(Strict):
     about: list[str]  # ids of nodes it is about
     text: str
     citation: Citation | None = None
+    # review by a person (DECISIONS, Review state): anything but `open` says who looked, and when
+    status: Literal["open", "confirmed", "dismissed", "fixed_upstream"] = "open"
+    reviewed_by: str | None = None
+    reviewed_on: str | None = None  # the date, as written
+    note: str | None = None  # what the reviewer found
+
+    @model_validator(mode="after")
+    def _reviewed(self) -> Question:
+        if self.status != "open" and not (self.reviewed_by and self.reviewed_on):
+            raise ValueError(f"question {self.id}: status {self.status} needs reviewed_by and reviewed_on")
+        return self
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == "open" and self.kind != QuestionKind.bookkeeping
 
 
 class Reference(Strict):
@@ -536,6 +730,8 @@ class CrossValidation(Strict):
     purpose: ComparisonPurpose = ComparisonPurpose.validation  # validation, fit_quality, or prediction
     quantities: dict[str, str] = {}  # '<record>/<quantity>' there -> the quantity here it is the same as
     conditions_ok: str | None = None  # label: why differing conditions may still be compared
+    explained_by: str | None = None  # the question, or the corrected model, of this record that explains its miss
+    reported_only: MissingDataset | None = None  # cannot be rerun here: the data it would need; it gets no verdict
     basis: str  # why this model is expected to predict that measurement or contrast
     note: str | None = None
 
@@ -543,6 +739,19 @@ class CrossValidation(Strict):
 # --------------------------------------------------------------------------
 # One record = one source, read once
 # --------------------------------------------------------------------------
+
+
+class Declined(Strict):
+    """A link a relate or validate job looked for and did not enter, with the reason (DECISIONS, Sources with
+    no tested link). `with` names the other record, where there is one."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str
+    job: Literal["relate", "validate"] | None = None
+    with_: str | None = Field(default=None, alias="with")
+    cause: Literal["no_shared_port", "no_shared_quantity", "no_citation", "other"]
+    reason: str
 
 
 class Record(Strict):
@@ -558,6 +767,8 @@ class Record(Strict):
     questions: list[Question] = []
     references: list[Reference] = []
     figures: list[FigureReading] = []
+    reading_requests: list[ReadingRequest] = []
     relations: list[Relation] = []
     cited: list[CitedLink] = []
     validations: list[CrossValidation] = []
+    declined: list[Declined] = []

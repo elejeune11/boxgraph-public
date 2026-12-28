@@ -48,6 +48,6 @@ def run(inputs, settings):
     s = H.grid_scale(D_sine, I_av_sine, inputs["a_start"], inputs["a_step"], inputs["a_end"],
                      int(settings.get("index_offset", 1)))
     I_av = s * I_av
-    if protocol == "sine_wave":               # capacitive spikes left out (SineWave.m lines 355-356, 375)
+    if protocol == "sine_wave":               # capacitive spikes left out (SineWave.m lines 103-104, 123)
         E, I, I_av = (_keep(v, starts, ends) for v in (E, I, I_av))
     return {"err_specific": H.f10(I, E), "err_average": H.f10(I_av, E)}

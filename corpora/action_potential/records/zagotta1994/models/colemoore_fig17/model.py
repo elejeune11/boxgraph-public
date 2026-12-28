@@ -89,7 +89,7 @@ def po_course(p, V_hold, V, eta=0.0):
     return (lambda t: pr.p(t)[IDX["O"]]), final
 
 
-def t_half(p, V_hold, V, eta=0.0):
+def t_half(p, V_hold, V, eta, steps):
     f, final = po_course(p, V_hold, V, eta)
     target = 0.5 * final
     if f(0.0) >= target:
@@ -97,7 +97,7 @@ def t_half(p, V_hold, V, eta=0.0):
     lo, hi = 0.0, 1e-4
     while f(hi) < target:
         lo, hi = hi, hi * 2
-    for _ in range(80):
+    for _ in range(int(steps)):   # bisection steps, a numerical setting
         mid = 0.5 * (lo + hi)
         if f(mid) < target:
             lo = mid
@@ -106,9 +106,9 @@ def t_half(p, V_hold, V, eta=0.0):
     return 0.5 * (lo + hi)
 
 
-def relative_delay(p, eta):
-    return t_half(p, p["V"], p["V_test"], eta) / t_half(p, p["V_ref"], p["V_test"], eta)
+def relative_delay(p, eta, steps):
+    return t_half(p, p["V"], p["V_test"], eta, steps) / t_half(p, p["V_ref"], p["V_test"], eta, steps)
 
 
 def run(inputs, settings):
-    return {"D": relative_delay(inputs, inputs["eta"])}
+    return {"D": relative_delay(inputs, inputs["eta"], settings["bisection_steps"])}

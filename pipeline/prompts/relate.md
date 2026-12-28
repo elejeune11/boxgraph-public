@@ -11,7 +11,7 @@ Why this pair was chosen:
 2. For each relation a paper states, add it to that paper's `relations.yaml` with `provenance: stated`,
    a `citation` (page + verbatim quote from the text file), and the mapping. For relations no paper
    states but that you have reason to propose, add them with `provenance: proposed` and a `reason`,
-   in the later paper's `relations.yaml`. Finding no relation is a result: then add nothing.
+   in the later paper's `relations.yaml`. Finding no relation is a result: then add no relation, and say why in the later paper's `declined.yaml`: `- {{id, job: relate, with: <the other record>, cause: no_shared_port | no_shared_quantity | no_citation | other, reason: "<one sentence>"}}`. The build lists sources with no tested link under these reasons.
 3. Format (see `tests/fixtures/toy2/relations.yaml` for working examples, and `boxgraph/atlas.py`):
    - `a` and `b` are global ids `<record-id>/<model-id>`;
    - `mapping` gives **each of b's inputs** as an expression in **a's input symbols**, in each model's own
@@ -21,6 +21,9 @@ Why this pair was chosen:
    - kinds: same_as, reduces_to (with `limit`), derived_from (with `steps` such as "subs: f = 0" or
      "limit: N -> oo"), scales_as, approximated_by (with `tolerance` = acceptable relative error).
    A deterministic mean-field model and a stochastic one are usually `approximated_by`, not same_as.
+   same_as joins the two models into one family, with everything else either is the same as. A model that is a
+   general form (one exponential, one Boltzmann curve) at one set of fitted constants is derived from that form
+   (`derived_from`, with a `subs:` step per constant), not the same as it.
 4. You may add small helper models only if a paper states the relation in a form that needs one; never
    change existing models, data, or relations already in the files.
 5. Values one paper says it takes from the other: in each record's `data.yaml`, a datum with

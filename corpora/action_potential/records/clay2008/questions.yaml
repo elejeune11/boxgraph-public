@@ -142,14 +142,17 @@
   text: >
     Revision, batch 2. The types printed as labels (q_excitability_class) are now compared with a label each model
     computes from its own sweep of sustained pulses: 1 to 50 uA cm^-2 (50 is the paper's highest printed amplitude,
-    Fig. 6 caption and p. 2), 80 ms each (Fig. 6's duration; the axons were tested up to 2 s), classified by
-    spikes.excitability_class with its defaults (onset rate at most 0.1 of the highest rate -> type 1, at least 0.3
-    -> type 2; no repetitive firing but a spike -> type 3). Repetitive firing means at least three spikes in the
-    pulse (spikes.steady_rate), so one or two spikes count as type 3, as the paper's own definition ("fired at
+    Fig. 6 caption and p. 2), 2 s each (the longest the axons were tested with; Fig. 6's 80 ms holds only four or five
+    spikes at the onset, too few to show whether a slower rate exists, and the rule then gives no label), classified by
+    excitability.excitability_sweep with its defaults (onset rate at most 0.1 of the highest rate up to 2.5 times the
+    onset current -> type 1, at least 0.3 -> type 2; no repetitive firing but a spike -> type 3). Repetitive firing
+    means at least four spikes, lasting to the end of the pulse (until 2026-12-22 the rule was
+    excitability_class on 80 ms pulses: three spikes, and the onset taken from the currents of the sweep; it gave
+    the same labels), so one or two spikes count as type 3, as the paper's own definition ("fired at
     most once or twice, or not at all", p. 1) does. The paper's definitions of types 1 and 2 are qualitative
     ("depended markedly" / "relatively little" on stimulus intensity), so the shared fractions stand in for
-    them. With the depolarizing stimulus the HH model first fires repetitively near 7 uA cm^-2 at about half its
-    rate at 50 uA cm^-2, far from the 0.1-0.3 boundary; the revised model fires once from 4 to 50 uA cm^-2.
+    them. With the depolarizing stimulus the HH model spikes from 2.3 uA cm^-2 and fires repetitively from 6.1, at about
+    0.62 of its top rate, far from the 0.1-0.3 boundary; the revised model fires once from 3.3 to 50 uA cm^-2.
     With Eq. A1 as printed no current fires a spike, and the rule gives no label.
 - id: q_shared_spike_code
   kind: choice
@@ -521,3 +524,167 @@
     or open-fraction time courses on a fixed voltage trace. Neither is a quantity this record measures (a
     single spike, its potentials, K+ currents). See goldwyn2011 q_crossval_clay2008_none.
   citation: {page: 2, printed_page: "1422", quote: "suprathreshold current pulses is a single spike", where: text}
+# --- re-read with the revised guide (2026-12-21) ---
+- id: q_reread_code_constants
+  kind: bookkeeping
+  about: [hh_membrane, ik_kinetics_fig5, ninf4, I_50]
+  text: >
+    The validator warns that model.py of hh_membrane, ik_kinetics_fig5 and ninf4 holds 50, "which the record
+    prints as I_50 (50 uA/cm^2)". The match is by chance: in the code the 50 is the voltage offset of
+    alpha_n = -0.01(V+50)/(exp(-0.1(V+50)) - 1) (pp. 4, 6), in mV, not the 50 uA cm^-2 pulse amplitude.
+    Feeding the rate function from I_50 (or I_max_exp, the same number for the experiments) would be wrong, so
+    the code is unchanged and the warning stays. Likewise the -90 the validator matches to Vh_fig3 (the Fig. 3
+    holding level) is, in hh_membrane's code, the lower end of the reader's bisection bracket for the resting
+    potential (-90 to -40 mV), a numerical choice and not a holding potential. The
+    numbers of the printed rate functions (0.01, 50, 0.1, 0.125, 60, 35, 4, 18, 0.07, 20, 30) are typed in the
+    code as parts of the equations as printed; only V_o, which the paper varies, is an input.
+- id: q_reread_stim_convention
+  kind: reading
+  about: [stimulus_current_density, I_fig1, I_fig6, I_50, I_max_exp, hh_membrane, q_eqA1_stim_sign]
+  text: >
+    The convention declared for stimulus_current_density (positive = depolarizing) is how the amplitudes are
+    printed in the text and captions: positive numbers for pulses the paper calls depolarizing (abstract) and
+    that fire spikes (Figs 1, 6). The paper's one equation with I_stim, Eq. A1, has the opposite sense
+    (I_stim beside the outward-positive ionic currents). The two cannot both hold (q_eqA1_stim_sign); the
+    convention follows the words, and the printed model hh_membrane keeps Eq. A1's sign.
+  citation: {page: 6, printed_page: "1426", quote: "The HH (1952d ) model is given by", where: "Eq. A1"}
+- id: q_reread_foot
+  kind: reading
+  about: [Vfoot_sim, cmp_vfoot_rev10, cmp_vfoot_hh10]
+  text: >
+    'the foot of the spike, -70 mV' (p. 5) is printed once in a sentence that compares the revised and the HH
+    model, without saying which model's foot it is, how the foot is defined, or how exact the number is. The
+    record takes it as the first spike's trough (V_undershoot, the shared spikes.spike_shapes) at
+    10 uA cm^-2 and compares it with both models. A miss of a millivolt or two may only reflect a round number.
+  citation: {page: 5, printed_page: "1425", quote: "of the spike, K70 mV, is below the IK activation curve", where: "text §3.3.1"}
+- id: q_reread_dur_alternatives
+  kind: reading
+  about: [dur_fig1, dur_50, dur_max_exp]
+  text: >
+    The added pulse durations dur_fig1 and dur_50 (80 ms) list one alternative, 200 ms. The paper prints the
+    experiments' own upper end: 'pulse durations up to 2 s' (p. 2, now datum dur_max_exp), so 2000 ms is an
+    alternative the paper itself supports for the Fig. 1 axon; the Fig. 1 trace with its 80 ms bar spans little
+    more than the bar. For the simulations 'not shown' at up to 50 uA cm^-2 the paper gives no duration at all.
+    The added values are the first reader's and are unchanged.
+  citation: {page: 2, printed_page: "1422", quote: "pulse durations up to 2 s and for pulse amplitudes up to", where: "text §3.1"}
+- id: q_reread_fig2_family
+  kind: reading
+  about: [Vstep_range_fig2, gkv_fig4, q_fig4_point_count, Isat_ghk]
+  text: >
+    The Fig. 2 caption gives the family as steps from -55 to +35 mV in 10 mV increments (10 steps), and the
+    Fig. 4 caption averages 'the points at 5, 15, 25 and 35 mV' (hence n = 4 on Isat_ghk), which are steps of
+    that family. The text of p. 3 says instead 'the points for Vstep > 0 mV were averaged' and that the relation
+    'saturates for Vstep > 0 mV', while the caption says saturation was reached 'at +5 mV'; these agree for
+    this family. The text of §3.2 names a step of 5 mV where the figure labels 15 mV (q_vstep_text_vs_figure).
+  citation: {page: 3, printed_page: "1423", quote: "The points at 5, 15, 25 and 35 mV were averaged, and that", where: "Fig. 4 caption"}
+# --- repairs for cross-record comparison (2026-12-22) ---
+- id: q_repair_EL_printed
+  kind: reading
+  about: [EL_app, EL_hh1952d_unrounded, run_hh10_el_hh, run_rev10_el_hh, cmp_nspk_rev10_el_hh, cmp_peaks_fig6a_el_hh, cmp_level_fig6b_el_hh, cmp_fig7a_peak2_el_hh, cmp_vrest_rev15]
+  text: >
+    Which leak potential is printed where. This paper prints one value, E_L = -49 mV (Appendix A, top of p. 7;
+    checked on the page image), and it is the value the record's simulations use (EL_app). -49.387 mV is printed
+    nowhere in this paper. It is the value of the model Appendix A says it gives ('The HH (1952d) model'):
+    Hodgkin and Huxley's Table 3 chooses V_l = -10.613 mV (a displacement from rest, depolarization negative;
+    record hodgkin1952d, datum Vl_chosen), which on this paper's axis (HH's V = 0 at -60 mV, as the V + 60 of the
+    rate functions implies) is -60 + 10.613 = -49.387 mV. E_K = -72 and E_Na = 55 mV are HH's 12 and -115 mV on
+    that axis exactly, so E_L alone is rounded. The paper cites no released code, so there is no third source
+    to check; whether its simulations used -49 or the unrounded value is not stated. The record keeps the
+    printed -49 mV and adds -49.387 mV as an added input (EL_hh1952d_unrounded) with the Fig. 6 simulations run
+    at both. With the depolarizing stimulus the difference is small: the resting potential moves by about
+    0.1 mV toward -60 mV, the HH train's later spikes come a few hundredths to two tenths of a millisecond
+    later, and the spike counts (HH repetitive, revised one spike) are the same.
+  citation: {page: 7, printed_page: "1427", quote: "and ELZK49 mV. The only modiﬁcation in the revised", where: "Appendix A"}
+- id: q_repair_stim_sign_where
+  kind: reading
+  about: [hh_membrane, hh_membrane_stim_sign, fi_type, fi_type_stim_sign, stimulus_current_density, I_fig1, I_fig6, I_50, I_max_exp, q_eqA1_stim_sign, q_reread_stim_convention]
+  text: >
+    Which sense of the stimulus is printed where (all checked on the page images). In words and amplitudes,
+    positive and depolarizing: 'a suprathreshold depolarizing current pulse' (abstract, p. 1); 'a sustained
+    current pulse 15 uA cm^-2 in amplitude' that fires a spike (Fig. 1 caption, p. 2); 'pulse amplitudes up to
+    50 uA cm^-2' (p. 2); 'an 80 ms duration current pulse of amplitude 10 uA cm^-2' (Fig. 6 caption, p. 4); 'The
+    current pulse initially depolarizes the membrane potential to threshold' (p. 5). In the one equation that
+    holds the stimulus, the opposite: C dV/dt = -(I_K + I_Na + I_L + I_stim) (Eq. A1, p. 6), with I_K, I_Na and
+    I_L written as g (V - E), outward positive, so that a positive I_stim hyperpolarizes. No amplitude is
+    printed with a minus sign anywhere, and the paper cites no released code to check against. The source that
+    Appendix A names, Hodgkin and Huxley (1952d), writes I = C_M dV/dt + I_i (its eqn. 1) with I and I_i both
+    inward positive and V a displacement with depolarization negative; turned onto this paper's axis and
+    outward-positive currents that is C dV/dt = -(I_K + I_Na + I_L) + I, the form of the variant
+    hh_membrane_stim_sign, not the printed Eq. A1. Eq. A1 holds as printed only if I_stim is read as an inward
+    current (the pulses of the text entered as negative numbers), which the paper does not say. The record
+    keeps both: hh_membrane is Eq. A1 as printed, fed the amplitudes as printed (no spike), and the variant
+    carries the paper's simulation results. For a comparison across records the quantity's declared convention
+    (positive = depolarizing) is the one of the printed amplitudes, so the model to put at another record's
+    stimulus is the variant; the printed model at the same numbers answers a hyperpolarizing pulse.
+  citation: {page: 6, printed_page: "1426", quote: "the potassium ion current, the sodium ion current, the", where: "Appendix A, below Eq. A1"}
+- id: q_repair_conditions_unprinted
+  kind: bookkeeping
+  about: [ik_fig3, gkv_fig4, fig1_trace_d, nspk_revised_50, type_hh_model, type_revised_model, hh_membrane, q_sim_temperature, q_figure1_references]
+  text: >
+    Conditions added to the data in the repair for cross-record comparison are those the paper prints: the step
+    potential and 1 uM tetrodotoxin of the Fig. 2 and Fig. 5 records (p. 2, p. 4), the -30 mV prepulse of Fig. 3
+    (p. 3), the 10 uA cm^-2 and 80 ms of the Fig. 6 and 7 simulations (p. 4), 50 uA cm^-2 for the simulations
+    'not shown'. Not printed and so not entered: the temperature and bathing solution of the Fig. 3 preparation
+    (from Clay 1989; the caption's kT/q = 24 mV is a parameter of the fit, printed elsewhere 'at T = 7 degC',
+    not the temperature of that experiment); the pulse duration of Fig. 1 and of the 50 uA cm^-2 simulations
+    (added as dur_fig1, dur_50); the temperature of the simulations (q_sim_temperature); the range of amplitudes
+    behind the labels type 2 and type 3 of the models beyond 'a broad range' and 'up to 50 uA cm^-2'. The
+    conditions of gkv_fig4 (6.8 degC, holding -75 mV, TTX) are those of the Fig. 2 family and rest on reading
+    the caption's 'figure 1' as Fig. 2 (q_figure1_references), as Isat_ghk already did.
+# --- cross-validation job with clay2005 (2026-12-23) ---
+- id: q_val_clay2005_scale
+  kind: unexplained_difference
+  about: [io_revised, ik_step_unscaled, Isat_ghk, q_io_normalization, 'clay2005/fig2_Io_d', 'clay2005/fig2_ik_m30_d', 'clay2005/fig2_ik_m10_d', 'clay2005/fig2_ik_10_d', 'clay2005/fig1_ik_m30_onset_d']
+  text: >
+    With this paper's 0.151 mA cm^-2, the revised model gives end-of-step currents about twice those of the axon of clay2005 Fig. 2, by
+    nearly the same factor at all three steps: the dependence on potential agrees and the amplitude does not. 0.151 mA cm^-2 is
+    the scale of one axon, and it already over-predicts this paper's own I_o by about a third (q_io_normalization), so part of the gap is not
+    a difference between axons. On the first step of clay2005 Fig. 1 the end level is nearer, but that record rises more slowly than the model.
+  citation: {page: 3, printed_page: "1423", quote: "(0.151 mA cmK2) was used as a second normalization", where: text}
+- id: q_val_clay2005_lineage
+  kind: bookkeeping
+  about: [ninf4, Vo_revised, 'clay2005/fig2k_points_d', 'clay2005/Ab_rev']
+  text: >
+    V_o was fitted to Fig. 4 of this paper, so ninf4 was entered as validation against the points of clay2005 Fig. 2 (Clay 1998). The build
+    reports the main set as fit quality, because it passes the fit of clay2005's b_n on through the relation to clay2005/k_activation, although
+    b_n of clay2005 is not used in the run. The four points at the foot, which clay2005 does not list among the fitted data, stay a validation
+    in the build although they are of the same plot.
+  citation: {page: 4, printed_page: "1424", quote: "with Vo as the only adjustable parameter. The result", where: text}
+- id: q_val_clay2005_not_used
+  kind: choice
+  about: [ghk_current_fig3, hh_membrane_stim_sign, fi_type_stim_sign, 'clay2005/fig1_points_d', 'clay2005/fig1_tail_start_d', 'clay2005/fig3A_trace_d', 'clay2005/fig8A_peaks_d', 'clay2005/Vfoot_exp', 'clay2005/I_axon_thr', 'clay2005/fig14A_trace_d', 'clay2005/n_fig16A', 'clay2005/fig4_measured_d', 'clay2005/fig6_50_d']
+  text: >
+    Not entered against clay2005. The action potentials there (Figs. 3A, 8A, 14, 16A) follow pulses of 1 ms, and hh_membrane and its variant
+    simulate only while the pulse lasts, so they cannot give them. ghk_current_fig3 on Fig. 1 there: with the E_K = -65 mV of those points it is
+    clay2005's own fit, and with this paper's -72 mV it is not at the measurement's conditions. No model here follows a second step in time (the
+    tails of Fig. 1), K+ accumulation (Fig. 4), a changed bath K+ (Fig. 6), I_Na alone, the persistent current or intracellular pH (Figs. 10 to 15).
+    clay2005 prints no type of excitability as a label.
+# --- cross-validation job with clay1986 (2026-12-23) ---
+- id: q_val_clay1986_tails
+  kind: overstated_claim
+  about: [ik_kinetics_fig5, Vo_revised, Vo_hh, 'clay1986/tau_vs_Ko_50K', 'clay1986/tau_300K', 'clay1986/rate0', 'clay1986/fig4A_m60a_data', 'clay1986/fig4A_m60b_data', 'clay1986/fig4A_m120a_data', 'clay1986/fig4A_m120b_data']
+  text: >
+    The paper says that the tail currents, whose dependence on voltage "is not consistent with their choice of" beta_n (Clay 1984), are "well
+    described" once V_o is 19.7 mV (p. 4), and shows no tail. clay1986 measures such tails, of the same author, and could test this, but the test is
+    not entered: this record has no quantity for the time constant of a tail, and a validation job may not add one. It would run ik_kinetics_fig5
+    with V_step the tail potential and V_h the pulse potential, and fit its current with clay1986/fit_tail_from_trace, as a pipeline.
+    A trial of it outside the record (not a verdict of the build) went against the claim. (1) From -60 to -120 mV, V_o = 19.7 mV shortens the
+    time constant several times more than the records of clay1986 Fig. 4 A do, in either solution, while HH's 80 mV comes much nearer. This
+    ratio within one solution is the better test: the scale bars in doubt there (clay1986/q_fig4_bar) cancel in it, and so does the slowing by
+    external K+, which clay1986 finds independent of potential. (2) At -100 mV, V_o = 19.7 mV closes the channels several times faster than any
+    tail of clay1986's axon C83.13, and than its tau_0^-1 extrapolated to zero K+; 80 mV gives nearly that tau_0^-1. The models here have no
+    dependence on external K+, so the level alone would not be a test at the measurement's conditions. Clay (1984) is not in the
+    corpus, so the data the claim rests on were not seen.
+  citation: {page: 4, printed_page: "1424", quote: "with their choice of bn (Clay 1984). Both sets of results", where: text}
+- id: q_val_clay1986_not_used
+  kind: bookkeeping
+  about: [ghk_normalization, ghk_current_fig3, io_revised, ik_step_unscaled, 'clay1986/I_outward', 'clay1986/I_tail_inward', 'clay1986/fig1A_step_data', 'clay1986/fig1A_step_end_data', 'clay1986/fig1A_tail_start_data', 'clay1986/fig1B_step_data', 'clay1986/fig1B_tail_start_data', 'clay1986/fig4B_C8118_data', 'clay1986/fig4B_C8167_data']
+  text: >
+    Considered for clay1986 and not used, besides the tails (q_val_clay1986_tails). (a) ghk_normalization, the model paired with
+    clay1986/ghk_tail_by_duration by its shape, gives a current divided by the GHK factor, which clay1986 does not measure. (b) ghk_current_fig3 on the
+    currents at the two ends of a pulse (Fig. 1 A): E_K would have to come from the K_o that clay1986 fitted to these same currents with the
+    same law, so it would repeat that record's own fit (clay1986/cmp_ghk_tail_by_duration). In 300 mM K+ the pulse is at about E_K and carries
+    little current to scale the tail by. (c) io_revised and ik_step_unscaled on the pulse currents: 0.151 mA cm^-2 and E_K = -72 mV are for
+    filtered seawater. In 50 or 300 mM K+ both change, since the scale holds [K+]o (Eq. 3.1), and K+ accumulates during the pulse, which no model here
+    has; the records are also not corrected for leakage. (d) The ratios of Fig. 4 B are between two K+ concentrations, on which no model here depends.
+  citation: {none: "the job's finding"}

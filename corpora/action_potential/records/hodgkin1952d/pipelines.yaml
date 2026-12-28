@@ -1,0 +1,28 @@
+# Pipelines of this record: its models wired to other records' models (no equations copied).
+
+# ---- added by the cross-validation job with clay1986 (which cites this paper as Hodgkin and Huxley 1952, ref-hh1952) ----
+# clay1986 (its pp. 3-4) writes the closing rate of the potassium channel as 4 beta, beta being a "traditional Hodgkin
+# and Huxley (1952)" rate constant, slowed by external potassium as 1/(1 + K_o/K_D). It fits the 4 beta (its tau_0^-1).
+# Here 4 beta comes from eqn. (13) and the Q10 of 3 instead, and only the potassium law and its K_D are clay1986's.
+# External potassium is no quantity of this record, so it is wired in the last stage and not exposed as an input.
+- id: k_tail_rate_clay1986
+  name: "rate of decline of a potassium tail: that of n^4 (eqns. 6, 7, 12, 13), slowed by external potassium as in clay1986, at the potassium concentrations of its axon C83.13"
+  inputs:
+    V_tail: {quantity: membrane_potential_displacement, unit: mV}
+    T: {quantity: temperature, unit: degC}
+  stages:
+    - id: tail
+      model: hh_rates_at_t
+      inputs: {V: $V_tail, T: $T, Q10: Q10_3}
+    - id: decline
+      model: n4_decline_rate
+      inputs: {alpha_n: tail.alpha_n, beta_n: tail.beta_n, n: n_tail_start_clay1986}
+    - id: site
+      model: clay1986/closing_rate_surface
+      inputs: {rate0: decline.rate, KD: 'clay1986/KD'}
+      sweep: {Ko: 'clay1986/fig3_C8313_data'}
+  outputs: {rate: site.rate}
+  quantities: {'clay1986/tail_rate': k_decline_rate}
+  basis: >
+    clay1986 p. 3: alpha and beta "are traditional Hodgkin and Huxley (1952) rate constants for the potassium channel";
+    p. 4: tau_tail^-1 = tau_0^-1/(1 + K_o/K_D), with tau_0^-1 = 4 beta where alpha is virtually zero.

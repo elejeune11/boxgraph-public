@@ -1,0 +1,19 @@
+# ---- cross-validation job with hodgkin1952_na_k
+# This paper's own change of scale (E_m = -60 - V_m, p. 696) feeding its own fitted rates, so that a displacement from
+# rest printed by Hodgkin and Huxley gives h_oo without a potential being worked out by hand.
+- id: h_at_hh_displacement
+  name: "h_oo of the fitted rates (Eq. 5 with E + 80) at a displacement from rest on Hodgkin and Huxley's scale"
+  inputs:
+    V: {quantity: hh_displacement, unit: mV}
+    Ezero: {quantity: hh_zero_potential, unit: mV}
+    K: {quantity: external_potassium, unit: mM}
+    Ec: {quantity: rate_offset_potential, unit: mV}
+  stages:
+    - id: scale
+      model: hh_potential
+      inputs: {V: $V, Ezero: $Ezero}
+    - id: gate
+      model: h_tau_fitted_plus80
+      inputs: {E: scale.E, K: $K, A0: A0, kA: kA, Ec: $Ec, s: a5_slope, E1: b9_offset, s1: b9_slope, c: b9_c, p: b10_slope, q: b10_offset}
+  outputs: {h: gate.h}
+  basis: "p. 696 puts Hodgkin and Huxley's zero at -60 mV on this paper's scale; Eqs. 1, 2, 5 (corrected), 6, 9 and 10 then give h_oo there"

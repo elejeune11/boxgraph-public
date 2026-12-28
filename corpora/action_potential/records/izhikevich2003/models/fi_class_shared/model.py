@@ -2,20 +2,21 @@
 # 0.04 v^2 + k1 v + k0, from its own simulated f-I sweep. For each current in the setting `currents`
 # the neuron starts at the stable rest of I = 0 (u = b v; at v = c if there is none) and is stepped to
 # that current for t_max ms (forward Euler, step dt); spikes are drawn up to v_peak before the reset
-# (Fig. 3 caption). Spike times and the rate of repetitive firing come from the corpus's shared code
-# with its defaults (spike_times: upward crossing of 0 mV; steady_rate: skip=1, so at least three
-# spikes), and the class from spikes.excitability_class (Hodgkin's definitions, default low/high
-# fractions). The label is returned as the paper prints it ("Class 1"), or None where the rule cannot
-# decide. Also returned: the onset rate and the highest rate of the sweep, in Hz.
+# (Fig. 3 caption). Spike times come from the corpus's shared code (spike_times: upward crossing of
+# 0 mV) and the class from excitability.excitability_sweep (Hodgkin's definitions, its defaults), which finds
+# the onset of sustained firing by bisection between the currents of the setting. The label is returned
+# as the paper prints it ("Class 1"), or None where the rule cannot decide. Also returned: the rate at
+# the onset and the top rate the class was judged against, in Hz.
 import math
 
-from spikes import excitability_class, spike_times, steady_rate
+from excitability import excitability_sweep
+from spikes import spike_times
 
 
 def simulate(a, b, c, d, current, vpeak, k1, k0, dt, t_max):
     p = k1 - b
     disc = p * p - 4 * 0.04 * k0
-    v = (-p - math.sqrt(disc)) / 0.08 if disc >= 0 else c
+    v = (-p - math.sqrt(disc)) / (2 * 0.04) if disc >= 0 else c
     u = b * v
     ts, vs = [0.0], [v]
     for k in range(int(round(t_max / dt))):
@@ -38,18 +39,18 @@ def simulate(a, b, c, d, current, vpeak, k1, k0, dt, t_max):
 
 def run(inputs, settings):
     dt, t_max = float(settings["dt"]), float(settings["t_max"])
-    currents = sorted(float(x) for x in settings["currents"])
-    counts, rates = [], []
-    for current in currents:
+
+    def fire(current):
         out = simulate(inputs["a"], inputs["b"], inputs["c"], inputs["d"], current, inputs["v_peak"],
                        inputs["k1"], inputs["k0"], dt, t_max)
         if out is None:
-            return {"excitability": None, "onset_rate": None, "max_rate": None}
-        times = spike_times(*out)
-        counts.append(len(times))
-        rates.append(steady_rate(times))
-    label = excitability_class(currents, counts, rates)
-    rep = [r for r in rates if r is not None and r > 0]
-    return {"excitability": None if label is None else label.capitalize(),
-            "onset_rate": 1000.0 * rep[0] if rep else None,
-            "max_rate": 1000.0 * max(rep) if rep else None}
+            raise OverflowError
+        return spike_times(*out)
+
+    try:
+        o = excitability_sweep(fire, settings["currents"], t_max)
+    except OverflowError:
+        return {"excitability": None, "onset_rate": None, "max_rate": None}
+    return {"excitability": None if o["class"] is None else o["class"].capitalize(),
+            "onset_rate": None if o["onset_rate"] is None else 1000.0 * o["onset_rate"],
+            "max_rate": None if o["top_rate"] is None else 1000.0 * o["top_rate"]}

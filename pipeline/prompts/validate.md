@@ -16,7 +16,10 @@ Why this pair was chosen:
    conditions, gives the measured quantity; never a model that predicts only a trend the measurement
    does not quantify. Where the model's parameters were fitted to that same measurement, it is not a
    test: enter it with `purpose: fit_quality` (the basis names what was fitted), so it is reported as a
-   fit. Finding none is a result: then add nothing, and say why in a question.
+   fit. A validation against a measured value is judged only where the measurement prints a
+   spread (`v ± u`, a range, an error bar); otherwise its difference is reported without a verdict word.
+   Where the record says which data set the model (`fitted_to` on a value or a model), the
+   build derives this by itself, also for models that are the same as or derived from the fitted one. Finding none is a result: then add no validation, and say why in `declined.yaml`: `- {{id, job: validate, with: <the other record, if one>, cause: no_shared_port | no_shared_quantity | no_citation | other, reason: "<one sentence>"}}`.
 3. Format (see `tests/fixtures/toy2/validations.yaml` and `boxgraph/schema.py`, CrossValidation):
    ```yaml
    - id: val_<short name>

@@ -467,3 +467,112 @@
     circuit statistic. The HH 'observation' features of Fig. 4c and Appendix 1-figure 10d are a simulation
     (origin run), not a measurement. See bernaerts_code/q_no_crossval_goncalves2020.
   citation: {page: 12, quote: "which exhibited pyloric activity"}
+# ---- added in the re-read with the revised guide ----
+- id: q_stg_bursting_sample_count
+  kind: unexplained_difference
+  about: [stg_bursting_samples_methods, stg_bursting_samples_app12, cmp_stg_bursting_samples]
+  text: >
+    The Methods give the bursting samples of the single STG round as 174,000 (three times on p. 25: "out of
+    which 174,000 samples contain bursts in all neurons", "these 174,000 samples", "all 174,000 samples").
+    The caption of Appendix 1-figure 12 says its summary statistics are z-scored with the mean and standard
+    deviation of "170,000 bursting samples in the created dataset". 170,000 may be 174,000 rounded to two
+    figures, or another subset; the caption does not say.
+  citation: {page: 44, quote: "standard deviation of 170,000 bursting samples in the created dataset"}
+- id: q_smc_abc_same_budget
+  kind: unexplained_difference
+  about: [v1_sims_round1, v1_sims_round2, smc_abc_budget]
+  text: >
+    The Results say that for the V1 receptive-field problem "an SMC-ABC algorithm with the same
+    simulation-budget failed to identify the correct receptive fields (Figure 2g) and posterior distributions
+    (Appendix 1-figure 5)" (p. 7). The Methods give SNPE two rounds of 100,000 simulations each (p. 21),
+    200,000 in all if the rounds are added (the sum is not printed), and SMC-ABC "a total simulation budget of
+    10^6 simulations (Appendix 1-figure 5b)" (p. 22, and the caption on p. 37): five times as many. Either
+    the SMC-ABC run of Fig. 2g had another budget than that of Appendix 1-figure 5b, or "the same" is loose.
+    No model is written for it, since the paper prints no total for SNPE.
+  citation: {page: 7, quote: "with the same simulation-budget failed to identify the correct receptive fields"}
+- id: q_convention_potentials
+  kind: reading
+  about: [hh_E_Na, hh_E_K, hh_pospischil]
+  text: >
+    The paper does not say in words in which convention its potentials are given: it says only "V is the
+    membrane potential" (p. 23). The quantities membrane_potential, sodium_reversal_potential,
+    potassium_reversal_potential and leak_reversal_potential are declared sign 1, absolute, because E_Na = 53 mV
+    and E_K = -107 mV are printed plainly and signed, as values taken from the Allen Cell Types models, and
+    the voltage axes of Fig. 4 run from -80 to 40 mV with spikes upward: the modern convention, inside minus
+    outside. Two parameters are printed with the sign reversed: the prior bounds of V_T (40 to 90) and E_l (35
+    to 100) on p. 23 are positive and the posterior axes of Fig. 4b are labelled -V_T and -E_l. Neither is a
+    datum of this record (q_hh_prior_units). No convention is declared for spike_threshold_parameter (V_T): the
+    paper does not print how V_T enters the rate functions, which it leaves to Pospischil et al. (2008).
+  citation: {page: 23, quote: "where V is the membrane potential, Cm is the membrane capacitance"}
+- id: q_convention_current
+  kind: reading
+  about: [hh_pospischil]
+  text: >
+    The sign convention of the injected current is not stated in words. injected_current_density is declared
+    sign 1, absolute (positive = depolarizing), because I_inj enters the right-hand side of Cm dV/dt with a plus
+    sign (p. 23) and the stimulus is called "a square wave of depolarizing current" (p. 9). No value of the
+    current is printed (amplitude, onset and duration are missing, q_hh_not_runnable), so nothing is
+    converted by this declaration yet. The noise term sigma eta(t) is zero-mean, so noise_amplitude needs no
+    convention.
+  citation: {page: 9, quote: "wave of depolarizing current, and defined the model output x"}
+# ---- added in the re-read for cross-record comparison ----
+- id: q_hh_port_units
+  kind: reading
+  about: [hh_pospischil, q_hh_prior_units]
+  text: >
+    The paper prints no unit for any of the eight inferred HH parameters, in the text or on the posterior
+    axes: the prior bounds p_low and p_high (p. 23) are bare numbers, and the axes of Fig. 4b,d (p. 10) carry
+    only the symbols and the bounds (0.5 and 80 for gNa, 0.0001 and 15 for gK, 0.0001 and 0.6 for gl and gM,
+    50 and 3000 for tau_max, 40 and 90 for -V_T, 0.0001 and 0.15 for sigma, 35 and 100 for -E_l). The STG
+    prior bounds of the same paper do print their unit (mS cm^-2 and nS, pp. 24-25). The units of the ports
+    of hh_pospischil (mS/cm^2 for the conductances, ms for tau_max, mV for V_T and E_l, uA/cm^2 for sigma and
+    I_inj, uF/cm^2 for Cm) are therefore the first reader's, taken from the usual units of Pospischil et al.
+    (2008), not printed here; only mV (E_Na, E_K, the voltage axes) is printed. The model is runnable: false
+    and has no run, so no value is converted through these port units, but a model of another record that
+    takes this paper's prior as a range would be taking units this paper does not give. The bounds stay out
+    of data.yaml for that reason (q_hh_prior_units), and the model's inputs carry no `range`.
+  citation: {page: 23, quote: "ranges are similar to the ones obtained in Pospischil"}
+- id: q_fig4a_input_in_nA
+  kind: reading
+  about: [hh_pospischil, q_convention_current]
+  text: >
+    The stimulus axis of Fig. 4a (p. 10; seen on the page image, the label is not in the OCR text) is labelled
+    "input (nA)" with ticks 0.00 and 0.55: a current, not a current per area. The model equation (p. 23) has
+    I_inj beside conductance densities ("g_c is the density of channels"), and the record gives the port Iinj
+    the quantity injected_current_density (canonical applied_current_density, uA/cm^2). The paper prints no
+    membrane area to pass from one to the other. Which of the registry's applied_current_density and
+    injected_current the paper's I_inj is can therefore not be settled from the paper; the mapping is left as
+    the first reader made it. q_convention_current says no value of the current is printed; the axis of
+    Fig. 4a does print a scale for it (no value is read from the figure here).
+  citation: {page: 10, quote: "voltage-trace given a current input (right)", where: "Fig. 4(a), stimulus axis"}
+- id: q_allen_cell_count_released
+  kind: reading
+  about: [hh_pospischil, q_allen_cell_count, 'allen_cells_data/allen_sweep_features']
+  text: >
+    Eight or ten cells. The paper prints eight Allen recordings wherever it counts them: "eight in vitro
+    recordings" (p. 11), "we selected eight recordings" followed by eight (cell id, sweep) pairs (p. 23), and
+    eight cell ids over the panels of Fig. 4f (p. 10); "ten" is not printed for them anywhere. The ten comes
+    from outside the paper: the released folder of recordings (record allen_cells_data) holds these eight
+    with the same sweeps and two more, (532355382, 33) and (526950199, 37), and later papers of the corpus
+    use all ten. Why the paper used eight of ten, or whether the two were added afterwards, is not said in
+    the paper. No datum or run of this record is of one of the cells, so no specimen label is entered.
+  citation: {page: 23, quote: "we selected eight recordings corresponding to spiny neurons"}
+- id: q_stg_neuron_names_p24
+  kind: possible_error
+  about: [stg_neurons, stg_param_count]
+  text: >
+    P. 24 lists the three model neurons as "AB/PD, LP, and PD", naming PD twice; everywhere else (the next
+    paragraphs of p. 24, the prior bounds of p. 25, Figs. 5 and 6) the third neuron is PY. An evident slip
+    for "AB/PD, LP, and PY"; the count three, which is what the record uses, is not affected.
+  citation: {page: 24, quote: "PD, LP, and PD, where the electrically coupled AB and PD neurons"}
+- id: q_stg_obs_temperature
+  kind: reading
+  about: [stg_obs_app14c_left, stg_obs_app14c_right]
+  text: >
+    The temperature of the STG recording, 11 degC (p. 24), is entered as a condition of the two data read
+    from the observation in Appendix 1-figure 14(c). It is the paper's statement about the data of Haddad
+    and Marder (2018), "The data was recorded at a temperature of 11 °C"; the paper does not say which
+    preparation or file of that study the trace of Fig. 5b is, and gives it no label, so no `specimen` is
+    entered. No temperature is printed for the STG circuit model or for the HH model, so none is entered on
+    the simulated data or as a model input.
+  citation: {page: 24, quote: "The data was recorded at a temperature of 11"}

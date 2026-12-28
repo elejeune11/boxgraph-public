@@ -20,6 +20,7 @@ def run(inputs, settings):
     v = inputs["v0"] * np.ones(n)
     u = b * v
     vpeak = inputs["v_peak"]
+    k1, k0 = inputs["k1"], inputs["k0"]  # the printed 5 and 140 of the program's v update
     dt_v, dt_u = float(settings["dt_v"]), float(settings["dt_u"])
     nu = int(round(1.0 / dt_u))           # u steps per 1 ms loop step
     nv = int(round(dt_u / dt_v))          # v steps before each u step
@@ -36,7 +37,7 @@ def run(inputs, settings):
             I = I + S[:, fired].sum(axis=1)
             for _k in range(nu):
                 for _j in range(nv):
-                    v = v + dt_v * (0.04 * v**2 + 5 * v + 140 - u + I)
+                    v = v + dt_v * (0.04 * v**2 + k1 * v + k0 - u + I)
                 u = u + dt_u * a * (b * v - u)
     if not np.all(np.isfinite(v)) or not np.all(np.isfinite(u)):
         return {"rate": float("nan")}

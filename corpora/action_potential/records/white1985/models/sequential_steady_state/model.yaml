@@ -1,0 +1,63 @@
+id: sequential_steady_state
+name: steady state of the 16-state linear sequential model (Table AI, Eqs. A1a, A1b)
+role: model
+stated: {page: 14, printed_page: "552", quote: "We have chosen to model K' channel activation as a linear sequential process with a single", where: "Appendix, Eqs. A1a and A1b, Table AI"}
+equation: "alpha_i(V) = (kT/h) exp(-W_A,i + z_i eV/2kT); beta_i(V) = (kT/h) exp(-W_B,i - z_i eV/2kT); C1 <-> C2 ... C(n-1) <-> O"
+inputs:
+  n:   {quantity: state_number, unit: dimensionless, referent: {what: "number of states, n - 1 closed and one open", known: assumed}}
+  z1:  {quantity: transition_charge, unit: dimensionless, referent: {what: "charge moved in transition 1 (C1 to C2)", known: fitted}}
+  zm:  {quantity: transition_charge, unit: dimensionless, referent: {what: "charge moved in each of transitions 2-13", known: fitted}}
+  zp:  {quantity: transition_charge, unit: dimensionless, referent: {what: "charge moved in transition 14 (next to last)", known: fitted}}
+  zl:  {quantity: transition_charge, unit: dimensionless, referent: {what: "charge moved in transition 15 (the opening)", known: fitted}}
+  WA1: {quantity: forward_barrier, unit: dimensionless, referent: {what: "forward barrier of transition 1, in kT", known: fitted}}
+  WAm: {quantity: forward_barrier, unit: dimensionless, referent: {what: "forward barrier of transitions 2-13, in kT", known: fitted}}
+  WAp: {quantity: forward_barrier, unit: dimensionless, referent: {what: "forward barrier of transition 14, in kT", known: fitted}}
+  WAl: {quantity: forward_barrier, unit: dimensionless, referent: {what: "forward barrier of transition 15, in kT", known: fitted}}
+  WB1: {quantity: backward_barrier, unit: dimensionless, referent: {what: "backward barrier of transition 1, in kT", known: fitted}}
+  WBm: {quantity: backward_barrier, unit: dimensionless, referent: {what: "backward barrier of transitions 2-13, in kT", known: fitted}}
+  WBp: {quantity: backward_barrier, unit: dimensionless, referent: {what: "backward barrier of transition 14, in kT", known: fitted}}
+  WBl: {quantity: backward_barrier, unit: dimensionless, referent: {what: "backward barrier of transition 15, in kT", known: fitted}}
+  T:   {quantity: temperature, unit: K}
+  V:   {quantity: membrane_potential, unit: mV}
+outputs:
+  fo:   {quantity: fraction_open, unit: dimensionless}
+  Qrel: {quantity: relative_charge, unit: dimensionless}
+settings: {}
+stochastic: false
+# Scheme 1 with n = 16. k0 is kT/h (1/ms) and u is e/2kT (1/mV), both at 293.15 K; the W and z are those of Table AI.
+scheme:
+  states: [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, O]
+  transitions:
+    - {from: C1, to: C2, rate: "k0*exp(-WA1 + z1*u*V)"}
+    - {from: C2, to: C1, rate: "k0*exp(-WB1 - z1*u*V)"}
+    - {from: C2, to: C3, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C3, to: C2, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C3, to: C4, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C4, to: C3, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C4, to: C5, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C5, to: C4, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C5, to: C6, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C6, to: C5, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C6, to: C7, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C7, to: C6, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C7, to: C8, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C8, to: C7, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C8, to: C9, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C9, to: C8, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C9, to: C10, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C10, to: C9, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C10, to: C11, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C11, to: C10, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C11, to: C12, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C12, to: C11, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C12, to: C13, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C13, to: C12, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C13, to: C14, rate: "k0*exp(-WAm + zm*u*V)"}
+    - {from: C14, to: C13, rate: "k0*exp(-WBm - zm*u*V)"}
+    - {from: C14, to: C15, rate: "k0*exp(-WAp + zp*u*V)"}
+    - {from: C15, to: C14, rate: "k0*exp(-WBp - zp*u*V)"}
+    - {from: C15, to: O, rate: "k0*exp(-WAl + zl*u*V)"}
+    - {from: O, to: C15, rate: "k0*exp(-WBl - zl*u*V)"}
+  at:
+    - {k0: 6.108e9, u: 0.019793, z1: 0.330, zm: 0.303, zp: 0.330, zl: 0.660, WA1: 22.1, WAm: 18.7, WAp: 21.1, WAl: 19.1, WB1: 21.7, WBm: 19.3, WBp: 22.1, WBl: 20.1, V: -60}
+    - {k0: 6.108e9, u: 0.019793, z1: 0.330, zm: 0.303, zp: 0.330, zl: 0.660, WA1: 22.1, WAm: 18.7, WAp: 21.1, WAl: 19.1, WB1: 21.7, WBm: 19.3, WBp: 22.1, WBl: 20.1, V: 0}

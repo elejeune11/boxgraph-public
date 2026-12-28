@@ -7,7 +7,8 @@
 # inductance which is shunted by a resistance of R_p" (p. 540), its impedance (p + c) / (g_i p +
 # (g_i + A) c) gives R_s = 1/(g_i + A), R_s + R_p = 1/g_i and L = R_s R_p / ((R_s + R_p) c).
 # The rate derivatives are those of eqns. (12) and (13) at V = 0; rates are scaled by
-# phi = Q10^((T - 6.3)/10) (p. 519). Port units: gK mS/cm2, V_K mV, R ohm*cm2, L H*cm2.
+# phi = Q10^((T - T_ref)/10), T_ref being the temperature the rate constants are stated for
+# (p. 519). Port units: gK mS/cm2, V_K mV, R ohm*cm2, L H*cm2, T and T_ref degC.
 import math
 
 
@@ -24,7 +25,7 @@ def run(inputs, settings):
     db = (bn(h) - bn(-h)) / (2 * h)
     a0, b0 = an(0.0), bn(0.0)
     n0 = a0 / (a0 + b0)
-    phi = inputs["Q10"] ** ((inputs["T"] - 6.3) / 10)
+    phi = inputs["Q10"] ** ((inputs["T"] - inputs["T_ref"]) / 10)
     c = phi * (a0 + b0)                          # 1/msec
     gi = gK * n0 ** 4                            # mS/cm2
     A = 4 * gK * n0 ** 3 * (-VK) * ((1 - n0) * da - n0 * db) / (a0 + b0)   # mS/cm2

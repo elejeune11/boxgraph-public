@@ -165,3 +165,125 @@
     impulse and the fibre radius are outputs or inputs of no model here. (5) The 4 mV e-fold of g_Na is
     hodgkin1952_na_k's measurement, which no model here computes. hodgkin1952d prints no repetitive
     firing frequency or interval that code_isi under the 'ODE' noise model could be judged against.
+
+# ---- added by the audit of 2026-12-22 (second reading of the code) ----------------------------------------------
+- id: q_temperature_unstated
+  kind: unstated_input
+  about: [code_rates, temperature_added, V_initial_code]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "337", quote: "Subunit kinetics (Hodgkin and Huxley parameters)"}
+  text: >
+    The code holds no temperature: no variable, no Q10 or phi factor, no comment. goldwyn2011 prints none
+    either. The rate functions (lines 341-363) carry HH 1952's constants, which that paper gives for 6.3 degC
+    (hodgkin1952d, p. 519), so 6.3 degC is entered as an added input (temperature_added), not as a condition
+    in data.yaml, and no model has a port for it: there is no number in the code or in the adapters that such
+    a port could replace. The rates this record computes (run_rates_initial) are therefore values of
+    quantities the registry requires a temperature for, with the temperature added and not stated.
+
+- id: q_initial_state
+  kind: choice
+  about: [V_initial_code, code_isi, code_fixed_v]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "112-115", quote: "V = voltageArray[0] # voltage"}
+  text: >
+    A choice in the code that goldwyn2011 does not print. Every run starts at V = 0 (the first element of an
+    array of zeros, lines 101 and 112) with m, h and n at their steady state for V = 0 (lines 113-115), the
+    conductance-noise states at zero (NaNoise = KNoise = 0, lines 143-144; NaHat and KHat zeros, lines
+    175-176), and the Markov chain's channels placed at the floor of the binomial expectation (lines
+    214-229). With the code's ENa = 120 mV, V = 0 is not exactly the resting state (q_ena_120). The paper
+    says nothing of initial conditions for its simulations. The adapters leave this as it is (code_isi counts
+    intervals from the first spike; code_fixed_v holds the trace for t_burn first, q_voltage_drive).
+
+- id: q_subunit_bounds
+  kind: choice
+  about: [code_isi, code_fixed_v]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "129", quote: "Imposing bounds on argument of sqrt functions, not directly altering dynamics of the subunits"}
+  text: >
+    The comment of the subunit noise model says bounds are imposed on the argument of the square roots, 'not
+    directly altering dynamics of the subunits'. The code does the opposite: the square-root arguments
+    (lines 130-132) are not bounded, and m, h and n themselves are clipped to [0, 1] after every step
+    (lines 250-252, 'Enforce boundary conditions (only necessary for subunit noise model)'), which does alter
+    the subunits' dynamics. Since the clipped subunits keep the arguments non-negative the two are not
+    equivalent only in what they do to m, h and n. goldwyn2011 does not say how its subunit model keeps the
+    subunits in [0, 1]; whether its MATLAB code clips them or bounds the noise amplitude is not known
+    (q_python_port). The validations of the 'Subunit' model run the code as released.
+
+- id: q_markov_init
+  kind: possible_error
+  about: [code_isi]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "219", quote: "MCNa[3,0] = floor(NNa*(1-m)*m**3*(1-h))"}
+  text: >
+    The initial number of Na+ channels with three open m gates and h closed is written NNa (1-m) m^3 (1-h);
+    by the pattern of the other seven states (lines 216-222: binomial in m times h or 1-h) it would be
+    NNa m^3 (1-h), without the factor (1-m). Also, every state is rounded down and the remainder is put in
+    the last state, which is the open one for both channels (MCNa[3,1] = NNa - sum, line 223; MCK[4] = NK -
+    sum, line 229): the chain starts with up to seven Na+ and four K+ channels open beyond the expectation,
+    where at rest the expected number of open Na+ channels for 6,000 is below one. Both affect only the
+    first moments of a 'MarkovChain' run, which this record does not make (q_markov_not_run). Not corrected.
+
+- id: q_el_rounded
+  kind: choice
+  about: [EL_code]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "28", quote: "EL = 10.6 # Leak reversal potential (mV)"}
+  text: >
+    The code's leak reversal potential is 10.6 mV; HH 1952 chose V_l = -10.613 mV (hodgkin1952d/Vl_chosen;
+    +10.613 with depolarization positive), the value that makes the ionic current zero at V = 0.
+    goldwyn2011 prints no value. With 10.6 (and ENa = 120, q_ena_120) the code's resting state is not exactly
+    the V = 0 it starts from.
+
+- id: q_default_stimulus
+  kind: choice
+  about: [stim_amp_default, stim_on_default, stim_off_default, t_end_default, dt_default]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "65", quote: "if 5 <= t <= 15: inputCurrent[i] = 10 # uA/cm2"}
+  text: >
+    The default input (10 uA/cm2 from 5 to 15 ms of a 100 ms run) is the code's own demonstration and is in
+    no figure of goldwyn2011, whose runs use no current (Fig. 1), constant current (Fig. 2) or a step at
+    50 ms in another model (Fig. 4). No run of this record uses the default. The README states the default
+    end of the time array once as '100.1' ('setting the second parameter in the time array to 30.01 (default
+    100.1)'); the code has arange(0,100.01,0.01) (line 60), as recorded in t_end_default.
+
+- id: q_h_not_saved
+  kind: possible_error
+  about: [code_isi]
+  citation: {file: StochasticHH_ObjectOriented.py, lines: "301-302", quote: "self.mSubunitArray = mSubunitArray"}
+  text: >
+    The solver fills hSubunitArray (line 292) but stores only the m and n arrays on the object (lines
+    301-302); h is not among its outputs. No output of this record needs it.
+
+- id: q_audit_purpose
+  kind: reading
+  about: [cmp_N_Na_100, cmp_N_K_100, cmp_N_Na_10, cmp_N_K_10]
+  text: >
+    (Audit, 2026-12-22.) cmp_N_Na_100 and cmp_N_K_100 are entered with purpose `consistency`. The second
+    reader would call them `reproduction`: the paper prints 6,000 and 1,800 channels for 100 um2, and its
+    released code computes them from that area (lines 118-119). They are left as the first reader entered
+    them; the two comparisons added for 10 um2 (600 and 180 channels, goldwyn2011 p. 4) are entered as
+    reproductions.
+
+- id: q_audit_code_rates_constants
+  kind: reading
+  about: [code_rates]
+  text: >
+    (Audit, 2026-12-22.) code_rates calls the released functions with V as its only input, so the constants
+    of the rate functions (am_a ... bn_s in data.yaml) are on no model's ports and the validator asks that
+    they be made inputs. They could be only by writing the six functions out again as a port instead of
+    calling the released ones. Left as the first reader organised it; the constants are checked against the
+    code by the atlas comparing symbolic() with the released functions.
+
+- id: q_audit_linked_values_differ
+  kind: reading
+  about: [noise_std_default, ENa_code, EL_code]
+  text: >
+    (Audit, 2026-12-22.) Three links to the papers' records join values that differ: noise_std_default (10)
+    is linked to goldwyn2011/sigma_current (1.94); ENa_code (120) to hodgkin1952d/VNa_chosen (-115, negated);
+    EL_code (10.6) to hodgkin1952d/Vl_chosen (-10.613, negated). Each link names the paper's datum for the
+    same parameter, not an equal value; the differences are q_noise_std_default, q_ena_120 and q_el_rounded.
+    area_default (100, the code's default) is linked to goldwyn2011/area_100 with the same value.
+
+- id: q_audit_new_validations
+  kind: bookkeeping
+  about: [code_fixed_v, code_fixed_v_fixed]
+  text: >
+    (Audit, 2026-12-22.) Four validations (val_fig1c_main_exact_fixed_unbounded, val_fig1c_main_exact_fixed,
+    val_fig1d_main_exact_fixed, val_fig1d_main_exact_released) were added against the exact curves of the main panels of
+    goldwyn2011 Fig. 1C and 1D (around the spike), which the record compared only in the insets. They were
+    not run by the audit (validations take the paper record's figure readings and are run by the corpus
+    build); each is 200 trials of about 6,000-7,000 steps.

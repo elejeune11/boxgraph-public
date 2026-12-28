@@ -262,3 +262,95 @@
     from the paper), so pospischil2008's models have nothing here to predict. See
     pospischil2008/q_no_crossval_bernaerts_code.
   citation: {file: code/simulator.py, lines: "309", quote: "Inspired by Martin Pospischil et al."}
+# ---- added by the audit of 2026-12-22 ----
+- id: q_rate_constants_code
+  kind: unstated_input
+  about: [hh_mop_released, hh_v1_released, alpham_A_code, betam_A_code, alphah_A_code, betah_A_code, alphan_A_code,
+          betan_A_code, alpham__A_code, betam__A_code, alphah__A_code, betah__A_code, pinf_V_code, taup_w_code,
+          vinf_V_code, tauv_scale_code, alphaq_A_code, betaq_A_code, alphar_A_code, betar_A_code,
+          exp_m_code, exp_m__code, exp_n_code, exp_q_code, 'bernaerts2025/hh_bernaerts', 'bernaerts2025/q_hh_not_runnable']
+  text: >
+    The rate, steady-state and time-constant expressions of the nine gates, with all their constants, are
+    written only in the code (simulator.py lines 372-395, repeated at 960-983). bernaerts2025 prints the
+    current balance and the forms of the currents and defers the gate kinetics to its refs. 23 and 24, so
+    none of these constants can be linked to a value the paper prints. The code's comment names Pospischil
+    et al. and Hay et al. as what the model is "inspired by" (lines 309-311) without saying which constant
+    comes from which; they are entered here as the code writes them, with no from_source. Two things follow
+    from the code alone: the L-type Ca2+ gates q and r have no temperature factor (lines 365-366), and V_T
+    shifts only the n, m_ and h_ rates (lines 377-383), not p (line 385).
+  citation: {file: code/simulator.py, lines: "372", quote: "alpham = (0.182/mV) * (Vm + 38.*mV)"}
+- id: q_kv31_tau_offset
+  kind: reading
+  about: [tauv_V_code, tauv_scale_code, tauv_s_code, vinf_V_code, hh_mop_released, hh_v1_released, ref-hay]
+  text: >
+    The Kv3.1 gate is written v_inf = 1/(1 + exp(-(Vm - 18.7)/9.7)) and tau_v = 4 ms/(1 + exp(-(Vm + 56.56)/
+    44.14)) (lines 388-389), under a comment that attributes part of the model to Hay et al. That paper is not
+    in the corpus, so the constants could not be checked against it here. The auditor recalls the published
+    Kv3.1 mechanism of that model as having a half-voltage of -46.56 mV in the time constant, 10 mV from the
+    code's -56.56 mV, with the other three constants as in the code. This is from memory and unverified: a person with
+    the source should check whether 56.56 is a deliberate shift, a different published variant or a slip.
+    Nothing in the record depends on the answer; the adapter runs the string as written.
+  citation: {file: code/simulator.py, lines: "389", quote: "tau_v = 4.*ms / (1. + exp((-(Vm + 56.56*mV))/(44.14*mV)))"}
+- id: q_table1_distance_zscore
+  kind: unstated_input
+  about: [rp_map_dist_2d_out, rp_post_dist_2d_out, rp_bestprior_dist_out, rp_prior_dist_out, 'bernaerts2025/t1_map_dist', 'bernaerts2025/t1_post_dist']
+  text: >
+    report_performances.ipynb computes the Table 1 distances after subtracting the mean and dividing by the SD
+    of the observed cells' features (Xo_mean, Xo_std, lines 74-75, used at lines 253-254), over the simulations
+    that did not fail only. The paper states a standardization once, for choosing the closest prior simulation:
+    each feature "Z scored with the mean and standard deviation of 7 million simulations" (p. 4), and
+    bernaerts2025's record describes its feature_distance that way. For the distances of Table 1 the code uses
+    the 955 cells' own mean and SD instead; the paper does not say which was used there. The distances cannot
+    be recomputed here (the observed features are in a pandas pickle; q_unchecked_table1); the notebook's four
+    stored values are entered as printed and linked to the rows of Table 1 they equal.
+  citation: {file: code/report_performances.ipynb, lines: "74-75", quote: "Xo_std=Xo.values.std(axis=0)"}
+- id: q_v1_prior_row_distance
+  kind: possible_error
+  about: [rp_prior_dist_out, rp_prior_fails_out, rp_prior_nfailed_out, 'bernaerts2025/q_v1_prior_row', 'bernaerts2025/t1_v1_post_dist', 'bernaerts2025/t1_v1_post_fails']
+  text: >
+    The stored output of the notebook's MOp prior cell is "4994 out of 9550 failed or 52.29 %" with a distance
+    of 11.79 +/- 3.31, from 9550 unseeded random draws of the MOp prior simulations (955 cells x 10; lines 396-
+    417). Table 1 of the paper prints 52.29 and 11.79 in the MOp prior row and the same 52.29 and 11.79 ± 3.31
+    in the V1 prior row (bernaerts2025/t1_v1_post_fails, t1_v1_post_dist, row 3). A different random draw from
+    different simulations of a different number of cells would not repeat a percentage and a mean and an SD
+    to all printed digits, and 9550 is 10 x the MOp cell count. With q_v1_prior_row_code (the V1 prior batch
+    fails 60.1% of the time) this supports bernaerts2025/q_v1_prior_row: the posterior entries of the V1 prior
+    row are the MOp values.
+  citation: {file: code/report_performances.ipynb, lines: "416-417", quote: "4994 out of 9550 failed or 52.29 %."}
+- id: q_v1_count_windows
+  kind: unstated_input
+  about: [count_8th_end_v1_code, count_quarter_end_v1_code, count_half_end_v1_code, ap3_min_count_v1_code, hh_v1_released]
+  text: >
+    The V1 class counts APs with threshold times below 0.225, 0.35 and 0.6 s (and from 0.6 s on for the 2nd
+    half): the first eighth, quarter and half of its 1 s step from 100 ms. The paper's Table 3 defines the
+    count windows for the MOp protocol only (100 - 175 ms and so on); the V1 windows are in the code alone.
+    The V1 class also tests the raw AP count before computing the 3rd-AP features (line 1168), where the MOp
+    class tests the log-transformed count (q_mop_3rd_ap_condition), so the two classes do not define the
+    3rd-AP features on the same simulations.
+  citation: {file: code/simulator.py, lines: "1128", quote: "EphysObject._spikes_df['threshold_t'].values<0.225].size"}
+- id: q_nernst_no_inputs
+  kind: reading
+  about: [nernst_notebook, run_nernst_mop, run_nernst_mop34, run_nernst_v1, T_mop_nb, T_v1_nb, z_na_nb, z_k_nb, z_ca_nb]
+  text: >
+    (Audit, a disagreement with how the port is organised, not changed.) nernst_notebook has no inputs: the
+    temperature, the concentrations, the valences, R and F are set inside the notebook cells the adapter
+    executes, and a run chooses them only through settings["cells"]. The values are data of the record
+    (T_mop_nb, na_out_mop_nb, z_na_nb ...) but no run names them, so the engine cannot put the model at
+    another temperature or solution, and the runs' outputs carry no temperature of their own; the temperature
+    is on the printed outputs they are compared with (conditions of ENa_mop_nb_out and the others, from the
+    notebook's own "at T=25 °C"). The temperature is held in the released notebook, not in model.py, so it
+    could not be declared as an input without replacing the executed cells by the record's own formula.
+  citation: {file: code/nernst_potentials.ipynb, lines: "75", quote: "T=25+273.15 # temperature of the experiment (convert to Kelvin)"}
+- id: q_audit_not_added
+  kind: bookkeeping
+  about: [hh_mop_released, hh_v1_released, prior_C_code, prior_I_v1_code]
+  text: >
+    (Audit of 2026-12-22.) Not added: (1) ranges on the simulators' input ports. The prior ranges are data
+    (prior_*_code), but a prior the authors chose is none of the bound kinds (physical limit, independent
+    measurement, other preparation, author fit), so no `range` was declared. (2) referents: the code says only
+    "Some are set, some are performed inference on" (simulator.py line 308). (3) specimens: the notebook's
+    trial_1 and trial_2 are parameter vectors with no cell label; the cells of the pickles were not unpickled
+    (q_not_read). (4) runs on the saved MAP parameters or posteriors (save_model_parameters/*.pickle,
+    save_posteriors/): pandas and torch are still not installed, so they remain unread. (5) The paper's
+    Table 3 window limits and its Fig. 2B feature values are not data of bernaerts2025's record that a code
+    value could be linked to.

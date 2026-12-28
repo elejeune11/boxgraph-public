@@ -20,8 +20,8 @@ _red = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_red)
 
 
-def spikes_rate(p, settings):
-    """(number of spikes in the whole trace, steady rate in Hz after t_skip or None)."""
+def times_of(p, settings):
+    """The spike times of the whole trace, in ms."""
     I, C = p["Iapp"], p["Cm"]
     eps = 1e-9
 
@@ -38,7 +38,12 @@ def spikes_rate(p, settings):
     t_eval = [k * dt for k in range(n + 1)]
     sol = solve_ivp(rhs, (0.0, t_max), [V0, _red.w_inf(V0)], method="LSODA", t_eval=t_eval,
                     rtol=settings["rtol"], atol=settings["atol"], max_step=settings["max_step"])
-    times = spike_times(sol.t, sol.y[0], threshold=settings.get("spike_threshold", 0.0))
+    return spike_times(sol.t, sol.y[0], threshold=settings.get("spike_threshold", 0.0))
+
+
+def spikes_rate(p, settings):
+    """(number of spikes in the whole trace, steady rate in Hz after t_skip or None)."""
+    times = times_of(p, settings)
     late = [x for x in times if x >= settings["t_skip"]]
     if len(late) < settings.get("min_spikes", 3):
         return len(times), None

@@ -20,3 +20,107 @@
   regime: {alpha_m: [0.05, 10], beta_m: [0.05, 10], t: [0.05, 5]}
   provenance: stated
   citation: {page: 21, quote: "which corresponds to the Hodgkin and Huxley model for Na activation", where: "Appendix"}
+#
+# Bezanilla and Armstrong 1977 (record bezanilla1977, ref-bezanilla-armstrong1977), checked 2026-12-23. One relation is
+# stated (p. 16, the extended model takes up aspects of the 1977 one) and one is proposed (the activation chains).
+# - Considered and not entered: the extended model (ext_states) reducing to coupled_channel when C4 -> C5 -> O is made
+#   infinitely fast. It fails for the backward rate: C4 is then empty, so nothing returns from the open cluster to C3, while
+#   C3 -> C2 and C2 -> C1 keep the rate z; coupled_channel has one backward rate b on all three steps.
+# - Neither ext_recovery nor ext_two_pulse_recovery has a counterpart there: the coupled model is not run for recovery, and
+#   recovery_exponential_fit fits a measured curve.
+# - cited.yaml: tau_rec_ba (Fig. 11) comes from that paper but holds its values after a 15 mV shift and a temperature
+#   correction, which that paper does not print, so it is not linked (q_ba1977_fig11_correction).
+- id: rel_extended_from_bezanilla_coupled
+  kind: derived_from
+  a: bezanilla1977/coupled_five_rates
+  b: vandenberg1991/ext_states
+  mapping: {}   # a is not runnable and has no port for its rates, so b's inputs cannot be written in a's
+  output_map: {P_O: I}
+  steps:
+    - "keep the linear activation path with inactivation from the open state (x1 -> x1z becomes O -> I, kappa -> f, lambda -> i)"
+    - "add a closed state: five closed states C1 to C5 instead of four, x5 to x2"
+    - "make the first three activation steps equal (forward y, backward z); the last two keep rates of their own (a, b and c, d)"
+    - "add inactivation from the closed state C4 (g, j) and two inactivated states I4 and I5 parallel to C4 and C5"
+    - "require microscopic reversibility around the loops this closes: j = g i / f"
+    - "leave out the second open state h2, seen only at potentials beyond the range of this study"
+    - "make every rate an exponential function of the potential"
+  provenance: stated
+  citation: {page: 16, printed_page: "1526", quote: "Huxley (1952), Bezanilla and Armstrong (1977), Arm-", where: "text, 'A model of sodium channel gating'"}
+  assumptions:
+    - "the paper says that the extended model 'incorporates aspects of models developed by' five groups, this one among them; it does not say which aspects. The steps are read off the two schemes (bezanilla1977 p. 561; Table 3 here) and are not listed by either paper"
+    - "the parallel inactivated states and inactivation from a closed state are nearer to part II (armstrong1977, Fig. 12), also named in the sentence"
+    - "h2: this paper cites the 1977 papers for a second open state and says it 'will be the basis for extending the model to more positive potentials' (p. 18)"
+    - "not testable: bezanilla1977 prints no separate rates for its general scheme"
+- id: rel_coupled_activation_is_appendix_equal_rates
+  kind: reduces_to
+  a: bezanilla1977/coupled_channel
+  b: vandenberg1991/appendix_three_particles
+  mapping: {p: "a/3", q: "a/2", r: "a", u: "b/3", v: "b/2", w: "b", t: "t"}
+  output_map: {P4: x1}
+  limit: {kappa: "0"}
+  regime: {t: [0.05, 10], a: [0.5, 9], b: [0.01, 0.88], kappa: [0.65, 1.1], lam: [0, 0.5], eps: [0, 0.35], pi_h: [0, 1.9], Ibar: [-1, 1], x4_0: [1, 1]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    With inactivation removed (kappa -> 0, as Bezanilla and Armstrong do for the axon after pronase) their scheme is
+    x4 - x3 - x2 - x1 with one forward rate a and one backward rate b. The Appendix here asks which interaction between
+    three identical particles gives equal rates (3p = 2q = r = y and 3u = 2v = w = z, p. 21); the scheme with those rates is
+    the same chain. So the equal rates that the 1977 paper assumed for simplicity (p. 14) are, by this Appendix, those
+    of three cooperating particles, not of the independent particles of Hodgkin and Huxley. Neither paper says so.
+  assumptions:
+    - "x4_0 = 1: all channels start in the first state, as the Appendix model starts in S1; the 1977 calculations omit x5"
+    - "x1 is an open state and S4 a primed state, from which this paper's channel opens in further steps; only the occupancies are the same"
+    - "regime: a, b, kappa, epsilon and pi span Tables III and IV of bezanilla1977; b from 0.01 because the steady value of the Appendix model divides by the backward rates; lambda up to 0.5 per ms, t up to 10 ms and Ibar (which x1 does not use) are added"
+    - "tolerance 1e-5 is added"
+#
+# Adelman and Palti 1969 (record adelman1969), checked 2026-12-23. Neither paper cites the other, so nothing is stated and there
+# is no cited.yaml line; both relations are proposed.
+# - Not entered: exp_line_fit against alpha_h_eq7, the pair the shape match suggested. exp_line_fit takes a whole curve and gives
+#   back the constants of a line; the rate law it fits is m3_rate, used below.
+# - Not entered: alpha_h_eq7 itself. Its prefactor depends on external potassium, which no rate here does; Eq. 8 is Eq. 7 at 10 mM.
+# - Not entered: beta_h_eq9 against the inactivation rates f and g. Eq. 9 is a sigmoid plus an exponential, while f and g are
+#   voltage independent for the best fit (p. 12).
+- id: rel_adelman_eq8_from_exponential_rate
+  kind: derived_from
+  a: vandenberg1991/m3_rate
+  b: adelman1969/alpha_h_eq8
+  mapping: {E: "V", C: "6/100", E0: "60", s: "274/10"}   # 0.06 and 27.4, written as fractions so the symbolic test is exact
+  output_map: {alpha: k}
+  steps: ["subs: A = 60*exp(-600/274)", "subs: q = -RT_F*10/274"]
+  regime: {A: [1, 30000], q: [-2, -0.1], RT_F: [24, 24], V: [-120, -40]}
+  provenance: proposed
+  reason: >
+    Vandenberg and Bezanilla write every rate as a single exponential of voltage, k = A exp(qFV/RT) (Fig. 2 legend, p. 8).
+    Adelman and Palti's Eq. 8, alpha_h = 0.06 exp[-(E + 60)/27.4] in 10 mM potassium (p. 696), is that form at one set
+    of constants, a rate that increases with hyperpolarization. It is entered as derived from the general form and not as the
+    same model. The relation joins the rate laws, not the rates.
+  assumptions:
+    - "both papers count potential with depolarization positive and as an absolute potential; the 60 mV of Eq. 8 only rescales the zero-voltage rate"
+    - "60 in the first step is 0.06 per msec in 1/s; the charge -(RT/F)/27.4 is implied by Eq. 8 and is not printed by Adelman and Palti"
+- id: rel_adelman_alpha_h_return_rate_j
+  kind: approximated_by
+  a: adelman1969/alpha_h_eq8
+  b: vandenberg1991/ext_rate
+  mapping:
+    A: "(770*4/432)*2.5**((3.5 - 5)/10)"   # j = g i/f at 0 mV, 1/s, taken from 5 to 3.5 degC
+    q: "-0.91"                             # j has the voltage dependence of i, whose exponent is printed with a minus sign
+    x: "0.999"
+    RT_F: "24"
+    V: "E - 15"
+  output_map: {k: alpha}
+  regime: {E: [-120, -40], C: [0.06, 0.06], E0: [60, 60], s: [27.4, 27.4]}
+  tolerance: 0.1
+  provenance: proposed
+  reason: >
+    alpha_h is the rate of return from inactivation in the two-state h process. In the extended model the return from I4 to
+    the closed state C4 has the rate j = g i/f (Table 3), a step that bypasses the open state. Both are single exponentials of
+    voltage with nearly the same steepness: e-fold in 27.4 mV in Eq. 8 and in 24/(0.91 x 0.999) = 26.4 mV in Table 3. The
+    relation asks whether they also agree in size, with the 1969 axon data brought to the 1991 conditions in the way the
+    Fig. 11 legend (p. 16) treats the data of Bezanilla and Armstrong. Neither paper makes this comparison.
+  assumptions:
+    - "j is the counterpart of alpha_h only where I4 to C4 is the main way out of inactivation; the 1991 model also returns from I to O at rate i, and its recovery is not one step"
+    - "g and f have the same voltage factor in Table 3, so j = (770 x 4/432) exp(-0.91 x 0.999 V/24); ext_rate runs with its sign setting of 1 and the minus sign is carried by q"
+    - "V = E - 15: the Fig. 11 legend shifts whole-axon data by 15 mV to hyperpolarized potentials for external divalent cations (12 mV) and junction potential (3 mV). Applying it to Adelman and Palti is added: their seawater has 10 mM Ca and 50 mM Mg (Table I, p. 688), the patch recordings no divalent cations (p. 2)"
+    - "Q10 of 2.5 from the same legend, applied to j from 5 to 3.5 degC, the temperature of the 1969 experiments; RT/F is left at the printed 24 mV"
+    - "tolerance 0.1 relative error is added, the one adelman1969 uses for its approximations of alpha_h; the corrections are the 1991 paper's own and are not adjusted to pass"
+    - "regime added: the potentials of Fig. 7 of adelman1969; the 1991 rates were fitted from -98 to +2 mV (p. 16), so the shifted potentials below -98 mV extrapolate them, as Fig. 11 does"

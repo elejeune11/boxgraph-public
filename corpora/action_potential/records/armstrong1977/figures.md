@@ -16,8 +16,27 @@ are in `figwork/<reading id>.png`. None of the plotted points carries error bars
   as 0, with a misfit of 1.3 px. The x axis uses ticks 1-10 ms. Squares and circles are told apart by the
   shape of their enclosed interior. Data `offon_fig3_p10`, `offon_fig3_p50`. The mean at 5 ms or more is
   0.30 and 0.29, against the text's "about one-third" (`cmp_long_fig3_*`, no verdict).
-- **Fig. 4a (p. 7)**: left out. The OFF:ON dots sit on a time axis that has only a 2-ms scale bar, with
+- **Fig. 4a, dots (p. 7)**: left out. The OFF:ON dots sit on a time axis that has only a 2-ms scale bar, with
   no origin marked. The caption says Fig. 4b replots "the same data" on calibrated axes, and 4b is read.
+- **Fig. 4a, trace (p. 7)**: read. `fig4a_INa` (datum `INa_fig4a`): the I_Na trace at 18 times from 0.4 to
+  12 ms, as a fraction of its peak.
+  - Ordinate: the zero tick and the ticks at -40, -120, -160 and -200, with a misfit of 2.8 px (0.2 uA/cm2);
+    the -80 tick has no stroke inside the axis. The peak is 131 uA/cm2. A dot covers its lower side, so its
+    row is taken from the stroke's upper edge (6 px allowed).
+  - Time: the 2-ms bar gives 158 px/ms. Zero is where the trace before the step ends, since the figure
+    marks none. Matching 13 of the dots to the squares of Fig. 4b puts zero within 2 px of that place, but
+    gives 163 px/ms. The bar and Fig. 4b's time axis therefore differ by 3%. The reading keeps the bar and
+    allows 4% of the time in each interval, plus 5 px for the zero.
+  - Dots are blanked and the trace is interpolated across them. Below 0.8 ms the trace is so steep that the
+    intervals are wide (about 0.4 ms: 0.25 to 0.49). Before about 0.3 ms no trace is drawn.
+  - Against `fig4b_INa`: the trace peaks at 1.07 ms, the triangles at 1.09 ms. The triangles are higher than
+    the trace before the peak (54 against 32 uA/cm2 at 0.35 ms). They agree with it within about 6% from 0.9
+    to 1.9 ms, then fall below it by about 7 to 10 uA/cm2 from 2.3 ms on (18 against 27 at 6 ms). The trace
+    levels off at 12 uA/cm2 (0.09 of the peak) at 12.5 ms. At the triangles' times from 1 ms on, a semilog fit
+    of the trace gives 2.9 ms, or 2.3 ms after that level is subtracted, against 2.36 ms from the triangles.
+    The triangles look like the trace less a steady level, which the paper does not say.
+  - No run or comparison: `fig4b_semilog_decay` takes Fig. 4b's two curves in their own units, and no other
+    model here gives a sodium current.
 - **Fig. 4b (p. 7)**: read. `fig4b_INa` (16 triangles, -I_Na, left log axis) and `fig4b_offon`
   (13 squares, OFF/ON - OFF/ON(inf), right log axis). Neither log axis is consistent with its labels:
   the misfit is 102 px on the left (ticks 80 and 40 are misplaced) and 48 px on the right. The

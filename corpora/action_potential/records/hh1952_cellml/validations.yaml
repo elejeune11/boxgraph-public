@@ -40,6 +40,7 @@
   against: 'hodgkin1952d/fig4_beta_n_curve'
   purpose: validation
   quantities: *q
+  explained_by: q_beta_n_sign
   basis: *b
 - id: val_fig4_beta_n_corr
   model: cellml_rates_bn_sign
@@ -293,7 +294,7 @@
   basis: &bfit_m >
     hodgkin1952d p. 515, Fig. 7: alpha_m and beta_m of axons 17, 20, 21 (and axon 41 at V = 0), 'The
     temperature varied between 3 and 11 C and was allowed for by' a Q10 of 3; 'The smooth curves were drawn
-    from eqns. (20) and (21)', the file's lines 180-239. Fitted to these points: fit quality.
+    from eqns. (20) and (21)', the file's lines 179-239. Fitted to these points: fit quality.
 - id: val_fig7_beta_m_pts
   model: cellml_rates
   inputs: *rates
@@ -474,3 +475,345 @@
   quantities: {'hodgkin1952d/total_membrane_conductance': total_membrane_conductance}
   conditions_ok: as val_colecurtis_gpeak
   basis: "as val_colecurtis_gpeak, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+
+# --- second reading (2026-12-22): results hodgkin1952d prints for these models that were not compared yet
+# The steady-state curves of Figs. 5, 8 and 10 are drawn from the paper's eqns. (9), (22), (25) with the
+# rates the file encodes: reproduction checks of the code against the paper, carried across records as
+# those of Figs. 4, 7 and 9 above (the cross-record form can only label them validation).
+- id: val_fig5_n_inf
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig5_n_inf_curve'}
+  output: n_inf
+  against: 'hodgkin1952d/fig5_n_inf_curve'
+  purpose: validation
+  quantities: *qm
+  explained_by: q_beta_n_sign
+  basis: "As val_fig4_alpha_n: hodgkin1952d Fig. 5 (p. 12) 'curve is drawn according to eqn. (9)', n_oo = alpha_n/(alpha_n + beta_n) with eqns. (12), (13), which the file's lines 400-457 encode; no temperature factor enters a steady state. As written, so with the file's beta_n (q_beta_n_sign)."
+- id: val_fig5_n_inf_corr
+  model: cellml_rates_bn_sign
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig5_n_inf_curve'}
+  output: n_inf
+  against: 'hodgkin1952d/fig5_n_inf_curve'
+  purpose: validation
+  quantities: *qm
+  basis: "as val_fig5_n_inf, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig8_m_inf
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig8_m_inf_curve'}
+  output: m_inf
+  against: 'hodgkin1952d/fig8_m_inf_curve'
+  purpose: validation
+  quantities: *qm
+  basis: "As val_fig4_alpha_n: hodgkin1952d Fig. 8 (p. 17) 'The smooth curve is drawn according to eqn. (22)', m_oo = alpha_m/(alpha_m + beta_m) with eqns. (20), (21), the file's lines 179-239."
+- id: val_fig10_h_inf
+  model: cellml_rates
+  inputs: *rates
+  sweep: {V_disp: 'hodgkin1952d/fig10_h_inf_curve'}
+  output: h_inf
+  against: 'hodgkin1952d/fig10_h_inf_curve'
+  purpose: validation
+  quantities: *qm
+  basis: "As val_fig4_alpha_n: hodgkin1952d Fig. 10 (p. 19) 'The smooth curve is drawn according to eqn. (25)', h_oo = alpha_h/(alpha_h + beta_h) with eqns. (23), (24), the file's lines 276-325."
+
+# The computed time courses of hodgkin1952d's membrane action potentials (Fig. 12 upper family and
+# Fig. 13 upper curve: -V; Fig. 19: g_K and h), against the file's model answering the same shock, read
+# at the figure's times (cellml_shock_trace). They are the paper's own solutions of the equations the
+# file encodes: reproduction checks carried across records.
+- id: val_fig12u_trace_90
+  model: cellml_shock_trace
+  inputs: &trace
+    E_R: E_R_code
+    V_init: V_init_code
+    Cm: Cm_code
+    g_Na: g_Na_code
+    ENa_off: ENa_off_code
+    g_K: g_K_code
+    EK_off: EK_off_code
+    g_L: g_L_code
+    EL_off: EL_off_code
+    m_pow: m_pow_code
+    n_pow: n_pow_code
+    m_init: m_init_code
+    h_init: h_init_code
+    n_init: n_init_code
+    t_on: t_on_code
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+    dep0: dep90_paper
+  sweep: {t: 'hodgkin1952d/fig12u_90_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_90_curve'
+  purpose: validation
+  quantities: &qt {'hodgkin1952d/time_after_stimulus': time_after_stimulus, 'hodgkin1952d/membrane_depolarization': membrane_depolarization, 'hodgkin1952d/k_conductance': k_conductance, 'hodgkin1952d/inactivation_h': inactivation_h}
+  explained_by: q_beta_n_sign
+  conditions_ok: &ct >
+    The curve is captioned 'calculated for 6 C' (hodgkin1952d Fig. 12 legend, p. 26; Figs. 13 and 19
+    likewise); the file has no temperature and its rates are the paper's 6.3 degC rates, a factor
+    3^0.03 = 1.03 apart. hodgkin1952d's record runs the same curves at both temperatures
+    (its cmp_fig12u_15_at63, cmp_fig13u_at63). The file's model starts from its own initial state at
+    t = 0 and is shocked at 10 ms (q_initial_gates), the paper's from the exact resting state.
+  basis: &bt >
+    The file says it is the CellML description of hodgkin1952d (line 596). The curve is that paper's
+    solution of its eqn. (26) for a membrane action potential after a short shock (p. 26: 'solutions of
+    eqn. (26) for initial depolarizations of 90, 15, 7 and 6 mV'), the equations the file encodes with
+    Table 3's constants. A reproduction check of the code against the paper, as written (q_beta_n_sign).
+- id: val_fig12u_trace_90_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: *trace
+  sweep: {t: 'hodgkin1952d/fig12u_90_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_90_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: &btc "as val_fig12u_trace_90, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig12u_trace_15
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_15_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_15_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: *bt
+- id: val_fig12u_trace_15_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_15_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_15_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: *btc
+- id: val_fig12u_trace_7
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep7_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_7_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_7_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: *bt
+  note: "near threshold, so the latency is sensitive to every input and to the state at the shock (hodgkin1952d/cmp_fig12u_7 says the same of the paper's own model)"
+- id: val_fig12u_trace_7_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep7_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_7_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_7_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: *btc
+  note: "near threshold, as val_fig12u_trace_7"
+- id: val_fig12u_trace_6
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep6_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_6_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_6_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: *bt
+  note: "the paper's 6 mV solution stays below threshold; the file as written fires at 6 mV (cmp_s6_response)"
+- id: val_fig12u_trace_6_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep6_paper}
+  sweep: {t: 'hodgkin1952d/fig12u_6_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig12u_6_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: *btc
+- id: val_fig13u_trace
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig13u_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig13u_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: "As val_fig12u_trace_90, for hodgkin1952d Fig. 13, upper curve (p. 27): 'solution of eqn. (26) for initial depolarization of 15 mV', the 15 mV solution on a slower time scale, with its positive phase."
+- id: val_fig13u_trace_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig13u_curve'}
+  output: depol
+  against: 'hodgkin1952d/fig13u_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: "as val_fig13u_trace, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig19_gK_trace
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig19_gK_curve'}
+  output: gK
+  against: 'hodgkin1952d/fig19_gK_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: &b19 >
+    As val_fig12u_trace_90, for hodgkin1952d Fig. 19 (p. 33): the time courses of g_K and h during the
+    membrane action potential for a 15 mV initial depolarization at 6 degC, from the same solution of
+    eqn. (26). g_K = gbar_K n^4 is the file's g_K n^4 (lines 373-390); h is the file's h. g_K is where the
+    sign of the beta_n exponent acts directly (q_beta_n_sign).
+- id: val_fig19_gK_trace_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig19_gK_curve'}
+  output: gK
+  against: 'hodgkin1952d/fig19_gK_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: &b19c "as val_fig19_gK_trace, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig19_h_trace
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig19_h_curve'}
+  output: h
+  against: 'hodgkin1952d/fig19_h_curve'
+  purpose: validation
+  quantities: *qt
+  explained_by: q_beta_n_sign
+  conditions_ok: *ct
+  basis: *b19
+- id: val_fig19_h_trace_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep15_paper}
+  sweep: {t: 'hodgkin1952d/fig19_h_curve'}
+  output: h
+  against: 'hodgkin1952d/fig19_h_curve'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ct
+  basis: *b19c
+
+# The recorded membrane action potentials of axon 17 at 6 degC (hodgkin1952d Fig. 12, lower family:
+# shocks of 92, 20, 12 and 9.8 nC/cm2), as traces, against the file's model at the displacement Q/C_M
+# (the added dep_fig12l_*, as for the response labels above). Measurements: nothing in the file was
+# fitted to them.
+- id: val_fig12l_trace_92
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep_fig12l_92}
+  sweep: {t: 'hodgkin1952d/fig12l_92_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_92_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: &ctl >
+    Axon 17 at 6 degC; the file's rates are hodgkin1952d's 6.3 degC rates. The shock is a charge, turned
+    into a displacement with an added C_M of 1 uF/cm2 (dep_fig12l_*, alternatives over Table 3's measured
+    range). The file's model starts from its own initial state at t = 0 and is shocked at 10 ms
+    (q_initial_gates). Axon 17's own constants are not printed; the file holds Table 3's chosen values.
+  basis: &btl >
+    hodgkin1952d p. 26 sets its calculated responses beside these 'tracings of membrane action potentials
+    recorded at 6 C from axon 17' ('the general agreement is good, as regards amplitude, form and
+    time-scale'). The file encodes the same equations with Table 3's constants, which were not fitted to
+    axon 17's action potentials, so the trace is a test (hodgkin1952d/val_fig12l_92 is the same test of
+    the paper's own model). As written (q_beta_n_sign).
+- id: val_fig12l_trace_92_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep_fig12l_92}
+  sweep: {t: 'hodgkin1952d/fig12l_92_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_92_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: &btlc "as val_fig12l_trace_92, for the variant with the sign of the beta_n exponent restored (q_beta_n_sign)"
+- id: val_fig12l_trace_20
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep_fig12l_20}
+  sweep: {t: 'hodgkin1952d/fig12l_20_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_20_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btl
+- id: val_fig12l_trace_20_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep_fig12l_20}
+  sweep: {t: 'hodgkin1952d/fig12l_20_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_20_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btlc
+- id: val_fig12l_trace_12
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep_fig12l_12}
+  sweep: {t: 'hodgkin1952d/fig12l_12_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_12_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btl
+- id: val_fig12l_trace_12_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep_fig12l_12}
+  sweep: {t: 'hodgkin1952d/fig12l_12_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_12_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btlc
+- id: val_fig12l_trace_98
+  model: cellml_shock_trace
+  inputs: {<<: *trace, dep0: dep_fig12l_98}
+  sweep: {t: 'hodgkin1952d/fig12l_98_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_98_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btl
+  note: "the recorded 9.8 nC/cm2 response is subthreshold; a 9.8 mV displacement fires the file's model (val_fig12l_resp_98), so the traces part after the first fraction of a millisecond"
+- id: val_fig12l_trace_98_bn
+  model: cellml_shock_trace_bn_sign
+  inputs: {<<: *trace, dep0: dep_fig12l_98}
+  sweep: {t: 'hodgkin1952d/fig12l_98_trace'}
+  output: depol
+  against: 'hodgkin1952d/fig12l_98_trace'
+  purpose: validation
+  quantities: *qt
+  conditions_ok: *ctl
+  basis: *btlc
+  note: "as val_fig12l_trace_98"

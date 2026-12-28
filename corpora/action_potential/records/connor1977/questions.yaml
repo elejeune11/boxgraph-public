@@ -435,12 +435,12 @@
   kind: choice
   about: [fI_class, run_class_std, run_class_fig11a, run_class_fig11b]
   text: >
-    The class is computed by spikes.excitability_class (Hodgkin's definitions, default thresholds: onset rate
-    at most 0.1 of the sweep's highest rate is class 1, at least 0.3 is class 2) on a sweep of 1-8, 8.16, 8.18,
+    The class is computed by excitability.excitability_sweep (Hodgkin's definitions, default thresholds: onset rate
+    at most 0.1 of the highest rate up to 2.5 times the onset current is class 1, at least 0.3 is class 2) on a sweep of 1-8, 8.16, 8.18,
     8.4, 9, 10, 15 and 20-100 uA/cm2. The paper prints the standard model's range (8.16 subthreshold, 8.18 the
     onset, Fig. 13 up to 100 uA/cm2) but no range for the Fig. 11 variants, whose only printed current is 8.4;
-    the same sweep is used for them, with 1-8 added so that a lower rheobase is found. The grid places the
-    onset only to within the grid step, which overstates the onset rate and so leans towards class 2, not 1.
+    the same sweep is used for them, with 1-8 added so that a lower rheobase is found. The onset is
+    found by bisection between the currents of the sweep.
     The four-branch circuit (gA = 0) is not classified: the paper gives it no class (only 'qualitatively the
     same' as the Hodgkin-Huxley axon, with a minimum of about 77 spikes/s); on this sweep its onset is about
     93 spikes/s against a top of about 360, a ratio of 0.26 that the shared rule leaves undecided.
@@ -501,10 +501,10 @@
     of hodgkin1948: four axons carry one; the Table 2 axon at 3 hr (class 1) is used because its two rates are
     the ones the frequency validations already use; the axon of Pl. 2 is also class 1 and would give the same
     verdict; the class 2 axon (Text-fig. 6) and the 6 hr axon (class 3) are not what the paper claims.
-    (2) Which rule: this record's fI_class labels the model's full f-I sweep by spikes.excitability_class but
+    (2) Which rule: this record's fI_class labels the model's full f-I sweep by excitability.excitability_sweep but
     writes the labels as "class I", "class II", "class III", a different set from hodgkin1948's "class 1",
     "class 2", "class 3", so the build cannot compare the two; the job may not change models, so the label is
-    computed instead by hodgkin1948's class_shared_rule (the same shared rule, low = 0.1, high = 0.3) on two
+    computed instead by hodgkin1948's class_shared_rule (the shared rule for rates already in hand, low = 0.1, high = 0.3) on two
     rates of the model, at its rheobase 8.18 uA/cm2 and at twice it (added I_2x_rheobase). A two-point rule
     depends on where the onset rate is taken: just above rheobase the model's rate falls towards zero, so
     the ratio is small there. Harmonizing fI_class's labels to "class 1" ... would let the full sweep be
@@ -599,3 +599,153 @@
     1998) outputs only an activity label, spikes per burst and a period, so it predicts none of this
     record's measured gating data (Figs. 1, 3, 4, 5); see golowasch2002/q_no_validation_connor1977.
   citation: {page: 1, printed_page: "81", quote: "experimental results from crustacean axons", where: title}
+
+# ---- added by the re-read with the revised guide (second audit) ----
+- id: q_convention_potentials
+  kind: reading
+  about: [membrane_potential, resting_potential, na_reversal_potential, k_reversal_potential, a_reversal_potential, leak_reversal_potential, holding_potential, clamp_potential]
+  text: >
+    The paper never writes the sense of its potentials in words (inside minus outside). They are declared absolute
+    with sign +1 on the evidence of the signed values it prints on one axis: a rest of -68 mV, "the normal -60 mV"
+    of the squid equations, E_K = -72, E_A = -75 and E_Na = +55 mV, and action potentials that rise above zero in
+    Figs. 7, 9 and 11. The trace labels of Fig. 6 ("20 MV" ... "-40 MV") are taken as the membrane voltage stepped
+    to, as the caption of Fig. 2 says of its own labels; the caption of Fig. 6 does not say.
+  citation: {page: 12, printed_page: "92", quote: "so that the rest potential is -68 mV instead of the normal -60 mV", where: text}
+- id: q_convention_currents
+  kind: reading
+  about: [stimulus_current_density, steady_state_total_current, steady_state_ia_current, steady_state_ik_current, steady_state_ina_current, steady_state_leak_current, clamp_potassium_current, ia_current, ik_current, ina_current, leak_current, delayed_k_current_total]
+  text: >
+    The paper does not state a sign convention for currents in words. The currents are declared outward positive
+    (sign +1), and the stimulus positive when depolarizing, from the governing equation I(t) = C(dV/dT) + gL(V-EL)
+    + gNa(V-ENa) + gK(V-EK) + gA(V-EK) (p. 101) with potentials as above, from Fig. 8A, which draws I_K and I_A
+    above zero and I_Na below, and from the text calling the positive stimulus "a small depolarizing current"
+    (p. 93). The measured currents of Fig. 4 are called "delayed outward currents" (p. 89) and plotted upward.
+  citation: {page: 21, printed_page: "101", quote: "The governing differential equation for the axon membrane is", where: Appendix}
+- id: q_fig4_holding
+  kind: reading
+  about: [voltage_step_size, Vh_fig4_50, ik_fig4_73, ik_fig4_62, ik_fig4_52, ik_fig4_39]
+  text: >
+    The traces of Fig. 4 are labelled with a "voltage step size" (39, 52, 62, 73 mV), a displacement from the
+    holding potential, which the text gives only as "approximately - 50 mV" (p. 89). The quantity is declared
+    relative to that datum, so the absolute potentials of the steps (about -11 to +23 mV) are known no better
+    than the holding potential is. That the steps are depolarizing is not printed in so many words; it follows
+    from the protocol ("stepping to more positive levels", p. 87) and from the outward currents they evoke.
+  citation: {page: 9, printed_page: "89", quote: "potential was positive enough, approximately - 50 mV", where: text}
+- id: q_pooled_points
+  kind: reading
+  about: [hinf_fig1a, minf_fig1a, hinf_fig1b, minf_fig1b, tauB_fig3a, tp_fig3a, Binf_fig3b, A3inf_fig3b, taun_fig5, ik_fig4_73, ik_fig4_62, ik_fig4_52, ik_fig4_39]
+  text: >
+    The measured points are marked `stat: single`: the paper plots the points of separate preparations pooled on
+    one graph ("Data points are shown for three preparations each", Fig. 1; "Data from three fibers ... have been
+    pooled", p. 88, of 12 fibers with partially complete runs; "Data from four preparations were pooled", Fig. 5),
+    and Fig. 4 is "from a walking leg axon". It prints no mean, no spread, no error bar and no number of trials
+    for any point, and it gives no preparation a label, so no `n`, `spread` or `specimen` is entered. Which
+    preparation a point belongs to can be told only from its symbol in Figs. 1, 3 and 5, which the readings do
+    not separate. The B_oo points of Fig. 3B come from the variable-holding experiments of ref. 6 (its Fig. 9).
+  citation: {page: 8, printed_page: "88", quote: "Data from three fibers", where: text}
+- id: q_gA_range
+  kind: reading
+  about: [five_branch, gA_33, gA_477]
+  text: >
+    The range declared on gbar_A of five_branch (33 to 47.7 mmho/cm2) is the two values the paper computes with:
+    47.7, "its experimentally determined value", and 33, whose total current "corresponds to records taken from
+    intermediate fibers", there being "a considerable gradation in the relative magnitudes of IA + IK between
+    fibers" (p. 90). The paper does not call them bounds; the Discussion says only that simulations were made
+    with parameter values that "bracket" the range over which the parameters lie (p. 99). Nonrepetitive axons
+    have no I_A (p. 93), so a wider reading would start at zero. No other input has bounds in the paper.
+  citation: {page: 10, printed_page: "90", quote: "There is a considerable gradation in the relative", where: text}
+- id: q_relaxation_bound
+  kind: reading
+  about: [tau_relax_under5, max_relaxation_time, cmp_tau_max]
+  text: >
+    The Discussion says the conductances "have relaxation times of less than 5 ms" (p. 97). Which time constants
+    are meant, and over which voltages, is not said, so the bound is recorded under a quantity of its own. The
+    record takes it as the largest of tau_m, tau_h, tau_n, tau_A and tau_B of the standard model over -120 to
+    +80 mV, the span of the voltage axes of Figs. 3 and 9 (model max_relaxation_time, from words; both choices are
+    the reader's), and sets that against the bound in cmp_tau_max. A bound gets no verdict.
+  citation: {page: 17, printed_page: "97", quote: "conductances that have relaxation times of less than 5 ms", where: Discussion}
+- id: q_slope_isi_not_run
+  kind: unstated_input
+  about: [slope_increase_05, isi_max_100_200, five_branch]
+  text: >
+    "Increasing the minimum slope of the I-V relation by 0.5 uA/mV-cm2 can reduce the maximum interspike interval
+    to a value between 100 and 200 ms" (p. 98). The paper names two ways of changing the slope ("an increase in gL
+    or a decreased shift of potassium parameters") without saying which was used, by how much, or whether E_L was
+    reset to keep the rest at -68 mV; the longest interval also needs the threshold current of the changed model,
+    found to a precision the paper does not give. The two numbers are recorded; no run is set up (the first
+    reader's scope, kept).
+  citation: {page: 18, printed_page: "98", quote: "interspike interval to a value between 100 and 200 ms", where: Discussion}
+- id: q_qualitative_variants_not_run
+  kind: unstated_input
+  about: [gL_2_gap, EL_115_gap, gA_33, five_branch]
+  text: >
+    Three variants of the model are reported in words only and are not run. (1) The sucrose-gap conditions, gL
+    raised to 2 mmho/cm2 and E_L moved to -115 mV (p. 97): "threshold stimulus is very high, there is no low
+    frequency discharge, and the subthreshold voltage response displays an upward creep"; no stimulus, threshold
+    or rate is printed. (2) tau_A and tau_B "reduced by a factor of 10 over the entire voltage range" (p. 98):
+    "negligible effect on the shape of the action potential but drastically increased the minimum firing
+    frequency"; no rate is printed, and the record's models scale tau_B only. (3) gbar_A = 33 (p. 90):
+    "relatively minor effect upon the minimum repetitive firing interval but does decrease threshold stimulus
+    current"; no number. The printed inputs of (1) are recorded as data (gL_2_gap, EL_115_gap).
+  citation: {page: 17, printed_page: "97", quote: "to 2 mmho/cm2 and by moving EL to -115 mV", where: text}
+# ---- added by the re-read for cross-record comparison ----
+- id: q_four_branch_rest60
+  kind: unexplained_difference
+  about: [cmp_4b_one_spike_rest60, cmp_4b_min_freq_rest60, run_EL_4b_rest60, run_4b_74_rest60, run_4b_75_rest60, cmp_4b_one_spike, q_four_branch_one_spike]
+  text: >
+    The paper says of the four-branch circuit that "Nearly identical results to Fig. 7 were obtained with EL
+    adjusted to give a rest potential of -60 mV" (p. 92). Run that way (E_L computed by leak_for_rest for a rest
+    of -60 mV; it is not printed), the model at 7.4 uA/cm2 fires a train from the start, not one spike, and at
+    7.5 its rate is well above the "approximately 77 spikes/s" printed as the minimum: at this rest both
+    currents of Fig. 7 lie far above the model's threshold. With the rest at -68 mV the record's model does
+    show a single spike and then a train as the current rises, but the bracket lies a few per cent below the
+    printed 7.4 and 7.5 uA/cm2 (q_four_branch_one_spike). Whether "nearly identical" meant the same currents
+    or only the same kind of response is not said, and neither E_L is printed.
+  citation: {page: 12, printed_page: "92", quote: "were obtained with EL adjusted to give a rest potential of -60 mV", where: text}
+- id: q_EL_4b_in_build
+  kind: bookkeeping
+  about: [run_EL_4b, EL_4b_pred, cmp_EL_normal, run_EL_squid_normal]
+  text: >
+    An analysis of the corpus reported EL_4b_pred missing from the built data. It is the output of run_EL_4b
+    (model leak_for_rest) and is held by the build as an output value, not as a printed or added one, so a
+    reader of the record's data and added inputs alone does not find it; the runs of the four-branch circuit
+    take it from that run. The paper prints no E_L for the four-branch circuit, so it cannot be compared
+    directly. What the paper does print about a leakage battery and a rest without I_A is the pair "normal
+    value, -49.4 mV" and "the normal -60 mV" (p. 92): cmp_EL_normal runs leak_for_rest on the unmodified squid
+    membrane at -60 mV and sets its E_L against -49.4 mV, which checks the model that produces EL_4b_pred.
+  citation: {page: 12, printed_page: "92", quote: "has been adjusted so that the rest potential is -68 mV", where: text}
+- id: q_temperature_not_an_input
+  kind: bookkeeping
+  about: [hh_gates_shifted, ia_gates, phi_38]
+  text: >
+    The registry's time constants (tau_m, tau_h, tau_n) require a temperature. hh_gates_shifted holds no
+    temperature as a number in its code: temperature enters only through its input phi, "a temperature scaling
+    factor" printed as 3.8 for 18 degC with no Q10 and no rule (p. 101; q_temperature_factor), and the datum
+    phi_38 carries the condition temperature = 18 degC, which the build passes to the outputs. A temperature
+    input would need a rule from temperature to phi that the paper does not give, so none is declared. The
+    I_A expressions of ia_gates have no temperature dependence in the paper at all; they were fitted to
+    measurements at 18 degC (p. 83), and their quantities are not in the registry.
+  citation: {page: 21, printed_page: "101", quote: "and the number 3.8 is a temperature scaling factor", where: Appendix}
+- id: q_class_label_sets
+  kind: reading
+  about: [excitability_class, class_fig9, class_fig11, fI_class]
+  text: >
+    excitability_class is now mapped to the registry's entry. The record keeps the paper's Roman numerals
+    ("class I", "class II", "class III", p. 96), while hodgkin1948 writes "class 1" and so on, so the two
+    records' labels are the same quantity under different spellings; fI_class returns the Roman form. The
+    printed "class II" of Fig. 11 is given "in appearance" (a long utilization time and a high minimum
+    repetitive rate at one current, pp. 96-97), and both variants are entered under one datum (class_fig11),
+    which therefore carries neither variant's parameters as conditions; the computed labels come from the shared
+    rule on an f-I sweep (q_class_fig11). The two are not the same criterion.
+  citation: {page: 16, printed_page: "96", quote: "the model responses shown in Fig. 11 are similar to Hodgkin's class", where: text}
+- id: q_reread_fields
+  kind: bookkeeping
+  about: [hh_gates_shifted, ia_gates, five_branch]
+  text: >
+    Re-read with the revised guide. Specimens: the paper labels no preparation (no axon or cell number), so no
+    `specimen` is entered. Kind of value: no mean, n or spread is printed for any value. Scheme: the paper gives
+    each gating variable as a first-order relaxation, tau_x(dx/dt) + x = x_oo, with alpha and beta expressions for
+    m, h and n, and prints no state diagram, so no `scheme` is declared. Printed constants: the validator's
+    warning that hh_gates_shifted holds 20 (the record's gbar_K = 20 and the 20 mV step of Fig. 6) is a
+    coincidence of numbers; the 20 in the code is the divisor of alpha_h = 0.07 exp[-(Vm + 60 + HSHFT)/20], part
+    of the equation as printed, and is left in the code like the other constants of the Appendix expressions.

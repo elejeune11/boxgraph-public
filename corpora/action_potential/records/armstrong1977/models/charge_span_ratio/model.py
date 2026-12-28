@@ -10,6 +10,6 @@ def _at(curve, v):
 
 
 def run(inputs, settings):
-    lo, hi = float(settings.get("V_lo", -70)), float(settings.get("V_hi", 20))
+    lo, hi = float(inputs["V_lo"]), float(inputs["V_hi"])
     r = (_at(inputs["I"], hi) - _at(inputs["I"], lo)) / (_at(inputs["Q_on"], hi) - _at(inputs["Q_on"], lo))
     return {"ratio": r, "immobilized": 1.0 - r}

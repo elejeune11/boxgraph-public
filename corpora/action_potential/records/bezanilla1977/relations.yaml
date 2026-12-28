@@ -1,0 +1,133 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+- id: rel_hinf_hh_boltzmann_inact_eq1
+  kind: approximated_by
+  a: bezanilla1977/hh_h_inf
+  b: hodgkin1952_inact/h_eq1
+  mapping: {V: "-(V - V_rest)", Vh: "-2"}
+  regime: {V: [-90, -30], V_rest: [-60, -60], ah_coef: [0.07, 0.07], ah_scale: [20, 20], bh_max: [1, 1], bh_offset: [30, 30], bh_scale: [10, 10]}
+  tolerance: 0.05
+  provenance: proposed
+  reason: >
+    The h_oo curve this paper sets beside its coupled model in Fig. 10 is that of Hodgkin and Huxley's later paper (ref. 14),
+    which says of its expression that for V > -30 mV it approximates to the simple one of the previous paper, Eq. 1 of ref. 13
+    (hodgkin1952d, p. 517). This paper cites ref. 13 for the two-pulse method and for the evidence for two gates, and does not
+    itself link the curve of Fig. 10 to Eq. 1.
+  assumptions:
+    - "V here is the membrane potential, depolarization positive, with the axons of Hodgkin and Huxley at rest at -60 mV (this paper's assumption, p. 15); V of Eq. 1 is the displacement from rest with depolarization negative, so V_HH = -(V - V_rest)"
+    - "V_h = -2 mV, the value ref. 14 gives with the approximation; ref. 13 draws its Fig. 5 with -2.5 mV"
+    - "regime: V from -90 to -30 mV is V_HH from +30 to -30 mV, the lower end being where ref. 14 ends the approximation; the constants of the rate expressions are held at their printed values, since the approximation is of that one curve"
+    - "tolerance 0.05 relative error is added; no paper prints one"
+- id: rel_coupled_two_pulse_fast_activation_inact_fig3
+  kind: reduces_to
+  a: bezanilla1977/coupled_two_pulse
+  b: hodgkin1952_inact/time_course_fig3
+  mapping: {h1: "lam/(kappa + lam)", h0: "1", tau: "1/(kappa + lam)", t: "t"}
+  limit: {a: "oo", eps: "0"}
+  regime: {t: [0, 20], a: [0.5, 9], b: [0, 0.88], kappa: [0.8, 1.1], lam: [0, 0.5], eps: [0, 0.35], pi_h: [0, 1.9], x4_0: [0, 1]}
+  tolerance: 1.0e-5
+  provenance: proposed
+  reason: >
+    Both give the test current after a conditioning pulse of duration t, relative to that with no conditioning pulse; this paper
+    points to ref. 13 for the two-pulse schedule (p. 6). In the coupled model only open channels inactivate, so the course has a
+    lag. If activation is made infinitely fast, every channel not inactivated is in x1, and x1 - x1z alone gives
+    1 - kappa/(kappa + lambda) (1 - exp(-(kappa + lambda) t)), the exponential without a lag that ref. 13 draws in Fig. 3.
+    Neither paper states this limit.
+  assumptions:
+    - "h0 = 1: the coupled model starts with no channel in x1z or h2, so the unconditioned test current is the maximum; ref. 13 starts from h of about 0.6 at rest"
+    - "the second open state h2 is left out (epsilon -> 0), as this paper does at -40 and -30 mV (Table IV)"
+    - "regime: a, b, kappa, epsilon and pi span Table IV; lambda up to 0.5 per ms, t up to 20 ms and any starting split between x4 and x3 are added (Table IV has lambda = 0)"
+    - "tolerance 1e-5 is added, for the matrix exponential at very large a"
+- id: rel_fig12_expands_coupled_five_rates
+  kind: derived_from
+  a: bezanilla1977/coupled_five_rates
+  b: armstrong1977/state_diagram_fig12
+  mapping: {}   # b has no input ports: part II prints no rate constants
+  steps:
+    - "insert a third open state x1y between x1 and the inactivated state (rates gamma1, delta1), reached by a slow movement of charge; inactivation is now x1y -> x1yz (kappa1, lambda1), and x1yz, joined to h2, takes the place of x1z"
+    - "add two inactivated states, x2yz and x2z, and with them a recovery path that does not pass through an open state: x1yz -> x2yz -> x2z -> x2"
+    - "require microscopic reversibility around the loop x2 - x1 - x1y - x1yz - x2yz - x2z that this closes"
+    - "mark the steps that move gating charge: all but the movements of the inactivating particle (kappa1, lambda1; kappa2, lambda2) and x1yz - h2, whose minor contribution is ignored"
+  provenance: stated
+  citation: {page: 13, printed_page: "561", quote: "is expanded in the next paper to account for gating current", where: "text below the state diagram"}
+  assumptions:
+    - "the steps are read off the two state diagrams (this paper p. 561; part II Fig. 12, p. 585, and pp. 586-588); neither paper lists them as steps"
+    - "part II confirms the link from its side: tau_c and tau_h are equal for its model, 'as they are for the simpler model of the preceding paper' (p. 587)"
+    - "the chain x5 to x1 and state h2 are common to both diagrams; part II writes alpha, beta for the activation rates a, b"
+    - "not testable: neither paper prints separate rates for its full diagram, and part II says explicit calculations 'do not seem worthwhile' (p. 588)"
+# --- relate job with hodgkin1952d (ref. 14)
+- id: rel_m3h_hh1952_ina
+  kind: same_as
+  a: hodgkin1952d/ina_from_rates
+  b: bezanilla1977/hh_m3h
+  mapping: {t: "t", alpha_m: "alpha_m", beta_m: "beta_m", alpha_h: "alpha_h", beta_h: "beta_h", m0: "m0", h0: "h0", Ibar: "gNa*(V - VNa)/1000"}
+  output_map: {I: INa}
+  regime: {gNa: [30, 160], VNa: [-125, -112], V: [-110, -5], alpha_m: [0.1, 9], beta_m: [0.01, 4], alpha_h: [0.01, 1], beta_h: [0.01, 1.5], m0: [0, 0.2], h0: [0.1, 1], t: [0, 10]}
+  provenance: stated
+  citation: {page: 14, printed_page: "562", quote: "Huxley equations give a relatively poor fit to this", where: "text, Table III and Fig. 2c"}
+  assumptions:
+    - "ina_from_rates is a helper model added to hodgkin1952d for this relation: its eqns. (3), (14), (17) and (18) with the rate constants as inputs, the form this paper uses (Table III prints alpha_m, beta_m, alpha_h, beta_h and Ibar)"
+    - "the relation is between the equations, not the constants: the rates of Table III were chosen here to follow trace A of Fig. 2a and are not values of the 1952 rate expressions"
+    - "Ibar = Gbar_Na (V - V_Na) (p. 14) is gbar_Na (V - V_Na) of eqn. (3), in mA/cm2 here and uA/cm2 there"
+    - "sign: this paper counts outward current positive; 1952d counts inward current positive and reverses V. An output map cannot carry a sign, so Ibar is mapped to the inward-positive product; in this paper's own convention both Ibar and I have the opposite sign"
+    - "regime added: rates spanning Table III and axon 17 of 1952d Table 2; V_Na kept beyond V so that the driving force does not reach zero"
+- id: rel_m3_hh1952_m3
+  kind: scales_as
+  a: bezanilla1977/hh_m3h
+  b: hodgkin1952d/m3_from_rest
+  mapping: {alpha_m: "alpha_m", beta_m: "beta_m", t: "t"}
+  output_map: {m3: I}
+  regime: {t: [0.05, 5], alpha_m: [0.5, 9], beta_m: [0.01, 4], alpha_h: [1, 1], beta_h: [0, 0], m0: [0, 0], h0: [1, 1], Ibar: [-0.53, -0.53]}
+  provenance: stated
+  citation: {page: 15, printed_page: "563", quote: "but fixing h at 1.0 to simulate removal of", where: "text; curve m3 of Fig. 2c"}
+  assumptions:
+    - "with h fixed at 1 (alpha_h = 1, beta_h = 0, h0 = 1; Table III, row m3) the current is Ibar m^3, and m^3 is that of 1952d eqns. (14), (15) and (17) from m0 = 0; the two differ by the factor Ibar, a current, so the relation is tested on log-slopes"
+    - "m0 = 0 is an added input of this record (m0_zero); 1952d neglects m0 for its curves (pp. 512-513)"
+    - "regime added for alpha_m, beta_m and t, around alpha_m = 5, beta_m = 0 of Table III"
+- id: rel_hinf_hh1952_h_inf
+  kind: reduces_to
+  a: bezanilla1977/hh_h_inf
+  b: hodgkin1952d/hh_rates
+  mapping: {V: "-(V - V_rest)"}
+  output_map: {h_inf: h}
+  limit: {ah_coef: "0.07", ah_scale: "20", bh_max: "1", bh_offset: "30", bh_scale: "10"}
+  regime: {V: [-100, 0], V_rest: [-75, -55], ah_coef: [0.05, 0.1], ah_scale: [15, 25], bh_max: [0.8, 1.2], bh_offset: [25, 35], bh_scale: [8, 12]}
+  provenance: stated
+  citation: {page: 15, printed_page: "563", quote: "on the assumption that the resting potential in their", where: "text, Fig. 10: 'the h_oo curve from Fig. 9 of Hodgkin and Huxley (14) on the assumption that the resting potential in their experiments was -60 mV'"}
+  assumptions:
+    - "V here is the membrane potential, depolarization positive; V of 1952d is the displacement from rest, depolarization negative, so V_HH = -(V - V_rest). The paper takes V_rest = -60 mV; 1952d prints no resting potential, and the relation holds for any"
+    - "hh_h_inf has the constants of the rate expressions as inputs; the limits are the constants of eqns. (23) and (24), which this paper does not reprint"
+    - "the paper says Fig. 9, which in 1952d shows alpha_h and beta_h; the h_oo curve is its Fig. 10 (q_reference_numbers)"
+    - "regime added: V over the axis of Fig. 10; the ranges of the constants only set where the limits start from"
+- id: rel_m3inf_hh1952_m3_inf
+  kind: reduces_to
+  a: bezanilla1977/coupled_steady_state
+  b: hodgkin1952d/m3_from_rest
+  mapping:
+    alpha_m: "0.1*(25 - (V - V_rest))/(exp((25 - (V - V_rest))/10) - 1)"
+    beta_m: "4*exp(-(V - V_rest)/18)"
+    t: "1"
+  output_map: {m3_inf: m3}
+  limit: {am_coef: "0.1", am_offset: "25", am_scale: "10", bm_coef: "4", bm_scale: "18"}
+  regime: {V: [-60, 0], V_rest: [-75, -55], K: [500, 5000], am_coef: [0.08, 0.12], am_offset: [20, 30], am_scale: [8, 12], bm_coef: [3, 5], bm_scale: [15, 21]}
+  provenance: stated
+  citation: {page: 15, printed_page: "563", quote: "were selected to reproduce the", where: "text: 'The values of a and b were selected to reproduce the m_oo^3 that is implied by Fig. 8 of Hodgkin and Huxley (14)'"}
+  assumptions:
+    - "only the output m3 is related: the m_oo^3 that a/b is chosen to reproduce as the occupancy of x1 without inactivation. The chain x4 to x1 with equal step rates is not the m^3 scheme (three independent gates), so no relation in time is claimed"
+    - "the mapping writes out eqns. (20) and (21) of 1952d, the rate expressions behind the smooth curve of its Fig. 8, with V_HH = -(V - V_rest); the limits set the inputs of coupled_steady_state to the same constants"
+    - "m3_inf does not depend on t (set to 1 ms), nor m3 on kappa/lambda (K)"
+    - "regime added: V over about the drawn curve of Fig. 10"
+- id: rel_h_inf_hh1952_coupled_steady
+  kind: approximated_by
+  a: hodgkin1952d/hh_rates
+  b: bezanilla1977/coupled_steady_state
+  mapping: {V: "-60 - V", V_rest: "-60", K: "1000", am_coef: "0.1", am_offset: "25", am_scale: "10", bm_coef: "4", bm_scale: "18"}
+  output_map: {not_inactivated: h_inf}
+  regime: {V: [-28, 10]}
+  tolerance: 0.2
+  provenance: stated
+  citation: {page: 15, printed_page: "563", quote: "the model predicts a reasonable facsimile of", where: "text, Fig. 10: 'the model predicts a reasonable facsimile of the h_oo curve (14)'"}
+  assumptions:
+    - "V of 1952d is the displacement from rest, depolarization negative; with this paper's rest of -60 mV the membrane potential is -60 - V"
+    - "kappa/lambda = 1,000, 'the best fit to the h_oo curve although it is somewhat too steep' (p. 15); a/b from m_oo^3 of 1952d eqns. (20) and (21)"
+    - "regime: membrane potential from -70 mV, the end of the range in which the paper calls the curve too steep, to -32 mV, about where the drawn curve ends"
+    - "tolerance 0.2 relative error is added: the paper prints none and judges by eye on a linear axis, on which differences between small values weigh little"

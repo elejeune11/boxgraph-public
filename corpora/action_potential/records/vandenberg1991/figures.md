@@ -22,6 +22,25 @@ All readings are code readings (`figures/`), calibrated from the image itself; c
   closed-time density line (`fig5b_m*_curve`, read 0.15-2 ms), as for 5A (y ticks 0.1 apart, x ticks 1 ms).
   Beyond about 1.5 ms many bar tops merge with the line; their intervals cover the merged run.
 - **Fig. 6A, 6B** (p. 11): the four points of mean open and mean closed time. (Earlier pass.)
+- **Fig. 7A, 7B** (p. 11), read later on request (2026-12-22; replaces "left out" below for Fig. 7):
+  `fig7_currents` (datum `fig7_currents_d`), the dots of nine records in one reading, 9 to 14 times each; each
+  point's note names its record.
+  - Which record: by order on each column of dots. Panel A has five records, but the legend names four
+    potentials. The fifth (first to peak, third in size; probably +22 mV) is not read: q_fig7_five_records.
+  - Dots: all dots of a panel stand on one column grid (33.4 px in A, 32.1 px in B; misfit 4.0 and 2.0 px).
+    The fitted lines are removed by an opening, and a dot is read only where the ink on its column is one dot
+    tall, so no overlapped dot is read. Not readable: -48 and -38 mV before 0.37 ms, -18 and +2 mV near
+    their crossing (1.2 to 1.5 ms), most tails between 0.09 and 0.16 ms where all five cross (-38 and -28 mV to
+    0.25 ms), and -98 and -78 mV after 0.5 ms, where they merge with each other and the zero line.
+  - Scales: the bars, 200 pA = 548 px and 1 ms = 550 px in A, 50 pA = 426 px and 1 ms = 1334 px in B. Two
+    bars give no tick misfit; half a pen width of the bar's length is in the intervals. Zero current is a
+    straight line through the dashes (misfit 2.3 and 1.5 px).
+  - Zero time is not marked. A: where the fitted lines leave the zero line together, known to about 0.07 ms.
+    B: where the lines drop from the end of the -8 mV pulse, known to about 0.02 ms. This error is in each
+    note, not in the current's interval; on the steep limbs it matters more than the interval does.
+  - Not read: the fitted lines, and the current during the -8 mV pulse of B (not asked for).
+  - No run or comparison: the record's models give the open probability (`ext_states`), not a current. The
+    paper scales it by its current equation and a fitted factor it does not print.
 - **Fig. 9** (p. 13), three panels stacked in one frame: first-latency histograms averaged over three
   patches, hatched bars with SD error bars (`fig9_m28`, `fig9_m38`, `fig9_m48`; error_bars: sd).
   Calibration: frame edges are 0 and 10 ms with the bottom ticks at 2-8 ms; each panel's baseline is

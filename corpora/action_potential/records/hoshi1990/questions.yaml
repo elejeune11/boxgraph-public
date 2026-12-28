@@ -129,6 +129,33 @@
     and none of its curves is a survival curve that tail_mean could process. Nothing these models output is
     measured there.
 
+# --- re-read with the revised guide ---
+- id: q_voltage_convention
+  kind: reading
+  about: [open_dur_control_text, open_dur_trypsin_text, open_dur_control_fig1c, open_dur_trypsin_fig1c, tail_control_fig1c, tail_trypsin_fig1c]
+  text: >
+    Re-read: the quantity membrane_potential declares the convention sign +1, absolute. The paper
+    gives the sign only through its wording: the channels "activate and inactivate rapidly when the
+    membrane potential becomes more positive" (abstract, p. 1), and the steps that open them are
+    printed as +20 and +50 mV from a holding voltage of -70 mV. It never writes "inside minus
+    outside", and most recordings are from inside-out patches, where the bath is the cytoplasmic
+    side and the amplifier's command has the opposite sign to the membrane potential. The printed
+    voltages are taken to be membrane potentials already (inside minus outside), as the abstract
+    implies; the paper names no resting level they could be relative to.
+  citation: {page: 1, quote: "gene activate and inactivate rapidly when the membrane", where: abstract}
+- id: q_stat_of_printed_durations
+  kind: reading
+  about: [open_dur_control_text, open_dur_trypsin_text, open_dur_control_fig1c, open_dur_trypsin_fig1c]
+  text: >
+    Re-read: the text values 0.8 and 2.2 ms carry `stat: mean` because the sentence calls them "the
+    mean duration of the openings". That is a mean over the openings of a record, not over patches,
+    and the paper gives neither the number of openings nor the number of patches (the box plots are
+    of "a number of patches"). The labels of Fig. 1C (0.9 and 2.2 ms) are printed beside the tail
+    distributions without a word saying which statistic they are, so they carry no `stat` (see
+    q_control_open_duration, q_tail_mean). The patch of Fig. 1 has no label of its own ("an
+    inside-out patch containing two channels"), so no datum has a `specimen`.
+  citation: {page: 1, quote: "is increased from 0.8 ms in the control to 2.2 ms after trypsin", where: text}
+
 # --- cross-validation job with armstrong1973 ---
 - id: q_xval_armstrong1973_none
   kind: choice
@@ -157,3 +184,43 @@
     times, and its channel, preparation and temperature differ from this paper's. No model here, run
     on that paper's conditions, gives a quantity it measured.
   citation: {page: 5, printed_page: "537", quote: "Armstrong and Bezanilla (11) proposed a physical model for the", where: text}
+
+# --- second audit and repairs for cross-record comparison ---
+- id: q_l7r_vs_l7k
+  kind: possible_error
+  about: [open_dur_box_fig7b, fig7b]
+  text: >
+    Audit: the text (p. 4) says the leucine at position 7 was replaced "with an arginine (positively
+    charged), glutamate (negatively charged), or glutamine (polar) residue (ShB-L7R, ShB-L7E,
+    ShB-L7Q)", and p. 5 again names "ShB-L7E and ShB-L7R". Fig. 7 (p. 6) labels the traces, the
+    abscissa of the box plot and its legend ShB-L7K instead, and the sequence drawn under that
+    trace shows K (lysine) at position 7. One of the two is a misprint; the paper does not say
+    which. The record names position 3 of Fig. 7B "ShB-L7K", as the figure prints it.
+  citation: {page: 4, printed_page: "536", quote: "residue (ShB-L7R, ShB-L7E, ShB-L7Q)", where: text}
+- id: q_scheme_durations_are_identities
+  kind: reading
+  about: [coi_open_duration, coi_burst_curve, cmp_coi_open_vs_fig5b, cmp_coi_open_vs_fig7b, cmp_coi_burst_vs_fig5c, cmp_open_duration_rates_vs_text, cmp_open_duration_rates_vs_fig1c]
+  text: >
+    Audit: by the estimators of the Fig. 4B legend (p. 4), gamma = (nb - 1)/(nb to) and
+    kappa = 1/(nb to), so gamma + kappa = 1/to identically: for one patch, 1/(gamma + kappa) is the
+    mean open duration the rates were calculated from, and 1/kappa + gamma/(kappa delta) is
+    nb to + (nb - 1) tc, the burst duration made of the same statistics. Run on the Fig. 4B rates,
+    coi_open_duration and coi_burst_curve therefore return the burst statistics behind those
+    rates, not a prediction independent of them. Their comparisons with the box plots of Figs. 5B,
+    5C and 7B (entered as `validation`) test whether the medians over patches of the rates and of
+    the durations agree, and whether the patches behind the figures are alike; they do not test
+    the scheme. The first reader's models and purposes are kept.
+  citation: {page: 4, printed_page: "536", quote: "calculated as (mean intraburst closed duration)", where: "Fig. 4B legend"}
+- id: q_pooled_voltage_other_boxes
+  kind: unstated_input
+  about: [open_dur_box_fig3b, kappa_box_fig3c, open_dur_box_fig5b, burst_dur_box_fig5c, open_dur_box_fig6b, burst_dur_box_fig6c, interburst_box_fig6d, open_dur_box_fig7b]
+  text: >
+    Repairs: the paper prints the voltages of the box-plot data only for Fig. 1C (legend, p. 2:
+    ">-20 mV and <= +50 mV", pooled) and for the rates of Fig. 4B (text, p. 2: "over the range -20
+    to +50 mV", with ref. 9). The box plots of Figs. 3B, 3C, 5B, 5C, 6B-D and 7B state no voltage;
+    their legends give voltages only for the traces and macroscopic currents of panel A. These
+    data therefore carry the temperature (ref. 7) but no membrane_potential condition; ref. 9
+    probably covers them too, but the paper does not say so. The Fig. 1 legend writes the lower
+    end as a strict inequality (">-20 mV"), the text and ref. 9 as "-20"; the condition is entered
+    as "-20 to +50 mV".
+  citation: {page: 6, printed_page: "538", quote: "from different voltages were pooled and analyzed", where: "ref. 9"}

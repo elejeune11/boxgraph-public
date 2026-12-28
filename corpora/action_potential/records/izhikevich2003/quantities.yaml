@@ -1,30 +1,43 @@
-- {id: resting_potential, name: resting membrane potential of the model, dimension: "[electric_potential]", description: "v at the stable fixed point of Eqs. (1)-(2), mV scale"}
-- {id: threshold_potential, name: spike threshold potential of the model, dimension: "[electric_potential]"}
-- {id: reset_potential, name: after-spike reset value of v (parameter c), dimension: "[electric_potential]"}
-- {id: reset_potential_span, name: range of c across the excitatory population (coefficient of r^2), dimension: "[electric_potential]"}
-- {id: spike_peak_potential, name: spike apex at which v and u are reset, dimension: "[electric_potential]"}
-- {id: initial_potential, name: initial value of v in a simulation, dimension: "[electric_potential]"}
-- {id: recovery_rate, name: time scale of the recovery variable u (parameter a), dimension: dimensionless, description: "the paper calls a dimensionless; on its ms scale it is a rate per ms"}
-- {id: recovery_rate_span, name: range of a across the inhibitory population (coefficient of r), dimension: dimensionless}
-- {id: recovery_sensitivity, name: sensitivity of u to subthreshold v (parameter b), dimension: dimensionless}
-- {id: recovery_sensitivity_span, name: range of b across the inhibitory population (coefficient of r), dimension: dimensionless}
-- {id: recovery_increment, name: after-spike increment of u (parameter d), dimension: dimensionless}
-- {id: recovery_increment_span, name: range of d across the excitatory population (coefficient of r^2), dimension: dimensionless}
-- {id: input_current, name: injected or synaptic current I in Eq. (1), dimension: dimensionless, description: "on the paper's mV/ms scale"}
-- {id: input_noise_sd, name: standard deviation of the random thalamic input per ms, dimension: dimensionless}
-- {id: synaptic_weight_scale, name: "maximum excitatory synaptic weight (weights uniform on [0, w])",dimension: dimensionless}
-- {id: neuron_count, name: number of neurons of one kind in the network, dimension: dimensionless}
-- {id: mean_firing_rate, name: mean firing rate over all neurons of the network, dimension: "1/[time]"}
-- {id: firing_rate, name: firing rate of one neuron (reciprocal interspike interval), dimension: "1/[time]"}
-- {id: spike_number, name: ordinal of a spike counted from the current step, dimension: dimensionless}
-- {id: spike_time, name: time of a spike after the current step, dimension: "[time]"}
-- {id: time_after_step, name: time since the current step, dimension: "[time]"}
-- {id: membrane_potential, name: membrane potential v of one model neuron at a given time, dimension: "[electric_potential]"}
+- {id: resting_potential, name: resting membrane potential of the model, dimension: "[electric_potential]", description: "v at the stable fixed point of Eqs. (1)-(2), mV scale", canonical: resting_potential,
+   convention: {sign: 1, reference: absolute, note: "printed plainly and signed, not as a displacement from rest: 'v represents the membrane potential of the neuron' and 'The resting potential in the model is between -70 and -60 mV' (p. 1). The paper never writes 'inside minus outside'; the sense follows from the negative rest and the positive spike apex (+30 mV) (q_convention_potentials)"}}
+- {id: threshold_potential, name: spike threshold potential of the model, dimension: "[electric_potential]", canonical_none: "the registry has no threshold potential",
+   convention: {sign: 1, reference: absolute, note: "a value of v, printed plainly and signed ('as low as -55 mV or as high as -40 mV', p. 1); see resting_potential"}}
+- {id: reset_potential, name: after-spike reset value of v (parameter c), dimension: "[electric_potential]", canonical_none: "a parameter of this model's reset rule; the registry has none",
+   convention: {sign: 1, reference: absolute, note: "a value of v, printed plainly and signed ('c = -65 mV', p. 1); see resting_potential"}}
+- {id: reset_potential_span, name: range of c across the excitatory population (coefficient of r^2), dimension: "[electric_potential]", canonical_none: "a difference of two values of this model's parameter c; the registry has none",
+   convention: {sign: 1, reference: difference, note: "c at r = 1 minus c at r = 0: the printed +15 in '(-65, 8) + (15, -6) r_i^2' (p. 3)"}}
+- {id: spike_peak_potential, name: spike apex at which v and u are reset, dimension: "[electric_potential]", canonical_none: "the cutoff of this model's reset rule, not a measured action-potential peak; the registry has none",
+   convention: {sign: 1, reference: absolute, note: "a value of v, printed plainly and signed ('its apex (+30 mV)', p. 1); see resting_potential"}}
+- {id: initial_potential, name: initial value of v in a simulation, dimension: "[electric_potential]", canonical_none: "an initial condition of a simulation; the registry has none",
+   convention: {sign: 1, reference: absolute, note: "a value of v, printed plainly and signed ('v=-65*ones(Ne+Ni,1)', p. 3); see resting_potential"}}
+- {id: recovery_rate, name: time scale of the recovery variable u (parameter a), dimension: dimensionless, description: "the paper calls a dimensionless; on its ms scale it is a rate per ms", canonical_none: "a parameter of this model alone"}
+- {id: recovery_rate_span, name: range of a across the inhibitory population (coefficient of r), dimension: dimensionless, canonical_none: "a parameter of this model alone"}
+- {id: recovery_sensitivity, name: sensitivity of u to subthreshold v (parameter b), dimension: dimensionless, canonical_none: "a parameter of this model alone"}
+- {id: recovery_sensitivity_span, name: range of b across the inhibitory population (coefficient of r), dimension: dimensionless, canonical_none: "a parameter of this model alone"}
+- {id: recovery_increment, name: after-spike increment of u (parameter d), dimension: dimensionless, canonical_none: "a parameter of this model alone"}
+- {id: recovery_increment_span, name: range of d across the excitatory population (coefficient of r^2), dimension: dimensionless, canonical_none: "a parameter of this model alone"}
+- {id: input_current, name: injected or synaptic current I in Eq. (1), dimension: dimensionless, description: "on the paper's mV/ms scale; positive I depolarizes. The paper prints no unit for I anywhere ('a step of dc-current I = 10', Fig. 2 caption, p. 2); none is supplied here", canonical_none: "dimensionless, with no printed conversion to a current; the registry's injected_current and applied_current_density are currents",
+   convention: {sign: 1, reference: absolute, note: "I enters Eq. (1) with a plus sign (v' = ... - u + I, p. 1), so positive I raises v; 'a negative current step is delivered so that the membrane potential is hyperpolarized' (p. 3)"}}
+- {id: input_noise_sd, name: standard deviation of the random thalamic input per ms, dimension: dimensionless, canonical_none: "a parameter of this paper's network program"}
+- {id: synaptic_weight_scale, name: "maximum excitatory synaptic weight (weights uniform on [0, w])",dimension: dimensionless, canonical_none: "a parameter of this paper's network program"}
+- {id: neuron_count, name: number of neurons of one kind in the network, dimension: dimensionless, canonical_none: "a parameter of this paper's network program"}
+- {id: mean_firing_rate, name: mean firing rate over all neurons of the network, dimension: "1/[time]", canonical_none: "a mean over the neurons of a network with random input; the registry's firing_frequency is the repetitive firing of one cell under a stimulus"}
+- {id: firing_rate, name: firing rate of one neuron (reciprocal interspike interval), dimension: "1/[time]", canonical: firing_frequency}
+- {id: spike_number, name: ordinal of a spike counted from the current step, dimension: dimensionless, canonical_none: "an index, not a measured quantity"}
+- {id: spike_time, name: time of a spike after the current step, dimension: "[time]", canonical_none: "the registry has no spike time"}
+- {id: time_after_step, name: time since the current step, dimension: "[time]", description: "The index of the time course of v in the right TC panel of Fig. 2 (p. 2); its zero is the moment the current steps back up to the dashed line. The figure has no time axis, only a 40 ms scale bar.", canonical: time}
+- {id: membrane_potential, name: membrane potential v of one model neuron at a given time, dimension: "[electric_potential]", canonical: membrane_potential,
+   convention: {sign: 1, reference: absolute, note: "printed plainly and signed: 'v represents the membrane potential of the neuron', on an mV scale with rest between -70 and -60 mV and the apex at +30 mV (p. 1); see resting_potential (q_convention_potentials)"}}
 # Revision, batch 2
-- {id: quadratic_linear_coefficient, name: coefficient of v in the quadratic of Eq. (1), dimension: dimensionless, description: "5 as printed in Eq. (1); 4.1 in the alternative of p. 3"}
-- {id: quadratic_constant, name: constant term of the quadratic of Eq. (1), dimension: dimensionless, description: "140 as printed in Eq. (1); 108 in the alternative of p. 3"}
-- {id: firing_pattern, name: "cortical firing pattern of one neuron under a dc step (RS, IB, CH, FS, LTS)", dimension: category}
-- {id: excitability_class, name: "Hodgkin's class of excitability (Class 1, 2, 3)", dimension: category}
-- {id: adaptation_index, name: spike frequency adaptation index (shared spikes.adaptation_index), dimension: dimensionless}
-- {id: spike_count, name: number of spikes in a response, dimension: dimensionless}
-- {id: interburst_frequency, name: frequency of bursts in a chattering train, dimension: "1/[time]"}
+- {id: quadratic_linear_coefficient, name: coefficient of v in the quadratic of Eq. (1), dimension: dimensionless, description: "5 as printed in Eq. (1); 4.1 in the alternative of p. 3", canonical_none: "a parameter of this model alone"}
+- {id: quadratic_constant, name: constant term of the quadratic of Eq. (1), dimension: dimensionless, description: "140 as printed in Eq. (1); 108 in the alternative of p. 3", canonical_none: "a parameter of this model alone"}
+- {id: firing_pattern, name: "cortical firing pattern of one neuron under a dc step (RS, IB, CH, FS, LTS)", dimension: category, canonical_none: "the registry has no firing-pattern label"}
+- {id: excitability_class, name: "Hodgkin's class of excitability (Class 1, 2, 3)", dimension: category, description: "written 'Class 1' as the paper prints it (p. 3). The printed label rests on the bifurcation of the resting state (saddle-node on invariant circle, after [10]), not on an f-I relation; the computed one is the shared rule spikes.excitability_class on the model's own f-I sweep (q_class_sweep)", canonical: excitability_class}
+- {id: adaptation_index, name: spike frequency adaptation index (shared spikes.adaptation_index), dimension: dimensionless, canonical_none: "the registry has no adaptation index"}
+- {id: spike_count, name: number of spikes in a response, dimension: dimensionless, canonical: spike_count}
+- {id: interburst_frequency, name: frequency of bursts in a chattering train, dimension: "1/[time]", canonical_none: "the frequency of bursts, not of spikes; the registry's firing_frequency is of spikes"}
+# Audit, re-read with the revised guide
+- {id: heterogeneity_variable, name: "random variable r_i that places a network cell between two cell types (uniform on [0,1])", dimension: dimensionless, canonical_none: "a parameter of this paper's network program"}
+- {id: neuron_ratio, name: ratio of the number of excitatory to inhibitory neurons, dimension: dimensionless, canonical_none: "a parameter of this paper's network program"}
+# Second audit (repairs for cross-record comparison)
+- {id: rest_bifurcation_type, name: "bifurcation by which the resting state loses stability as I rises (saddle-node or Andronov-Hopf)", dimension: category, description: "the paper's two cases for the resting state of Eqs. (1)-(2) (p. 1), from the Jacobian at rest: which of det = 0 (saddle-node) and trace = 0 (Andronov-Hopf) is met first", canonical_none: "a label of the kind of bifurcation of the resting state; the registry's excitability_class is Hodgkin's class of response to a sustained current, which this label is not"}

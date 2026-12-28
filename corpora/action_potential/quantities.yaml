@@ -1,0 +1,99 @@
+# The canonical quantities of the action_potential corpus: a DRAFT, for the owner's review.
+#
+# Each entry is one quantity of the field under one id. A record maps its own quantity to an entry with
+# `canonical: <id>` in its quantities.yaml, or says none applies with `canonical_none: "<why>"`.
+# `requires` names the conditions every value of the quantity must state.
+#
+# What this draft covers: the quantities that recur across records and that the matrix, protocols and
+# lineage tables need (potentials, maximal conductances, capacitance, gating variables and their rates,
+# stimulus and firing measures). Quantities that one record alone uses are left unmapped for now.
+# Decisions that are the owner's are marked "REVIEW" below and listed in docs/STATUS.md.
+
+# ---- conditions ----
+- {id: temperature, name: temperature of the experiment or simulation, group: conditions, dimension: "[temperature]"}
+- {id: time, name: time from the start of a step or stimulus, group: conditions, dimension: "[time]",
+   description: "The index of a time course. Each record says what its zero is (the start of the test step, of the stimulus, of the record)."}
+- {id: prepulse_potential, name: membrane potential held during a conditioning prepulse, group: conditions, dimension: "[electric_potential]",
+   description: "Absolute, inside minus outside. A prepulse given as a displacement from rest declares that convention."}
+
+# ---- potentials (absolute: inside minus outside, depolarization positive) ----
+- {id: membrane_potential, name: membrane potential, group: potentials, dimension: "[electric_potential]",
+   description: "Absolute membrane potential, inside minus outside. Not a displacement from rest."}
+- {id: membrane_potential_displacement, name: displacement of the membrane potential from rest, group: potentials, dimension: "[electric_potential]",
+   description: "REVIEW: mapped only for the 1952 squid-axon papers and the records that keep their convention (V = E - E_r, depolarization negative). Records that print a displacement with depolarization positive are left unmapped until their sign convention is declared on the quantity."}
+- {id: resting_potential, name: resting membrane potential, group: potentials, dimension: "[electric_potential]"}
+- {id: holding_potential, name: holding potential of a voltage clamp, group: potentials, dimension: "[electric_potential]"}
+- {id: sodium_reversal_potential, name: sodium reversal (equilibrium) potential, group: potentials, dimension: "[electric_potential]",
+   description: "Absolute. The 1952 papers' V_Na, a displacement from rest, is not mapped here."}
+- {id: potassium_reversal_potential, name: potassium reversal (equilibrium) potential, group: potentials, dimension: "[electric_potential]"}
+- {id: leak_reversal_potential, name: reversal potential of the leak current, group: potentials, dimension: "[electric_potential]"}
+- {id: calcium_reversal_potential, name: calcium reversal potential, group: potentials, dimension: "[electric_potential]"}
+- {id: thermal_voltage, name: thermal voltage RT/F or kT/e, group: potentials, dimension: "[electric_potential]"}
+
+# ---- maximal conductances per unit membrane area ----
+- {id: max_sodium_conductance, name: maximal sodium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2",
+   description: "REVIEW: the fast sodium conductance of every preparation and model (squid axon, node, cortical and STG models) under one id."}
+- {id: max_delayed_rectifier_conductance, name: maximal delayed-rectifier potassium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2",
+   description: "REVIEW: the squid gbar_K and the models' gbar_Kd under one id."}
+- {id: leak_conductance, name: leak conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: max_m_conductance, name: maximal slow (M-type) potassium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: max_a_conductance, name: maximal transient (A-type) potassium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: max_kca_conductance, name: maximal calcium-activated potassium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: max_l_calcium_conductance, name: maximal high-threshold (L-type) calcium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+- {id: max_t_calcium_conductance, name: maximal low-threshold (T-type) calcium conductance per unit area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2"}
+
+# ---- passive properties ----
+- {id: specific_membrane_capacitance, name: membrane capacitance per unit area, group: passive, dimension: "[capacitance]/[length]**2"}
+- {id: membrane_capacitance, name: membrane capacitance of a whole cell or compartment, group: passive, dimension: "[capacitance]"}
+- {id: membrane_area, name: membrane area, group: passive, dimension: "[length]**2"}
+- {id: input_resistance, name: input resistance, group: passive, dimension: "[electric_potential]/[current]"}
+- {id: membrane_time_constant, name: passive membrane time constant, group: passive, dimension: "[time]"}
+
+# ---- gating variables of the squid-axon model and their kinetics ----
+- {id: sodium_activation_steady_state, name: steady-state sodium activation m_inf, group: gating, dimension: dimensionless}
+- {id: sodium_inactivation_steady_state, name: steady-state sodium inactivation h_inf, group: gating, dimension: dimensionless}
+- {id: potassium_activation_steady_state, name: steady-state potassium activation n_inf, group: gating, dimension: dimensionless}
+- {id: sodium_activation_time_constant, name: time constant of sodium activation tau_m, group: gating, dimension: "[time]", requires: [temperature]}
+- {id: sodium_inactivation_time_constant, name: time constant of sodium inactivation tau_h, group: gating, dimension: "[time]", requires: [temperature],
+   description: "REVIEW: a model's tau_h and a measured time constant of sodium inactivation under one id. Inactivation of other channels (hERG, say) is not this quantity."}
+- {id: potassium_activation_time_constant, name: time constant of potassium activation tau_n, group: gating, dimension: "[time]", requires: [temperature]}
+- {id: alpha_m, name: opening rate of the sodium activation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: beta_m, name: closing rate of the sodium activation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: alpha_h, name: opening rate of the sodium inactivation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: beta_h, name: closing rate of the sodium inactivation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: alpha_n, name: opening rate of the potassium activation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: beta_n, name: closing rate of the potassium activation gate, group: gating, dimension: "1/[time]", requires: [temperature]}
+- {id: q10, name: temperature coefficient Q10 of gating rates, group: gating, dimension: dimensionless}
+- {id: sodium_inactivation_recovery_time_constant, name: time constant of recovery of the sodium conductance from inactivation, group: gating, dimension: "[time]", requires: [temperature],
+   description: "Measured with two pulses: the time constant with which the response to the second pulse recovers. Not the decay of a model's inactivated state unless the record shows the two agree."}
+- {id: conductance_onset_delay, name: delay of the rise of a conductance after a step, group: gating, dimension: "[time]", requires: [temperature],
+   description: "The time by which a rise is displaced along the time axis (after a prepulse, against a reference record), or the time to reach a stated level; each value says which."}
+- {id: gating_exponent, name: power to which a gating variable is raised, group: gating, dimension: dimensionless}
+
+# ---- conductances per unit membrane area, as they vary in time ----
+- {id: potassium_conductance, name: potassium conductance per unit membrane area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2", requires: [temperature],
+   description: "The conductance itself (against time or potential), not its maximal value."}
+- {id: sodium_conductance, name: sodium conductance per unit membrane area, group: conductances, dimension: "[current]/[electric_potential]/[length]**2", requires: [temperature],
+   description: "The conductance itself (against time or potential), not its maximal value."}
+
+# ---- currents ----
+- {id: applied_current_density, name: applied (stimulus) current per unit membrane area, group: stimulus, dimension: "[current]/[length]**2"}
+- {id: injected_current, name: current injected into a cell, group: stimulus, dimension: "[current]"}
+- {id: rheobase_current, name: rheobase current, group: stimulus, dimension: "[current]"}
+- {id: ionic_current_density, name: ionic current through the membrane per unit area, group: currents, dimension: "[current]/[length]**2",
+   description: "REVIEW: mapped only within the 1952 squid-axon papers, which share one sign convention."}
+
+# ---- firing ----
+- {id: firing_frequency, name: frequency of repetitive firing, group: firing, dimension: "1/[time]",
+   description: "REVIEW: records differ in the statistic (reciprocal of the first interval, steady rate, mean over a step); each value's `stat` and note say which."}
+- {id: spike_count, name: number of action potentials in a response, group: firing, dimension: dimensionless}
+- {id: frequency_current_slope, name: slope of firing frequency against injected current, group: firing, dimension: "1/[time]/[current]"}
+- {id: spike_time_explained_variance, name: explained variance of spike times, group: firing, dimension: dimensionless,
+   description: "REVIEW: the share of the variance of a smoothed spike train that a model reproduces; each value states the smoothing window and whether it is divided by the cell's own trial-to-trial value."}
+- {id: excitability_class, name: class of excitability (Hodgkin 1948), group: firing, dimension: dimensionless,
+   description: "REVIEW: 1, 2 or 3, after Hodgkin's classes of response to a sustained current. Records write it as class 1, class I, type 1 or Class 1; the criterion a record or a model's rule uses is in its note."}
+
+# ---- solutions ----
+- {id: external_potassium_concentration, name: potassium concentration outside the cell, group: solutions, dimension: "[substance]/[length]**3"}
+- {id: internal_potassium_concentration, name: potassium concentration inside the cell, group: solutions, dimension: "[substance]/[length]**3"}
+- {id: ttx_concentration, name: tetrodotoxin concentration, group: solutions, dimension: "[substance]/[length]**3"}

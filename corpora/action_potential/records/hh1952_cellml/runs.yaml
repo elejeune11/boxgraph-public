@@ -27,7 +27,7 @@
     bn_v: bn_v_code
     bn_s: bn_s_code
   sweep: {V_disp: t1_alpha_n_paper}
-  outputs: {alpha_n: an_t1_code, beta_n: bn_t1_code}
+  outputs: {alpha_n: an_t1_code, beta_n: bn_t1_code, n_inf: ninf_t1_code, tau_n: taun_t1_code}
   note: "at the potentials of the paper's Table 1, converted to the file's by V_file = E_R - V"
 
 - id: run_rates_rest
@@ -40,7 +40,7 @@
   model: cellml_rates
   inputs: *rates
   sweep: {V_disp: t2_alpha_m_paper}
-  outputs: {alpha_m: am_t2_code, beta_m: bm_t2_code, alpha_h: ah_t2_code, beta_h: bh_t2_code}
+  outputs: {alpha_m: am_t2_code, beta_m: bm_t2_code, alpha_h: ah_t2_code, beta_h: bh_t2_code, m_inf: minf_t2_code, tau_m: taum_t2_code, tau_h: tauh_t2_code}
   note: "at the potentials of the paper's Table 2"
 
 - id: run_rates_bn_rest
@@ -52,7 +52,15 @@
   model: cellml_rates_bn_sign
   inputs: *rates
   sweep: {V_disp: t1_alpha_n_paper}
-  outputs: {beta_n: bn_t1_corr}
+  outputs: {beta_n: bn_t1_corr, n_inf: ninf_t1_corr, tau_n: taun_t1_corr}
+
+# --- second reading (2026-12-22): the leak offset that zeroes the file's ionic current at its rest
+# (the condition of hodgkin1952d's Table 3 footnote, applied to the file's own currents and rates)
+- id: run_leak_offset
+  model: cellml_leak_offset
+  inputs: {<<: *rates, g_Na: g_Na_code, ENa_off: ENa_off_code, g_K: g_K_code, EK_off: EK_off_code, g_L: g_L_code, m_pow: m_pow_code, n_pow: n_pow_code}
+  outputs: {EL_off: EL_off_balance}
+  note: "every input is the file's value as written; compared with the 10.613 the file writes (EL_off_code)"
 
 # --- the whole file with its own stimulus protocol (20 uA/cm2 for 10-10.5 ms, 30 ms)
 - id: run_file
@@ -207,3 +215,56 @@
   inputs: {<<: *shock, dep0: dep6_paper}
   settings: *ss
   outputs: {response: c6_response}
+
+# --- second reading (2026-12-22): the trace models, run once inside the record at the instant after the
+# paper's 15 mV shock (t_after_shock_added, which carries the 6.3 degC the file's rates hold for). The
+# time courses themselves are run over the times of hodgkin1952d's figures in validations.yaml.
+- id: run_trace_15_t0
+  model: cellml_shock_trace
+  inputs: &trace
+    E_R: E_R_code
+    V_init: V_init_code
+    Cm: Cm_code
+    g_Na: g_Na_code
+    ENa_off: ENa_off_code
+    g_K: g_K_code
+    EK_off: EK_off_code
+    g_L: g_L_code
+    EL_off: EL_off_code
+    m_pow: m_pow_code
+    n_pow: n_pow_code
+    m_init: m_init_code
+    h_init: h_init_code
+    n_init: n_init_code
+    t_on: t_on_code
+    am_k: am_k_code
+    am_v1: am_v1_code
+    am_v2: am_v2_code
+    am_s: am_s_code
+    bm_a: bm_a_code
+    bm_v: bm_v_code
+    bm_s: bm_s_code
+    ah_a: ah_a_code
+    ah_v: ah_v_code
+    ah_s: ah_s_code
+    bh_a: bh_a_code
+    bh_v: bh_v_code
+    bh_s: bh_s_code
+    an_k: an_k_code
+    an_v1: an_v1_code
+    an_v2: an_v2_code
+    an_s: an_s_code
+    bn_a: bn_a_code
+    bn_v: bn_v_code
+    bn_s: bn_s_code
+    dep0: dep15_paper
+    t: t_after_shock_added
+  settings: {dt: 0.01, max_step: 0.01, rtol: 1.0e-9}
+  outputs: {depol: trace15_t0_depol, gK: trace15_t0_gK, h: trace15_t0_h}
+  note: "the state just after the shock: the file's initial values settled for its 10 ms, V displaced by 15 mV"
+
+- id: run_trace_bn_15_t0
+  model: cellml_shock_trace_bn_sign
+  inputs: *trace
+  settings: {dt: 0.01, max_step: 0.01, rtol: 1.0e-9}
+  outputs: {depol: trace15_t0_depol_corr, gK: trace15_t0_gK_corr, h: trace15_t0_h_corr}

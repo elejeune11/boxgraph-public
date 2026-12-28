@@ -1,0 +1,26 @@
+id: coupled_tau_methods
+name: one-pulse and two-pulse time constants of inactivation of the coupled model
+role: model
+from_words: true
+reconstructed: "The paper calls this calculation 'not illustrated' and prints none of its rates, pulse lengths, fitting windows or results; only the conclusion is printed."
+stated: {page: 15, printed_page: "563", quote: "procedures inactivation rate is proportional to the number of channels in state", where: "text, the fourth computation"}
+equation: "tau_h: single exponential through the falling phase of x1(t) from its peak to t_end; tau_c: single exponential through x4 + x3 + x2 + x1 at the end of first pulses of up to t_end (from the time to peak, or from 0 when skip_lag is false); same when they differ by no more than `tolerance`"
+built_from: [coupled_channel]
+inputs:
+  a: {quantity: rate_a, unit: 1/ms}
+  b: {quantity: rate_b, unit: 1/ms}
+  kappa: {quantity: rate_kappa, unit: 1/ms}
+  lam: {quantity: rate_lambda, unit: 1/ms, description: "lambda"}
+  eps: {quantity: rate_epsilon, unit: 1/ms, description: "epsilon"}
+  pi_h: {quantity: rate_pi, unit: 1/ms, description: "pi"}
+  x4_0: {quantity: state_fraction, unit: dimensionless, description: "fraction in x4 at the start of the step; the rest starts in x3"}
+outputs:
+  tau_h: {quantity: tau_h_one_pulse, unit: ms}
+  tau_c: {quantity: tau_c_two_pulse, unit: ms}
+  agree: {quantity: method_agreement, unit: category, categories: [same, different]}
+settings:
+  t_end: 20        # ms, added: the paper prints neither the length of the pulse nor the longest first pulse
+  dt: 0.02         # ms, added: spacing of the fitted points
+  skip_lag: true   # added: whether first pulses shorter than the time to peak, where the onset lags, are left out of the two-pulse fit; run both ways
+  tolerance: 0.1   # added: a relative difference the paper's own Table II calls 'probably not significant'
+stochastic: false

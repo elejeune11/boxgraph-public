@@ -347,11 +347,11 @@ def test_a_stopped_run_says_how_to_resume(tmp_path, monkeypatch, capsys):
 
 
 def test_validate_jobs_are_per_pair_and_write_only_validations_added_inputs_and_questions():
-    """A validation job per pair may write only the two records' validations, pipelines, added inputs and questions; never their data, models or comparisons."""
+    """A validation job per pair may write only the two records' validations, pipelines, added inputs, questions and declined links; never their data, models or comparisons."""
     (j,) = validate_jobs({("craig2015", "gardel2008"): ["a reason"]}, "m", 1)
     assert j.id == "validate:craig2015+gardel2008" and j.locks == ["craig2015", "gardel2008"]
     for rid in ("craig2015", "gardel2008"):
-        for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml"):
+        for f in ("validations.yaml", "pipelines.yaml", "added.yaml", "questions.yaml", "declined.yaml"):
             assert f"records/{rid}/{f}" in j.writable
     assert not any(w.endswith(("data.yaml", "comparisons.yaml", "runs.yaml")) or "models" in w for w in j.writable)
 
@@ -376,3 +376,96 @@ def test_the_eval_readers_prompt_formats_and_points_at_the_eval_records():
 
     p = reader_prompt("synth1", "pipeline/evals/x (text only)", 3, "text only", "m")
     assert "records_eval/synth1/" in p and "`records/" not in p and "{records}" not in p
+
+
+def test_papers_limits_the_ingest_stage_too(tmp_path, monkeypatch):
+    """`--papers` limits ingest like every other stage: only the chosen papers' pages are extracted, however many others need it."""
+    import pipeline.run_papers as rp
+
+    seen = []
+    monkeypatch.setattr(rp, "_ingest_needed", lambda p: "changed")
+    monkeypatch.setattr(rp, "ingest", lambda pdf, pid, *a, **k: seen.append(pid) or tmp_path / "rec")
+    monkeypatch.setattr(rp.Orchestrator, "reset", lambda self, ids: None)
+    _main(monkeypatch, tmp_path, ["--stages", "ingest", "--papers", "chan2008,bell1978"])
+    assert seen == ["bell1978", "chan2008"]  # in the order of the corpus list
+    seen.clear()
+    _main(monkeypatch, tmp_path, ["--stages", "ingest"])
+    assert len(seen) > 2 and {"bell1978", "chan2008"} < set(seen)
+
+
+def _code_and_data(rp, monkeypatch, tmp_path, present=True):
+    """A paper with released code and data; the code folder and data file are there unless `present` is False."""
+    monkeypatch.setattr(rp, "ROOT", tmp_path)
+    if present:
+        (tmp_path / "corpus" / "code" / "p_code").mkdir(parents=True)
+        (tmp_path / "corpus" / "data").mkdir(parents=True)
+        (tmp_path / "corpus" / "data" / "p_data.xlsx").write_bytes(b"")
+    monkeypatch.setattr(rp, "papers", lambda: [
+        {"id": "p2020", "file": "corpus/p.pdf", "pages": [1, 2]},
+        {"id": "p_code", "kind": "software", "file": "corpus/code/p_code", "papers": ["p2020"], "note": "MATLAB."},
+        {"id": "p_data", "kind": "dataset", "file": "corpus/data/p_data.xlsx", "papers": ["p2020"]}])
+    return rp.jobs("m", 1, 7, 1)
+
+
+def test_code_and_data_get_an_audit_job_that_reads_the_source_not_page_images(tmp_path, monkeypatch):
+    """A software or dataset record whose source is present gets an audit job after its reading job: it reads the code or data the record points to, has no page images, and writes only its record."""
+    import pipeline.run_papers as rp
+
+    js = _code_and_data(rp, monkeypatch, tmp_path)
+    assert [j.id for j in js["audit"]] == ["audit:p2020", "audit:p_code", "audit:p_data"]
+    assert [j.id for j in js["digitize"]] == ["digitize:p2020"]
+    code, data = js["audit"][1:]
+    for j, rid, f in ((code, "p_code", "corpus/code/p_code"), (data, "p_data", "corpus/data/p_data.xlsx")):
+        assert j.kind == "audit" and j.depends_on == [f"read:{rid}"] and j.budget_usd == 7
+        assert f in j.prompt and "p2020" in j.prompt and "no page images" in j.prompt and "{" not in j.prompt
+        assert f"records/{rid}/pages" not in j.prompt and f"records/{rid}/text" not in j.prompt
+        assert f"records/{rid}/**" in j.writable
+        assert not any(w.startswith("records/") and w != f"records/{rid}/**" for w in j.writable)
+        assert not any(t.startswith(("Bash(sed", "Bash(pdftoppm")) or "boxgraph figure" in t for t in j.allowed_tools)
+        assert any("boxgraph digest" in t for t in j.allowed_tools)
+    assert "MATLAB." in code.prompt and "read_cells" in data.prompt
+
+
+def test_an_audit_of_code_or_data_is_gated_like_a_papers_audit(tmp_path, monkeypatch):
+    """The audit of a code or data record passes only when the record is sound and the job itself wrote its audit log."""
+    import pipeline.run_papers as rp
+
+    js = _code_and_data(rp, monkeypatch, tmp_path)
+    for j in js["audit"][1:]:
+        rid = j.id.split(":")[1]
+        gate = " ".join(j.validate)
+        assert f"boxgraph validate records/{rid} --cache" in gate and f"records/{rid}/audit.md" in gate
+        assert j.fresh == [f"records/{rid}/audit.md"]
+        r = subprocess.run(j.validate[:2] + [j.validate[2].replace(".venv/bin/boxgraph validate", "true")],
+                           capture_output=True, text=True, cwd=tmp_path)
+        assert r.returncode != 0 and "audit.md" in r.stdout
+
+
+def test_audits_of_code_and_data_are_chosen_by_stage_and_paper_and_are_not_owed(tmp_path, monkeypatch):
+    """The audit of a code or data record is selected with --stages audit and --papers; a source that is absent gets none, and the entry is finished once read, audited or not."""
+    import pipeline.run_papers as rp
+    from pipeline.corpus import finished_ids
+
+    js = _code_and_data(rp, monkeypatch, tmp_path)
+    assert [j.id for j in select(js, ["audit"], ["p_code"])] == ["audit:p_code"]
+    assert [j.id for j in select(js, ["audit", "digitize"], ["p_data", "p2020"])] == ["audit:p2020", "audit:p_data", "digitize:p2020"]
+    assert [j.id for j in select(js, ["read"], ["p_code"])] == ["read:p_code"]
+    assert rp.stages_of({"id": "p_code", "kind": "software"}) == ("read",)
+    assert finished_ids(rp.papers(), {"read:p_code": {}}) == {"p_code"}
+    absent = _code_and_data(rp, monkeypatch, tmp_path / "elsewhere", present=False)
+    assert [j.id for j in absent["audit"]] == ["audit:p2020"]
+
+
+def test_readings_made_by_a_job_are_saved_when_it_passes(tmp_path, monkeypatch):
+    """After a figure job (digitize, or a reading asked for) passes, the run saves that record's readings at once, once per record; a job that did not pass, or read no figure, saves nothing."""
+    import pipeline.run_papers as rp
+
+    seen = []
+    monkeypatch.setattr(rp, "_save_readings", lambda rid: seen.append(rid) or True)
+    results = {"reading:b+fig2_second": {"status": "passed"}, "reading:b+fig3": {"status": "passed"},
+               "digitize:a": {"status": "passed"}, "reading:c+fig1": {"status": "parked"},
+               "audit:d": {"status": "passed"}, "relate:a+e": {"status": "passed"}}
+    assert rp.save_new_readings(results) == ["a", "b"] and seen == ["a", "b"]
+    seen.clear()
+    assert _main(monkeypatch, tmp_path, ["--stages", "digitize", "--papers", "chan2008", "--rerun"]) == 0
+    assert seen == ["chan2008"]

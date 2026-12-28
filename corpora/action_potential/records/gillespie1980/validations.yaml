@@ -1,0 +1,621 @@
+# Models of this record judged against measurements printed in other records.
+
+# --- cross-validation job with hodgkin1952_inact (Hodgkin and Huxley 1952, J. Physiol. 116:497) ---
+# hh_two_pulse simulates a two-pulse experiment from the 1952 equations. hodgkin1952_inact measured two: the recovery of the
+# test current with the interval between two equal pulses (Fig. 7, axon 31) and its course with the duration of a conditioning
+# step that runs straight into the test pulse (Fig. 3, axon 38). Both print the current relative to that of an unconditioned
+# pulse, so the model is run with and without the first pulse and the ratio is judged; gbar_Na and V_Na cancel in it.
+# The rates of h were fitted in hodgkin1952d to Table 1 of hodgkin1952_inact, axons 37, 38 and 39 (hodgkin1952d p. 517). Axon 31
+# is not among them, so Fig. 7 is a test; Fig. 3 is where Table 1's values for axon 38 come from, so it is fit quality.
+- id: val_recovery_inact_fig7
+  model: hh_two_pulse
+  baseline: {E_hold: E_hold_hh1952c, V_cond: V_pulse_hh1952c, V_test: V_test_hh1952c, dt_cond: dt_0, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_hh1952c, T: 'hodgkin1952_inact/T_axon31', T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_intact}
+  perturbed: {dt_cond: 'hodgkin1952_inact/t_pulse_tp'}
+  sweep: {gap: 'hodgkin1952_inact/fig7_points_y'}
+  operator: ratio
+  output: I_peak
+  against: 'hodgkin1952_inact/fig7_points_y'
+  purpose: validation
+  quantities:
+    'hodgkin1952_inact/pulse_interval': gap_length
+    'hodgkin1952_inact/pulse_duration': conditioning_duration
+    'hodgkin1952_inact/temperature': temperature
+    'hodgkin1952_inact/relative_na_current': peak_current_ratio
+  conditions_ok: >
+    The programme is that of the measurement: two pulses of -44 mV from rest, the first of 1.8 msec, at 4.5 degC, the interval
+    spent at rest. The division of the h rates by 3 is this paper's allowance for internal fluoride and is left out for an
+    intact axon (divisor_intact, with 3 as the alternative). The 1952 record was made with uncompensated feed-back; the model
+    has a perfect clamp.
+  basis: >
+    This paper uses the 1952 equations to calculate the peak sodium current of a test pulse after a conditioning pulse and a gap
+    (p. 6; Figs. 3 to 5). hodgkin1952_inact, Fig. 7 (its p. 8), plots the "sodium current in second pulse ... expressed as a
+    fraction of the sodium current in an unconditioned pulse" against the interval, which is the same ratio. Neither paper makes
+    the comparison. The h rates were fitted to axons 37, 38 and 39 (hodgkin1952d p. 517), not to axon 31.
+- id: val_course_inact_fig3_m29
+  model: hh_two_pulse
+  baseline: &base38 {E_hold: E_hold_hh1952c, V_cond: V1_rest_hh1952c, V_test: V_test_hh1952c, gap: gap_none, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_hh1952c, T: 'hodgkin1952_inact/T_axon38', T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_intact}
+  perturbed: {V_cond: V1_m29_hh1952c}
+  sweep: {dt_cond: 'hodgkin1952_inact/fig3_Vm29_pts'}
+  operator: ratio
+  output: I_peak
+  against: 'hodgkin1952_inact/fig3_Vm29_pts'
+  purpose: fit_quality
+  quantities: &q38
+    'hodgkin1952_inact/conditioning_duration': conditioning_duration
+    'hodgkin1952_inact/temperature': temperature
+    'hodgkin1952_inact/relative_na_current': peak_current_ratio
+  conditions_ok: &cond38 >
+    The programme is that of Fig. 3: a step from rest to V1 for the duration on the abscissa, then the -44 mV test pulse with no
+    gap, at 5 degC. The control is a step to rest, that is, none. The division of the h rates by 3 for internal fluoride is
+    left out for an intact axon (divisor_intact, with 3 as the alternative).
+  basis: &basis38 >
+    Fig. 3 of hodgkin1952_inact (its p. 4) plots the sodium current of the test pulse "relative to normal sodium current" against
+    the duration of the conditioning step, which is the ratio of the model's two peaks. The h rates of the 1952 equations were
+    fitted to Table 1 of hodgkin1952_inact, axon 38 among them (hodgkin1952d p. 517), and that axon's tau_h and h in the table
+    come from these time courses (methods of its Figs. 1 to 3): fit quality, not a test. What the simulation adds is the
+    activation left by the conditioning step when no gap follows it, which this paper studies (pp. 4 to 8).
+  explained_by: q_val_inact_fig3
+- id: val_course_inact_fig3_m8
+  model: hh_two_pulse
+  baseline: *base38
+  perturbed: {V_cond: V1_m8_hh1952c}
+  sweep: {dt_cond: 'hodgkin1952_inact/fig3_Vm8_pts'}
+  operator: ratio
+  output: I_peak
+  against: 'hodgkin1952_inact/fig3_Vm8_pts'
+  purpose: fit_quality
+  quantities: *q38
+  conditions_ok: *cond38
+  basis: *basis38
+- id: val_course_inact_fig3_p16
+  model: hh_two_pulse
+  baseline: *base38
+  perturbed: {V_cond: V1_p16_hh1952c}
+  sweep: {dt_cond: 'hodgkin1952_inact/fig3_V16_pts'}
+  operator: ratio
+  output: I_peak
+  against: 'hodgkin1952_inact/fig3_V16_pts'
+  purpose: fit_quality
+  explained_by: q_val_inact_fig3
+  quantities: *q38
+  conditions_ok: *cond38
+  basis: *basis38
+- id: val_course_inact_fig3_p31
+  model: hh_two_pulse
+  baseline: *base38
+  perturbed: {V_cond: V1_p31_hh1952c}
+  sweep: {dt_cond: 'hodgkin1952_inact/fig3_V31_pts'}
+  operator: ratio
+  output: I_peak
+  against: 'hodgkin1952_inact/fig3_V31_pts'
+  purpose: fit_quality
+  explained_by: q_val_inact_fig3
+  quantities: *q38
+  conditions_ok: *cond38
+  basis: *basis38
+
+# --- cross-validation job with armstrong1977 (Armstrong and Bezanilla 1977, part II; this paper cites part I only) ---
+# (1) tau_h of the 1952 rates as this paper modifies them (divided by 3 for internal fluoride, Q10 of 3) against tau_h of I_Na in
+# axons perfused with fluoride. hodgkin1952d judges its own rates, undivided and at 6.3 degC, against the rows of Table V A; what
+# is tested here is the factor of 3 and the temperature scaling. (2) The change of tau_h with potential during recovery, within
+# one axon. (3) The two-pulse experiments of Fig. 6 there, simulated.
+- id: val_tauh_ab1977_AU276C_m10
+  model: hh_tau_h
+  inputs: {V: V_m10_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_AU276C_m10'
+  purpose: validation
+  joint_envelope: true
+  quantities: &qtau_ab
+    'armstrong1977/inactivation_time_constant': tau_h
+    'armstrong1977/pulse_potential': conditioning_potential
+    'armstrong1977/temperature': temperature
+  conditions_ok: &ctau_ab >
+    The potential is that of the pulse and the temperature is 8 degC, both printed there. The axons are Loligo pealei, perfused
+    with 50 to 447 mM fluoride (its Table I); this paper's are Loligo forbesi with 218 mM-KF. The factor of 3 is kept for that
+    reason, with 1 as the alternative (divisor_ab1977). No resting potential is printed for those axons (E0_ab1977), and their
+    potentials are not corrected for junction potentials (its p. 2).
+  basis: &btau_ab >
+    Page 6 takes the 1952 rates of h, divided by 3 "to account for the effect of internal fluoride" and scaled with a Q10 of 3,
+    for squid axons perfused with fluoride. armstrong1977 measured tau_h in such axons from the decay of I_Na in one pulse; this
+    paper finds that method and its own two-pulse method to give the same tau_h (p. 14). Neither paper makes this comparison, and
+    neither says that anything in the model was fitted to these axons.
+- id: val_tauh_ab1977_SE016C_0
+  model: hh_tau_h
+  inputs: {V: V_0_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE016C_0'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+- id: val_tauh_ab1977_SE036A_0
+  model: hh_tau_h
+  inputs: {V: V_0_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE036A_0'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+- id: val_tauh_ab1977_fig8_axon
+  model: hh_tau_h
+  inputs: {V: V_0_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_fig8_axon'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+  note: "possibly the axon of val_tauh_ab1977_SE036A_0 (armstrong1977/q_fig8_axon), so not a further independent axon for certain"
+- id: val_tauh_ab1977_AU276C_p10
+  model: hh_tau_h
+  inputs: {V: V_p10_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_AU276C_p10'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+- id: val_tauh_ab1977_SE016C_p10
+  model: hh_tau_h
+  inputs: {V: V_p10_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE016C_p10'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+- id: val_tauh_ab1977_SE036A_p40
+  model: hh_tau_h
+  inputs: {V: V_p40_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_SE036A_p40'
+  purpose: validation
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *ctau_ab
+  basis: *btau_ab
+- id: val_tauh_ab1977_range_p20
+  model: hh_tau_h
+  inputs: {V: V_p20_ab1977, E0: E0_ab1977, T: T_ab1977_table2A, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_range_20'
+  purpose: validation
+  explained_by: q_val_ab1977_tauh
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: &crange_ab >
+    As for Table V A (val_tauh_ab1977_AU276C_m10), except that Table II A prints no temperature: 8 degC is added, with 5 degC as
+    the alternative (T_ab1977_table2A). The interval is the printed range over the experiments: a scatter between axons, not an
+    error of one measurement.
+  basis: *btau_ab
+- id: val_tauh_ab1977_range_p80
+  model: hh_tau_h
+  inputs: {V: V_p80_ab1977, E0: E0_ab1977, T: T_ab1977_table2A, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  output: tau_h
+  against: 'armstrong1977/tauh_range_80'
+  purpose: validation
+  explained_by: q_val_ab1977_tauh
+  joint_envelope: true
+  quantities: *qtau_ab
+  conditions_ok: *crange_ab
+  basis: *btau_ab
+- id: val_recovery_ratio_ab1977_SE135C_m60
+  model: hh_tau_h
+  baseline: &brec70 {V: V_m70_ab1977, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ab1977}
+  perturbed: {V: V_m60_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_SE135C_m70'
+  perturbed_against: 'armstrong1977/tauhrec_SE135C_m60'
+  purpose: validation
+  quantities: &qrec_ab
+    'armstrong1977/inactivation_recovery_time_constant': tau_h
+    'armstrong1977/membrane_potential': conditioning_potential
+    'armstrong1977/temperature': temperature
+  conditions_ok: &crec_ab >
+    Both values are from one axon at 8 degC. alpha_h and beta_h carry one Q10 and one divisor, so both factors cancel in the ratio;
+    what is left is the dependence on potential and the unprinted resting potential (E0_ab1977). The prepulse and the test pulse of
+    Table V B are not printed; they do not enter, because in the model h relaxes with one time constant at the potential of the
+    interval. The port is named for the conditioning pulse; here it takes the potential at which h relaxes between the pulses.
+  basis: &brec_ab >
+    In the 1952 equations h is one first-order process, so inactivation is removed at a potential with tau_h = 1/(alpha_h + beta_h)
+    at that potential. armstrong1977 calls the time constant of recovery tau_h too, and measures it at two or more potentials in
+    one axon (its Table V B, p. 18). This paper uses the same rates at the potential of its gaps (p. 6). Neither paper makes the
+    comparison, and neither says that the rates were fitted to these axons.
+- id: val_recovery_ratio_ab1977_AU266A_m100
+  model: hh_tau_h
+  baseline: *brec70
+  perturbed: {V: V_m100_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_AU266A_m70'
+  perturbed_against: 'armstrong1977/tauhrec_AU266A_m100'
+  purpose: validation
+  quantities: *qrec_ab
+  conditions_ok: *crec_ab
+  basis: *brec_ab
+- id: val_recovery_ratio_ab1977_Se106A_m100
+  model: hh_tau_h
+  baseline: *brec70
+  perturbed: {V: V_m100_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_Se106A_m70'
+  perturbed_against: 'armstrong1977/tauhrec_Se106A_m100'
+  purpose: validation
+  quantities: *qrec_ab
+  conditions_ok: *crec_ab
+  basis: *brec_ab
+- id: val_recovery_ratio_ab1977_Se036B_m100
+  model: hh_tau_h
+  baseline: *brec70
+  perturbed: {V: V_m100_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_Se036B_m70'
+  perturbed_against: 'armstrong1977/tauhrec_Se036B_m100'
+  purpose: validation
+  quantities: *qrec_ab
+  conditions_ok: *crec_ab
+  basis: *brec_ab
+- id: val_recovery_ratio_ab1977_JL235B_m130
+  model: hh_tau_h
+  baseline: *brec70
+  perturbed: {V: V_m130_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_JL235B_m70'
+  perturbed_against: 'armstrong1977/tauhrec_JL235B_m130'
+  purpose: validation
+  explained_by: q_val_ab1977_recovery
+  quantities: *qrec_ab
+  conditions_ok: *crec_ab
+  basis: *brec_ab
+- id: val_recovery_ratio_ab1977_SE135C_m150
+  model: hh_tau_h
+  baseline: *brec70
+  perturbed: {V: V_m150_ab1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'armstrong1977/tauhrec_SE135C_m70'
+  perturbed_against: 'armstrong1977/tauhrec_SE135C_m150'
+  purpose: validation
+  explained_by: q_val_ab1977_recovery
+  quantities: *qrec_ab
+  conditions_ok: *crec_ab
+  basis: *brec_ab
+- id: val_two_pulse_ab1977_fig6_upper
+  model: hh_two_pulse
+  baseline: {E_hold: E_hold_ab1977, V_test: V_test_ab1977, dt_cond: dt_0, gap: gap_fig6u_ab1977, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ab1977}
+  perturbed: {dt_cond: dt_P1_ab1977}
+  sweep: {V_cond: 'armstrong1977/INa_p2_fig6u'}
+  operator: ratio
+  output: I_peak
+  against: 'armstrong1977/INa_p2_fig6u'
+  purpose: validation
+  explained_by: q_val_ab1977_two_pulse
+  quantities:
+    'armstrong1977/normalized_sodium_current_p2': peak_current_ratio
+    'armstrong1977/prepulse_potential': conditioning_potential
+    'armstrong1977/pulse_potential': test_potential
+    'armstrong1977/membrane_potential': gap_potential
+    'armstrong1977/recovery_interval': gap_length
+    'armstrong1977/temperature': temperature
+  conditions_ok: >
+    The programme is that of the inset of Fig. 6 (upper): P1 of varied potential, 0.7 ms at -70 mV, P2 to 30 mV, at 8 degC. The
+    control has no P1, as there ("no prepulse (VP1 = -70 mV)"). The length of P1 is not printed (dt_P1_ab1977). The axon was in 60 mM
+    Na with 200 mM TMA and 100 mM fluoride inside; gbar_Na and V_Na cancel in the ratio, and the factor of 3 is kept for the
+    fluoride (divisor_ab1977). The potential on the abscissa is that of P1, which is this paper's conditioning pulse.
+  basis: &b6_ab >
+    hh_two_pulse gives the peak sodium current of a test pulse after a conditioning pulse and a gap, from the 1952 equations as this
+    paper modifies them (p. 6; Figs. 3 to 5). Fig. 6 of armstrong1977 (its p. 8) plots the peak I_Na of the second of two pulses
+    relative to that with no prepulse, which is the ratio of the model's two peaks. Neither paper makes the comparison, and neither
+    says that anything in the model was fitted to these axons.
+- id: val_two_pulse_ab1977_fig6_lower
+  model: hh_two_pulse
+  baseline: {E_hold: E_hold_ab1977, V_cond: V_P1_fig6l_ab1977, V_test: V_test_ab1977, dt_cond: dt_0, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ab1977, T: T_ab1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ab1977}
+  perturbed: {dt_cond: dt_P1_ab1977}
+  sweep: {gap: 'armstrong1977/INa_p2_fig6l'}
+  operator: ratio
+  output: I_peak
+  against: 'armstrong1977/INa_p2_fig6l'
+  purpose: validation
+  explained_by: q_val_ab1977_two_pulse
+  quantities:
+    'armstrong1977/normalized_sodium_current_p2': peak_current_ratio
+    'armstrong1977/recovery_interval': gap_length
+    'armstrong1977/membrane_potential': gap_potential
+    'armstrong1977/temperature': temperature
+  conditions_ok: >
+    Recovery is at -70 mV and 8 degC, as printed. Neither the potential nor the length of P1, nor the potential of P2, is printed for
+    this panel; all three are added with alternatives (V_P1_fig6l_ab1977, dt_P1_ab1977, V_test_ab1977). gbar_Na and V_Na cancel in
+    the ratio, and the factor of 3 is kept for the 100 mM fluoride inside (divisor_ab1977).
+  basis: *b6_ab
+
+# --- cross-validation job with vandenberg1991 (Vandenberg and Bezanilla 1991, which cites this paper on its p. 1) ---
+# Its Fig. 11 plots time constants of recovery measured by Keynes (1986) and by Bezanilla and Armstrong (1977). Keynes's are used;
+# why the others are not is in q_val_vandenberg1991_unused.
+- id: val_recovery_tau_keynes
+  model: hh_tau_h
+  inputs: {E0: E0_keynes, T: T_keynes, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_keynes}
+  sweep: {V: 'vandenberg1991/tau_rec_keynes'}
+  output: tau_h
+  against: 'vandenberg1991/tau_rec_keynes'
+  purpose: validation
+  joint_envelope: true
+  quantities:
+    'vandenberg1991/recovery_time_constant': tau_h
+    'vandenberg1991/membrane_potential': conditioning_potential
+  conditions_ok: >
+    The data are plotted 15 mV negative of where they were measured, and the zero of the 1952 equations is moved with them (E0_keynes).
+    vandenberg1991 prints neither the temperature nor the internal solution of Keynes's axons; both are added with alternatives (T_keynes,
+    divisor_keynes). The port is named for the conditioning pulse; here it takes the potential at which h relaxes between the pulses.
+  basis: >
+    In the 1952 equations h is one first-order process, so inactivation is removed at a potential with tau_h = 1/(alpha_h + beta_h) at
+    that potential; this paper uses the same rates at the potential of its gaps (p. 6). vandenberg1991 (its p. 12) describes the data as
+    "published rates of recovery from inactivation" from perfused squid axons under voltage clamp. Neither paper makes the comparison,
+    and nothing in the model is said to be fitted to these data.
+
+# --- cross-validation job with bezanilla1977 (Bezanilla and Armstrong 1977, part I, whose delayed onset this paper disputes) ---
+# (1) The delayed onset of Fig. 4 there: this paper says it comes from testing with no gap. (2) tau_h against potential (Fig. 5) and
+# its change with temperature (Table II). (3) Steady state (Fig. 8) and recovery (Fig. 9), as two-pulse experiments.
+- id: val_onset_ba1977_fig4_m55
+  model: hh_two_pulse
+  baseline: {E_hold: E_start_m55_ba1977, V_cond: V_none_m55_ba1977, V_test: V_test_fig4_ba1977, gap: gap_none, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ba1977, T: T_2_ba1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {V_cond: V_cond_fig4_ba1977}
+  sweep: {dt_cond: 'bezanilla1977/Itest_fig4_m55'}
+  operator: ratio
+  output: I_peak
+  against: 'bezanilla1977/Itest_fig4_m55'
+  purpose: validation
+  joint_envelope: true
+  explained_by: q_val_ba1977_onset
+  quantities: &q4_ba
+    'bezanilla1977/normalized_test_current': peak_current_ratio
+    'bezanilla1977/pulse_duration': conditioning_duration
+    'bezanilla1977/prepulse_potential': conditioning_potential
+    'bezanilla1977/test_potential': test_potential
+    'bezanilla1977/starting_potential': holding_potential
+    'bezanilla1977/temperature': temperature
+  conditions_ok: &c4_ba >
+    The programme is that of Fig. 4 there: from the starting potential to -30 mV for the duration on the abscissa, then the test pulse
+    to 0 mV, at 2 degC. No gap is printed there; none is run, as this paper describes the experiment (p. 17). The starting potential was
+    held for 10 ms only, from -65 mV, while the model starts in its steady state; the h it starts from largely cancels in
+    the ratio. gbar_Na and V_Na cancel as well. The axon was injected with 450 CsF, so the factor of 3 is kept (divisor_ba1977).
+  basis: &b4_ba >
+    p. 17: "Bezanilla & Armstrong used a conditioning pulse immediately followed by a test pulse", and "The delay is due to the
+    increase of m, the Na activation variable, during the conditioning pulse". The paper shows this on its own axons and
+    calculations (Figs. 2 to 5) and never runs the calculation for the experiment it disputes. Fig. 4 of bezanilla1977 plots the peak
+    I_Na of the second pulse relative to that with no prepulse, which is the ratio of the model's two peaks.
+- id: val_onset_ba1977_fig4_m140
+  model: hh_two_pulse
+  baseline: {E_hold: E_start_m140_ba1977, V_cond: V_none_m140_ba1977, V_test: V_test_fig4_ba1977, gap: gap_none, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ba1977, T: T_2_ba1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {V_cond: V_cond_fig4_ba1977}
+  sweep: {dt_cond: 'bezanilla1977/Itest_fig4_m140'}
+  operator: ratio
+  output: I_peak
+  against: 'bezanilla1977/Itest_fig4_m140'
+  purpose: validation
+  joint_envelope: true
+  explained_by: q_val_ba1977_onset
+  quantities: *q4_ba
+  conditions_ok: *c4_ba
+  basis: *b4_ba
+- id: val_tauh_ba1977_fig5_open
+  model: hh_tau_h
+  inputs: &i5_ba {E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ba1977}
+  sweep: {V: 'bezanilla1977/tauh_fig5_open'}
+  output: tau_h
+  against: 'bezanilla1977/tauh_fig5_open'
+  purpose: validation
+  joint_envelope: true
+  quantities: &q5h_ba
+    'bezanilla1977/tau_h_one_pulse': tau_h
+    'bezanilla1977/membrane_potential': conditioning_potential
+    'bezanilla1977/temperature': temperature
+  conditions_ok: &c5_ba >
+    The potential is that of the pulse and the temperature 8 degC, both printed there. The axons were perfused with 200 TMA, which
+    contains 200 mM fluoride (its Table I); this paper's had 218 mM-KF. The factor of 3 is kept for that reason, with 1 as the
+    alternative (divisor_ba1977). No resting potential is printed (E0_ba1977), and the potentials are not corrected for junction potentials.
+  basis: &b5_ba >
+    Page 6 takes the 1952 rates of h, divided by 3 "to account for the effect of internal fluoride" and scaled with a Q10 of 3, for
+    squid axons perfused with fluoride. bezanilla1977 measured the time constant of inactivation in such axons, from the decay of I_Na
+    in one pulse and with two pulses; this paper finds the two methods to give the same tau_h (p. 14). Neither paper makes this
+    comparison, and nothing in the model is said to be fitted to these axons.
+- id: val_tauh_ba1977_fig5_filled
+  model: hh_tau_h
+  inputs: *i5_ba
+  sweep: {V: 'bezanilla1977/tauh_fig5_filled'}
+  output: tau_h
+  against: 'bezanilla1977/tauh_fig5_filled'
+  purpose: validation
+  joint_envelope: true
+  quantities: *q5h_ba
+  conditions_ok: *c5_ba
+  basis: *b5_ba
+- id: val_tauh_ba1977_fig5_tri
+  model: hh_tau_h
+  inputs: *i5_ba
+  sweep: {V: 'bezanilla1977/tauh_fig5_tri'}
+  output: tau_h
+  against: 'bezanilla1977/tauh_fig5_tri'
+  purpose: validation
+  joint_envelope: true
+  quantities: *q5h_ba
+  conditions_ok: *c5_ba
+  basis: *b5_ba
+- id: val_tauc_ba1977_fig5_tri
+  model: hh_tau_h
+  inputs: *i5_ba
+  sweep: {V: 'bezanilla1977/tauc_fig5_tri'}
+  output: tau_h
+  against: 'bezanilla1977/tauc_fig5_tri'
+  purpose: validation
+  joint_envelope: true
+  quantities: &q5c_ba
+    'bezanilla1977/tau_c_two_pulse': tau_h
+    'bezanilla1977/membrane_potential': conditioning_potential
+    'bezanilla1977/temperature': temperature
+  conditions_ok: *c5_ba
+  basis: *b5_ba
+  note: "the axon of val_tauh_ba1977_fig5_tri, by the two-pulse method: not a further independent axon"
+- id: val_tauh_T_ba1977_m45
+  model: hh_tau_h
+  baseline: &T45_ba {V: V_m45_ba1977, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauh_m45_8C'
+  perturbed_against: 'bezanilla1977/tauh_m45_15C'
+  purpose: validation
+  quantities: *q5h_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: &cT_ba >
+    The contrast is that of Table II there, 8 against 15 degC at one potential. The two temperatures are two axons, and the solutions and
+    the holding potential of the 15 degC axon are not printed, so the measured ratio holds the difference between axons as well. In
+    the model alpha_h and beta_h carry one Q10 and one divisor: the potential, the resting potential and the divisor all cancel, and the
+    ratio is 3^(-0.7) at every potential.
+  basis: &bT_ba >
+    Page 6 scales the rates of h with "a Q10 of 3". Table II of bezanilla1977 (its p. 10) gives the time constant of inactivation at the
+    same three potentials at 8 and 15 degC, by both methods: a test of that Q10 apart from the factor of 3 and the resting potential.
+    Neither paper makes the comparison.
+- id: val_tauh_T_ba1977_m40
+  model: hh_tau_h
+  baseline: &T40_ba {V: V_m40_ba1977, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauh_m40_8C'
+  perturbed_against: 'bezanilla1977/tauh_m40_15C'
+  purpose: validation
+  quantities: *q5h_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: *cT_ba
+  basis: *bT_ba
+- id: val_tauh_T_ba1977_m35
+  model: hh_tau_h
+  baseline: &T35_ba {V: V_m35_ba1977, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauh_m35_8C'
+  perturbed_against: 'bezanilla1977/tauh_m35_15C'
+  purpose: validation
+  quantities: *q5h_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: *cT_ba
+  basis: *bT_ba
+- id: val_tauc_T_ba1977_m45
+  model: hh_tau_h
+  baseline: *T45_ba
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauc_m45_8C'
+  perturbed_against: 'bezanilla1977/tauc_m45_15C'
+  purpose: validation
+  quantities: *q5c_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: *cT_ba
+  basis: *bT_ba
+- id: val_tauc_T_ba1977_m40
+  model: hh_tau_h
+  baseline: *T40_ba
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauc_m40_8C'
+  perturbed_against: 'bezanilla1977/tauc_m40_15C'
+  purpose: validation
+  quantities: *q5c_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: *cT_ba
+  basis: *bT_ba
+- id: val_tauc_T_ba1977_m35
+  model: hh_tau_h
+  baseline: *T35_ba
+  perturbed: {T: T_15_ba1977}
+  operator: ratio
+  output: tau_h
+  baseline_against: 'bezanilla1977/tauc_m35_8C'
+  perturbed_against: 'bezanilla1977/tauc_m35_15C'
+  purpose: validation
+  quantities: *q5c_ba
+  explained_by: q_val_ba1977_q10
+  conditions_ok: *cT_ba
+  basis: *bT_ba
+- id: val_two_pulse_ba1977_fig8
+  model: hh_two_pulse
+  baseline: {E_hold: V_hold_fig8_ba1977, V_test: V_test_fig8_ba1977, dt_cond: dt_0, gap: gap_fig8_ba1977, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {dt_cond: dt_fig8_ba1977}
+  sweep: {V_cond: 'bezanilla1977/I_fig8'}
+  operator: ratio
+  output: I_peak
+  against: 'bezanilla1977/I_fig8'
+  purpose: validation
+  explained_by: q_val_ba1977_two_pulse
+  joint_envelope: true
+  quantities:
+    'bezanilla1977/normalized_test_current': peak_current_ratio
+    'bezanilla1977/prepulse_potential': conditioning_potential
+    'bezanilla1977/pulse_duration': conditioning_duration
+    'bezanilla1977/gap_duration': gap_length
+    'bezanilla1977/return_potential': gap_potential
+    'bezanilla1977/test_potential': test_potential
+    'bezanilla1977/holding_potential': holding_potential
+    'bezanilla1977/temperature': temperature
+  conditions_ok: >
+    The programme is that of the legend of Fig. 8 there: a first pulse of 40 ms, 0.7 ms at -70 mV, a second pulse to 30 mV, held at -70
+    mV, at 8 degC; the control has no first pulse. gbar_Na and V_Na cancel in the ratio, and the factor of 3 is kept for the 200 mM
+    fluoride inside (divisor_ba1977).
+  basis: &b8_ba >
+    hh_two_pulse gives the peak sodium current of a test pulse after a conditioning pulse and a gap, from the 1952 equations as this
+    paper modifies them (p. 6; Figs. 3 to 5). The figure of bezanilla1977 plots the peak I_Na of the second of two pulses relative to
+    that with no first pulse, which is the ratio of the model's two peaks. Neither paper makes the comparison, and nothing in the
+    model is said to be fitted to these axons.
+- id: val_recovery_ba1977_fig9_m70
+  model: hh_two_pulse
+  baseline: {E_hold: E_rec_m70_ba1977, V_cond: V_pre_fig9_ba1977, V_test: V_test_fig9_ba1977, dt_cond: dt_0, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {dt_cond: dt_fig9_ba1977}
+  sweep: {gap: 'bezanilla1977/Irec_fig9_m70'}
+  operator: ratio
+  output: I_peak
+  against: 'bezanilla1977/Irec_fig9_m70'
+  purpose: validation
+  explained_by: q_val_ba1977_two_pulse
+  joint_envelope: true
+  quantities: &q9_ba
+    'bezanilla1977/normalized_test_current': peak_current_ratio
+    'bezanilla1977/recovery_interval': gap_length
+    'bezanilla1977/membrane_potential': gap_potential
+    'bezanilla1977/prepulse_potential': conditioning_potential
+    'bezanilla1977/pulse_duration': conditioning_duration
+    'bezanilla1977/test_potential': test_potential
+    'bezanilla1977/temperature': temperature
+  conditions_ok: &c9_ba >
+    Prepulse and test pulse go to 10 mV, the prepulse lasts 10 ms and recovery runs at the potential named, at 8 degC, all printed
+    there. The holding potential of Fig. 9 is not printed; the model has one level before and between the pulses, the recovery
+    potential, so its control also starts from there. The axon had 50 mM fluoride inside (125 TMA), a quarter of this paper's, so the
+    factor of 3 may be too large for it (divisor_ba1977 has 1 as the alternative). gbar_Na and V_Na cancel in the ratio.
+  basis: *b8_ba
+- id: val_recovery_ba1977_fig9_m130
+  model: hh_two_pulse
+  baseline: {E_hold: E_rec_m130_ba1977, V_cond: V_pre_fig9_ba1977, V_test: V_test_fig9_ba1977, dt_cond: dt_0, gbar_Na: gNa_50, V_Na: V_Na_60, E0: E0_ba1977, T: T_8_ba1977, T_ref: T_ref_HH, q10_m: q10_m_added, q10_h: q10_h_3, divisor: divisor_ba1977}
+  perturbed: {dt_cond: dt_fig9_ba1977}
+  sweep: {gap: 'bezanilla1977/Irec_fig9_m130'}
+  operator: ratio
+  output: I_peak
+  against: 'bezanilla1977/Irec_fig9_m130'
+  purpose: validation
+  explained_by: q_val_ba1977_two_pulse
+  joint_envelope: true
+  quantities: *q9_ba
+  conditions_ok: *c9_ba
+  basis: *b8_ba

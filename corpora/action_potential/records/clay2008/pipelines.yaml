@@ -1,0 +1,18 @@
+# ---- added by the cross-validation job with clay2005 (2026-12-23) ----
+# The curves of Fig. 5 are scaled to the end-of-step current I_o of the record they are drawn on. Here I_o is
+# itself predicted, by this paper's own end-of-step formula (p. 3), so nothing is taken from the record to be judged.
+- id: ik_step_unscaled
+  name: "I_K after a voltage step: the time course of Fig. 5 scaled by the I_o the revised model predicts"
+  inputs:
+    V: {quantity: membrane_potential, unit: mV}
+    Vh: {quantity: holding_potential, unit: mV}
+    t: {quantity: time_after_step, unit: ms}
+  stages:
+    - id: level
+      model: io_revised
+      inputs: {V: $V, Vo: Vo_revised, Isat: Isat_ghk, EK: EK_ghk, kTq: kTq}
+    - id: course
+      model: ik_kinetics_fig5
+      inputs: {t: $t, Vstep: $V, Vh: $Vh, Vo: Vo_revised, Io: level.Io}
+  outputs: {IK: course.IK}
+  basis: "Eq. 3.3 (p. 3), I_K = n^4(V,t) delta q N_K GHK[(V - E_K)]: I_o = n_oo^4(V) delta q N_K GHK gives the level (p. 3) and the Fig. 5 caption the time course (p. 4), both with V_o = 19.7 mV"

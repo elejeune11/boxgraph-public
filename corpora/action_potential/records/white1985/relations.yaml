@@ -1,0 +1,160 @@
+# mapping: b's input symbol -> expression in a's input symbols, in each model's port units
+# Relation to Cole & Moore (1960). This paper cites them only for the delay of the ionic current after a hyperpolarizing
+# prepulse (p. 4, p. 9) and names the shift after them (p. 12, p. 13). It takes no equation and no value from them, so
+# no relation is entered as stated and there is nothing to link in cited.yaml.
+- id: rel_sequential_five_states_cole_power4
+  kind: reduces_to
+  a: white1985/sequential_currents
+  b: cole1960/rise_power
+  mapping:
+    # (alpha + beta) t + ln[n_inf/(n_inf - n0)], with n0 the value of n at the end of the prepulse
+    t: >-
+      20836619.12333*T*(exp(-WAl + 5.80225906077504*zl*V/T) + exp(-WB1 - 5.80225906077504*zl*V/T))*t
+      - log(1 - (1 + exp(WAl - WB1 - 11.60451812155008*zl*V/T))
+      *(1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_pre/T))
+      + (1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_hold/T)) - 1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_pre/T)))
+      *exp(-20836619.12333*T*(exp(-WAl + 5.80225906077504*zl*V_pre/T) + exp(-WB1 - 5.80225906077504*zl*V_pre/T))*t_pre)))
+    x: "4"
+  output_map: {I: I_K}
+  limit:
+    n: "5"
+    z1: "1.25"
+    zm: "1.25"
+    zp: "1.25"
+    zl: "1.25"
+    WA1: "20.8137056388801094"   # 22.2 - ln 4
+    WAm: "21.1013877113318902"   # 22.2 - ln 3
+    WAp: "21.5068528194400547"   # 22.2 - ln 2
+    WAl: "22.2"
+    WB1: "24.0"
+    WBm: "23.3068528194400547"   # 24.0 - ln 2
+    WBp: "22.9013877113318902"   # 24.0 - ln 3
+    WBl: "22.6137056388801094"   # 24.0 - ln 4
+  regime:
+    n: [5, 16]
+    z1: [0.33, 1.25]
+    zm: [0.303, 1.25]
+    zp: [0.33, 1.25]
+    zl: [0.66, 1.25]
+    WA1: [20, 23]
+    WAm: [18, 22]
+    WAp: [20, 22]
+    WAl: [19, 23]
+    WB1: [21, 24]
+    WBm: [19, 24]
+    WBp: [22, 24]
+    WBl: [20, 23]
+    T: [283.15, 293.15]
+    V_hold: [-70, -50]
+    V_pre: [-200, -60]
+    t_pre: [0, 5]
+    t_ref: [5, 5]
+    V: [0, 50]
+    t: [0.2, 5]
+  provenance: proposed
+  reason: >
+    This paper models activation as a linear chain of closed states ending in one open state (p. 12, Appendix) and rejects
+    the Hodgkin-Huxley n^4 scheme (p. 10). Cole and Moore write that scheme's current as I = I_inf [1 - exp(-t/tau)]^4,
+    displaced in time by t0 when n does not start from zero (Eqs. 2 and 3). Four identical, independent particles are
+    themselves a linear chain of five states with forward rates 4a, 3a, 2a, a and backward rates b, 2b, 3b, 4b. So the
+    chain of this paper, with five states, equal charges and barriers that differ only by the logarithms of 1 to 4,
+    should give Cole and Moore's curve, and a prepulse should do nothing but displace it by t0. Neither paper says so.
+  assumptions:
+    - "the 16-state model of Table AI is not this case: there the first step is the slowest, while in the n^4 chain it has the largest forward rate factor. The relation says what the two model forms share; it does not say that the paper's fitted model is a power law"
+    - "it does not reach Cole and Moore's power 25 (Eq. 5): that needs 25 steps with 25 different rate factors, and the model as entered gives all steps between the first and the last two the same rates"
+    - "tau = 1/(a + b) of one particle at the test potential, with a and b from Eqs. A1a and A1b; n0 follows from the holding potential, the prepulse potential and the prepulse duration by the same first-order equation, and t0 = tau ln[n_inf/(n_inf - n0)] is Cole and Moore's definition under Eq. 3 (p. 2)"
+    - "constants added: the charge of 1.25 e per step is the paper's total of 5 e per channel (p. 14) shared by four steps; the barriers 22.2 and 24.0 kT of one particle are chosen here so that tau at 0 mV is about 0.6 ms. The limit needs numbers; neither paper prints these"
+    - "both currents are relative to their final value at the test potential, at a fixed driving force"
+    - "regime added: holding near this paper's -60 mV, prepulses over about the range of Cole and Moore's (to about -200 mV) lasting up to this paper's 5 ms, and test potentials from 0 to 50 mV, where n rises from its initial value"
+# Relations to Hodgkin & Huxley (1952), record hodgkin1952d. This paper takes from it the n^4 scheme of the K channel, draws two
+# predictions from it and rejects it (p. 10). The one value taken, the power 4 (p_n4), has no datum in hodgkin1952d (the 4 is
+# part of eqn. 6 there), so there is nothing to link in cited.yaml. Not entered:
+# - n4_gating_tail, the rule tau_g(OFF) = 4 tau_K(OFF), takes and gives whole curves, which cannot be tested; the same rule on
+#   single values is the helper n4_ionic_tail, related below.
+# - "the ON gating currents should follow a single exponential with a time constant tau" (p. 10): Hodgkin and Huxley give no
+#   gating current, so there is no model there to relate it to.
+# - sequential_gating_peak against hh_anode_break, the pair suggested by their shape: only the dimensions of some ports agree.
+#   One is the time to peak of the K channel gating current in a voltage clamp, the other the features of an action potential
+#   after release from hyperpolarization.
+# - limiting_slope_charge and sequential_foot_steepness against efold_charge: the same argument, a conductance rising e-fold in
+#   kT/(z e), but Hodgkin and Huxley make it for sodium (p. 504 there), this paper does not refer to it, and the two single
+#   quotients are solved for different quantities (a charge here, a voltage there).
+- id: rel_hh_eqn11_tail_four_times_faster
+  kind: derived_from
+  a: hodgkin1952d/gk_eqn11
+  b: white1985/n4_ionic_tail
+  mapping: {g0: "gK0", p: "4", tau_g: "tau_n", t: "t"}
+  steps: ["subs: gKinf = 0"]
+  regime: {gK0: [1, 45], gKinf: [0.001, 0.1], tau_n: [1, 10], t: [0.1, 10]}
+  provenance: stated
+  citation: {page: 10, printed_page: "548", quote: "will be four times that of the ionic tail", where: "text, on 'The Hodgkin-Huxley (1952) n4 scheme'"}
+  assumptions:
+    - "n4_ionic_tail is a helper model added for this relation: the rule this paper gives in words, on single values"
+    - "the tail is taken at a potential where the conductance falls to zero (g_Koo = 0 in eqn. 11); with a conductance left at the end the tail is a sum of four exponentials and the factor of four does not hold exactly. This paper does not say so"
+    - "the gating current is the movement of the n particles, so its time constant is tau_n; this is this paper's reading, Hodgkin and Huxley give no gating current"
+    - "the relation says what the n^4 scheme predicts, not what the axon does: this paper finds tau_g = tau_K and rejects the scheme (Fig. 5; val_n4_off)"
+    - "regime added: conductances up to this paper's gmax of about 45 mS/cm2, tau_n of 1 to 10 ms; it only samples the check of the symbolic forms against the code"
+- id: rel_sequential_five_states_hh_eqn11
+  kind: reduces_to
+  a: white1985/sequential_currents
+  b: hodgkin1952d/gk_eqn11_fraction
+  mapping:
+    # with a, b the rates of one particle: a = (kT/h) exp(-WAl + zl eV/2kT), b = (kT/h) exp(-WB1 - zl eV/2kT)
+    gKinf: "(1 + exp(WAl - WB1 - 11.60451812155008*zl*V/T))**(-4)"
+    gK0: >-
+      (1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_pre/T))
+      + (1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_hold/T)) - 1/(1 + exp(WAl - WB1 - 11.60451812155008*zl*V_pre/T)))
+      *exp(-20836619.12333*T*(exp(-WAl + 5.80225906077504*zl*V_pre/T) + exp(-WB1 - 5.80225906077504*zl*V_pre/T))*t_pre))**4
+    tau_n: "1/(20836619.12333*T*(exp(-WAl + 5.80225906077504*zl*V/T) + exp(-WB1 - 5.80225906077504*zl*V/T)))"
+    t: "t"
+  output_map: {gK_frac: I_K}
+  limit:
+    n: "5"
+    z1: "1.25"
+    zm: "1.25"
+    zp: "1.25"
+    zl: "1.25"
+    WA1: "20.8137056388801094"   # 22.2 - ln 4
+    WAm: "21.1013877113318902"   # 22.2 - ln 3
+    WAp: "21.5068528194400547"   # 22.2 - ln 2
+    WAl: "22.2"
+    WB1: "24.0"
+    WBm: "23.3068528194400547"   # 24.0 - ln 2
+    WBp: "22.9013877113318902"   # 24.0 - ln 3
+    WBl: "22.6137056388801094"   # 24.0 - ln 4
+  regime:
+    n: [5, 16]
+    z1: [0.33, 1.25]
+    zm: [0.303, 1.25]
+    zp: [0.33, 1.25]
+    zl: [0.66, 1.25]
+    WA1: [20, 23]
+    WAm: [18, 22]
+    WAp: [20, 22]
+    WAl: [19, 23]
+    WB1: [21, 24]
+    WBm: [19, 24]
+    WBp: [22, 24]
+    WBl: [20, 23]
+    T: [283.15, 293.15]
+    V_hold: [-70, 0]
+    V_pre: [-120, -60]
+    t_pre: [0, 5]
+    t_ref: [5, 5]
+    V: [-60, 50]
+    t: [0.1, 5]
+  provenance: proposed
+  reason: >
+    This paper rejects the Hodgkin-Huxley n^4 scheme (p. 10) and puts a linear chain of closed states ending in one open state
+    in its place (p. 11-12, Appendix). It does not say how the two forms are connected. Four identical, independent particles
+    are themselves such a chain, of five states with forward rates 4a, 3a, 2a, a and backward rates b, 2b, 3b, 4b. So with
+    five states, equal charges and barriers that differ only by the logarithms of 1 to 4, the chain should give Hodgkin and
+    Huxley's eqn. (11) for the potassium conductance after a voltage step, whether it rises or falls. What this paper changes
+    is then the number of steps and their rates, not the form of the scheme.
+  assumptions:
+    - "the 16-state model of Table AI is not this case: there the first step is the slowest, while in the n^4 chain it has the largest forward rate factor. The relation says what the two model forms share; it does not say that the paper's fitted model is the n^4 scheme"
+    - "tau_n = 1/(a + b) of one particle at the test potential, with a and b from Eqs. A1a and A1b; the rates are therefore exponentials of the potential, which beta_n of Hodgkin and Huxley is and alpha_n (eqn. 12 there) is not, so eqn. (11) is reached but not their rate constants"
+    - "conductances enter only as fractions here, so g_Koo and g_K0 are taken as n^4 with a maximal conductance of 1 mS/cm2, which cancels; n at the start of the test step follows from the holding potential and the prepulse by the same first-order equation"
+    - "constants added: the charge of 1.25 e per step is the paper's total of 5 e per channel (p. 14) shared by four steps; the barriers 22.2 and 24.0 kT of one particle are chosen here so that tau at 0 mV is about 0.6 ms. The limit needs numbers; neither paper prints these"
+    - "both currents are relative to their final value at the test potential, at a fixed driving force"
+    - "regime added: holding from -70 to 0 mV, prepulses at -120 to -60 mV lasting up to this paper's 5 ms, and test potentials from -60 mV (tails) to +50 mV"

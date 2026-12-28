@@ -15,6 +15,21 @@ reads Figs. 2, 3b, 5, 7 and 8 (`q_figures_read`).
 
 - **Fig. 1** (p. 4), voltage-clamp current records of B27: left out, raw current traces with
   only scale bars.
+- **Fig. 1**, read later on request (2026-12-22; replaces the "left out" above): `fig1_records`, all
+  ten records (-41 to 79 mV) in one reading, each point's note naming its record: three points on the
+  falling limb, the peak, then fixed times to 30 msec (the 79 mV record from its start; 56 and 57 mV
+  at the fixed times only). Each record is one connected line of ink, apart from the others.
+  Calibrated on the two scale bars: 0.25 mA/cm2 = 171 px, 5 msec = 182 px. Two bars give no tick
+  misfit; their length is known to about 1% (half a line width at the free end), and that is in the
+  intervals. Zero current is the line before each step (the figure marks no zero); zero time is the
+  step, between the end of that line and the start of the record, known to 0.1 to 0.15 msec (in each
+  note with the time error, not in the current's interval). The page is turned by about 0.007
+  (the step moves left down the page); this is not corrected but widens the intervals with the time
+  from the step. The short outward start of the records to 39 mV is not read.
+  Checked against the same axon in Fig. 2b: the peaks at -21, -11, -1, 19, 39 and 79 mV and the
+  late currents at 25 msec agree within the two intervals, which supports the zero taken. The peaks
+  at -41 and -31 mV do not: -0.076 and -0.249 here, -0.041 and -0.218 mA/cm2 in Fig. 2b.
+  No model in the record predicts a current record, so there is no run or comparison.
 - **Fig. 2a** (p. 5), axon B33 (TEA+), I-V in ASW: read. `fig2a_peak` (open circles, 11 points),
   `fig2a_late` (open squares, late 15 ms, 10), `fig2a_leak` (filled circles, 3),
   `fig2a_inst` (filled triangles, instantaneous Na+, 6). Ticks 0.8 ... -1.0 mA/cm2 and -80 ... 80

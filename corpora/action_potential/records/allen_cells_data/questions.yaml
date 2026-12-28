@@ -1,3 +1,245 @@
+# --- audit of 2026-12-23: every Long Square, Ramp and Noise sweep ---
+- id: q_testable_models
+  kind: choice
+  about: [long_square_features, ramp_features, noise_features, ls_fi_table_518290966, ls_amp_table_518290966, 'teeter2018/glif1', 'teeter2018/glif3', 'teeter2018/glif_rheobase', 'goncalves_code/hh_code_features', 'goncalves2020/hh_pospischil', 'pospischil2008/cell_pulse', 'pospischil_code/cell_port', 'bernaerts_code/hh_v1_released', 'bernaerts2025/hh_bernaerts', 'izhikevich2003/neuron_step_shared', 'drion2015/cs_f_iapp', 'gouwens2018/fi_features']
+  text: >
+    Which models of other records the data on all sweeps could test, and what each would need. No validation is
+    entered. The measured series are ls_fi_table_* (spikes against step amplitude; the steps with no spike are in
+    ls_amp_table_* only), ls_nspk_table_*, ls_vpeak_table_*, the noise and ramp counts, and the ef_* features;
+    latency, first and steady rates, R_in, tau, rest and the agreement of the noise repeats are outputs of this
+    record's runs ('<record>/<run>.<output>').
+    (1) teeter2018/glif1 to glif5 take a current in pA and give spike count, first spike time and rate: the
+    nearest match. They need R, C, E_L, Theta_inf, the reset and the refractory time of each cell; teeter2018
+    prints medians over transgenic lines only. R, C = tau/R and E_L could be set from this record's passive
+    values, and Theta_inf from the rheobase; the f-I curve above rheobase would then be the test. The same values
+    could test glif_rheobase. The explained variance on the noise needs the noise current itself as input, which
+    is in the NWB files and is not recorded (no samples are written here); the models as entered take a constant
+    current.
+    (2) goncalves_code/hh_code_features gives a spike count and a resting potential for a step. It needs each
+    cell's eight parameters, which nobody prints or releases. Fitted to the one sweep per cell that
+    goncalves2020 used, it could be tested on the same cell's other amplitudes, which that fit did not see: a
+    validation, where the fitted sweep gives fit quality only. goncalves2020/hh_pospischil is not runnable.
+    (3) pospischil2008/cell_pulse and pospischil_code/cell_port take a pulse in nA, but their parameter sets are
+    of other cells; each would need a set for one of these cells (area, leak, V_T, conductances).
+    (4) bernaerts_code/hh_v1_released is of mouse visual cortex with a 1 s step fixed in the code; it needs
+    a parameter set per cell and the recording temperature (q_conditions_not_in_folder), and gives latency as a
+    logarithm. bernaerts2025/hh_bernaerts is not runnable.
+    (5) izhikevich2003/neuron_step_shared and drion2015/cs_f_iapp take a dimensionless current and a current
+    density: they need a scale or a membrane area, so only the shape of the f-I curve (or the rate at onset over
+    the top rate) could be compared.
+    (6) gouwens2018/fi_features is a processing model: it could be run on run_ls_*.rate to compare two
+    definitions of rheobase and slope, not to test a neuron. Its biophysical models are not in the corpus.
+    Earlier questions of this record (q_no_crossval_*, q_no_validation_goncalves_code) say that the record has
+    no measured datum and one sweep per cell. That was so when they were written and no longer is; their other
+    reasons (no parameter set for a named cell) still hold.
+  citation: {none: "the reader's survey of the corpus's records"}
+- id: q_ef_input_resistance
+  kind: unexplained_difference
+  about: [long_square_features, ef_ri_518290966, ef_ri_509881736, ef_ri_566517779, ef_ri_567399060, ef_ri_569469018, ef_ri_532571720, ef_ri_555060623, ef_ri_534524026, ef_ri_532355382, ef_ri_526950199]
+  text: >
+    The metadata's ef__ri and the runs' r_in differ by 0.7% to 3.6%, with either sign. teeter2018 (p. 14) prints
+    the slope of "the peak voltage deflection" against amplitude for steps of -10 to -90 pA; the run takes the
+    deflection from the potential before each step. The metadata values are instead the slope of the peak
+    potential itself, with no baseline taken off: a line through the sweep tables' own peak_deflection (an
+    absolute potential, in spite of its name) over the same steps gives ef__ri in all ten cells. So a drift of
+    the resting level from step to step enters ef__ri as resistance. The definition of the run was not changed.
+    The run's r_in_steady, from the end of the step, is a third number: it is below r_in in nine cells, where the
+    response sags, and by about a fifth in 567399060, 569469018 and 526950199.
+  citation: {file: full_sweeps/specimen_518290966_metadata.json, lines: "22", quote: "\"ef__ri\": 125.781327486038"}
+- id: q_ef_fi_slope
+  kind: unexplained_difference
+  about: [long_square_features, ef_slope_518290966, ef_slope_509881736, ef_slope_566517779, ef_slope_567399060, ef_slope_569469018, ef_slope_532571720, ef_slope_555060623, ef_slope_534524026, ef_slope_532355382, ef_slope_526950199]
+  text: >
+    The metadata's ef__f_i_curve_slope and the runs' slope differ by 0.3% to 11%. teeter2018 (p. 14) fits a line
+    to the supra-threshold part of the curve of average rate against amplitude and does not say what is done
+    with repeats of one amplitude. The run averages them first, so that every amplitude weighs the same. The
+    metadata values are the line through every sweep with a spike, one point each: the tables' num_spikes
+    against amplitude give ef__f_i_curve_slope in all ten cells. Most repeats are at the lowest firing
+    amplitudes, which therefore weigh more there and usually make the slope steeper. The definition of the run
+    was not changed. (ls_fi_table_* holds exactly those points.)
+  citation: {file: full_sweeps/specimen_518290966_metadata.json, lines: "19", quote: "\"ef__f_i_curve_slope\": 0.157618215458308"}
+- id: q_ef_tau
+  kind: unexplained_difference
+  about: [long_square_features, ef_tau_518290966, ef_tau_509881736, ef_tau_566517779, ef_tau_567399060, ef_tau_569469018, ef_tau_532571720, ef_tau_555060623, ef_tau_534524026, ef_tau_532355382, ef_tau_526950199]
+  text: >
+    The run follows teeter2018's definition of tau (p. 14: mean of single-exponential fits from 10% of the peak
+    deflection to the peak, steps of -10 to -90 pA). In nine cells it equals ef__tau to better than 0.02%; the
+    values are "not reproduced" only because the file prints 15 digits of a fit. In 509881736 it is 17.0 ms
+    against 15.3 ms: there the peak of the -10 pA sweep (32) comes 989 ms into the step, on a slow drift, and
+    its fit has no best time constant between 0.5 and 1000 ms. The run leaves such a sweep out of the mean; what the
+    Allen pipeline did with it the folder does not say. The fitted time constant also grows as the step gets
+    smaller (in 509881736 from 14 ms at -90 pA to 20 ms at -30 pA), so the mean depends on the steps used.
+  citation: {file: full_sweeps/specimen_509881736_metadata.json, lines: "23", quote: "\"ef__tau\": 15.3347965835872"}
+- id: q_stored_digits
+  kind: numerics
+  about: [long_square_features, ls_vpeak_table_518290966, ef_vrest_518290966, ef_threshold_534524026]
+  text: >
+    The files print 12 to 15 digits, and a verdict here is taken at the last printed digit. The runs' peak
+    potentials (cmp_ls_vpeak_*) differ from peak_deflection by at most 4e-6 mV, the resting potentials
+    (cmp_ef_vrest_*) by at most 1e-5 mV, and the rheobase of 534524026 (cmp_ef_threshold_534524026, printed
+    29.9999980926514 pA) by 1e-6 pA. These are the rounding of single-precision numbers, far below the
+    recording's own resolution (1/32 mV steps), not differences of definition: "not reproduced" there means only that the
+    last digits differ.
+  citation: {file: full_sweeps/specimen_534524026_metadata.json, lines: "24", quote: "\"ef__threshold_i_long_square\": 29.9999980926514"}
+- id: q_pre_vm_window
+  kind: unstated_model
+  about: [long_square_features, ls_prevm_table_518290966, ls_prevm_table_509881736, ls_prevm_table_569469018, pre_stimulus_potential]
+  text: >
+    pre_vm_mv is not the mean of the 100 ms before the step: the two differ by up to 0.1 to 0.5 mV in a sweep,
+    depending on the cell. The folder does not say which stretch of the sweep pre_vm_mv covers. The metadata's
+    ef__vrest does agree with the mean over all Long Square sweeps of the 100 ms before the step
+    (cmp_ef_vrest_*, q_stored_digits), and not with the mean of pre_vm_mv. A model started from the potential at
+    the step's onset should therefore take run_ls_*.v_pre, not ls_prevm_table_*.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "563", quote: "\"pre_vm_mv\": -72.7449035644531"}
+- id: q_ef_sweep_not_named
+  kind: unstated_input
+  about: [ef_avg_isi_518290966, ef_avg_rate_518290966, ef_adaptation_518290966, long_square_features]
+  text: >
+    The metadata's ef__avg_isi, ef__avg_firing_rate and ef__adaptation are of one sweep that the folder does not
+    name, so they are entered but not compared. They can be placed: in every cell the run's isi_mean equals
+    ef__avg_isi to 0.01 ms for one Long Square sweep, at the lowest amplitude tried that is at least 40 pA above
+    the rheobase (50 pA above it in 526950199), and the last of the repeats where there are several (for
+    518290966 sweep 56, 150 pA). ef__avg_firing_rate is 1000 over ef__avg_isi, a rate per interval, not spikes
+    over the step's duration as this record's mean_firing_rate and teeter2018's "average firing rate" are: for that sweep
+    8.76 per s against 8 spikes in 1 s. It should not be set against run_ls_*.rate. Making the rule for the sweep an input
+    would let the three be compared; it is inferred from the values themselves, so that is left to a person.
+  citation: {file: full_sweeps/specimen_518290966_metadata.json, lines: "17-18", quote: "\"ef__avg_isi\": 114.108571428571"}
+- id: q_ramp_zero_filling
+  kind: reading
+  about: [ramp_features, ramp_nspk_table_518290966, ramp_amp_table_518290966, ramp_amp_table_566517779]
+  text: >
+    Every Ramp recording was stopped a few spikes into the 32 s ramp (after 1.8 to 8.0 s), and the file fills the rest
+    of the potential with exact zeros while the stimulus array holds the whole ramp to 800 pA. Three
+    consequences. The sweep table's amplitude (800 pA) and duration (31.99748 s) are of the stored
+    stimulus, not of what the recorded cell received. num_spikes on a ramp counts the spikes before the stop, so
+    it says when the experimenter stopped, not how the cell fires. And with a spike threshold of 0 mV the step from
+    the last recorded potential to the filling counts as one more spike: the reader cuts the trace at the last
+    non-zero sample, and then agrees with num_spikes on every ramp (cmp_ramp_nspk_*). The current at the first
+    spike (ramp_i_first_*) is not affected.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "307", quote: "\"stimulus_name\": \"Ramp\""}
+- id: q_ramp_and_step_threshold
+  kind: reading
+  about: [ramp_features, long_square_features, ef_threshold_566517779, ef_threshold_569469018, ef_threshold_509881736]
+  text: >
+    The current at the first spike on the ramp (25 pA/s) is not the rheobase of the 1 s steps. In nine cells it is
+    lower: in eight by less than the 20 pA between most steps, but in 566517779 it is about 25 pA against a
+    rheobase of 70 pA. (569469018 is near the limit: about 31 against 50, with no spike at the 40 pA step.) In
+    509881736 it is higher, about 75 against 50. The ramps are among the first sweeps of each cell (numbers 4 to 8)
+    and the steps start 12 to 37 sweep numbers after the last ramp, so a drift of the cell and an effect of the slow rise cannot
+    be told apart here. A model fitted to one protocol should not be judged on the other as if the cell had not
+    changed.
+  citation: {file: full_sweeps/specimen_566517779_metadata.json, lines: "24", quote: "\"ef__threshold_i_long_square\": 70.0"}
+- id: q_noise_levels
+  kind: possible_error
+  about: [noise_features, noise1_amp_table_518290966, 'teeter2018/noise_baseline_fraction']
+  text: >
+    teeter2018 (p. 10) says its noise is "centered around baselines at 0.75, 1.0, and 1.25 current threshold
+    (rheobase)". In the ten released cells the mean currents of the three 3 s epochs are 0.5, 1.0 and 1.5 times
+    the middle one (60, 120 and 180 pA in 518290966), and the middle one is the cell's rheobase or up to 20 pA above
+    it. The coefficient of variation is 0.2, as printed. Whether the paper's fractions are a misprint, or other cells
+    were given other levels, the folder does not say. The tables' stimulus_absolute_amplitude for a noise sweep
+    is the highest current of the last epoch (278 pA there), not a level; run_noise*.rate_level is indexed by the
+    epoch means. No cell fires in the lowest epoch.
+  citation: {file: full_sweeps/specimen_518290966_metadata.json, lines: "24", quote: "\"ef__threshold_i_long_square\": 110.0"}
+- id: q_repeat_agreement
+  kind: choice
+  about: [noise_features]
+  text: >
+    How well repeats of one noise agree is measured by teeter2018's explained variance of the data with itself
+    (EV_D, SI Eq. 40) at its 10 ms, so that a model's explained variance on these cells could be divided by it.
+    EV_D sets each sweep against a mean that contains that sweep, which raises it, and more so with fewer
+    repeats (two to four here): it is 0.70 to 0.96 where the mean over pairs of different sweeps (ev_pairs) is
+    0.38 to 0.89. The variances are taken over the 19 s from the first epoch to the last, silent gaps
+    included; teeter2018 does not print its stretch, and a shorter one lowers both. In 569469018 they rest on 6 to
+    10 spikes per sweep. Spike counts of repeats also drift: in 566517779 from 38 to 18 over Noise 1.
+  citation: {none: "teeter2018 SI, PDF p. 54: 'The explained temporal variance by the mean across-trials'"}
+- id: q_null_counts
+  kind: reading
+  about: [ls_nspk_table_518290966, ls_fi_table_518290966]
+  text: >
+    The sweep tables give num_spikes as null, never 0, for a Long Square sweep with no spike. As a null could
+    also mean "not counted", those sweeps are left out of ls_nspk_table_* and ls_fi_table_* rather than entered as
+    0. The runs find no spike in any of them and the tables' counts in all the others (cmp_ls_nspk_*,
+    cmp_ls_fi_*); the means over repeats in run_ls_*.count and .rate include the zeros. Near rheobase this matters: at
+    110 pA 518290966 fired in one sweep of three.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "198-215", quote: "\"num_spikes\": null"}
+- id: q_origin_of_new_values
+  kind: reading
+  about: [ls_nspk_table_518290966, ls_amp_table_518290966, ef_ri_518290966, nspk_table_518290966]
+  text: >
+    The counts, potentials and cell features added on 2026-12-23 are entered with origin measured, for the reason
+    given in q_origin_of_table_values, and the applied amplitudes as reported. The first reader's nspk_table_*
+    (one sweep per cell, reported) are unchanged, so the same count now stands in the record under both origins:
+    a person should settle one.
+  citation: {none: "a note on the choice of origin"}
+- id: q_sweeps_audit_bookkeeping
+  kind: bookkeeping
+  about: [long_square_features, ramp_features, noise_features, allen_sweep_features]
+  text: >
+    (Audit of 2026-12-23.) The three new models are the reader's own processing, read each cell's file once
+    per run and store no samples. Not covered: Short Square (and its triples and holds), the 0.5 ms and 2 s squares and
+    Ramp to Rheobase; the metadata's ef__fast_trough_v_long_square and ef__upstroke_downstroke_ratio_long_square,
+    whose sweep is not named either. The noise spike times are not an output; noise_features computes them. The
+    validator's warning that allen_sweep_features holds 40 (ef_threshold_526950199) is about the 40-byte symbol
+    entry of its HDF5 parser, as for 18 and 20 (q_audit_bookkeeping).
+  citation: {none: "a note on the record"}
+
+# --- audit of 2026-12-22 ---
+- id: q_table_units
+  kind: possible_error
+  about: [amp_table_518290966, amp_table_509881736, amp_table_566517779, amp_table_567399060, amp_table_569469018, amp_table_532571720, amp_table_555060623, amp_table_534524026, amp_table_532355382, amp_table_526950199]
+  text: >
+    Each sweep table row gives "stimulus_units": "Amps" beside "stimulus_absolute_amplitude": 170.000000188075
+    (and its like). The number is not in amperes: the NWB stimulus trace of the same sweep, whose data are in
+    amperes (unit attribute 'Amps', conversion 1.0), holds a step of 1.7e-10 A, so the table's amplitude is
+    in pA (cmp_amp_*, reproduced for all ten sweeps). The label names the unit of the trace, not of the
+    table's number. The record's unit pA for amp_table_* therefore comes from the trace, not from the
+    table's own label; the table gives no unit at all for stimulus_start_time and stimulus_duration
+    (seconds, by the trace at 50 kHz). A reader who takes the label at its word is wrong by 10^12.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "574", quote: "\"stimulus_units\": \"Amps\""}
+- id: q_origin_of_table_values
+  kind: reading
+  about: [nspk_table_518290966, nspk_table_509881736, nspk_table_566517779, nspk_table_567399060, nspk_table_569469018, nspk_table_532571720, nspk_table_555060623, nspk_table_534524026, nspk_table_532355382, nspk_table_526950199, prevm_table_518290966]
+  text: >
+    (Audit, a disagreement with the first reading, left unchanged.) The sweep tables' num_spikes are entered
+    with origin reported, and the cross-record questions of this record then say it "has no measured datum".
+    The second reader would enter them as measured: this source is the recordings themselves with the Allen
+    pipeline's own measurements on them (num_spikes, pre_vm_mv), not inputs or parameters, and the record's
+    own count from the trace agrees with every one (cmp_nspk_*). As measured values of named cells at printed
+    steps they are what a model of the cell (goncalves_code/hh_code_features, teeter2018's GLIF models) would
+    be compared with, were a parameter set for the cell given. The step's amplitude, onset and duration are
+    what was applied, and stay reported in either reading. The same holds for prevm_table_* (added in this
+    audit with origin reported, to agree with the rest).
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "558", quote: "\"num_spikes\": 12"}
+- id: q_conditions_not_in_folder
+  kind: unstated_input
+  about: [nspk_table_518290966, prevm_table_518290966, amp_table_518290966]
+  text: >
+    The conditions of the recordings that the folder's readable files hold are on the data: the cell
+    (specimen), the sweep, the step's amplitude, onset and duration, and the potential before the stimulus
+    (prevm_table_*). The temperature of the recordings and the solutions are in none of the sweep tables,
+    metadata files, manifest or script, and neither goncalves2020 (pp. 11, 23) nor wahl2026 (App. F.4.1)
+    prints them, so none is entered; they are in the Allen Cell Types Database's documentation, which is not
+    in the corpus. Each sweep also has a holding current (leak_pa, e.g. -28.04 pA for 518290966 sweep 57) and
+    a bridge balance, not entered. wahl2026's context of each recording is "the initial membrane voltage V0
+    and the input current I" (App. F.4.1): the table's pre_vm_mv and stimulus_absolute_amplitude are the
+    folder's candidates for them, but wahl2026 prints neither value, and its task code may take V0 from the
+    trace instead, so the identification is not made here.
+  citation: {file: full_sweeps/specimen_518290966_sweeps.json, lines: "563", quote: "\"pre_vm_mv\": -72.7449035644531"}
+- id: q_audit_bookkeeping
+  kind: bookkeeping
+  about: [allen_sweep_features, sweep_table_count, folder_cell_count]
+  text: >
+    (Audit of 2026-12-22.) sweep_table_count and folder_cell_count are the second reader's own code, like
+    allen_sweep_features (q_own_reader): the folder has no model. They only count what the folder holds. The
+    validator's warning that allen_sweep_features' model.py "holds 18 ... 20" as typed constants is about
+    byte offsets of its HDF5 parser (a slice to byte 18, a 20-byte symbol entry), not about the spike counts
+    18 and 20 of nspk_table_532571720 and nspk_table_566517779; nothing is typed in. No model here holds a
+    temperature or any other registry condition as a fixed number, and none has two inputs of one canonical
+    quantity. Specimens: the ten labels of this record are Allen specimen ids; no other record of the corpus
+    carries a `specimen` label for any of them (goncalves2020 and wahl2026 hold no datum of a single cell),
+    so there is nothing for corpora/action_potential/specimens.yaml yet.
+  citation: {none: "a note on the record"}
 - id: q_duration_one_sample
   kind: unexplained_difference
   about: [cmp_dur_518290966, cmp_dur_509881736, cmp_dur_566517779, cmp_dur_567399060, cmp_dur_569469018, cmp_dur_532571720, cmp_dur_555060623, cmp_dur_534524026, cmp_dur_532355382, cmp_dur_526950199, allen_sweep_features]

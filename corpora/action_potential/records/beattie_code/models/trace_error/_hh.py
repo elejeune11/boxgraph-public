@@ -207,7 +207,7 @@ def recording(protocol, exp_ref):
 
 
 def drop_spikes(y):
-    """objective_without_capacitance.m line 137 and CalculatingGoodnessOfFitSineWave.m lines 355-356:
+    """objective_without_capacitance.m line 27 and CalculatingGoodnessOfFitSineWave.m lines 103-104:
     J = [I(1:2499); I(2549:2999); ...; I(70049:end)] (MATLAB 1-based, inclusive)."""
     keep = [(1, 2499), (2549, 2999), (3049, 4999), (5049, 14999), (15049, 19999), (20049, 29999),
             (30049, 64999), (65049, 69999), (70049, len(y))]

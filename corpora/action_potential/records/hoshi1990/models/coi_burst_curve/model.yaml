@@ -6,11 +6,26 @@ equation: "C <-(gamma, delta)-> O <-(kappa, lambda)-> I; to = 1/(gamma + kappa);
 from_words: true
 built_from: [coi_open_duration]
 inputs:
-  gamma: {quantity: rate_open_to_closed, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless}}
-  kappa: {quantity: rate_open_to_inactivated, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless}}
-  delta: {quantity: rate_closed_to_open, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless}}
+  gamma: {quantity: rate_open_to_closed, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless},
+          referent: {what: "rate of closing from the open state to the short-lived closed state C within a burst", known: measured,
+                     note: "calculated from burst statistics (Fig. 4B legend, p. 4); the direction gamma labels is q_gamma_direction"}}
+  kappa: {quantity: rate_open_to_inactivated, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless},
+          referent: {what: "inactivation rate constant: rate of entering the long-lived inactivated state I from the open state", known: measured,
+                     note: "calculated from burst statistics (Fig. 3C and 4B legends, pp. 3-4)"}}
+  delta: {quantity: rate_closed_to_open, unit: 1/s, curve: {quantity: channel_index, unit: dimensionless},
+          referent: {what: "rate of reopening from the short-lived closed state C within a burst", known: measured,
+                     note: "calculated as (mean intraburst closed duration)^-1 (Fig. 4B legend, p. 4)"}}
 outputs:
   to: {quantity: mean_open_duration, unit: ms, curve: {quantity: channel_index, unit: dimensionless}}
   tb: {quantity: mean_burst_duration, unit: ms, curve: {quantity: channel_index, unit: dimensionless}}
 settings: {}
 stochastic: false
+# The same state graph as coi_open_duration (p. 2); see the comment there.
+scheme:
+  states: [C, O, I]
+  transitions:
+    - {from: O, to: C, rate: "gamma"}
+    - {from: C, to: O, rate: "delta"}
+    - {from: O, to: I, rate: "kappa"}
+    - {from: I, to: O, rate: "lam"}
+  at: [{gamma: 1.0, delta: 1.0, kappa: 1.0, lam: 1.0}]

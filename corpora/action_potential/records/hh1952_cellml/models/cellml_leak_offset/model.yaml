@@ -1,0 +1,49 @@
+id: cellml_leak_offset
+name: the leak offset E_L - E_R that makes the file's total ionic current zero at its resting potential
+role: model
+stated: {file: hodgkin_huxley_1952.cellml, lines: "495-503", quote: 'cellml:units="millivolt">10.613</cn>'}
+# Added by the second reading (2026-12-22). The file writes E_L = E_R + 10.613 (lines 495-503) and gives
+# no reason for the number. hodgkin1952d does: its Table 3 footnote (p. 520) says V_l = -10.613 mV is the
+# 'Exact value chosen to make the total ionic current zero at the resting potential (V = 0)', and its
+# record reproduces it (hodgkin1952d/leak_reversal). This model applies that sentence to the file's own
+# currents and rates: at V = E_R, with m, h, n at the steady state of the file's rates there,
+# 0 = i_Na + i_K + i_L (lines 151-169, 373-390, 504-516) is solved for the offset. The condition is the
+# paper's, in words; the currents, rates and values are the file's.
+from_words: true
+equation: >-
+  0 = g_Na m0^3 h0 (E_R - E_Na) + g_K n0^4 (E_R - E_K) + g_L (E_R - E_L), E_Na = E_R + ENa_off,
+  E_K = E_R - EK_off, E_L = E_R + EL_off; x0 = alpha_x/(alpha_x + beta_x) at V = E_R (rates of cellml_rates)
+built_from: [cellml_rates]
+inputs:
+  E_R: {quantity: resting_potential, unit: mV}
+  g_Na: {quantity: max_na_conductance, unit: mS/cm^2}
+  ENa_off: {quantity: na_reversal_above_rest, unit: mV}
+  g_K: {quantity: max_k_conductance, unit: mS/cm^2}
+  EK_off: {quantity: k_reversal_below_rest, unit: mV}
+  g_L: {quantity: leak_conductance, unit: mS/cm^2}
+  m_pow: {quantity: gate_exponent, unit: dimensionless, description: "the power of m in i_Na = g_Na m^3 h (V - E_Na) (file line 160)"}
+  n_pow: {quantity: gate_exponent, unit: dimensionless, description: "the power of n in i_K = g_K n^4 (V - E_K) (file line 382)"}
+  am_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  am_v1: {quantity: rate_offset_potential, unit: mV}
+  am_v2: {quantity: rate_offset_potential, unit: mV}
+  am_s: {quantity: rate_slope_potential, unit: mV}
+  bm_a: {quantity: rate_amplitude, unit: 1/ms}
+  bm_v: {quantity: rate_offset_potential, unit: mV}
+  bm_s: {quantity: rate_slope_potential, unit: mV}
+  ah_a: {quantity: rate_amplitude, unit: 1/ms}
+  ah_v: {quantity: rate_offset_potential, unit: mV}
+  ah_s: {quantity: rate_slope_potential, unit: mV}
+  bh_a: {quantity: rate_amplitude, unit: 1/ms}
+  bh_v: {quantity: rate_offset_potential, unit: mV}
+  bh_s: {quantity: rate_slope_potential, unit: mV}
+  an_k: {quantity: rate_slope_coefficient, unit: 1/mV/ms}
+  an_v1: {quantity: rate_offset_potential, unit: mV}
+  an_v2: {quantity: rate_offset_potential, unit: mV}
+  an_s: {quantity: rate_slope_potential, unit: mV}
+  bn_a: {quantity: rate_amplitude, unit: 1/ms}
+  bn_v: {quantity: rate_offset_potential, unit: mV}
+  bn_s: {quantity: rate_slope_potential, unit: mV}
+outputs:
+  EL_off: {quantity: leak_reversal_above_rest, unit: mV}
+settings: {}
+stochastic: false
